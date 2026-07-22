@@ -1,0 +1,337 @@
+page 20 (
+    name: Manpower
+    alias: MANPOWER
+    title: Manpower
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    css {
+        inline:
+            ```css
+            .t-Report-report { border: none !important; }
+            .t-Report-cell { border: none !important; padding: 0 !important; background: transparent !important; }
+            .t-Report-header { display: none; }
+            
+            .horizontal-card {
+                width: 100%;
+                background: #ffffff;
+                border: 1px solid #e2e8f0;
+                border-radius: 12px;
+                padding: 16px 20px;
+                margin-bottom: 12px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                transition: all 0.2s;
+                cursor: pointer;
+            }
+            
+            .horizontal-card:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+                border-color: #cbd5e1;
+            }
+            
+            .card-main-info { display: flex; align-items: center; gap: 20px; flex: 3; min-width: 0; }
+            .card-avatar { min-width: 50px; height: 50px; background: #e2e8f0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: #6e6e73; }
+            .card-text { min-width: 0; }
+            
+            .card-metrics-grid { 
+                display: flex; 
+                flex-wrap: wrap; 
+                gap: 30px; 
+                flex: 6; 
+            }
+            .metric { display: flex; flex-direction: column; min-width: 0; }
+            .metric-label { font-size: 0.65rem; color: #6e6e73; text-transform: uppercase; font-weight: 600; margin-bottom: 2px; }
+            .metric-value { font-size: 0.8rem; font-weight: 600; color: #1d1d1f; white-space: normal; overflow-wrap: break-word; }
+            
+            .card-actions { display: flex; align-items: center; gap: 15px; flex: 1; justify-content: flex-end; }
+            
+            .chip { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; text-align: center; white-space: normal;}
+            .chip-shortlist { background-color: #e6ffed; color: #1a7f37; border: 1px solid #1a7f37; }
+            .chip-db { background-color: #f6f8fa; color: #57606a; border: 1px solid #d0d7de; }
+            
+            .edit-btn { background: none; border: none; color: #6e6e73; font-size: 1.2rem; cursor: pointer; transition: color 0.2s; }
+            .horizontal-card:hover .edit-btn { color: #056ee6; }
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region manpower (
+        name: Manpower
+        title: Man Power
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT mar_no,
+                       mar_date,
+                       priority,
+                        GET_LOV_DESCRIPTION (status,56) status,
+                       -- Transform the Y/N flag into a readable status
+                       CASE auth_flag 
+                           WHEN 'Y' THEN 'Approved'
+                           ELSE 'Pending Auth'
+                       END as status_text,
+                       -- Color code the status badge
+                       CASE auth_flag 
+                           WHEN 'Y' THEN 'shortlist'
+                           ELSE 'db'
+                       END as css_class,
+                       -- Generate the link to open Page 4 and pass the MAR_NO
+                       apex_page.get_url(
+                           p_page   => '4', 
+                           p_items  => 'P4_MAR_NO,P4_ROWID', 
+                           p_values => mar_no || ',' || ROWID
+                       ) as edit_url
+                  FROM "RIM_MANPOWER_REQUISITION"
+                 WHERE client_id = v('SESSION_COMPANY_CODE')
+                 order by mar_no DESC
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        searchBar {
+            rowsPerPageSelector: true
+        }
+        actionsMenu {
+            rowsPerPage: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 160690163450171580
+        }
+
+        column CSS_CLASS (
+            type: hidden
+            heading {
+                heading: Css Class
+            }
+            layout {
+                sequence: 11
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column EDIT_URL (
+            type: hidden
+            heading {
+                heading: Edit Url
+            }
+            layout {
+                sequence: 12
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column MAR_DATE (
+            type: hidden
+            heading {
+                heading: Mar Date
+            }
+            layout {
+                sequence: 2
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column MAR_NO (
+            type: plainText
+            heading {
+                heading: Manpower Requisition No.
+            }
+            layout {
+                sequence: 1
+            }
+            columnFormatting {
+                htmlExpression:
+                    ```html
+                    <a href="#EDIT_URL!RAW#" style="text-decoration:none; color:inherit; display:block;">
+                        <div class="horizontal-card">
+                            
+                            <!-- Left Side: Title & Role -->
+                            <div class="card-main-info">
+                                <div class="card-avatar"><span class="fa fa-briefcase"></span></div>
+                                <div class="card-text">
+                                    <h3 style="font-size: 0.95rem; font-weight: 600; margin: 0 0 4px 0;">ManPower No: ##MAR_NO# </h3>
+                                    <p style="font-size: 0.8rem; color: #6e6e73; margin: 0; white-space: normal; overflow-wrap: break-word;">
+                                       
+                                    </p>
+                                    <p style="font-size: 0.75rem; color: #056ee6; margin-top: 4px; white-space: normal; overflow-wrap: break-word;">
+                                        <span class="fa fa-calendar"></span> Created: #MAR_DATE#
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <!-- Middle: Requisition Metrics Grid -->
+                            <div class="card-metrics-grid">
+                               
+                                 <div class="metric">
+                                    <span class="metric-label">Status</span>
+                                    <span class="metric-value">#STATUS#</span>
+                                </div>
+                               
+                                <div class="metric">
+                                    <span class="metric-label">Priority</span>
+                                    <span class="metric-value">#PRIORITY#</span>
+                                </div>
+                               
+                            </div>
+                            
+                            <!-- Right Side: Status & Edit -->
+                            <div class="card-actions">
+                                <span class="chip chip-#CSS_CLASS#">#STATUS_TEXT#</span>
+                                <button class="edit-btn" style="pointer-events: none;"><span class="fa fa-pencil"></span></button>
+                            </div>
+                            
+                        </div>
+                    </a>
+                    ```
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column PRIORITY (
+            type: hidden
+            heading {
+                heading: Priority
+            }
+            layout {
+                sequence: 9
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column STATUS (
+            type: plainText
+            heading {
+                heading: Status
+            }
+            layout {
+                sequence: 22
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: O
+            }
+        )
+
+        column STATUS_TEXT (
+            type: hidden
+            heading {
+                heading: Status Text
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Manpower
+        }
+
+        savedReport 1606957 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn MAR_NO (
+                sequence: 1
+            )
+
+        )
+
+    )
+
+    button createmanpower (
+        buttonName: CreateManpower
+        label: Create Manpower
+        layout {
+            sequence: 10
+            region: @manpower
+            slot: top
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-clipboard-plus
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 4
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+)
+

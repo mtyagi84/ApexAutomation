@@ -1,0 +1,866 @@
+page 22 (
+    name: Selected Candiate for Hiring
+    alias: SELECTED-CANDIATE-FOR-HIRING
+    title: Selected Candiate for Hiring
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            function shortlistSingleCandidate(appNo,marNo) {
+                let card = document.getElementById('card_' + appNo);
+                if (!card) return;
+            
+            let shortlistNo = apex.item("P22_SHORTLIST").getValue();
+            
+                if (!marNo) {
+                    apex.message.showErrors([{
+                        type: "error",
+                        location: "page",
+                        message: "Please select MAR No before shortlisting candidate.",
+                        unsafe: false
+                    }]);
+                    return;
+                }
+            
+                // Update Result Status dropdown to 'Shortlisted'
+                  let statusSelect = card.querySelector('.card-input-status');
+                let currentStatus = statusSelect ? statusSelect.value : 'Shortlisted';
+                  
+                  
+                let candidateData = [{
+                    app_no:      appNo,
+                    status:     currentStatus,
+                    interviewer: card.querySelector('.apex-item-select') ? card.querySelector('.apex-item-select').value : '',
+                    int_date:    card.querySelector('.card-input-date') ? card.querySelector('.card-input-date').value : '',
+                    int_time:    card.querySelector('.card-input-time') ? card.querySelector('.card-input-time').value : '',
+                    int_link:    card.querySelector('.card-input-link') ? card.querySelector('.card-input-link').value : '',
+                    remarks:     card.querySelector('.card-input-remarks') ? card.querySelector('.card-input-remarks').value : ''
+                }];
+            
+                // Call AJAX Process with dataType: 'json'
+                apex.server.process('SAVE_DYNAMIC_CARDS', {
+                    x01: marNo,
+                    x02: shortlistNo,
+                    p_clob_01: JSON.stringify(candidateData)
+                }, {
+                    dataType: 'json',
+                    
+                    success: function(data) {
+                        if (data.status === 'SUCCESS') {
+                            let slNo     = data.shortlist_no ;
+                            let candName = data.candidate_name || ('#' + appNo);
+            
+                            // Show Success Notification
+                            apex.message.showPageSuccess(candName + ' shortlisted successfully! (Shortlist #' + slNo + ')');
+            
+                            // 1. HIDE THE "Shortlist Candidate" BUTTON             
+                let btn = card.querySelector('.btn-shortlist-action');
+            if (btn) {
+                btn.disabled = true; // Disables the button
+                btn.innerHTML = '<i class="fa fa-check-circle"></i> Shortlisted'; // Optional text change
+            }
+            
+                            // 2. DISPLAY GREEN SHORTLISTED BADGE WITH SHORTLIST NO
+                            let badge = card.querySelector('.shortlisted-badge');
+                            if (badge) {
+                                badge.style.display = 'inline-flex';
+                                badge.innerHTML = '<i class="fa fa-check-circle"></i> Shortlisted (' + slNo + ')';
+                            }
+                        } else {
+            
+             console.log('test value');
+                  if ( data.hasOwnProperty('Errors') ) {
+                        if (data.Errors.length != 0 ) {
+                            data.Errors.forEach((Errors) => {
+                            apex.message.showErrors([
+                                                        {
+                                                            type:       "error",
+                                                            location:   [ "page", "inline" ],
+                                                            pageItem:   Errors.pageItem,
+                                                            message:    Errors.errorMessage,
+                                                            unsafe:     false
+                                                        }]);
+                                                    });
+                            hasErrors = true;
+                        }
+                   }
+            
+                         //   alert('Save Error: ' + (data.message || 'Unable to shortlist candidate.'));
+                        }
+                    }
+                });
+            }
+            
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+            renderComponents: belowContent
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region selecting-candidate-for-hiring (
+        name: Selecting Candidate for Hiring
+        type: dynamicContent
+        source {
+            plsqlFunctionBody:
+                ```plsql
+                DECLARE
+                    l_html        CLOB;
+                    l_mar_no      NUMBER := TO_NUMBER(:P22_MAR_NO);
+                    l_company_id  VARCHAR2(50) := :P22_COMPANY_NAME;
+                    l_dept_id     VARCHAR2(50) := :P22_DEPATMENT_NAME;
+                    l_client_id   VARCHAR2(2)  := V('SESSION_COMPANY_CODE');
+                    l_card_count  NUMBER := 0;
+                    v_mar_no      VARCHAR2(8);
+                    
+                    l_profile_url VARCHAR2(1000);
+                    l_cv_url      VARCHAR2(1000);
+                
+                    -- APEX_ITEM rendered strings
+                    l_item_status      VARCHAR2(4000);
+                    l_item_interviewer VARCHAR2(4000);
+                    l_item_date        VARCHAR2(4000);
+                    l_item_time        VARCHAR2(4000);
+                    l_item_link        VARCHAR2(4000);
+                    l_item_remarks     VARCHAR2(4000);
+                BEGIN
+                    -- Return warning if filters are not selected
+                    IF l_dept_id IS NULL OR l_company_id IS NULL THEN
+                        RETURN '<div style="text-align: center; padding: 2.5rem 1rem; background: #111827; border: 1px dashed #374151; border-radius: 10px;">
+                                    <i class="fa fa-filter" style="font-size: 2rem; color: #fb923c; margin-bottom: 0.5rem; display: block;"></i>
+                                    <span style="font-size: 1rem; font-weight: 600; color: #f9fafb;">Select Company, Department & MAR No</span>
+                                    <p style="font-size: 0.85rem; color: #f5f2f3; margin-top: 6px;">Choose the requisition filters above to view and evaluate aligned candidate profiles.</p>
+                                </div>';
+                    END IF;
+                
+                    l_html := '<div id="dynamic-cards-container" style="display:flex; flex-direction:column; gap:1.25rem;">';
+                
+                    -- LOOP THROUGH ALIGNED CANDIDATES & MULTI-TABLE DETAILS (NO OFFER JOIN)
+                    FOR c IN (
+                        SELECT 
+                            r.application_no,
+                            r.application_code,
+                            r.manpower_requisition_no,
+                            r.first_name || ' ' || r.last_name AS candidate_name,
+                           FUN_MASTERNAMES(p_companycode => r.client_id, P_mastercode => gender, P_mastertype => 'CM') gender,
+                            TO_CHAR(r.date_of_birth, 'DD-Mon-YYYY') AS dob,
+                            NVL(r.passport_no, 'N/A') AS passport_no,
+                            NVL(r.current_residential_address, 'N/A') AS current_address,
+                            'Hold' AS status,
+                            mr.mar_no requisition_no,         
+                            -- Sub-Queries for summaries
+                               (SELECT MAX( GET_LOV_DESCRIPTION(
+                                    p_description_id =>degree,
+                                    p_type_id       => 58) || ' (' || field_of_study || ')') KEEP (DENSE_RANK LAST ORDER BY to_year) 
+                               FROM rim_candidate_education e 
+                              WHERE e.application_no = r.application_no) AS edu_info,
+                              
+                            (SELECT MAX(company_name || ' - ' || GET_LOV_DESCRIPTION(
+                                    p_description_id =>designation,
+                                    p_type_id       => 25) ) KEEP (DENSE_RANK LAST ORDER BY NVL(to_date, esysdate)) 
+                               FROM rim_candidate_experience x 
+                              WHERE x.application_no = r.application_no) AS exp_info,
+                              
+                            (SELECT COUNT(*) FROM RIM_CANDIDATE_DOCUMENTS d WHERE d.APPLICATION_NO = r.application_no AND d.DOC_SOURCE = 'CANDI' AND d.DOCUMENT_TYPE = 'CV') AS cv_exists
+                        FROM rim_candidate_registration r
+                        JOIN rid_manpower_requisition mr ON (r.manpower_requisition_no = TO_CHAR(mr.line_no) OR r.manpower_requisition_no = mr.mar_no)
+                        WHERE mr.company_id = l_company_id
+                          AND mr.dept_id    = l_dept_id
+                          AND mr.line_no    = NVL(l_mar_no, mr.line_no)
+                          AND r.client_id   = l_client_id
+                          and not exists ( select 1 from RID_OFFER_MANAGEMENT offer where APPLICATION_NO=r.application_no and mr.mar_no=offer.mar_no)
+                        ORDER BY r.application_no DESC
+                    ) LOOP
+                        l_card_count := l_card_count + 1;
+                
+                        -- 1. APEX_ITEM Select List for Status Selection (f01)
+                        l_item_status := APEX_ITEM.SELECT_LIST(
+                            p_idx         => 1,
+                            p_value       => c.status,
+                            p_list_values => 'Hold;Hold,Shortlisted;Shortlisted,Rejected;Rejected',
+                            p_attributes  => 'class="card-input-status form-control" style="padding:0.4rem; border-radius:6px; width:100%; background:#111; color:#fff; border:1px solid #374151; font-weight:700;"'
+                        );
+                       
+                
+                        -- 2. APEX_ITEM Select List from Query for Interviewer Selection (f02)
+                      l_item_interviewer := APEX_ITEM.SELECT_LIST_FROM_LOV(
+                            p_idx           => 1,
+                            p_value         => NULL,
+                            p_lov           => 'LOV_ENGINEER_NAME',
+                            p_attributes    => 'class="card-input-interviewer apex-item-select form-control" style="padding:0.4rem; border-radius:6px; width:100%; background:#111 !important; color:#fff !important; border:1px solid #374151; font-weight:700; color-scheme: dark"',
+                            p_show_null     => 'YES',
+                            p_null_value    => '%null%',
+                            p_null_text     => '- Select -',
+                            p_item_id       => 'f02_' || c.application_no
+                        );
+                
+                           -- 3. Raw HTML Date Input mapped to APEX array f03 (Enables native calendar)
+                        l_item_date := '<input type="date" name="f03" class="card-input-date form-control" style="padding:0.4rem; border-radius:6px; width:100%; background:#111 !important; color:#fff !important; border:1px solid #374151; font-weight:700; color-scheme: dark;" />';
+                        -- 4. APEX_ITEM Text Input for Interview Time (f04)
+                    
+                
+                l_item_time := APEX_ITEM.TEXT(
+                    p_idx        => 4,
+                    p_value      => '00:00', -- Forces a clean 5-digit baseline starting layout
+                    p_attributes => 'class="card-input-time form-control" 
+                                     type="time" 
+                                     required 
+                                     maxlength="5" 
+                                     style="padding:0.4rem; border-radius:6px; width:100%; background:#111; color:#fff; border:1px solid #374151; font-weight:700;"'
+                );
+                
+                        -- 5. APEX_ITEM Text Input for Meeting Link (f05)
+                        l_item_link := APEX_ITEM.TEXT(
+                            p_idx         => 5,
+                            p_value       => NULL, -- Clean selection
+                            p_attributes  => 'class="card-input-link form-control" placeholder="https://teams.microsoft.com/..." style="padding:0.4rem; border-radius:6px; width:100%; background:#111; color:#fff; border:1px solid #374151; font-weight:700;"'
+                        );
+                
+                        -- 6. APEX_ITEM Textarea for Remarks (f06)
+                        l_item_remarks := APEX_ITEM.TEXTAREA(
+                            p_idx         => 6,
+                            p_value       => NULL, -- Clean selection
+                            p_rows        => 3,
+                            p_cols        => 40,
+                            p_attributes  => 'class="card-input-remarks form-control" placeholder="Enter detailed shortlisting notes..." style="padding:0.5rem; border-radius:6px; width:100%; background:#111; color:#fff; border:1px solid #374151; font-family:inherit; font-size:0.85rem; font-weight:700; resize:vertical;"'
+                        );
+                
+                        -- Link to Page 6 (Candidate Profile DB)
+                        l_profile_url := 
+                        APEX_PAGE.GET_URL(
+                            p_page        => 42,
+                            p_clear_cache => '42',
+                            p_items       => 'P42_APPLICATION_NO',
+                            p_values      => c.application_no
+                        );
+                
+                        -- Link to CV Download Process
+                       l_cv_url := 'f?p=' || :APP_ID || ':' || :APP_PAGE_ID || ':' || :APP_SESSION || ':APPLICATION_PROCESS=DOWNLOAD_CV&x01=' || c.application_no;
+                
+                        l_html := l_html ||'
+                         <div class="candidate-dynamic-card" id="card_'||c.application_no||'" data-app-no="'||c.application_no||'" style="background:#111827; border:1px solid #1f2937; border-radius:12px; border-left:5px solid #ea580c; display:grid; grid-template-columns: 1.2fr 1fr; overflow:hidden; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.15); margin-bottom: 0.5rem;">
+                            
+                            <!-- LEFT COLUMN: Light Background Information Panel (Information Type Only) -->
+                            <div style="background:#f8fafc; padding:1.25rem; border-right: 1px solid #e2e8f0; display:flex; flex-direction:column; gap:0.75rem;">
+                                
+                                <!-- Name & Code Header -->
+                                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:0.5rem; margin-bottom:0.25rem;">
+                                    <span style="font-size:1.3rem; font-weight:700; color:#0f172a;">'||htf.escape_sc(c.candidate_name)||'</span>
+                                    <span style="font-family:monospace; font-size:0.85rem; background:#eff6ff; color:#1d4ed8; padding:3px 8px; border-radius:4px; font-weight:700; border:1px solid #bfdbfe;">'||htf.escape_sc(c.application_code)||'/Requisition No/'||c.requisition_no||'</span>
+                                </div>
+                                <!-- Subtext DOB & Gender -->
+                                <p style="font-size:0.85rem; color:#475569; margin:0 0 0.25rem 0; font-weight:500;">
+                                    DOB: <b style="color:#0f172a;">'||htf.escape_sc(c.dob)||'</b> | Gender: <b style="color:#0f172a;">'||htf.escape_sc(c.gender)||'</b>
+                                </p>
+                                <!-- Info Box: Education -->
+                                <div style="background:#ffffff; padding:0.65rem 0.75rem; border-radius:6px; border:1px solid #e2e8f0; box-shadow: 0 1px 2px rgba(0,0,0,0.02);">
+                                    <span style="font-size:0.7rem; color:#64748b; text-transform:uppercase; font-weight:700; display:block; letter-spacing:0.5px; margin-bottom:2px;">Highest Education (Max Degree)</span>
+                                    <span style="font-size:0.88rem; color:#0284c7; font-weight:700;">'||NVL(htf.escape_sc(c.edu_info),'No Education details recorded')||'</span>
+                                </div>
+                                <!-- Info Box: Experience Summary -->
+                                <div style="background:#ffffff; padding:0.65rem 0.75rem; border-radius:6px; border:1px solid #e2e8f0; box-shadow: 0 1px 2px rgba(0,0,0,0.02);">
+                                    <span style="font-size:0.7rem; color:#64748b; text-transform:uppercase; font-weight:700; display:block; letter-spacing:0.5px; margin-bottom:2px;">Highlight Candidate Summary (Latest Job)</span>
+                                    <span style="font-size:0.85rem; color:#1e293b; font-weight:700;">'||NVL(htf.escape_sc(c.exp_info),'Fresh Graduate')||'</span>
+                                </div>
+                                <!-- Info Box: Address & Passport -->
+                                <div style="background:#ffffff; padding:0.65rem 0.75rem; border-radius:6px; border:1px solid #e2e8f0; box-shadow: 0 1px 2px rgba(0,0,0,0.02);">
+                                    <span style="font-size:0.7rem; color:#64748b; text-transform:uppercase; font-weight:700; display:block; letter-spacing:0.5px; margin-bottom:2px;">Current Address & Passport</span>
+                                    <span style="font-size:0.85rem; color:#475569; font-weight:700;">'||htf.escape_sc(c.current_address)||' | PPT: '||htf.escape_sc(c.passport_no)||'</span>
+                                </div>
+                            </div>
+                
+                
+                            <!-- RIGHT COLUMN: APEX-ITEM Rendered Input Fields -->
+                            <div style="display:flex; flex-direction:column; gap:0.65rem; background:#bdafb4; padding:1rem; border-radius:8px;">
+                                
+                                <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem;">
+                                    <div>
+                                        <label style="font-size:0.75rem; color:#f5f2f3; display:block; margin-bottom:2px;">Result Status</label>
+                                        '||l_item_status||'
+                                    </div>
+                                    <div>
+                                        <label style="font-size:0.75rem; color:#f5f2f3; display:block; margin-bottom:2px;">Interviewer Name</label>
+                                        '||l_item_interviewer||'
+                                    </div>
+                                </div>
+                
+                                <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem;">
+                                    <div>
+                                        <label style="font-size:0.75rem; color:#f5f2f3; display:block; margin-bottom:2px;">Interview Date</label>
+                                        '||l_item_date||'
+                                    </div>
+                                    <div>
+                                        <label style="font-size:0.75rem; color:#f5f2f3; display:block; margin-bottom:2px;">Interview Time</label>
+                                        '||l_item_time||'
+                                    </div>
+                                </div>
+                
+                                <div>
+                                    <label style="font-size:0.75rem; color:#f5f2f3; display:block; margin-bottom:2px;">Teams / Meeting Link</label>
+                                    '||l_item_link||'
+                                </div>
+                
+                                <div>
+                                    <label style="font-size:0.75rem; color:#f5f2f3; display:block; margin-bottom:2px;">Remarks (Interview Notes)</label>
+                                    '||l_item_remarks||'
+                                </div>
+                
+                                <!-- NAVIGATION BUTTON ROW -->
+                                <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 5px;">
+                                    <a href="'||l_profile_url||'" class="t-Button t-Button--noUI" style="background:#1f2937; color:#38bdf8; text-align:center; padding:8px; border-radius:6px; text-decoration:none; font-size:0.8rem; font-weight:600;">
+                                        <i class="fa fa-database"></i> Go to Candidate Profile
+                                    </a>';
+                                    
+                        IF c.cv_exists > 0 THEN
+                            l_html := l_html || '
+                                    <a href="'||l_cv_url||'" class="t-Button t-Button--noUI" style="background:#1268e3; color:#fff; text-align:center; padding:8px; border-radius:6px; text-decoration:none; font-size:0.8rem; font-weight:600;">
+                                        <i class="fa fa-download"></i> View CV
+                                    </a>';
+                        ELSE
+                            l_html := l_html || '
+                                    <button type="button" disabled style="background:#0f172a; color:#1268e3; padding:8px; border-radius:6px; border:none; font-size:0.8rem; cursor:not-allowed;">
+                                        No CV Uploaded
+                                    </button>';
+                        END IF;
+                        
+                        l_html := l_html || '
+                                </div>
+                
+                                <!-- Action Button to shortlist candidate -->
+                                <button type="button" class="btn-shortlist-action" onclick="shortlistSingleCandidate('||c.application_no||','||CHR(39)||c.requisition_no||CHR(39)||', this)" style="background:#2563eb; color:#ffffff; padding:8px 16px; border-radius:6px; border:none; font-weight:600; cursor:pointer; width:100%; margin-top:4px;">
+                                    <i class="fa fa-check-circle"></i> Shortlist Candidate
+                                </button>
+                
+                            </div>
+                
+                        </div>';
+                
+                    END LOOP;
+                
+                    IF l_card_count = 0 THEN
+                        BEGIN
+                            SELECT mar_no INTO v_mar_no FROM rid_manpower_requisition mr WHERE l_mar_no = mr.line_no;
+                        EXCEPTION WHEN OTHERS THEN
+                            v_mar_no := 'NA';
+                        END;
+                        
+                        RETURN '<div style="text-align: center; padding: 2.5rem 1rem; background: #111827; border: 1px dashed #374151; border-radius: 10px;">
+                                    <i class="fa fa-filter" style="font-size: 2rem; color: #fb923c; margin-bottom: 0.5rem; display: block;"></i>
+                                    <span style="font-size: 1rem; font-weight: 600; color: #f9fafb;">Select Company, Department & MAR No aligned with candidate</span>
+                                    <p style="font-size: 0.85rem; color: #f5f2f3; margin-top: 6px;">No aligned candidates found matching Company, Department, and MAR No: <b>'||htf.escape_sc(v_mar_no)||'</b></p>
+                                </div>';
+                    END IF;
+                
+                    l_html := l_html || '</div>';
+                
+                    RETURN l_html;
+                END;
+                ```
+            pageItemsToSubmit: [
+                P22_COMPANY_NAME
+                P22_DEPATMENT_NAME
+                P22_MAR_NO
+            ]
+        }
+        layout {
+            sequence: 60
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes-no-grid
+            templateOptions: #DEFAULT#
+        }
+        accessibility {
+            landmarkType: region
+        }
+    )
+
+    pageItem P22_COMPANY_NAME (
+        type: selectList
+        label {
+            label: Company Name
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-companyname
+        }
+        layout {
+            sequence: 30
+            slot: body
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+    )
+
+    pageItem P22_DEPATMENT_NAME (
+        type: selectList
+        label {
+            label: Department Name
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-departments
+        }
+        layout {
+            sequence: 40
+            slot: body
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+    )
+
+    pageItem P22_MAR_NO (
+        type: selectList
+        label {
+            label: Mar No
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                    SELECT DISTINCT
+                           a.MAR_NO ||' '||a.MAR_DATE,LINE_NO
+                           
+                      FROM "RID_MANPOWER_REQUISITION" a
+                 LEFT JOIN RIM_CLIENT_SETUP c 
+                        ON a.COMPANY_ID = c.client_ID
+                 LEFT JOIN RIM_DEPARTMENT d 
+                        ON a.DEPT_ID = d.DEPT_ID
+                       AND a.CLIENT_ID = d.CLIENT_ID  
+                     WHERE a.CLIENT_ID = V('SESSION_COMPANY_CODE')
+                     and a.COMPANY_ID=:P22_COMPANY_NAME
+                     and a.DEPT_ID=:P22_DEPATMENT_NAME
+                ```
+        }
+        cascadingLov {
+            parentItems: [
+                P22_COMPANY_NAME
+                P22_DEPATMENT_NAME
+            ]
+            itemsToSubmit: [
+                P22_COMPANY_NAME
+                P22_DEPATMENT_NAME
+            ]
+        }
+        layout {
+            sequence: 50
+            slot: body
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+    )
+
+    pageItem P22_SHORTLIST (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 10
+            region: @selecting-candidate-for-hiring
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-clipboard-plus
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 23
+                clearCache: 23
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction edit-report-dialog-closed (
+        name: Edit Report - Dialog Closed
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @selecting-candidate-for-hiring
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @selecting-candidate-for-hiring
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh (
+        name: Refresh
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: [
+                P22_DEPATMENT_NAME
+                P22_COMPANY_NAME
+                P22_MAR_NO
+            ]
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @selecting-candidate-for-hiring
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    computation p22-shortlist (
+        itemName: P22_SHORTLIST
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        computation {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                DECLARE
+                cnt    varchar2(6);
+                code   varchar2(6);
+                BEGIN
+                  if :P3_ROWID IS NULL then 
+                					  begin
+                					  	 select LPAD(TO_CHAR(NVL(MAX(TO_NUMBER(substr(SHORTLIST_NO,3))), 0) + 1), 4, '0')
+                					  	 into  cnt
+                					  	 from  RID_OFFER_MANAGEMENT
+                					  	 where CLIENT_ID=:SESSION_COMPANY_CODE;
+                					  exception when no_data_found then 
+                					  	cnt:='1';
+                					  when others then 
+                					  raise ;
+                					  end;
+                					  
+                			      code:='SL'||to_char(cnt);
+                			  
+                			      RETURN (code);
+                  
+                  End if;
+                END;
+                ```
+        }
+    )
+
+    process download-cv (
+        name: DOWNLOAD_CV
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                    l_mime         VARCHAR2(255);
+                    l_filename     VARCHAR2(255);
+                    l_lob          BLOB;
+                    l_app_no       NUMBER;
+                BEGIN
+                    -- Read X01 variable passed from the card link
+                    l_app_no := TO_NUMBER(apex_application.g_x01);
+                
+                    -- Fetch LOB document details
+                    SELECT MIME_TYPE, FILE_NAME, FILE_CONTENT
+                    INTO l_mime, l_filename, l_lob
+                    FROM RIM_CANDIDATE_DOCUMENTS
+                    WHERE APPLICATION_NO = l_app_no
+                      AND DOCUMENT_TYPE  = 'CV'
+                      AND DOC_SOURCE     = 'CANDI'
+                      AND ROWNUM = 1;
+                
+                    -- Stream BLOB back to browser
+                    owa_util.mime_header(NVL(l_mime, 'application/octet-stream'), FALSE);
+                    htp.p('Content-Length: ' || dbms_lob.getlength(l_lob));
+                    htp.p('Content-Disposition: attachment; filename="' || l_filename || '"');
+                    owa_util.http_header_close;
+                    
+                    wpg_docload.download_file(l_lob);
+                    apex_application.stop_apex_engine;
+                EXCEPTION
+                    WHEN OTHERS THEN
+                        htp.p('Error loading document: ' || SQLERRM);
+                END;
+                ```
+        }
+        execution {
+            sequence: 20
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 170777366820884541
+        }
+    )
+
+    process save-dynamic-cards (
+        name: SAVE_DYNAMIC_CARDS
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                    l_json_clob  CLOB ;--:= apex_application.g_clob_01;
+                   l_mar_no     VARCHAR2(8) ;
+                   l_shortlist  VARCHAR2(8) ;--:= TRIM(apex_application.g_x02);
+                    l_client_id  VARCHAR2(10)  := NVL(V('SESSION_COMPANY_CODE'), 'A1');
+                    l_values     apex_json.t_values;
+                    l_count      INTEGER := 0;
+                    
+                    l_app_no        NUMBER;
+                    l_status        VARCHAR2(100);
+                    l_interviewer   VARCHAR2(250);
+                    l_int_date      VARCHAR2(50);
+                    l_int_time      VARCHAR2(50);
+                    l_int_link      VARCHAR2(1000);
+                    l_remarks       VARCHAR2(4000);
+                    l_offer_id      NUMBER;
+                    l_short_code    VARCHAR2(20);
+                    l_cand_name     VARCHAR2(200);
+                    L_ERRORMESSAGE    VARCHAR2(500):='Please correct following error(s)';
+                    L_ERRORCOUNT      NUMBER:=0;
+                BEGIN
+                    -- Ensure response header is JSON
+                    owa_util.mime_header('application/json', FALSE);
+                    owa_util.http_header_close;
+                    -- Assign values inside the BEGIN block so errors are caught by EXCEPTION handler
+                    l_json_clob     := apex_application.g_clob_01;
+                    l_mar_no        := SUBSTR(TRIM(apex_application.g_x01), 1, 8);
+                    l_shortlist     := SUBSTR(TRIM(apex_application.g_x02), 1, 8);
+                
+                
+                    IF l_json_clob IS NULL OR DBMS_LOB.GETLENGTH(l_json_clob) = 0 THEN
+                       tbs_util.write_single_errorjson(p_array=>'Errors',p_pageitem=>'',p_errormessage=>'No candidate payload received');
+                             RETURN;
+                    END IF;
+                
+                    IF l_shortlist IS NULL THEN  
+                  tbs_util.write_single_errorjson(p_array=>'Errors',p_pageitem=>'',p_errormessage=>'Please provide the corrrect shortlist no ');
+                       RETURN;
+                    END IF;
+                    -- Parse JSON Payload
+                    apex_json.parse(p_values => l_values, p_source => l_json_clob);
+                    l_count := apex_json.get_count(p_path => '.', p_values => l_values);
+                  --apex_json.parse(p_source => l_json_clob);
+                   -- l_count := apex_json.get_count(p_path => '.');
+                    -- Generate safe Shortlist Code for VARCHAR2(8) column
+                    IF l_shortlist IS  NULL THEN
+                      
+                        l_short_code := SUBSTR('SL' || REPLACE(l_mar_no, '-', ''), 3, 8);
+                        ELSE
+                        
+                       l_short_code :=l_shortlist;
+                    END IF;
+                
+                  
+                    FOR i IN 1 .. l_count LOOP
+                        l_app_no      := TO_NUMBER(apex_json.get_varchar2(p_path => '[' || i || '].app_no', p_values => l_values));
+                        l_status      := apex_json.get_varchar2(p_path => '[' || i || '].status', p_values => l_values);
+                        l_interviewer := apex_json.get_varchar2(p_path => '[' || i || '].interviewer', p_values => l_values);
+                        l_int_date    := apex_json.get_varchar2(p_path => '[' || i || '].int_date', p_values => l_values);
+                        l_int_time    := apex_json.get_varchar2(p_path => '[' || i || '].int_time', p_values => l_values);
+                        l_int_link    := apex_json.get_varchar2(p_path => '[' || i || '].int_link', p_values => l_values);
+                        l_remarks     := apex_json.get_varchar2(p_path => '[' || i || '].remarks', p_values => l_values);
+                
+                        IF l_app_no IS NOT NULL THEN
+                            -- Fetch Candidate Name for JSON Response
+                            BEGIN
+                                SELECT FIRST_NAME || ' ' || LAST_NAME
+                                INTO l_cand_name
+                                FROM RIM_CANDIDATE_REGISTRATION
+                                WHERE APPLICATION_NO = l_app_no AND CLIENT_ID = l_client_id;
+                            EXCEPTION WHEN NO_DATA_FOUND THEN
+                                l_cand_name := 'Candidate #' || l_app_no;
+                            END;
+                
+                
+                 --=========
+                --====Start writing error messages to JSON
+                
+                IF l_app_no IS NULL THEN 
+                    L_ERRORCOUNT:=L_ERRORCOUNT+1;
+                    tbs_util.write_single_errorjson(p_array=>'Errors',p_pageitem=>'',p_errormessage=>'Please provide the corrrect cadidate no ');
+                END IF;
+                
+                
+                IF l_status IS NULL THEN 
+                    L_ERRORCOUNT:=L_ERRORCOUNT+1;
+                    tbs_util.write_single_errorjson(p_array=>'Errors',p_pageitem=>'',p_errormessage=>'Please provide the Status ');
+                END IF;
+                
+                IF nvl(l_status,'H') <> 'Rejected' THEN
+                IF l_interviewer IS NULL THEN 
+                    L_ERRORCOUNT:=L_ERRORCOUNT+1;
+                    tbs_util.write_single_errorjson(p_array=>'Errors',p_pageitem=>'',p_errormessage=>' Please provide the interviewer ');
+                END IF;
+                
+                IF l_int_date IS NULL THEN 
+                    L_ERRORCOUNT:=L_ERRORCOUNT+1;
+                    tbs_util.write_single_errorjson(p_array=>'Errors',p_pageitem=>'',p_errormessage=>'Please provide the Interview Date ');
+                END IF;
+                IF l_int_time IS NULL THEN 
+                    L_ERRORCOUNT:=L_ERRORCOUNT+1;
+                    tbs_util.write_single_errorjson(p_array=>'Errors',p_pageitem=>'',p_errormessage=>'Please provide the Interview Time ');
+                END IF;
+                
+                
+                if length(l_int_time )>5 OR instr(l_int_time,':')=0  THEn 
+                  L_ERRORCOUNT:=L_ERRORCOUNT+1;
+                    tbs_util.write_single_errorjson(p_array=>'Errors',p_pageitem=>'',p_errormessage=>'Please provide the Interview Time format 00:00 ');
+                end if;
+                End if;
+                
+                if L_ERRORCOUNT <>0 THEN
+                  RETURN;
+                  end if;
+                
+                            -- 1. Update Candidate Status in RIM_CANDIDATE_REGISTRATION
+                           /* UPDATE RIM_CANDIDATE_REGISTRATION
+                            SET STATUS = NVL(l_status, 'Shortlisted')
+                            WHERE APPLICATION_NO = l_app_no
+                              AND CLIENT_ID = l_client_id;*/
+                
+                            -- 2. MERGE INTO RID_OFFER_MANAGEMENT Table
+                            MERGE INTO RID_OFFER_MANAGEMENT o
+                            USING (
+                                SELECT 
+                                    l_client_id  AS client_id,
+                                    l_app_no     AS application_no,
+                                    l_mar_no     AS mar_no
+                                FROM dual
+                            ) src
+                            ON (
+                                o.CLIENT_ID      = src.client_id AND
+                                o.APPLICATION_NO = src.application_no AND
+                                o.MAR_NO         = src.mar_no
+                            )
+                            WHEN MATCHED THEN
+                                UPDATE SET 
+                                    o.SHORTLIST_NO   = l_short_code,
+                                    o.INTERVIEW_DATE = CASE WHEN l_int_date IS NOT NULL THEN TO_DATE(l_int_date, 'YYYY-MM-DD') ELSE o.INTERVIEW_DATE END,
+                                    o.INTERVIEW_TIME = NVL(l_int_time, o.INTERVIEW_TIME),
+                                    o.INTERVIEWER    = NVL(l_interviewer, o.INTERVIEWER),
+                                    o.INTERVIEW_LINK = NVL(l_int_link, o.INTERVIEW_LINK),
+                                    o.REMARKS        = NVL(l_remarks, o.REMARKS)  ,
+                                    o.STATUS        = NVL(l_status, o.STATUS)
+                
+                            WHEN NOT MATCHED THEN
+                                INSERT (
+                                     CLIENT_ID, SHORTLIST_NO, APPLICATION_NO, MAR_NO,
+                                    INTERVIEW_DATE, INTERVIEW_TIME, INTERVIEWER, INTERVIEW_LINK, REMARKS,status
+                                ) VALUES (
+                                     l_client_id, l_short_code, l_app_no, l_mar_no,
+                                    CASE WHEN l_int_date IS NOT NULL THEN TO_DATE(l_int_date, 'YYYY-MM-DD') ELSE NULL END,
+                                    l_int_time, l_interviewer, l_int_link, l_remarks,l_status
+                                );
+                        END IF;
+                
+                    END LOOP;
+                
+                    COMMIT;
+                
+                    -- Return JSON Response back to JavaScript
+                    apex_json.open_object;
+                    apex_json.write('status', 'SUCCESS');
+                    apex_json.write('shortlist_no', l_short_code);
+                    apex_json.write('candidate_name', l_cand_name);
+                    apex_json.write('mar_no', l_mar_no);
+                    apex_json.close_object;
+                /*
+                EXCEPTION WHEN OTHERS THEN
+                    ROLLBACK;
+                  
+                      tbs_util.write_single_errorjson(p_array=>'Errors',p_pageitem=>'',p_errormessage=>SQLERRM);*/
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 170774120154884509
+        }
+    )
+
+)
+

@@ -1,0 +1,547 @@
+page 2 (
+    name: Employees
+    alias: EMPLOYEES
+    title: Employees
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    security {
+        authentication: public
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region employees (
+        name: Employees
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT e.rowid,
+                       e.CLIENT_ID,
+                       e.SERVERNO,
+                      GET_LOV_DESCRIPTION(
+                           p_description_id => e.EMPLOYEETYPE,
+                           p_type_id       => 48) AS EMPLOYEETYPE,
+                       e.EMPLOYEEID,
+                       e.EMPLOYEENO,
+                       e.TITLE,
+                       e.FIRSTNAME,
+                       e.MIDDLENAME,
+                       e.LASTNAME,
+                       e.FIRSTNAME || ' ' || e.LASTNAME AS FULL_NAME, -- Added for UI
+                       GET_LOV_DESCRIPTION(
+                           p_description_id => e.GENDER,
+                           p_type_id       => 46) AS GENDER,
+                       e.DOB,
+                       e.BLOODGROUP,
+                       e.ADDRESS,
+                       e.MOBILENO,
+                       e.EMAIL,
+                       e.BANKID,
+                       e.ACCOUNTNO,
+                       e.DOJ,
+                       e.MARITALSTATUS,
+                       e.LOCATIONID,
+                       e.GROUPID,
+                       GET_LOV_DESCRIPTION(
+                           p_description_id => e.DESIGNATIONID,
+                           p_type_id       => 25) AS DESIGNATIONID, 
+                       e.ROLEID,
+                       d.DEPT_NAME DEPARTMENT_NAME, -- Added department name from RIM_DEPARTMENT (adjust column name if needed)
+                       GET_LOV_DESCRIPTION(
+                           p_description_id => e.MANAGERID,
+                           p_type_id       => 25) AS MANAGERID,
+                       e.GOVREGNO1,
+                       e.GOVREGNO2,
+                       c.COUNTRY_NAME AS NATIONALITY, -- Replaced raw nationality ID with country name
+                       e.PASSPORTNO,
+                       e.PLACEISSUED,
+                       e.PASSPORTEXPIRY,
+                       e.ADDRESSONPASSPORT,
+                       e.VISANO,
+                       e.VISAEXPIRY,
+                       e.VISATYPE,
+                       e.WORKPERMITNO,
+                       e.CONTRACTSTART,
+                       e.CONTRACTEND,
+                       e.TERMINATEDON,
+                       e.ISGROUPSALARY,
+                       e.EMPLOYEE_REGI
+                  FROM RIM_EMPLOYEES e   
+                  LEFT JOIN RIM_DEPARTMENT d 
+                         ON e.DEPARTMENTID = d.DEPT_ID
+                        AND e.CLIENT_ID = d.CLIENT_ID 
+                  LEFT JOIN RIM_COUNTRY c  
+                         ON e.NATIONALITY = c.COUNTRY_ID -- Adjusted join condition
+                        AND e.CLIENT_ID = c.CLIENT_ID    -- Fixed typo: changed d.CLIENT_ID to c.CLIENT_ID
+                 WHERE e.CLIENT_ID = :SESSION_COMPANY_CODE and upper(e.PASSPORTNO) LIKE upper(:EMPLOYEESPASSPORT)||'%' and LENGTH(:EMPLOYEESPASSPORT) >= 6
+                ```
+            pageItemsToSubmit: EMPLOYEESPASSPORT
+        }
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: emp-cards
+        }
+        title {
+            column: FULL_NAME
+        }
+        subtitle {
+            column: EMPLOYEENO
+        }
+        body {
+            advancedFormatting: true
+            htmlExpression:
+                ```html
+                <div style="background-color: #f8f9fa; border-radius: 8px; padding: 15px; border: 1px solid #eef0f2; min-height: 220px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);">
+                  
+                  <!-- Row 1: Emp No & Status -->
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 12px; border-bottom: 1px dashed #d1d5db; padding-bottom: 10px;">
+                    <div style="width: 48%;">
+                      <span class="fa fa-id-badge" style="color: #056bf6;"></span> 
+                      <span style="font-size: 0.75rem; color: #6c757d; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Employe Type</span><br>
+                      <span style="color: #111827; font-weight: 500; font-size: 0.95rem;">&EMPLOYEETYPE.</span>
+                    </div>
+                    <div style="width: 48%;">
+                      <span class="fa fa-briefcase" style="color: #056bf6;"></span> 
+                      <span style="font-size: 0.75rem; color: #6c757d; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Registration</span><br>
+                      <span style="color: #10b981; font-weight: bold; font-size: 0.95rem;">&EMPLOYEE_REGI.</span>
+                    </div>
+                  </div>
+                  
+                  <!-- Row 2: Email & Mobile -->
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 12px; border-bottom: 1px dashed #d1d5db; padding-bottom: 10px;">
+                    <div style="width: 48%;">
+                      <span class="fa fa-envelope" style="color: #056bf6;"></span> 
+                      <span style="font-size: 0.75rem; color: #6c757d; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Email</span><br>
+                      <span style="color: #111827; font-weight: 500; font-size: 0.9rem; word-break: break-all;">&EMAIL.</span>
+                    </div>
+                    <div style="width: 48%;">
+                      <span class="fa fa-phone" style="color: #056bf6;"></span> 
+                      <span style="font-size: 0.75rem; color: #6c757d; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Mobile</span><br>
+                      <span style="color: #111827; font-weight: 500; font-size: 0.95rem;">&MOBILENO.</span>
+                    </div>
+                  </div>
+                
+                  <!-- Row 3: Department & Joined -->
+                  <div style="display: flex; justify-content: space-between; margin-bottom: 12px; border-bottom: 1px dashed #d1d5db; padding-bottom: 10px;">
+                    <div style="width: 48%;">
+                      <span class="fa fa-building" style="color: #056bf6;"></span> 
+                      <span style="font-size: 0.75rem; color: #6c757d; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Dept</span><br>
+                      <span style="color: #111827; font-weight: 500; font-size: 0.95rem;">&DEPARTMENT_NAME.</span>
+                    </div>
+                    <div style="width: 48%;">
+                      <span class="fa fa-calendar-check-o" style="color: #056bf6;"></span> 
+                      <span style="font-size: 0.75rem; color: #6c757d; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Joined</span><br>
+                      <span style="color: #111827; font-weight: 500; font-size: 0.95rem;">&DOJ.</span>
+                    </div>
+                  </div>
+                
+                  <!-- Row 4: Nationality & Passport -->
+                  <div style="display: flex; justify-content: space-between;">
+                    <div style="width: 48%;">
+                      <span class="fa fa-globe" style="color: #056bf6;"></span> 
+                      <span style="font-size: 0.75rem; color: #6c757d; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Nationality</span><br>
+                      <span style="color: #111827; font-weight: 500; font-size: 0.95rem;">&NATIONALITY.</span>
+                    </div>
+                    <div style="width: 48%;">
+                      <span class="fa fa-address-card" style="color: #056bf6;"></span> 
+                      <span style="font-size: 0.75rem; color: #6c757d; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Passport</span><br>
+                      <span style="color: #111827; font-weight: 500; font-size: 0.95rem;">&PASSPORTNO.</span>
+                    </div>
+                  </div>
+                
+                </div>
+                ```
+        }
+        messages {
+            whenNoDataFound:
+                ```
+                <style>
+                    .kyc-info-box {
+                        background: #fff8e8;
+                        border-left: 5px solid #f0ad4e;
+                        border-radius: 6px;
+                        padding: 20px;
+                        margin-bottom: 20px;
+                        text-align: center;
+                    }
+                
+                    .kyc-info-box h4 {
+                        color: #d35400;
+                        font-weight: 600;
+                        margin-bottom: 15px;
+                    }
+                
+                    .kyc-info-box p {
+                        margin-bottom: 12px;
+                        color: #555;
+                        font-size: 14px;
+                    }
+                
+                    /* Center the list while keeping bullets close to text */
+                    .document-list {
+                        display: flex;
+                        justify-content: center;
+                        margin: 15px 0;
+                    }
+                
+                    .document-list ul {
+                        margin: 0;
+                        padding: 0;
+                        list-style-position: inside;
+                        text-align: left;
+                        font-size: 15px;
+                        line-height: 1.9;
+                    }
+                
+                    .document-list li {
+                        margin-bottom: 4px;
+                    }
+                
+                    .estimated-time {
+                        margin-top: 15px;
+                        font-size: 15px;
+                        color: #444;
+                    }
+                
+                    .estimated-time strong {
+                        color: #333;
+                    }
+                
+                    .note {
+                        margin-top: 15px;
+                        color: #c0392b;
+                        font-weight: 600;
+                        font-size: 14px;
+                    }
+                
+                    .passport-title {
+                        text-align: center;
+                        font-weight: 600;
+                        color: #444;
+                        margin: 25px 0 15px;
+                    }
+                
+                    .error-message {
+                        background: #fdecec;
+                        border-left: 5px solid #dc3545;
+                        color: #dc3545;
+                        font-weight: bold;
+                        padding: 12px 15px;
+                        border-radius: 4px;
+                        text-align: center;
+                    }
+                </style>
+                
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                
+                        <div class="kyc-info-box">
+                
+                            <h4>📋 Before You Start</h4>
+                
+                            <p>
+                                Please keep the following documents ready before filling out this Employee KYC form:
+                            </p>
+                
+                            <div class="document-list">
+                                <ul>
+                                    <li>Aadhaar Card</li>
+                                    <li>PAN Card / PAN Number</li>
+                                    <li>Passport Copy</li>
+                                    <li>Educational Certificates</li>
+                                    <li>Form 16</li>
+                                    <li>Family Details</li>
+                                </ul>
+                            </div>
+                
+                            <div class="estimated-time">
+                                ⏱ <strong>Estimated Time:</strong>
+                                Approximately <strong>15 minutes</strong> to complete the KYC form for <strong>one candidate</strong>.
+                            </div>
+                
+                            <div class="note">
+                                <strong>Note:</strong> Please ensure all information entered is accurate and matches the supporting documents.
+                                Incorrect or incomplete information may delay the verification process.
+                            </div>
+                
+                        </div>
+                
+                        <h5 class="passport-title">
+                            Passport Verification
+                        </h5>
+                
+                        <div class="error-message">
+                            🔍 Please search using your <strong>Passport Number</strong> if you have already filled in your details.
+                        </div>
+                
+                    </div>
+                </div>
+                ```
+        }
+
+        action action (
+            label: View Profile
+            layout {
+                sequence: 10
+            }
+            behavior {
+                target: {
+                    page: 3
+                    items: {
+                        P3_ROWID: &ROWID.
+                        P3_EMPLOYEEID: &EMPLOYEEID.
+                    }
+                    action: resetPagination
+                }
+            }
+            appearance {
+                displayType: textWithIcon
+                icon: fa-materialized-view
+                hot: true
+            }
+        )
+
+    )
+
+    pageItem EMPLOYEESEARCH (
+        type: textField
+        label {
+            label: EmployeE Search
+            alignment: left
+        }
+        settings {
+            subtype: search
+        }
+        layout {
+            sequence: 10
+            region: @employees
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 100
+            valuePlaceholder: Search anything for employee..........
+        }
+        quickPicks {
+            type: static
+        }
+        serverSideCondition {
+            type: never
+        }
+    )
+
+    pageItem EMPLOYEESPASSPORT (
+        type: textField
+        label {
+            label: Passport Search
+            alignment: left
+        }
+        settings {
+            subtype: search
+        }
+        layout {
+            sequence: 20
+            region: @employees
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 100
+            valuePlaceholder: Passport for employee..........
+        }
+        quickPicks {
+            type: static
+        }
+    )
+
+    button createemployee (
+        buttonName: CreateEmployee
+        label: Create Employee
+        layout {
+            sequence: 10
+            region: @employees
+            slot: copy
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-clipboard-plus
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 3
+                action: resetPagination
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction edit-report-dialog-closed (
+        name: Edit Report - Dialog Closed
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @employees
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @employees
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction filter-employee-cards (
+        name: Filter Employee Cards
+        execution {
+            sequence: 20
+        }
+        when {
+            event: keyup
+            selectionType: items
+            items: EMPLOYEESEARCH
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Get the text typed by the user and convert to lowercase
+                    var searchVal = $(this.triggeringElement).val().toLowerCase();
+                    
+                    // Loop through each card item inside your cards region
+                    $('#emp-cards .a-CardView-item').each(function() {
+                        var cardText = $(this).text().toLowerCase();
+                        
+                        // Check if the typed value exists anywhere inside the text of the card
+                        if (cardText.indexOf(searchVal) > -1) {
+                            $(this).show(); // Match found, show card
+                        } else {
+                            $(this).hide(); // No match, hide card
+                        }
+                    });
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction free (
+        name: free
+        execution {
+            sequence: 30
+        }
+        when {
+            event: ready
+        }
+
+        action native-clear (
+            action: clear
+            affectedElements {
+                selectionType: items
+                items: EMPLOYEESEARCH
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction passport (
+        name: Passport
+        execution {
+            sequence: 40
+        }
+        when {
+            event: keyup
+            selectionType: items
+            items: EMPLOYEESPASSPORT
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @employees
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    process public (
+        name: public
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                BEGIN
+                    :SESSION_COMPANY_CODE := 'A1';
+                    :SESSION_USER_CODE :='01';
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 168710335473976037
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: SESSION_COMPANY_CODE
+        }
+    )
+
+)
+

@@ -1,0 +1,431 @@
+page 10 (
+    name: JD Master
+    alias: JD-MASTER
+    title: JD Master
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    css {
+        inline:
+            ```css
+            .t-Report-report { border: none !important; }
+            .t-Report-cell { border: none !important; padding: 0 !important; background: transparent !important; }
+            .t-Report-header { display: none; }
+            
+            .horizontal-card {
+                width: 100%;
+                background: #ffffff;
+                border: 1px solid #e2e8f0;
+                border-radius: 12px;
+                padding: 16px 20px;
+                margin-bottom: 12px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                transition: all 0.2s;
+                cursor: pointer;
+            }
+            
+            .horizontal-card:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 40px rgba(0,0,0,0.06);
+                border-color: #cbd5e1;
+            }
+            
+            .card-main-info { display: flex; align-items: center; gap: 15px; flex: 8; min-width: 1; }
+            .card-avatar { min-width: 50px; height: 50px; background: #b1c9e9; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: #6e6e73; }
+            .card-text { min-width: 0; }
+            
+            .card-metrics-grid { 
+                display: flex; 
+                flex-wrap: wrap; 
+                gap: 30px; 
+                flex: 5; 
+            }
+            .metric { display: flex; flex-direction: column; min-width: 0; }
+            .metric-label { font-size: 0.65rem; color: #6e6e73; text-transform: uppercase; font-weight: 600; margin-bottom: 2px; }
+            .metric-value { font-size: 0.8rem; font-weight: 600; color: #1d1d1f; white-space: normal; overflow-wrap: break-word; }
+            
+            .card-actions { display: flex; align-items: center; gap: 15px; flex: 1; justify-content: flex-end; }
+            
+            .chip { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; text-align: center; white-space: normal;}
+            .chip-shortlist { background-color: #e6ffed; color: #1a7f37; border: 1px solid #1a7f37; }
+            .chip-db { background-color: #f6f8fa; color: #57606a; border: 1px solid #d0d7de; }
+            .chip-rejected { background-color: #ffebe9; color: #cf222e; border: 1px solid #cf222e; }
+            
+            .edit-btn { background: none; border: none; color: #6e6e73; font-size: 1.2rem; cursor: pointer; transition: color 0.2s; }
+            .horizontal-card:hover .edit-btn { color: #056ee6; }
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region jd-master (
+        name: JD Master
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT
+                    jd.client_id,
+                    jd.JD_NO,
+                   
+                   FUN_MASTERNAMES(p_companycode => jd.client_id, P_mastercode => DESIGNATION, P_mastertype => 'CM') as designation_desc,
+                    jd.JD_EFFECTIVE_DATE,
+                    FUN_MASTERNAMES(p_companycode =>  jd.client_id, P_mastercode => jd.dept_id, P_mastertype => 'DEPT') department_name,
+                
+                REGEXP_REPLACE(
+                        REGEXP_REPLACE(substr(jd.DESCRIPTION,1,300), '\*\*|##|#', ''), 
+                        '\[([^\]]+)\]\([^\)]+\)', '\1'
+                    ) DESCRIPTION,
+                
+                    jd.CREATED_BY,
+                    jd.CREATED_ON,
+                    CASE NVL(jd.IS_ACTIVE, 'Y')
+                        WHEN 'Y' THEN 'Active'
+                        ELSE 'Inactive'
+                    END AS status_text,
+                    apex_page.get_url(p_page => '19', p_items => 'P19_JD_NO,P19_CLIENT_ID', p_values => jd.JD_NO||','||jd.client_id) AS edit_url
+                FROM RIM_JOB_DESCERIPTION jd
+                
+                WHERE jd.CLIENT_ID = v('SESSION_COMPANY_CODE')
+                 
+                ORDER BY jd.JD_NO;
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--noBorders
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 19
+                items: {
+                    P19_JD_NO: #JD_NO#
+                    P19_CLIENT_ID: #CLIENT_ID#
+                }
+            }
+            linkIcon: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        searchBar {
+            rowsPerPageSelector: true
+        }
+        actionsMenu {
+            rowsPerPage: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 322689247883475437
+        }
+
+        column CLIENT_ID (
+            type: plainText
+            heading {
+                heading: Client Id
+            }
+            layout {
+                sequence: 140
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: R
+            }
+        )
+
+        column CREATED_BY (
+            type: hidden
+            heading {
+                heading: Created By
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column CREATED_ON (
+            type: hidden
+            heading {
+                heading: Created On
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column DEPARTMENT_NAME (
+            type: plainText
+            heading {
+                heading: Department Name
+            }
+            layout {
+                sequence: 150
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: S
+            }
+        )
+
+        column DESCRIPTION (
+            type: plainText
+            heading {
+                heading: Description
+            }
+            layout {
+                sequence: 130
+            }
+            source {
+                dataType: CLOB
+            }
+            columnFilter {
+                type: none
+            }
+            advanced {
+                endUserAlias: Q
+            }
+            enableUsersTo {
+                sort: false
+                controlBreak: false
+                aggregate: false
+                compute: false
+                chart: false
+                groupBy: false
+                pivot: false
+            }
+        )
+
+        column DESIGNATION_DESC (
+            type: plainText
+            heading {
+                heading: Designation Desc
+            }
+            layout {
+                sequence: 110
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: O
+            }
+        )
+
+        column EDIT_URL (
+            type: hidden
+            heading {
+                heading: Edit Url
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column JD_EFFECTIVE_DATE (
+            type: plainText
+            heading {
+                heading: JD Effective Date
+            }
+            layout {
+                sequence: 120
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column JD_NO (
+            type: plainText
+            heading {
+                heading: JD No
+            }
+            layout {
+                sequence: 100
+            }
+            columnFormatting {
+                htmlExpression:
+                    ```html
+                    <a href="#EDIT_URL!RAW#" style="text-decoration:none; color:inherit; display:block;">
+                        <div class="horizontal-card">
+                            
+                            <!-- Left Side: Visa Code & Description -->
+                            <div class="card-main-info">
+                                <div class="card-avatar"><span class="fa fa-plane"></span></div>
+                                <div class="card-text">
+                                    <h3 style="font-size: 0.95rem; font-weight: 600; margin: 0 0 4px 0;">JD Code: #JD_NO#</h3>
+                                    <p style="font-size: 0.8rem; color: #6e6e73; margin: 0; white-space: normal; overflow-wrap: break-word;">
+                                        #DESCRIPTION#
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <!-- Middle: Visa Metrics Grid -->
+                            <div class="card-metrics-grid">
+                                <div class="metric">
+                                    <span class="metric-label">DESIGNATION </span>
+                                    <span class="metric-value">#DESIGNATION_DESC#</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="metric-label">Effective Date</span>
+                                    <span class="metric-value">#JD_EFFECTIVE_DATE#</span>
+                                </div>
+                              
+                            </div>
+                            
+                            <!-- Right Side: Status & Edit -->
+                            <div class="card-actions">
+                                <span class="chip chip-#CSS_CLASS#">#STATUS_TEXT#</span>
+                            </div>
+                            
+                        </div>
+                    </a>
+                    ```
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column STATUS_TEXT (
+            type: hidden
+            heading {
+                heading: Status Text
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport 1604845 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn JD_EFFECTIVE_DATE (
+                sequence: 2
+            )
+
+            displayColumn JD_NO (
+                sequence: 1
+            )
+
+        )
+
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create Job Profile
+        layout {
+            sequence: 10
+            region: @jd-master
+            slot: top
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-clipboard-plus
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 19
+                clearCache: 19
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction edit-report-dialog-closed (
+        name: Edit Report - Dialog Closed
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @jd-master
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @jd-master
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

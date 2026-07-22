@@ -1,0 +1,446 @@
+page 16 (
+    name: Visa Type Master
+    alias: VISA-TYPE-MASTER
+    title: Visa Type Master
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    css {
+        inline:
+            ```css
+            .t-Report-report { border: none !important; }
+            .t-Report-cell { border: none !important; padding: 0 !important; background: transparent !important; }
+            .t-Report-header { display: none; }
+            
+            .horizontal-card {
+                width: 100%;
+                background: #ffffff;
+                border: 1px solid #e2e8f0;
+                border-radius: 12px;
+                padding: 16px 20px;
+                margin-bottom: 12px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                transition: all 0.2s;
+                cursor: pointer;
+            }
+            
+            .horizontal-card:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+                border-color: #cbd5e1;
+            }
+            
+            .card-main-info { display: flex; align-items: center; gap: 20px; flex: 3; min-width: 0; }
+            .card-avatar { min-width: 50px; height: 50px; background: #e2e8f0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: #6e6e73; }
+            .card-text { min-width: 0; }
+            
+            .card-metrics-grid { 
+                display: flex; 
+                flex-wrap: wrap; 
+                gap: 30px; 
+                flex: 5; 
+            }
+            .metric { display: flex; flex-direction: column; min-width: 0; }
+            .metric-label { font-size: 0.65rem; color: #6e6e73; text-transform: uppercase; font-weight: 600; margin-bottom: 2px; }
+            .metric-value { font-size: 0.8rem; font-weight: 600; color: #1d1d1f; white-space: normal; overflow-wrap: break-word; }
+            
+            .card-actions { display: flex; align-items: center; gap: 15px; flex: 1; justify-content: flex-end; }
+            
+            .chip { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; text-align: center; white-space: normal;}
+            .chip-shortlist { background-color: #e6ffed; color: #1a7f37; border: 1px solid #1a7f37; }
+            .chip-db { background-color: #f6f8fa; color: #57606a; border: 1px solid #d0d7de; }
+            .chip-rejected { background-color: #ffebe9; color: #cf222e; border: 1px solid #cf222e; }
+            
+            .edit-btn { background: none; border: none; color: #6e6e73; font-size: 1.2rem; cursor: pointer; transition: color 0.2s; }
+            .horizontal-card:hover .edit-btn { color: #056ee6; }
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region visa-type-master (
+        name: VISA Type Master
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT visa_code,vt.client_id,
+                        lov.description AS visa_type,
+                       validity_date,
+                       vt.description,
+                       vt.created_by,
+                       vt.created_on,
+                       -- Transform the Y/N active flag into a readable status
+                       CASE NVL(vt.is_active, 'Y')
+                           WHEN 'Y' THEN 'Active'
+                           ELSE 'Inactive'
+                       END as status_text,
+                          -- Generate the link to open your Visa Form Page
+                       -- IMPORTANT: Change '99' to your actual Form Page number!
+                       apex_page.get_url(p_page => '17', p_items => 'P17_VISA_CODE', p_values => visa_code) as edit_url
+                 FROM RIM_VISA_TYPE_MASTER vt
+                JOIN RIM_COMMON_LOV lov
+                  ON lov.DESCRIPTION_ID = vt.visa_type
+                WHERE vt.client_id = v('SESSION_COMPANY_CODE')
+                  AND lov.CLIENT_ID = :SESSION_COMPANY_CODE
+                  AND lov.TYPE_ID = 26
+                ORDER BY vt.visa_code;
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--noBorders
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 17
+                items: {
+                    P17_CLIENT_ID: #CLIENT_ID#
+                    P17_VISA_CODE: #VISA_CODE#
+                }
+            }
+            linkIcon: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        searchBar {
+            rowsPerPageSelector: true
+        }
+        actionsMenu {
+            rowsPerPage: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 160042769096967830
+        }
+
+        column CLIENT_ID (
+            type: hidden
+            heading {
+                heading: "Client "
+            }
+            layout {
+                sequence: 100
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column CREATED_BY (
+            type: hidden
+            heading {
+                heading: Created By
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column CREATED_ON (
+            type: hidden
+            heading {
+                heading: Created On
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column DESCRIPTION (
+            type: hidden
+            heading {
+                heading: Description
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column EDIT_URL (
+            type: hidden
+            heading {
+                heading: Edit Url
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column STATUS_TEXT (
+            type: hidden
+            heading {
+                heading: Status Text
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column VALIDITY_DATE (
+            type: hidden
+            heading {
+                heading: Validity Date
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column VISA_CODE (
+            type: plainText
+            heading {
+                heading: Visa Code
+            }
+            layout {
+                sequence: 20
+            }
+            columnFormatting {
+                htmlExpression:
+                    ```html
+                    <a href="#EDIT_URL!RAW#" style="text-decoration:none; color:inherit; display:block;">
+                        <div class="horizontal-card">
+                            
+                            <!-- Left Side: Visa Code & Description -->
+                            <div class="card-main-info">
+                                <div class="card-avatar"><span class="fa fa-plane"></span></div>
+                                <div class="card-text">
+                                    <h3 style="font-size: 0.95rem; font-weight: 600; margin: 0 0 4px 0;">Visa Code: #VISA_CODE#</h3>
+                                    <p style="font-size: 0.8rem; color: #6e6e73; margin: 0; white-space: normal; overflow-wrap: break-word;">
+                                        #DESCRIPTION#
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <!-- Middle: Visa Metrics Grid -->
+                            <div class="card-metrics-grid">
+                                <div class="metric">
+                                    <span class="metric-label">Visa Type</span>
+                                    <span class="metric-value">#VISA_TYPE#</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="metric-label">Validity Date</span>
+                                    <span class="metric-value">#VALIDITY_DATE#</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="metric-label">Created By</span>
+                                    <span class="metric-value">#CREATED_BY#</span>
+                                </div>
+                                <div class="metric">
+                                    <span class="metric-label">Created On</span>
+                                    <span class="metric-value">#CREATED_ON#</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Right Side: Status & Edit -->
+                            <div class="card-actions">
+                                <span class="chip chip-#CSS_CLASS#">#STATUS_TEXT#</span>
+                            </div>
+                            
+                        </div>
+                    </a>
+                    ```
+            }
+            source {
+                primaryKey: true
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column VISA_TYPE (
+            type: plainText
+            heading {
+                heading: Visa Type
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport 1604845 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn CREATED_BY (
+                sequence: 5
+            )
+
+            displayColumn CREATED_ON (
+                sequence: 6
+            )
+
+            displayColumn DESCRIPTION (
+                sequence: 4
+            )
+
+            displayColumn VALIDITY_DATE (
+                sequence: 3
+            )
+
+            displayColumn VISA_CODE (
+                sequence: 1
+            )
+
+            displayColumn VISA_TYPE (
+                sequence: 2
+            )
+
+        )
+
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 10
+            region: @visa-type-master
+            slot: top
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-clipboard-plus
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 17
+                clearCache: 17
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction edit-report-dialog-closed (
+        name: Edit Report - Dialog Closed
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @visa-type-master
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @visa-type-master
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

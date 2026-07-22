@@ -1,0 +1,952 @@
+page 44 (
+    name: Employe Report
+    alias: EMPLOYE-REPORT
+    title: Employe Report
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region employe-report (
+        name: Employe Report
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT 
+                    -- ── 1. EMPLOYEE MASTER DETAILS ───────────────────────────────────────────
+                    e.EMPLOYEENO                                            AS EMPLOYEE_NO,
+                    TRIM(e.TITLE || ' ' || e.FIRSTNAME || ' ' || 
+                         NVL2(e.MIDDLENAME, e.MIDDLENAME || ' ', '') || 
+                         e.LASTNAME)                                        AS EMPLOYEE_NAME,
+                         
+                    -- GENDER decoded via FUN_MASTERNAMES
+                    FUN_MASTERNAMES(e.CLIENT_ID, e.GENDER, 'CM')            AS GENDER,
+                    
+                    TO_CHAR(e.DOB, 'DD-Mon-YYYY')                           AS DOB,
+                    e.BLOODGROUP                                            AS BLOOD_GROUP,
+                    
+                    -- MARITALSTATUS decoded via FUN_MASTERNAMES
+                    FUN_MASTERNAMES(e.CLIENT_ID, e.MARITALSTATUS, 'CM')     AS MARITAL_STATUS,
+                    
+                    e.ADDRESS                                               AS CURRENT_ADDRESS,
+                    e.EMAIL                                                 AS EMAIL,
+                    e.MOBILENO                                              AS MOBILE_INDIA,
+                    e.LOCAL_CONTACT_NUMBER                                  AS MOBILE_ZAMBIA,
+                    e.ADHAAR_CARD_NUMBER                                    AS AADHAAR_NO,
+                    e.PAN_CARD_NUMBER                                       AS PAN_NO,
+                -------------------------------
+                
+                    e.PASSPORTNO,
+                    e.PASSPORTEXPIRY,
+                    e.PLACEISSUED                                           AS PASSPORT_PLACE_ISSUED,
+                    e.VISATYPE,
+                    e.VISANO,
+                    e.WORKPERMITNO,
+                    e.VISAEXPIRY,
+                
+                        -- ── Bank Account Details (India) ──────────────────────────────────────────
+                    e.BANKID                                                AS INDIA_BANK_ID,
+                    FUN_MASTERNAMES(e.CLIENT_ID, e.BANKID, 'BANK')          AS INDIA_BANK_NAME,
+                    e.ACCOUNTNO                                             AS INDIA_ACCOUNT_NO,
+                    e.IFSC_CODE_INDIA,
+                    e.ACCOUNT_TYPE                                          AS INDIA_ACCOUNT_TYPE,
+                
+                    -- ── Bank Account Details (Local / Zambia) ─────────────────────────────────
+                    e.LOCAL_BANK_ID,
+                    FUN_MASTERNAMES(e.CLIENT_ID, e.LOCAL_BANK_ID, 'BANK')    AS LOCAL_BANK_NAME,
+                    e.LOCAL_BANK_ACCOUNT_NO,
+                    e.LOCAL_IFSC_CODE,
+                    e.LOCAL_ACCOUNT_TYPE,
+                
+                    -- ── Employment & Job Profile ──────────────────────────────────────────────
+                    e.WORKING_COMPANY_ID,
+                    FUN_MASTERNAMES(e.CLIENT_ID, e.WORKING_COMPANY_ID, 'COMPANY') AS WORKING_COMPANY_NAME,
+                    e.DEPARTMENTID,
+                    FUN_MASTERNAMES(e.CLIENT_ID, e.DEPARTMENTID, 'DEPT')    AS DEPARTMENT_NAME,
+                    e.DESIGNATIONID,
+                    FUN_MASTERNAMES(e.CLIENT_ID, e.DESIGNATIONID, 'CM')  AS DESIGNATION_NAME,
+                    FUN_MASTERNAMES(e.CLIENT_ID,  e.EMPLOYEETYPE, 'CM')  AS EMPLOYEETYPE,
+                    e.DOJ                                                   AS DATE_OF_JOINING,
+                    e.EMPLOYEE_SALARY                                       AS SALARY_INDIA,
+                    e.LOCAL_SALARY                                          AS SALARY_ZAMBIA,
+                    e.CURRENCY
+                
+                
+                
+                    -- ── 2. FAMILY DETAILS (RIM_CANDIDATE_FAMILY_DETAILS) ─────────────────────
+                    --f.FULL_NAME                                             AS FAMILY_MEMBER_NAME,
+                    
+                    --- RELATION decoded via FUN_MASTERNAMES
+                   -- FUN_MASTERNAMES(e.CLIENT_ID, f.RELATION, 'CM')          AS FAMILY_RELATION,
+                    --TO_CHAR(f.DOB, 'DD-Mon-YYYY')                           AS FAMILY_DOB,
+                    -- OCCUPATION decoded via FUN_MASTERNAMES
+                   -- f.OCCUPATION      AS FAMILY_OCCUPATION,
+                    
+                   -- f.CONTACT_NO                                            AS FAMILY_CONTACT,
+                
+                    -- ── 3. QUALIFICATION DETAILS (RIM_CANDIDATE_EDUCATION) ────────────────────
+                    -- DEGREE decoded via FUN_MASTERNAMES
+                   --- FUN_MASTERNAMES(e.CLIENT_ID, q.DEGREE, 'CM')            AS EDU_DEGREE,
+                    
+                   -- q.FIELD_OF_STUDY                                        AS EDU_FIELD_OF_STUDY,
+                   -- q.UNIVERSITY_NAME                                       AS EDU_UNIVERSITY,
+                   -- q.INSTITUTION                                           AS EDU_INSTITUTION,
+                  --  q.YEAR_OF_PASSING                                       AS EDU_YEAR_OF_PASSING,
+                  --  q.CGPA                                                  AS EDU_CGPA,
+                
+                    -- ── 4. EXPERIENCE DETAILS (RIM_CANDIDATE_EXPERIENCE) ─────────────────────
+                   -- x.COMPANY_NAME                                          AS EXP_COMPANY_NAME,
+                  --  x.DESIGNATION                                           AS EXP_DESIGNATION,
+                   -- TO_CHAR(x.FROM_DATE, 'DD-Mon-YYYY')                     AS EXP_FROM_DATE,
+                   -- TO_CHAR(x.TO_DATE, 'DD-Mon-YYYY')                       AS EXP_TO_DATE,
+                  --  x.SALARY                                                AS EXP_SALARY,
+                  --  x.DESCRIPTION                                           AS EXP_JOB_DESCRIPTION
+                
+                
+                
+                
+                
+                
+                
+                FROM RIM_EMPLOYEES e
+                
+                
+                  -- Outer Join for Family Details
+                --LEFT OUTER JOIN RIM_CANDIDATE_FAMILY_DETAILS f 
+                      --       ON f.APPLICATION_NO = e.EMPLOYEEID
+                -- Outer Join for Qualification Details
+                ---LEFT OUTER JOIN RIM_CANDIDATE_EDUCATION q 
+                          --   ON q.APPLICATION_NO = e.EMPLOYEEID
+                -- Outer Join for Experience Details
+                ---LEFT OUTER JOIN RIM_CANDIDATE_EXPERIENCE x 
+                          ---   ON x.APPLICATION_NO = e.EMPLOYEEID
+                ---WHERE e.CLIENT_ID = NVL(:SESSION_COMPANY_CODE, e.CLIENT_ID)
+                 -- AND (:P3_EMPLOYEE_ID IS NULL OR e.EMPLOYEEID = :P3_EMPLOYEE_ID)
+                ORDER BY e.EMPLOYEEID DESC
+                
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        advanced {
+            savedReportMappingIdentifier: 8767853728073536
+        }
+
+        column AADHAAR_NO (
+            type: plainText
+            heading {
+                heading: Aadhaar No
+            }
+            layout {
+                sequence: 525
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BS
+            }
+        )
+
+        column BLOOD_GROUP (
+            type: plainText
+            heading {
+                heading: Blood Group
+            }
+            layout {
+                sequence: 105
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AC
+            }
+        )
+
+        column CURRENCY (
+            type: plainText
+            heading {
+                heading: Currency
+            }
+            layout {
+                sequence: 485
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BO
+            }
+        )
+
+        column CURRENT_ADDRESS (
+            type: plainText
+            heading {
+                heading: Current Address
+            }
+            layout {
+                sequence: 125
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AE
+            }
+        )
+
+        column DATE_OF_JOINING (
+            type: plainText
+            heading {
+                heading: Date Of Joining
+            }
+            layout {
+                sequence: 455
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: BL
+            }
+        )
+
+        column DEPARTMENTID (
+            type: plainText
+            heading {
+                heading: Departmentid
+            }
+            layout {
+                sequence: 405
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BG
+            }
+        )
+
+        column DEPARTMENT_NAME (
+            type: plainText
+            heading {
+                heading: Department Name
+            }
+            layout {
+                sequence: 415
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BH
+            }
+        )
+
+        column DESIGNATIONID (
+            type: plainText
+            heading {
+                heading: Designationid
+            }
+            layout {
+                sequence: 425
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BI
+            }
+        )
+
+        column DESIGNATION_NAME (
+            type: plainText
+            heading {
+                heading: Designation Name
+            }
+            layout {
+                sequence: 435
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BJ
+            }
+        )
+
+        column DOB (
+            type: plainText
+            heading {
+                heading: Dob
+            }
+            layout {
+                sequence: 515
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BR
+            }
+        )
+
+        column EMAIL (
+            type: plainText
+            heading {
+                heading: Email
+            }
+            layout {
+                sequence: 165
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AI
+            }
+        )
+
+        column EMPLOYEETYPE (
+            type: plainText
+            heading {
+                heading: Employeetype
+            }
+            layout {
+                sequence: 445
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BK
+            }
+        )
+
+        column EMPLOYEE_NAME (
+            type: plainText
+            heading {
+                heading: Employee Name
+            }
+            layout {
+                sequence: 505
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BQ
+            }
+        )
+
+        column EMPLOYEE_NO (
+            type: plainText
+            heading {
+                heading: Employee No
+            }
+            layout {
+                sequence: 495
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BP
+            }
+        )
+
+        column GENDER (
+            type: plainText
+            heading {
+                heading: Gender
+            }
+            layout {
+                sequence: 5
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column IFSC_CODE_INDIA (
+            type: plainText
+            heading {
+                heading: Ifsc Code India
+            }
+            layout {
+                sequence: 315
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AX
+            }
+        )
+
+        column INDIA_ACCOUNT_NO (
+            type: plainText
+            heading {
+                heading: India Account No
+            }
+            layout {
+                sequence: 305
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AW
+            }
+        )
+
+        column INDIA_ACCOUNT_TYPE (
+            type: plainText
+            heading {
+                heading: India Account Type
+            }
+            layout {
+                sequence: 325
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AY
+            }
+        )
+
+        column INDIA_BANK_ID (
+            type: plainText
+            heading {
+                heading: India Bank Id
+            }
+            layout {
+                sequence: 285
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AU
+            }
+        )
+
+        column INDIA_BANK_NAME (
+            type: plainText
+            heading {
+                heading: India Bank Name
+            }
+            layout {
+                sequence: 295
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AV
+            }
+        )
+
+        column LOCAL_ACCOUNT_TYPE (
+            type: plainText
+            heading {
+                heading: Local Account Type
+            }
+            layout {
+                sequence: 375
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BD
+            }
+        )
+
+        column LOCAL_BANK_ACCOUNT_NO (
+            type: plainText
+            heading {
+                heading: Local Bank Account No
+            }
+            layout {
+                sequence: 355
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BB
+            }
+        )
+
+        column LOCAL_BANK_ID (
+            type: plainText
+            heading {
+                heading: Local Bank Id
+            }
+            layout {
+                sequence: 335
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AZ
+            }
+        )
+
+        column LOCAL_BANK_NAME (
+            type: plainText
+            heading {
+                heading: Local Bank Name
+            }
+            layout {
+                sequence: 345
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BA
+            }
+        )
+
+        column LOCAL_IFSC_CODE (
+            type: plainText
+            heading {
+                heading: Local Ifsc Code
+            }
+            layout {
+                sequence: 365
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BC
+            }
+        )
+
+        column MARITAL_STATUS (
+            type: plainText
+            heading {
+                heading: Marital Status
+            }
+            layout {
+                sequence: 115
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AD
+            }
+        )
+
+        column MOBILE_INDIA (
+            type: plainText
+            heading {
+                heading: Mobile India
+            }
+            layout {
+                sequence: 145
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AG
+            }
+        )
+
+        column MOBILE_ZAMBIA (
+            type: plainText
+            heading {
+                heading: Mobile Zambia
+            }
+            layout {
+                sequence: 155
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AH
+            }
+        )
+
+        column PAN_NO (
+            type: plainText
+            heading {
+                heading: Pan No
+            }
+            layout {
+                sequence: 535
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BT
+            }
+        )
+
+        column PASSPORTEXPIRY (
+            type: plainText
+            heading {
+                heading: Passportexpiry
+            }
+            layout {
+                sequence: 225
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: AO
+            }
+        )
+
+        column PASSPORTNO (
+            type: plainText
+            heading {
+                heading: Passportno
+            }
+            layout {
+                sequence: 215
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AN
+            }
+        )
+
+        column PASSPORT_PLACE_ISSUED (
+            type: plainText
+            heading {
+                heading: Passport Place Issued
+            }
+            layout {
+                sequence: 235
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AP
+            }
+        )
+
+        column SALARY_INDIA (
+            type: plainText
+            heading {
+                heading: Salary India
+                alignment: end
+            }
+            layout {
+                sequence: 465
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: BM
+            }
+        )
+
+        column SALARY_ZAMBIA (
+            type: plainText
+            heading {
+                heading: Salary Zambia
+                alignment: end
+            }
+            layout {
+                sequence: 475
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: BN
+            }
+        )
+
+        column VISAEXPIRY (
+            type: plainText
+            heading {
+                heading: Visaexpiry
+            }
+            layout {
+                sequence: 275
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: AT
+            }
+        )
+
+        column VISANO (
+            type: plainText
+            heading {
+                heading: Visano
+            }
+            layout {
+                sequence: 255
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AR
+            }
+        )
+
+        column VISATYPE (
+            type: plainText
+            heading {
+                heading: Visatype
+            }
+            layout {
+                sequence: 245
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AQ
+            }
+        )
+
+        column WORKING_COMPANY_ID (
+            type: plainText
+            heading {
+                heading: Working Company Id
+            }
+            layout {
+                sequence: 385
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BE
+            }
+        )
+
+        column WORKING_COMPANY_NAME (
+            type: plainText
+            heading {
+                heading: Working Company Name
+            }
+            layout {
+                sequence: 395
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BF
+            }
+        )
+
+        column WORKPERMITNO (
+            type: plainText
+            heading {
+                heading: Workpermitno
+            }
+            layout {
+                sequence: 265
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AS
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport primary (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn AADHAAR_NO (
+                sequence: 10
+            )
+
+            displayColumn BLOOD_GROUP (
+                sequence: 4
+            )
+
+            displayColumn CURRENT_ADDRESS (
+                sequence: 6
+            )
+
+            displayColumn DATE_OF_JOINING (
+                sequence: 22
+            )
+
+            displayColumn DEPARTMENT_NAME (
+                sequence: 24
+            )
+
+            displayColumn DESIGNATION_NAME (
+                sequence: 25
+            )
+
+            displayColumn DOB (
+                sequence: 21
+            )
+
+            displayColumn EMAIL (
+                sequence: 9
+            )
+
+            displayColumn EMPLOYEETYPE (
+                sequence: 19
+            )
+
+            displayColumn EMPLOYEE_NAME (
+                sequence: 2
+            )
+
+            displayColumn EMPLOYEE_NO (
+                sequence: 1
+            )
+
+            displayColumn GENDER (
+                sequence: 3
+            )
+
+            displayColumn INDIA_ACCOUNT_TYPE (
+                sequence: 20
+            )
+
+            displayColumn MARITAL_STATUS (
+                sequence: 5
+            )
+
+            displayColumn MOBILE_INDIA (
+                sequence: 7
+            )
+
+            displayColumn MOBILE_ZAMBIA (
+                sequence: 8
+            )
+
+            displayColumn PAN_NO (
+                sequence: 11
+            )
+
+            displayColumn PASSPORTEXPIRY (
+                sequence: 13
+            )
+
+            displayColumn PASSPORTNO (
+                sequence: 12
+            )
+
+            displayColumn PASSPORT_PLACE_ISSUED (
+                sequence: 14
+            )
+
+            displayColumn SALARY_INDIA (
+                sequence: 26
+            )
+
+            displayColumn SALARY_ZAMBIA (
+                sequence: 27
+            )
+
+            displayColumn VISAEXPIRY (
+                sequence: 18
+            )
+
+            displayColumn VISANO (
+                sequence: 16
+            )
+
+            displayColumn VISATYPE (
+                sequence: 15
+            )
+
+            displayColumn WORKING_COMPANY_NAME (
+                sequence: 23
+            )
+
+            displayColumn WORKPERMITNO (
+                sequence: 17
+            )
+
+        )
+
+    )
+
+)
+

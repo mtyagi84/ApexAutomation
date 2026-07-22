@@ -1,0 +1,573 @@
+page 35 (
+    name: Shortlisted Candidate
+    alias: SHORTLISTED-CANDIDATE
+    title: Shortlisted Candidate
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    css {
+        inline:
+            ```css
+            /* Card Core Structure */
+            .eval-card {
+                background: #2b2d32; 
+                border: 1px solid #1f2937; 
+                border-left: 5px solid #10b981; 
+                border-radius: 10px; 
+                padding: 1.25rem; 
+                margin-bottom: 1rem; 
+                font-family: inherit; 
+                box-shadow: 0 4px 6px -1px rgba(54, 37, 37, 0.15);
+            }
+            .eval-header {
+                display: flex; 
+                justify-content: space-between; 
+                align-items: flex-start; 
+                border-bottom: 1px solid #1f2937; 
+                padding-bottom: 0.75rem; 
+                margin-bottom: 0.75rem; 
+                flex-wrap: wrap; 
+                gap: 8px;
+            }
+            .eval-title {
+                font-size: 1.25rem; 
+                font-weight: 700; 
+                color: #ffffff; 
+                display: block;
+            }
+            .eval-code {
+                font-family: monospace; 
+                font-size: 0.8rem; 
+                color: #9ca3af; 
+                margin-top: 2px; 
+                display: inline-block;
+            }
+            .eval-badges {
+                display: flex; 
+                gap: 6px; 
+                align-items: center;
+            }
+            .eval-badge {
+                font-family: monospace; 
+                font-size: 0.8rem; 
+                padding: 3px 8px; 
+                border-radius: 4px; 
+                font-weight: 700;
+            }
+            .badge-green { background: #064e3b; color: #34d399; }
+            .badge-gray { background: #1f2937; color: #d1d5db; text-transform: uppercase; font-size: 0.75rem; }
+            
+            /* Grid Layout & Boxes */
+            .eval-grid {
+                display: grid; 
+                grid-template-columns: 1fr 1fr; 
+                gap: 0.75rem; 
+                margin-bottom: 0.75rem;
+            }
+            .eval-box {
+                background: #030712; 
+                padding: 8px 12px; 
+                border-radius: 6px; 
+                border: 1px solid #1f2937;
+            }
+            .eval-box-lbl {
+                font-size: 0.7rem; 
+                color: #6b7280; 
+                text-transform: uppercase; 
+                font-weight: bold; 
+                display: block; 
+                margin-bottom: 2px;
+            }
+            .eval-box-val {
+                font-size: 0.85rem; 
+                color: #ffffff; 
+                font-weight: bold; 
+                display: block;
+            }
+            .val-blue { color: #38bdf8; }
+            .val-orange { color: #fb923c; }
+            .eval-box-sub {
+                font-size: 0.8rem; 
+                color: #9ca3af; 
+                display: block; 
+                margin-top: 2px;
+            }
+            .text-white { color: #ffffff !important; }
+            .text-gray { color: #d1d5db !important; }
+            
+            /* Remarks Box */
+            .eval-remarks {
+                background: #030712; 
+                padding: 8px 12px; 
+                border-radius: 6px; 
+                border: 1px solid #1f2937; 
+                margin-bottom: 0.75rem;
+            }
+            
+            /* Actions Footer & Buttons */
+            .eval-footer {
+                display: flex; 
+                gap: 8px; 
+                justify-content: flex-end; 
+                border-top: 1px solid #1f2937; 
+                padding-top: 0.75rem; 
+                margin-top: 0.75rem;
+            }
+            .eval-btn-edit {
+                background: #1f2937 !important; 
+                color: #38bdf8 !important; 
+                border: 1px solid #374151 !important; 
+                padding: 6px 12px !important; 
+                border-radius: 6px !important; 
+                font-size: 0.8rem !important; 
+                text-decoration: none !important; 
+                font-weight: bold !important;
+            }
+            .eval-btn-join {
+                background: #2563eb !important; 
+                color: #ffffff !important; 
+                padding: 6px 20px !important; 
+                border-radius: 6px !important; 
+                font-size: 0.8rem !important; 
+                text-decoration: none !important; 
+                font-weight: bold !important;
+            }
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region shortlisted-candidate (
+        name: Shortlisted Candidate
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT 
+                    o.OFFER_DETAIL_ID,
+                    o.SHORTLIST_NO,
+                    c.APPLICATION_CODE,
+                    c.FIRST_NAME || ' ' || c.LAST_NAME AS CANDIDATE_NAME,
+                    c.EMAIL AS CANDIDATE_EMAIL,
+                    c.MOBILE_NO AS CANDIDATE_MOBILE,
+                    o.MAR_NO,
+                    -- Fetch Department Name
+                    FUN_MASTERNAMES(p_companycode => o.client_id, P_mastercode => m.DEPT_ID, P_mastertype => 'DEPT') AS DEPARTMENT_NAME ,
+                       -- Fetch Designation Name
+                    FUN_MASTERNAMES(p_companycode => o.client_id, P_mastercode =>  m.DESIGNATION_ID,P_mastertype => 'CM') AS DESIGNATION_NAME,
+                       
+                    TO_CHAR(o.INTERVIEW_DATE, 'DD-Mon-YYYY') AS INTERVIEW_DATE,
+                    o.INTERVIEW_TIME,
+                     FUN_MASTERNAMES(p_companycode => o.client_id, P_mastercode =>  o.INTERVIEWER,P_mastertype => 'CM') AS INTERVIEWER,
+                    o.INTERVIEW_LINK,
+                    o.REMARKS,
+                    o.STATUS AS CANDIDATE_STATUS,
+                    
+                    -- 1. Generates Modal URL redirect to Edit Page 24 (passing OFFER_DETAIL_ID)
+                    APEX_PAGE.GET_URL(
+                        p_page        => 43,
+                        p_clear_cache => '43',
+                        p_items       => 'P43_OFFER_DETAIL_ID',
+                        p_values      => o.OFFER_DETAIL_ID
+                    ) AS EDIT_URL
+                
+                FROM RID_OFFER_MANAGEMENT o
+                JOIN RIM_CANDIDATE_REGISTRATION c 
+                  ON o.APPLICATION_NO = c.APPLICATION_NO 
+                 AND o.CLIENT_ID      = c.CLIENT_ID
+                LEFT JOIN RID_MANPOWER_REQUISITION m 
+                  ON o.MAR_NO    = m.MAR_NO
+                 AND o.CLIENT_ID = m.CLIENT_ID
+                 AND (c.MANPOWER_REQUISITION_NO = TO_CHAR(m.LINE_NO) OR c.MANPOWER_REQUISITION_NO = m.MAR_NO)
+                WHERE o.CLIENT_ID = :SESSION_COMPANY_CODE
+                ORDER BY o.OFFER_DETAIL_ID DESC
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        searchBar {
+            rowsPerPageSelector: true
+        }
+        actionsMenu {
+            rowsPerPage: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 170777474247884542
+        }
+
+        column APPLICATION_CODE (
+            type: hidden
+            heading {
+                heading: Application Code
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column CANDIDATE_EMAIL (
+            type: hidden
+            heading {
+                heading: Candidate Email
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column CANDIDATE_MOBILE (
+            type: hidden
+            heading {
+                heading: Candidate Mobile
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column CANDIDATE_NAME (
+            type: hidden
+            heading {
+                heading: Candidate Name
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column CANDIDATE_STATUS (
+            type: hidden
+            heading {
+                heading: Candidate Status
+            }
+            layout {
+                sequence: 160
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column DEPARTMENT_NAME (
+            type: hidden
+            heading {
+                heading: Department Name
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column DESIGNATION_NAME (
+            type: hidden
+            heading {
+                heading: Designation Name
+            }
+            layout {
+                sequence: 100
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column EDIT_URL (
+            type: hidden
+            heading {
+                heading: Edit Url
+            }
+            layout {
+                sequence: 170
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: Q
+            }
+        )
+
+        column INTERVIEWER (
+            type: hidden
+            heading {
+                heading: Interviewer
+            }
+            layout {
+                sequence: 130
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column INTERVIEW_DATE (
+            type: hidden
+            heading {
+                heading: Interview Date
+            }
+            layout {
+                sequence: 110
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column INTERVIEW_LINK (
+            type: hidden
+            heading {
+                heading: Interview Link
+            }
+            layout {
+                sequence: 140
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column INTERVIEW_TIME (
+            type: hidden
+            heading {
+                heading: Interview Time
+            }
+            layout {
+                sequence: 120
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column MAR_NO (
+            type: hidden
+            heading {
+                heading: Mar No
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column OFFER_DETAIL_ID (
+            type: plainText
+            heading {
+                heading: Offer Detail Id
+                alignment: end
+            }
+            layout {
+                sequence: 10
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column REMARKS (
+            type: hidden
+            heading {
+                heading: Remarks
+            }
+            layout {
+                sequence: 150
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: O
+            }
+        )
+
+        column SHORTLIST_NO (
+            type: plainText
+            heading {
+                heading: Shortlist No
+            }
+            layout {
+                sequence: 20
+            }
+            columnFormatting {
+                htmlExpression:
+                    ```html
+                    Hi <div class="eval-card">
+                        <div class="eval-header">
+                            <div>
+                                <span class="eval-title">#CANDIDATE_NAME#</span>
+                                <span class="eval-code"> Candidate Code: #APPLICATION_CODE#</span>
+                            </div>
+                            <div class="eval-badges">
+                                <span class="eval-badge badge-green">#SHORTLIST_NO#</span>
+                                <span class="eval-badge badge-gray">#CANDIDATE_STATUS#</span>
+                            </div>
+                        </div>
+                        <div class="eval-grid">
+                            <div class="eval-box">
+                                <span class="eval-box-lbl">Requisition (MAR)</span>
+                                <span class="eval-box-val">#MAR_NO#</span>
+                                <span class="eval-box-sub">Designation: #DESIGNATION_NAME# | Department for :#DEPARTMENT_NAME#</span>
+                            </div>
+                            <div class="eval-box">
+                                <span class="eval-box-lbl">Interviewer</span>
+                                <span class="eval-box-val val-blue">#INTERVIEWER#</span>
+                                <span class="eval-box-sub">Evaluator Assigned</span>
+                            </div>
+                            <div class="eval-box">
+                                <span class="eval-box-lbl">Contact Info</span>
+                                <span class="eval-box-sub text-white"><i class="fa fa-envelope-o"></i> #CANDIDATE_EMAIL#</span>
+                                <span class="eval-box-sub text-white"><i class="fa fa-phone"></i> #CANDIDATE_MOBILE#</span>
+                            </div>
+                            <div class="eval-box">
+                                <span class="eval-box-lbl">Interview Schedule</span>
+                                <span class="eval-box-val val-orange"><i class="fa fa-calendar"></i> #INTERVIEW_DATE#</span>
+                                <span class="eval-box-sub val-orange"><i class="fa fa-clock-o"></i> #INTERVIEW_TIME#</span>
+                            </div>
+                        </div>
+                        <div class="eval-remarks">
+                            <span class="eval-box-lbl">Shortlisting & Interview Remarks</span>
+                            <span class="eval-box-sub text-gray">#REMARKS#</span>
+                        </div>
+                        <div class="eval-footer">
+                            <a href="#EDIT_URL#" class="t-Button t-Button--noUI eval-btn-edit">
+                                <i class="fa fa-pencil"></i> Edit Details
+                            </a>
+                            <a href="#INTERVIEW_LINK#" target="_blank" class="t-Button t-Button--noUI eval-btn-join">
+                                <i class="fa fa-video-camera"></i> Join Meeting
+                            </a>
+                        </div>
+                    </div>
+                    ```
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport 1720011 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn SHORTLIST_NO (
+                sequence: 1
+            )
+
+        )
+
+    )
+
+)
+

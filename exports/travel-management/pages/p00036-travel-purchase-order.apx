@@ -1,0 +1,2458 @@
+page 36 (
+    name: Travel Purchase Order
+    alias: TRAVEL-PURCHASE-ORDER
+    title: Travel Purchase Order
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    css {
+        inline:
+            ```css
+            /* -------------------------------------------------------------
+               Page 36: Corporate Glassmorphism & Gradient Overrides
+               ------------------------------------------------------------- */
+            body {
+                background-color: #caecc5 !important;
+            }
+            
+            /* 1. Region Containers (Form, Interactive Grid, Summary) */
+            .t-Region {
+                background-color: #ffffff !important;
+                border: 1px solid #e5e7eb !important;
+                border-radius: 16px !important;
+                box-shadow: 0 10px 11px -3px rgba(0, 0, 0, 0.03), 0 4px 6px -4px rgba(0, 0, 0, 0.03) !important;
+                margin-bottom: 1.5rem !important;
+                overflow: hidden !important;
+                transition: transform 0.2s ease, box-shadow 0.2s ease;
+            }
+            
+            /* Add a premium top blue gradient bar to the main regions */
+            .t-Region:first-of-type, #travel_detail_ig {
+                border-top: 6px solid #0f4c81 !important;
+            }
+            
+            .t-Region-title {
+                font-size: 1.10rem !important;
+                font-weight: 700 !important;
+                color: #111827 !important;
+                letter-spacing: -0.3px;
+            }
+            
+            /* 2. Form Labels & Input Fields */
+            .t-Form-label {
+                font-size: 11px !important;
+                font-weight: 700 !important;
+                color: #374151 !important;
+                margin-bottom: 4px !important;
+            }
+            
+            .t-Form-inputContainer input, 
+            .t-Form-inputContainer select, 
+            .t-Form-inputContainer textarea {
+                padding: .75rem 1rem !important;
+                border: 1px solid #b1c6ef !important;
+                border-radius: 8px !important;
+                font-size: 12px !important;
+                background-color: #eef2f6 !important;
+                transition: all 0.2s ease !important;
+            }
+            
+            .t-Form-inputContainer input:focus, 
+            .t-Form-inputContainer select:focus, 
+            .t-Form-inputContainer textarea:focus {
+                border-color: #0f4c81 !important;
+                background-color: #eda9a9 !important;
+                box-shadow: 0 0 0 4px rgba(15, 76, 129, 0.1) !important;
+                outline: none !important;
+            }
+            
+            
+            /* 4. Button Restyling */
+            .btn-draft {
+                background-color: #e0eaf3 !important;
+                color: #0f4c81 !important;
+                border: 1px solid rgba(15, 76, 129, 0.2) !important;
+                font-weight: 700 !important;
+                border-radius: 8px !important;
+                transition: all 0.2s !important;
+            }
+            
+            .btn-draft:hover {
+                background-color: #0f4c81 !important;
+                color: #ffffff !important;
+            }
+            
+            .btn-approve {
+                background-color: #10b981 !important;
+                color: #ffffff !important;
+                border: 1px solid #10b981 !important;
+                font-weight: 700 !important;
+                border-radius: 8px !important;
+                box-shadow: 0 2px 4px rgba(16, 185, 129, 0.2) !important;
+                transition: all 0.2s !important;
+            }
+            
+            .btn-approve:hover {
+                background-color: #059669 !important;
+                box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3) !important;
+            }
+            .wrap-text {
+                white-space: normal !important;
+                word-break: break-word;
+            }
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region grand-total (
+        name: Grand Total
+        title: Total Passengers
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region passenger-travel-details (
+        name: Passenger Travel Details
+        title: Passenger Travel Details
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT A.SEQ_ID,
+                       C003 AS PAX_NAME,
+                       C004 AS GENDER,
+                       C005 AS PASSPORT_NO,
+                       C006 AS MEMBERSHIP_CARD_NO,
+                       C007 AS ORIGIN_COUNTRY,
+                       C008 AS ORIGIN_CITY,
+                       C009 AS DESTINATION_COUNTRY,
+                       C010 AS DESTINATION_CITY,
+                       TODATE(C011) AS TRAVEL_DATE,
+                       TODATE(C012) AS ARRIVAL_DATE,
+                       TODATE(C013) AS RETURN_DATE,
+                       C014 AS AIRLINE_ID,
+                       C015 AS TICKET_CLASS,
+                       C016 AS TRAVEL_TYPE,
+                       C017 AS TICKET_TYPE,
+                       C018 AS RETURN_TYPE,
+                       C019 AS TICKET_CONDITION,
+                       C020 AS VISA_TYPE,
+                       C021 AS FOOD_PREFERENCE,
+                       C022 AS ASSISTANCE_REQUIRED,
+                       TONUMBER(c023) AS AMOUNT,
+                       c024 as department_name,
+                       '" class="btn-action btn-edit"><i class="fa-trash-o"></i> Delete ' ddelete,
+                       '<a href="' || apex_util.prepare_url('f?p=' || :APP_ID || ':41:' || :APP_SESSION || '::NO::P41_SEQ_ID:' || A.SEQ_ID) || '" class="btn-action btn-Del"><i class=" fa fa-pencil"></i> Edit</a>' AS EDIT_LINK
+                FROM   APEX_COLLECTIONS A
+                WHERE  A.COLLECTION_NAME = 'TRAVEL_CHK_DETAILS'
+                  AND  A.C050            = :P36_SESSIONID
+                
+                ```
+            pageItemsToSubmit: P36_SESSIONID
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: travel_detail_ig
+        }
+        componentAppearance {
+            fixedRowHeight: false
+        }
+        toolbar {
+            controls: [
+                searchField
+                actionsMenu
+            ]
+        }
+        download {
+            formats: [
+                csv
+                html
+                excel
+                pdf
+            ]
+        }
+        componentAdvanced {
+            initJavaScriptFunction:
+                ```javascript-browser
+                function(config) {
+                    config.defaultGridViewOptions = {
+                        selectCellIfPossible: true, // Enables keyboard arrow key navigation
+                        stickyHeaders: true          // Keeps headers visible while scrolling
+                    };
+                    return config;
+                }
+                ```
+        }
+        advanced {
+            savedReportMappingIdentifier: 174943087997517411
+        }
+
+        savedReport 1760559 (
+            visibility: primary
+            view {
+                default: grid
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @SEQ_ID
+                layout {
+                    show: false
+                    sequence: 25
+                }
+            )
+
+            displayColumn (
+                column: @EDIT_LINK
+                layout {
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @PAX_NAME
+                layout {
+                    width: 97
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @GENDER
+                layout {
+                    width: 62
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @PASSPORT_NO
+                layout {
+                    width: 93
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @RETURN_DATE
+                layout {
+                    width: 93
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @TICKET_CLASS
+                layout {
+                    width: 97
+                    sequence: 8
+                }
+            )
+
+            displayColumn (
+                column: @AMOUNT
+                layout {
+                    width: 80
+                    sequence: 24
+                }
+            )
+
+            displayColumn (
+                column: @MEMBERSHIP_CARD_NO
+                layout {
+                    width: 145
+                    sequence: 9
+                }
+            )
+
+            displayColumn (
+                column: @ORIGIN_COUNTRY
+                layout {
+                    width: 103
+                    sequence: 10
+                }
+            )
+
+            displayColumn (
+                column: @ORIGIN_CITY
+                layout {
+                    width: 75
+                    sequence: 11
+                }
+            )
+
+            displayColumn (
+                column: @DESTINATION_COUNTRY
+                layout {
+                    width: 135
+                    sequence: 12
+                }
+            )
+
+            displayColumn (
+                column: @DESTINATION_CITY
+                layout {
+                    width: 102
+                    sequence: 13
+                }
+            )
+
+            displayColumn (
+                column: @TRAVEL_DATE
+                layout {
+                    width: 108
+                    sequence: 14
+                }
+            )
+
+            displayColumn (
+                column: @ARRIVAL_DATE
+                layout {
+                    width: 92
+                    sequence: 15
+                }
+            )
+
+            displayColumn (
+                column: @AIRLINE_ID
+                layout {
+                    width: 101
+                    sequence: 16
+                }
+            )
+
+            displayColumn (
+                column: @TRAVEL_TYPE
+                layout {
+                    width: 116
+                    sequence: 18
+                }
+            )
+
+            displayColumn (
+                column: @TICKET_TYPE
+                layout {
+                    width: 117
+                    sequence: 17
+                }
+            )
+
+            displayColumn (
+                column: @RETURN_TYPE
+                layout {
+                    width: 104
+                    sequence: 19
+                }
+            )
+
+            displayColumn (
+                column: @TICKET_CONDITION
+                layout {
+                    width: 124
+                    sequence: 20
+                }
+            )
+
+            displayColumn (
+                column: @VISA_TYPE
+                layout {
+                    width: 92
+                    sequence: 21
+                }
+            )
+
+            displayColumn (
+                column: @FOOD_PREFERENCE
+                layout {
+                    width: 128
+                    sequence: 22
+                }
+            )
+
+            displayColumn (
+                column: @ASSISTANCE_REQUIRED
+                layout {
+                    width: 150
+                    sequence: 23
+                }
+            )
+
+            displayColumn (
+                column: @DEPARTMENT_NAME
+                layout {
+                    width: 122
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @DDELETE
+                layout {
+                    width: 48
+                    sequence: 1
+                }
+            )
+
+        )
+
+        column AIRLINE_ID (
+            type: selectList
+            heading {
+                heading: Airline
+            }
+            lov {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT DESCRIPTION,DESCRIPTION_ID
+                    FROM RIM_COMMON_LOV
+                    WHERE CLIENT_ID=:SESSION_COMPANY_CODE
+                    AND   TYPE_ID=71
+                    ORDER BY 1
+                    ```
+            }
+            layout {
+                sequence: 160
+            }
+            source {
+                databaseColumn: AIRLINE_ID
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column AMOUNT (
+            type: numberField
+            heading {
+                heading: Amount
+                alignment: end
+            }
+            layout {
+                sequence: 80
+                columnAlignment: end
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: AMOUNT
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column ARRIVAL_DATE (
+            type: datePicker
+            heading {
+                heading: Arrival Date
+            }
+            layout {
+                sequence: 150
+            }
+            source {
+                databaseColumn: ARRIVAL_DATE
+                dataType: date
+            }
+        )
+
+        column ASSISTANCE_REQUIRED (
+            type: selectList
+            heading {
+                heading: Assistance Required
+            }
+            lov {
+                type: staticValues
+                staticValues: STATIC:Yes;Yes,No;No
+            }
+            layout {
+                sequence: 230
+            }
+            source {
+                databaseColumn: ASSISTANCE_REQUIRED
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column DDELETE (
+            type: htmlExpression
+            heading {
+                heading: #
+            }
+            settings {
+                htmlExpression:
+                    ```html
+                    <button type="button" class="t-Button t-Button--danger t-Button--small btn-delete-row" data-id="&SEQ_ID.">
+                        <span class="fa fa-trash-o"></span>
+                    </button>
+                    ```
+            }
+            layout {
+                sequence: 270
+            }
+            source {
+                databaseColumn: DDELETE
+                dataType: varchar2
+            }
+        )
+
+        column DEPARTMENT_NAME (
+            type: selectList
+            heading {
+                heading: Department Name
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-departments
+            }
+            layout {
+                sequence: 260
+            }
+            source {
+                databaseColumn: DEPARTMENT_NAME
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column DESTINATION_CITY (
+            type: popupLov
+            heading {
+                heading: Destination City
+            }
+            lov {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT A.CITY_NAME, A.CITY_ID
+                    FROM RIM_STATE_CITY A,
+                                RIM_COUNTRY B
+                                WHERE A.CLIENT_ID=B.CLIENT_ID
+                                AND A.COUNTRY_ID=B.COUNTRY_ID
+                                AND   A.CITY_STATE='C'
+                                AND   A.CLIENT_ID= :SESSION_COMPANY_CODE
+                                AND  B.COUNTRY_ID=:DESTINATION_CITY
+                                ORDER BY 1
+                                
+                    ```
+            }
+            cascadingLov {
+                parentColumns: DESTINATION_COUNTRY
+                itemsToSubmit: DESTINATION_COUNTRY
+            }
+            layout {
+                sequence: 130
+            }
+            validation {
+                valueRequired: true
+                maxLength: 6
+            }
+            source {
+                databaseColumn: DESTINATION_CITY
+                dataType: varchar2
+            }
+        )
+
+        column DESTINATION_COUNTRY (
+            type: selectList
+            heading {
+                heading: Destination Country
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-countries
+            }
+            layout {
+                sequence: 120
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: DESTINATION_COUNTRY
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column EDIT_LINK (
+            type: link
+            heading {
+                heading: Edit
+            }
+            layout {
+                sequence: 250
+            }
+            source {
+                databaseColumn: EDIT_LINK
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column FOOD_PREFERENCE (
+            type: selectList
+            heading {
+                heading: Food Preference
+            }
+            lov {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT DESCRIPTION,DESCRIPTION_ID
+                    FROM RIM_COMMON_LOV
+                    WHERE CLIENT_ID=:SESSION_COMPANY_CODE
+                    AND   TYPE_ID=72
+                    ORDER BY 1
+                    ```
+            }
+            layout {
+                sequence: 220
+            }
+            source {
+                databaseColumn: FOOD_PREFERENCE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column GENDER (
+            type: selectList
+            heading {
+                heading: Gender
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-gender
+            }
+            layout {
+                sequence: 40
+            }
+            appearance {
+                icon: fa-mercury
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: GENDER
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column MEMBERSHIP_CARD_NO (
+            type: textField
+            heading {
+                heading: Membership Card No
+            }
+            layout {
+                sequence: 90
+            }
+            validation {
+                maxLength: 50
+            }
+            source {
+                databaseColumn: MEMBERSHIP_CARD_NO
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column ORIGIN_CITY (
+            type: popupLov
+            heading {
+                heading: Origin City
+            }
+            lov {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT A.CITY_NAME, A.CITY_ID
+                    FROM RIM_STATE_CITY A,
+                                RIM_COUNTRY B
+                                WHERE A.CLIENT_ID=B.CLIENT_ID
+                                AND A.COUNTRY_ID=B.COUNTRY_ID
+                                AND   A.CITY_STATE='C'
+                                AND   A.CLIENT_ID= :SESSION_COMPANY_CODE
+                                AND  B.COUNTRY_ID=:ORIGIN_COUNTRY
+                                ORDER BY 1
+                    ```
+            }
+            cascadingLov {
+                parentColumns: ORIGIN_COUNTRY
+                itemsToSubmit: ORIGIN_COUNTRY
+            }
+            layout {
+                sequence: 110
+            }
+            validation {
+                valueRequired: true
+                maxLength: 6
+            }
+            source {
+                databaseColumn: ORIGIN_CITY
+                dataType: varchar2
+            }
+        )
+
+        column ORIGIN_COUNTRY (
+            type: selectList
+            heading {
+                heading: Origin Country
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-countries
+            }
+            layout {
+                sequence: 100
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: ORIGIN_COUNTRY
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column PASSPORT_NO (
+            type: textField
+            heading {
+                heading: Passport No
+            }
+            layout {
+                sequence: 50
+            }
+            validation {
+                maxLength: 50
+            }
+            source {
+                databaseColumn: PASSPORT_NO
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column PAX_NAME (
+            type: textField
+            heading {
+                heading: Pax Name
+            }
+            layout {
+                sequence: 30
+            }
+            appearance {
+                cssClasses: wrap-text
+            }
+            validation {
+                valueRequired: true
+                maxLength: 255
+            }
+            source {
+                databaseColumn: PAX_NAME
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column RETURN_DATE (
+            type: datePicker
+            heading {
+                heading: Return Date
+            }
+            layout {
+                sequence: 60
+            }
+            appearance {
+                formatMask: dd/mm/yyyy
+            }
+            source {
+                databaseColumn: RETURN_DATE
+                dataType: date
+            }
+        )
+
+        column RETURN_TYPE (
+            type: textField
+            heading {
+                heading: Return Type
+            }
+            layout {
+                sequence: 190
+            }
+            validation {
+                maxLength: 6
+            }
+            source {
+                databaseColumn: RETURN_TYPE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column SEQ_ID (
+            type: numberField
+            heading {
+                heading: Seq Id
+                alignment: end
+            }
+            layout {
+                sequence: 240
+                columnAlignment: end
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: SEQ_ID
+                dataType: number
+                primaryKey: true
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column TICKET_CLASS (
+            type: selectList
+            heading {
+                heading: Ticket Class
+            }
+            lov {
+                type: staticValues
+                staticValues: STATIC:Economy;E,Business;B,First Class;F
+            }
+            layout {
+                sequence: 70
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: TICKET_CLASS
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column TICKET_CONDITION (
+            type: selectList
+            heading {
+                heading: Ticket Condition
+            }
+            lov {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT DESCRIPTION,DESCRIPTION_ID
+                    FROM RIM_COMMON_LOV
+                    WHERE CLIENT_ID=:SESSION_COMPANY_CODE
+                    AND   TYPE_ID=73
+                    ORDER BY 1
+                    ```
+            }
+            layout {
+                sequence: 200
+            }
+            source {
+                databaseColumn: TICKET_CONDITION
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column TICKET_TYPE (
+            type: selectList
+            heading {
+                heading: Ticket Type
+            }
+            lov {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT DESCRIPTION,DESCRIPTION_ID
+                    FROM RIM_COMMON_LOV
+                    WHERE CLIENT_ID=:SESSION_COMPANY_CODE
+                    AND   TYPE_ID=75
+                    ORDER BY 1
+                    ```
+            }
+            layout {
+                sequence: 180
+            }
+            source {
+                databaseColumn: TICKET_TYPE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column TRAVEL_DATE (
+            type: datePicker
+            heading {
+                heading: Travel Date
+            }
+            layout {
+                sequence: 140
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: TRAVEL_DATE
+                dataType: date
+            }
+        )
+
+        column TRAVEL_TYPE (
+            type: selectList
+            heading {
+                heading: Travel Type
+            }
+            lov {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT DESCRIPTION,DESCRIPTION_ID
+                    FROM RIM_COMMON_LOV
+                    WHERE CLIENT_ID=:SESSION_COMPANY_CODE
+                    AND   TYPE_ID=74
+                    ORDER BY 1
+                    ```
+            }
+            layout {
+                sequence: 170
+            }
+            source {
+                databaseColumn: TRAVEL_TYPE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column VISA_TYPE (
+            type: selectList
+            heading {
+                heading: Visa Type
+            }
+            lov {
+                type: sharedComponent
+                lov: @visa-type
+            }
+            layout {
+                sequence: 210
+            }
+            source {
+                databaseColumn: VISA_TYPE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Passenger Travel Details
+        }
+    )
+
+    region travel-purchase-order (
+        name: Travel Purchase Order
+        type: form
+        source {
+            location: localDatabase
+            tableName: RIH_TRAVEL_PURCHASE_ORDER
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    pageItem P36_CLIENT_ID (
+        type: hidden
+        layout {
+            sequence: 20
+            region: @travel-purchase-order
+            slot: regionBody
+        }
+        source {
+            formRegion: @travel-purchase-order
+            column: CLIENT_ID
+            dataType: varchar2
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P36_COMPANY_ID (
+        type: selectList
+        label {
+            label: Company Name
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-companyname
+        }
+        layout {
+            sequence: 30
+            region: @travel-purchase-order
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @travel-purchase-order
+            column: COMPANY_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P36_CREATED_BY (
+        type: selectList
+        label {
+            label: Created By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 80
+            slot: body
+            alignment: left
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            height: 1
+        }
+        source {
+            formRegion: @travel-purchase-order
+            column: CREATED_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P36_CREATION_DATE (
+        type: datePicker
+        label {
+            label: Creation Date
+            alignment: left
+        }
+        layout {
+            sequence: 90
+            slot: body
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @travel-purchase-order
+            column: CREATION_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P36_CURRENCY_ID (
+        type: selectList
+        label {
+            label: Currency
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-active-currency
+        }
+        layout {
+            sequence: 80
+            region: @travel-purchase-order
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @travel-purchase-order
+            column: CURRENCY_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P36_DEPT_ID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 90
+            region: @travel-purchase-order
+            slot: regionBody
+        }
+        source {
+            formRegion: @travel-purchase-order
+            column: DEPT_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P36_GENERAL_REMARKS (
+        type: textarea
+        label {
+            label: General Remarks
+            alignment: left
+        }
+        layout {
+            sequence: 140
+            region: @travel-purchase-order
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            width: 70
+            height: 4
+        }
+        validation {
+            maxLength: 4000
+        }
+        source {
+            formRegion: @travel-purchase-order
+            column: GENERAL_REMARKS
+            dataType: varchar2
+        }
+    )
+
+    pageItem P36_GRAND_TOTAL (
+        type: numberField
+        label {
+            label: Grand Total
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @grand-total
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @travel-purchase-order
+            column: GRAND_TOTAL
+            dataType: number
+        }
+    )
+
+    pageItem P36_LOCATION_ID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 60
+            region: @travel-purchase-order
+            slot: regionBody
+        }
+        source {
+            formRegion: @travel-purchase-order
+            column: LOCATION_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P36_MODIFICATION_DATE (
+        type: datePicker
+        label {
+            label: Modification Date
+            alignment: left
+        }
+        layout {
+            sequence: 110
+            slot: body
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @travel-purchase-order
+            column: MODIFICATION_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P36_ORDER_DATE (
+        type: datePicker
+        label {
+            label: PO Date
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @travel-purchase-order
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            formatMask: DD-MM-RRRR
+            width: 50
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @travel-purchase-order
+            column: ORDER_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P36_ORDER_NO (
+        type: textField
+        label {
+            label: PO Number
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @travel-purchase-order
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            width: 30
+        }
+        source {
+            formRegion: @travel-purchase-order
+            column: ORDER_NO
+            dataType: varchar2
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P36_PAYMENT_TERMS (
+        type: textField
+        label {
+            label: Payment Terms
+            alignment: left
+        }
+        layout {
+            sequence: 100
+            region: @travel-purchase-order
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            width: 50
+        }
+        validation {
+            maxLength: 250
+        }
+        source {
+            formRegion: @travel-purchase-order
+            column: PAYMENT_TERMS
+            dataType: varchar2
+        }
+    )
+
+    pageItem P36_PREPARED_BY (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 130
+            region: @travel-purchase-order
+            slot: regionBody
+        }
+        source {
+            formRegion: @travel-purchase-order
+            column: PREPARED_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P36_SEQ_ID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 20
+            region: @grand-total
+            slot: regionBody
+        }
+    )
+
+    pageItem P36_SESSIONID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 70
+            slot: body
+        }
+    )
+
+    pageItem P36_SUB_TOTAL (
+        type: numberField
+        label {
+            label: Sub Total
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @grand-total
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @travel-purchase-order
+            column: SUB_TOTAL
+            dataType: number
+        }
+    )
+
+    pageItem P36_SUPPLIER_ID (
+        type: selectList
+        label {
+            label: Travel Agency
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-suppliers
+        }
+        layout {
+            sequence: 70
+            region: @travel-purchase-order
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @travel-purchase-order
+            column: SUPPLIER_ID
+            dataType: number
+        }
+    )
+
+    pageItem P36_TIMESTAMP (
+        type: textField
+        label {
+            label: Timestamp
+            alignment: left
+        }
+        layout {
+            sequence: 120
+            slot: body
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            width: 32
+        }
+        validation {
+            maxLength: 19
+        }
+        source {
+            formRegion: @travel-purchase-order
+            column: TIMESTAMP
+            dataType: varchar2
+        }
+    )
+
+    pageItem P36_TRIP_PURPOSE (
+        type: textarea
+        label {
+            label: Trip Purpose
+            alignment: left
+        }
+        layout {
+            sequence: 110
+            region: @travel-purchase-order
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            width: 50
+            height: 2
+        }
+        validation {
+            maxLength: 500
+        }
+        source {
+            formRegion: @travel-purchase-order
+            column: TRIP_PURPOSE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P36_UPDATED_BY (
+        type: selectList
+        label {
+            label: Updated By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 100
+            slot: body
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            height: 1
+        }
+        source {
+            formRegion: @travel-purchase-order
+            column: UPDATED_BY
+            dataType: varchar2
+        }
+    )
+
+    button addfamily (
+        buttonName: Addfamily
+        label: Add PAX
+        layout {
+            sequence: 10
+            region: @passenger-travel-details
+            slot: sortOrder
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+                t-Button--gapLeft
+            ]
+            cssClasses: btn-draft
+            icon: fa-plus-square-o
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 41
+                items: {
+                    P41_SEQ_ID:
+                }
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @travel-purchase-order
+            slot: copy
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            cssClasses: btn-draft
+            icon: fa-trash
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 40
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Save Draft
+        layout {
+            sequence: 40
+            region: @travel-purchase-order
+            slot: copy
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            cssClasses: btn-draft
+            icon: fa-solid fa-floppy-disk
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: expression
+            language: sql
+            sqlExpression: :P36_CLIENT_ID is null or :P36_ORDER_NO is null
+        }
+    )
+
+    button create-submit (
+        buttonName: CREATE_Submit
+        label: Submit for Approval
+        layout {
+            sequence: 50
+            region: @travel-purchase-order
+            slot: copy
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            cssClasses: btn-draft
+            icon: fa-solid fa-paper-plane
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: expression
+            language: sql
+            sqlExpression: :P36_CLIENT_ID is not null or :P36_ORDER_NO is not null
+        }
+    )
+
+    button pdf (
+        buttonName: PDF
+        label: Generate PDF
+        layout {
+            sequence: 60
+            region: @travel-purchase-order
+            slot: copy
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            cssClasses: btn-draft
+            icon: fa-file-pdf-o
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 37
+                items: {
+                    P37_ORDER_NO: &P36_ORDER_NO.
+                }
+            }
+            warnOnUnsavedChanges: doNotCheck
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Do you want to print ?
+        }
+        serverSideCondition {
+            type: expression
+            language: sql
+            sqlExpression: :P36_ORDER_NO is Not null
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Save - Draft
+        layout {
+            sequence: 30
+            region: @travel-purchase-order
+            slot: copy
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            cssClasses: btn-draft
+            icon: fa-floppy-disk
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: expression
+            language: sql
+            sqlExpression: :P36_CLIENT_ID is not null and :P36_ORDER_NO is not null
+        }
+    )
+
+    dynamicAction close-dialog (
+        name: Close Dialog
+        execution {
+            sequence: 50
+        }
+        when {
+            event: apexafterclosecanceldialog
+            selectionType: button
+            button: @addfamily
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @passenger-travel-details
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction closedialog (
+        name: CloseDialog
+        execution {
+            sequence: 60
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @passenger-travel-details
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @passenger-travel-details
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction delete-collection (
+        name: Delete Collection
+        execution {
+            sequence: 70
+            eventScope: dynamic
+        }
+        when {
+            event: click
+            selectionType: jQuerySelector
+            jquerySelector: .btn-delete-row
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                      
+                      
+                     declare 
+                      L_RESPONSE        VARCHAR2(200);
+                      V_RESULT          VARCHAR2(200);
+                      l_entrymode  varchar2(1);
+                      l_approve    varchar2(1);
+                    begin 
+                    
+                    If :P36_SEQ_ID is not NULL THEN
+                      
+                    
+                      PKG_A28_P36.delete_pax_collection(
+                            p_seqid =>:P36_SEQ_ID,
+                            p_result =>V_RESULT);
+                    
+                           
+                            END if;
+                    EXCEPTION 
+                     WHEN OTHERS THEN 
+                    RAISE;
+                    END;
+                    ```
+                itemsToSubmit: P36_SEQ_ID
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @passenger-travel-details
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                type: jsExpression
+                jsExpression: $(this.triggeringElement).data('id')
+            }
+            affectedElements {
+                selectionType: items
+                items: P36_SEQ_ID
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action plugin-be-ctb-alertify (
+            action: plugin/alertify
+            settings {
+                dialogType: confirm
+                message: Are you sure you want to delete this record?
+                okButtonLabel2: Delete
+                cancelButtonLabel2: Cancel
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction disable (
+        name: Disable
+        execution {
+            sequence: 20
+        }
+        when {
+            event: ready
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P36_ORDER_NO
+        }
+
+        action native-disable (
+            action: disable
+            affectedElements {
+                selectionType: button
+                button: @create-submit
+            }
+            execution {
+                sequence: 10
+            }
+            clientSideCondition {
+                type: itemIsNull
+                item: P36_ORDER_NO
+            }
+        )
+
+        action native-disable-2 (
+            action: disable
+            affectedElements {
+                selectionType: button
+                button: @pdf
+            }
+            execution {
+                sequence: 20
+            }
+            clientSideCondition {
+                type: itemIsNull
+                item: P36_ORDER_NO
+            }
+        )
+
+    )
+
+    dynamicAction total (
+        name: Total
+        execution {
+            sequence: 10
+            eventScope: dynamic
+        }
+        when {
+            event: ready
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    function recalculateGridTotals() {
+                        var model = apex.region("travel_detail_ig").widget().interactiveGrid("getViews", "grid").model;
+                     
+                        var grandTotal = 0;
+                    
+                        model.forEach(function(record) {
+                            var recordId = model.getRecordId(record);
+                            var meta = model.getRecordMetadata(recordId);
+                            
+                            // Skip deleted rows
+                            if (meta && (meta.deleted || meta.error)) {
+                                return; 
+                            }
+                    
+                            var amt = parseFloat(model.getValue(record, "AMOUNT")) || 0;
+                            
+                            
+                            
+                            grandTotal += ( amt);
+                        });
+                    
+                        apex.item("P36_SUB_TOTAL").setValue(grandTotal.toFixed(2));
+                        apex.item("P36_GRAND_TOTAL").setValue(grandTotal.toFixed(2));
+                        
+                    }
+                    
+                    // Wait for the Interactive Grid to initialize, then subscribe to updates
+                    var region = apex.region("travel_detail_ig");
+                    if (region) {
+                        var gridView = region.widget().interactiveGrid("getViews", "grid");
+                        var model = gridView.model;
+                        
+                        // Run once on load
+                        recalculateGridTotals();
+                        
+                        // Recalculate automatically on insert, update, or delete
+                        model.subscribe({
+                            onChange: function(type, change) {
+                                recalculateGridTotals();
+                            }
+                        });
+                    }
+                    ```
+            }
+            affectedElements {
+                selectionType: items
+                items: [
+                    P36_GRAND_TOTAL
+                    P36_SUB_TOTAL
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    validation header-validation (
+        name: Header-Validation
+        execution {
+            sequence: 10
+        }
+        validation {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                DECLARE
+                l_has_errors boolean := false;
+                l_entrymode  varchar2(1);
+                l_approve    varchar2(1);
+                BEGIN
+                
+                
+                apex_debug.message( '## l_entrymode while check header  ## '||'A');
+                
+                PKG_A28_P36.validate_header( p_entrymode=> 'A' ,p_has_errors => l_has_errors );
+                
+                IF l_has_errors THEN 
+                   RETURN 'Errors.. Please correct';
+                END IF;
+                END;
+                ```
+        }
+    )
+
+    computation p36-client-id (
+        itemName: P36_CLIENT_ID
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_COMPANY_CODE
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P36_CLIENT_ID
+        }
+    )
+
+    computation p36-created-by (
+        itemName: P36_CREATED_BY
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_USER_CODE
+        }
+    )
+
+    computation p36-creation-date (
+        itemName: P36_CREATION_DATE
+        execution {
+            sequence: 20
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: Esysdate
+        }
+    )
+
+    computation p36-location-id (
+        itemName: P36_LOCATION_ID
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_LOCATION_CODE
+        }
+    )
+
+    computation p36-modification-date (
+        itemName: P36_MODIFICATION_DATE
+        execution {
+            sequence: 40
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: Esysdate
+        }
+    )
+
+    computation p36-order-no (
+        itemName: P36_ORDER_NO
+        execution {
+            sequence: 10
+            point: afterHeader
+        }
+        computation {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                DECLARE
+                cnt    varchar2(6);
+                code   varchar2(6);
+                BEGIN
+                  if :P36_ORDER_NO IS NULL then 
+                					  begin
+                					  	 select LPAD(TO_CHAR(NVL(MAX(TO_NUMBER(substr(ORDER_NO,3))), 0) + 1), 4, '0')
+                					  	 into  cnt
+                					  	 from  RIH_TRAVEL_PURCHASE_ORDER
+                					  	 where CLIENT_ID=:SESSION_COMPANY_CODE;
+                					  exception when no_data_found then 
+                					  	cnt:='1';
+                					  when others then 
+                					  raise ;
+                					  end;
+                					  
+                			      code:='TO'||to_char(cnt);
+                			  
+                			      RETURN (code);
+                  
+                  End if;
+                END;
+                
+                ```
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P36_ORDER_NO
+        }
+    )
+
+    computation p36-prepared-by (
+        itemName: P36_PREPARED_BY
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_USER_CODE
+        }
+    )
+
+    computation p36-timestamp (
+        itemName: P36_TIMESTAMP
+        execution {
+            sequence: 50
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: TO_CHAR (SYSDATE, 'DD-MM-RRRR:HH24:MI:SS')
+        }
+    )
+
+    computation p36-updated-by (
+        itemName: P36_UPDATED_BY
+        execution {
+            sequence: 30
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_USER_CODE
+        }
+    )
+
+    process data-save (
+        name: data_save
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                l_has_errors boolean := false;
+                l_entrymode  varchar2(1);
+                l_approve    varchar2(1);
+                l_validation_result    VARCHAR2(200);
+                BEGIN
+                
+                apex_debug.message( '## l_entrymode while check header  ## '||'A');
+                
+                PKG_A28_P36.data_save(
+                        p_entrymode =>'A',
+                        p_approve  =>'N'
+                    ) ;
+                
+                END;
+                
+                
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 176939523470112214
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE,DELETE
+        }
+    )
+
+    process data-save-approve (
+        name: data_save_approve
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                l_has_errors boolean := false;
+                l_entrymode  varchar2(1);
+                l_approve    varchar2(1);
+                l_validation_result    VARCHAR2(200);
+                BEGIN
+                
+                apex_debug.message( '## l_entrymode while check header  ## '||'A');
+                
+                PKG_A28_P36.data_save(
+                        p_entrymode =>'A',
+                        p_approve  =>'Y'
+                    ) ;
+                
+                END;
+                
+                
+                ```
+        }
+        execution {
+            sequence: 30
+        }
+        advanced {
+            executionMappingIdentifier: 176940725668112226
+        }
+        serverSideCondition {
+            whenButtonPressed: @create-submit
+        }
+    )
+
+    process initialize-form-travel-purchase-order (
+        name: Initialize form Travel Purchase Order
+        type: formInitialization
+        formRegion: @travel-purchase-order
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 176054183157091330
+        }
+    )
+
+    process new (
+        name: New
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                :P36_ORDER_NO:='TO0001';
+                
+                :P36_CLIENT_ID:='A1';
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 176174934457824205
+        }
+        serverSideCondition {
+            type: never
+        }
+    )
+
+    process process-form-travel-purchase-order (
+        name: Process form Travel Purchase Order
+        type: formAutoRowProcessing
+        formRegion: @travel-purchase-order
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 176054520994091331
+        }
+    )
+
+    process set-page (
+        name: Set-page
+        type: executeCode
+        source {
+            plsqlCode: PKG_A28_P36.set_page_mode(:P36_ORDER_NO);
+        }
+        execution {
+            sequence: 30
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 174945664194517437
+        }
+    )
+
+    branch (
+        name: Go To Page 40
+        execution {
+            sequence: 1
+        }
+        behavior {
+            target: {
+                page: 40
+            }
+        }
+    )
+
+)
+

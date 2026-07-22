@@ -1,0 +1,1205 @@
+page 38 (
+    name: Job Application Form
+    alias: JOB-APPLICATION-FORM
+    title: Job Application Form
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    css {
+        inline:
+            ```css
+            /* Center the form container */
+            body {
+                background-color: #f0ebf8 !important; /* Soft lavender/gray background */
+            }
+            
+            /* Remove default APEX navigation headers for public pages */
+            .t-Header, .t-Body-nav {
+                display: none !important;
+            }
+            .t-Body-content {
+                margin-left: 0 !important;
+                padding-top: 2rem !important;
+            }
+            
+            /* Outer wrapper centering the form - INCREASED WIDTH TO 1020px */
+            .t-Body-contentInner {
+                max-width: 1020px !important; /* Wider form container */
+                margin: 0 auto !important;
+                padding: 0 1.5rem !important;
+            }
+            
+            /* Header Banner Styling (Google Form Style) */
+            .form-banner-container {
+                width: 100%;
+                height: 150px; /* Reduce banner height */
+                overflow: hidden;
+                border-radius: 5px;
+                border: 1px solid #dadce0;
+                margin-bottom: 1.25rem;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            }
+            
+            .form-banner-img {
+                width: 100%;
+                height: 100%;
+                object-fit: contain;   /* Shows the entire image */
+                object-position: center;
+            }
+            
+            /* Main Form Card Styling */
+            .t-Region {
+                background-color: #ffffff !important;
+                border: 1px solid #dadce0 !important;
+                border-radius: 12px !important;
+                margin-bottom: 1.25rem !important;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.02) !important;
+                padding: 2.25rem !important; /* Spacious padding */
+                transition: border-color 0.2s ease;
+            }
+            
+            /* Header Card (First Region below image) gets the colored top strip */
+            .t-Region:first-of-type {
+                border-top: 12px solid #673ab7 !important; /* Google Purple */
+            }
+            
+            /* Form Item Text/Labels */
+            .t-Form-label {
+                font-size: 1.1rem !important;
+                font-weight: 600 !important;
+                color: #202124 !important;
+                margin-bottom: 0.75rem !important;
+            }
+            
+            /* Styled Inputs */
+            .t-Form-inputContainer input, 
+            .t-Form-inputContainer select, 
+            .t-Form-inputContainer textarea {
+                border: none !important;
+                border-bottom: 1px solid #ccc !important;
+                border-radius: 0 !important;
+                background: transparent !important;
+                padding: 10px 0 !important;
+                font-size: 1.05rem !important;
+                width: 100% !important;
+                box-shadow: none !important;
+                transition: border-bottom-color 0.2s ease;
+            }
+            
+            /* Focused input highlight */
+            .t-Form-inputContainer input:focus, 
+            .t-Form-inputContainer select:focus, 
+            .t-Form-inputContainer textarea:focus {
+                border-bottom: 2px solid #673ab7 !important;
+                outline: none !important;
+            }
+            
+            /* Required fields red indicator */
+            .t-Form-fieldContainer.is-required .t-Form-label::after {
+                content: " *";
+                color: #d93025 !important;
+                font-weight: bold;
+            }
+            
+            /* Submit Button Style */
+            .t-Button--hot {
+                background-color: #673ab7 !important;
+                color: #ffffff !important;
+                border: none !important;
+                border-radius: 6px !important;
+                padding: 12px 36px !important;
+                font-size: 1rem !important;
+                font-weight: 600 !important;
+                text-transform: capitalize !important;
+                box-shadow: 0 2px 4px 0 rgba(60,64,67,0.3) !important;
+                transition: background-color 0.2s ease;
+            }
+            
+            .t-Button--hot:hover {
+                background-color: #512da8 !important;
+            }
+            ```
+    }
+    security {
+        authentication: public
+        formAutoComplete: false
+    }
+
+    region cards-job (
+        name: Cards JOB
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select RIM_JOB_DESCERIPTION.JD_NO as JD_NO,
+                    RIM_JOB_DESCERIPTION.JD_EFFECTIVE_DATE as JD_EFFECTIVE_DATE,
+                 REGEXP_REPLACE(TO_CHAR(substr(RIM_JOB_DESCERIPTION.DESCRIPTION,1,2000)),'\*\*|##|#', '') DESCRIPTION,
+                REGEXP_REPLACE(TO_CHAR(substr(RIM_JOB_DESCERIPTION.DESCRIPTION,1,100)),'\*\*|##|#', '')  DESCRIPTION_SHORT
+                 
+                 from RIM_JOB_DESCERIPTION RIM_JOB_DESCERIPTION  
+                where DESIGNATION=trim(:P38_POST_APPLIED)
+                ```
+            pageItemsToSubmit: P38_POST_APPLIED
+        }
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/inline-dialog
+            templateOptions: [
+                #DEFAULT#
+                js-dialog-autoheight
+                js-dialog-size720x480
+            ]
+        }
+        advanced {
+            htmlDomId: my_cards_region
+        }
+        componentAppearance {
+            layout: float
+        }
+        card {
+            primaryKeyColumn1: JD_NO
+        }
+        title {
+            column: JD_NO
+        }
+        subtitle {
+            column: JD_EFFECTIVE_DATE
+        }
+        body {
+            advancedFormatting: true
+            htmlExpression:
+                ```html
+                <details style="cursor: pointer;">
+                    <summary style="color: #ea580c; font-weight: 500;">
+                        &DESCRIPTION_SHORT.
+                    </summary>
+                    <div style="padding: 0.75rem; background: #d05b14; border-radius: 4px; margin-top: 4px; color: #d1d5db;">
+                        &DESCRIPTION.
+                    </div>
+                </details>
+                ```
+        }
+
+        action action (
+            label: Set
+            layout {
+                position: secondary
+                sequence: 10
+            }
+            behavior {
+                type: redirectUrl
+                targetUrl: javascript:apex.item("P38_JOB_DESC_ID").setValue("&JD_NO."); apex.theme.closeRegion("my_cards_region");
+            }
+            appearance {
+                displayType: textWithIcon
+                icon: fa-sm fa-flag-ch
+            }
+        )
+
+    )
+
+    region header (
+        name: header
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <!-- Form Header Banner -->
+                <div style="font-size: 2rem; font-weight: 700; color: #0B2E59; margin-bottom: 10px;">
+                    Surya BioFuels Ltd
+                </div>
+                
+                <!-- Form Header Banner Image wrapper -->
+                <div class="form-banner-container">
+                    <img src="#APP_FILES#Surya_BioFuel_logo.jpeg"
+                         class="form-banner-img"
+                         alt="Form Header Banner" />
+                </div>
+                
+                <!-- Header Card Title and Description -->
+                <div style="font-size: 1.25rem; font-weight: 300; color: #202124; margin-bottom: 10px;">
+                    Job Application Form
+                </div>
+                
+                <div style="font-size: 0.95rem; color: #1b3b79; line-height: 1.6;">
+                    Please fill out all the mandatory fields below to align your candidate profile with current opportunities.
+                    Fields marked with an asterisk (*) are required.
+                </div>
+                <!-- ========================= -->
+                <!-- Job Location Section -->
+                <!-- ========================= -->
+                
+                <div style="font-size: 1.25rem; font-weight: 300; color: #202124; margin-bottom: 10px;">
+                
+                    Job Location
+                </div>
+                
+                <div class="location-box">
+                
+                    <div class="location-icon">
+                        📍
+                    </div>
+                
+                    <div class="location-text">
+                        LUSAKA, ZAMBIA ONLY !!
+                    </div>
+                
+                </div>
+                
+                <style>
+                
+                .location-box{
+                    display:flex;
+                    align-items:center;
+                    justify-content:center;
+                    gap:15px;
+                
+                    background:#FFF8E8;
+                    border:3px solid #FFC107;
+                    border-radius:12px;
+                
+                    padding:20px;
+                    margin-top:10px;
+                    margin-bottom:15px;
+                
+                    box-shadow:0 4px 12px rgba(0,0,0,.08);
+                }
+                
+                /* Pin Animation */
+                .location-icon{
+                    font-size:42px;
+                    animation:bounce 1s infinite;
+                }
+                
+                /* Text Animation */
+                .location-text{
+                
+                    font-size:42px;
+                    font-weight:900;
+                
+                    color:#d50000;
+                
+                    text-transform:uppercase;
+                
+                    letter-spacing:2px;
+                
+                    text-shadow:
+                        0 0 6px rgba(255,0,0,.35),
+                        0 0 10px rgba(255,0,0,.25);
+                
+                    animation:pulse 1.2s infinite;
+                }
+                
+                /* Text Pulse */
+                @keyframes pulse{
+                
+                    0%{
+                        transform:scale(1);
+                        color:#d50000;
+                    }
+                
+                    50%{
+                        transform:scale(1.08);
+                        color:#ff0000;
+                    }
+                
+                    100%{
+                        transform:scale(1);
+                        color:#d50000;
+                    }
+                
+                }
+                
+                /* Pin Bounce */
+                @keyframes bounce{
+                
+                    0%,100%{
+                        transform:translateY(0);
+                    }
+                
+                    50%{
+                        transform:translateY(-8px);
+                    }
+                
+                }
+                
+                </style>
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+        headerAndFooter {
+            footerText:
+                ```html
+                
+                
+                
+                ```
+        }
+    )
+
+    region job-application-form (
+        name: Job Application Form
+        type: form
+        source {
+            location: localDatabase
+            tableName: RIM_JOB_APPLICATION
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    pageItem P38_APPLICATION_NO (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @job-application-form
+            slot: regionBody
+        }
+        source {
+            formRegion: @job-application-form
+            column: APPLICATION_NO
+            dataType: number
+            primaryKey: true
+        }
+    )
+
+    pageItem P38_CITY (
+        type: textField
+        label {
+            label: City
+            alignment: left
+        }
+        layout {
+            sequence: 110
+            region: @job-application-form
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 150
+        }
+        source {
+            formRegion: @job-application-form
+            column: CITY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P38_CLIENT_ID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 20
+            region: @job-application-form
+            slot: regionBody
+        }
+        source {
+            formRegion: @job-application-form
+            column: CLIENT_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P38_CONTACT_NUMBER (
+        type: textField
+        label {
+            label: Contact Number
+            alignment: left
+        }
+        layout {
+            sequence: 100
+            region: @job-application-form
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 30
+        }
+        source {
+            formRegion: @job-application-form
+            column: CONTACT_NUMBER
+            dataType: varchar2
+        }
+    )
+
+    pageItem P38_CREATED_BY (
+        type: hidden
+        layout {
+            sequence: 210
+            region: @job-application-form
+            slot: regionBody
+        }
+        source {
+            formRegion: @job-application-form
+            column: CREATED_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P38_CREATED_ON (
+        type: hidden
+        layout {
+            sequence: 220
+            region: @job-application-form
+            slot: regionBody
+        }
+        source {
+            formRegion: @job-application-form
+            column: CREATED_ON
+            dataType: date
+        }
+    )
+
+    pageItem P38_CURRENCY (
+        type: selectList
+        label {
+            label: Currency
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT CURRENCY_NAME,CURRENCY_ID
+                FROM   RIM_CURRENCY
+                WHERE  CLIENT_ID  = 'A1'
+                ORDER BY 1
+                ```
+        }
+        layout {
+            sequence: 140
+            region: @job-application-form
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @job-application-form
+            column: TIME_TO_JOIN
+            dataType: varchar2
+        }
+    )
+
+    pageItem P38_CURRENT_ANNUAL_SALARY (
+        type: numberField
+        label {
+            label: Current Annual Salary
+            alignment: left
+        }
+        layout {
+            sequence: 150
+            region: @job-application-form
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @job-application-form
+            column: CURRENT_ANNUAL_SALARY
+            dataType: number
+        }
+    )
+
+    pageItem P38_DATE_OF_BIRTH (
+        type: datePicker
+        label {
+            label: Date Of Birth
+            alignment: left
+        }
+        layout {
+            sequence: 80
+            region: @job-application-form
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @job-application-form
+            column: DATE_OF_BIRTH
+            dataType: date
+        }
+    )
+
+    pageItem P38_EMAIL (
+        type: textField
+        label {
+            label: Email
+            alignment: left
+        }
+        layout {
+            sequence: 90
+            region: @job-application-form
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 200
+        }
+        source {
+            formRegion: @job-application-form
+            column: EMAIL
+            dataType: varchar2
+        }
+    )
+
+    pageItem P38_EXPECTED_ANNUAL_SALARY (
+        type: numberField
+        label {
+            label: Expected Annual Salary
+            alignment: left
+        }
+        layout {
+            sequence: 160
+            region: @job-application-form
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @job-application-form
+            column: EXPECTED_ANNUAL_SALARY
+            dataType: number
+        }
+    )
+
+    pageItem P38_EXPERIENCE_YEARS (
+        type: numberField
+        label {
+            label: Experience Years
+            alignment: left
+        }
+        layout {
+            sequence: 120
+            region: @job-application-form
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @job-application-form
+            column: EXPERIENCE_YEARS
+            dataType: number
+        }
+    )
+
+    pageItem P38_FIRST_NAME (
+        type: textField
+        label {
+            label: First Name
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @job-application-form
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 100
+        }
+        source {
+            formRegion: @job-application-form
+            column: FIRST_NAME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P38_LAST_NAME (
+        type: textField
+        label {
+            label: Last Name
+            alignment: left
+        }
+        layout {
+            sequence: 70
+            region: @job-application-form
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 100
+        }
+        source {
+            formRegion: @job-application-form
+            column: LAST_NAME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P38_PASSPORT_AVAILABLE (
+        type: checkbox
+        label {
+            label: <b>Passport Available?</b>
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            checkedValue: Y
+            uncheckedValue: N
+        }
+        layout {
+            sequence: 170
+            region: @job-application-form
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @job-application-form
+            column: PASSPORT_AVAILABLE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P38_POST_APPLIED (
+        type: selectList
+        label {
+            label: Post Applied
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @employee-designation
+        }
+        layout {
+            sequence: 30
+            region: @job-application-form
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @job-application-form
+            column: POST_APPLIED
+            dataType: varchar2
+        }
+    )
+
+    pageItem P38_RESUME_BLOB (
+        type: fileUpload
+        label {
+            label: Resume
+            alignment: left
+        }
+        display {
+            displayAs: inlineDropzone
+            dropzoneDesc: pdf & word document file type having maximum size 10 MB is accepted.
+        }
+        storage {
+            fileTypes: .pdf,.docx,.TXT
+        }
+        layout {
+            sequence: 200
+            region: @job-application-form
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            width: 60
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @job-application-form
+            column: RESUME_BLOB
+            dataType: blob
+        }
+    )
+
+    pageItem P38_RESUME_FILENAME (
+        type: hidden
+        layout {
+            sequence: 180
+            region: @job-application-form
+            slot: regionBody
+        }
+        source {
+            formRegion: @job-application-form
+            column: RESUME_FILENAME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P38_RESUME_MIME_TYPE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 190
+            region: @job-application-form
+            slot: regionBody
+        }
+        source {
+            formRegion: @job-application-form
+            column: RESUME_MIME_TYPE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P38_SEARCH (
+        type: textField
+        label {
+            label: Search JD
+            alignment: left
+        }
+        settings {
+            subtype: search
+        }
+        layout {
+            sequence: 10
+            region: @cards-job
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P38_TIME_TO_JOIN (
+        type: selectList
+        label {
+            label: Time To Join
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:Immmediately;Immmediately,One Month;One Month,Two Month;Two Month,Three Month;Three Month
+        }
+        layout {
+            sequence: 130
+            region: @job-application-form
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @job-application-form
+            column: TIME_TO_JOIN
+            dataType: varchar2
+        }
+    )
+
+    pageItem P38_UPDATED_BY (
+        type: hidden
+        layout {
+            sequence: 230
+            region: @job-application-form
+            slot: regionBody
+        }
+        source {
+            formRegion: @job-application-form
+            column: UPDATED_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P38_UPDATED_ON (
+        type: hidden
+        layout {
+            sequence: 240
+            region: @job-application-form
+            slot: regionBody
+        }
+        source {
+            formRegion: @job-application-form
+            column: UPDATED_ON
+            dataType: date
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @job-application-form
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 39
+                items: {
+                    P39_REOPEN: Are you want to register?
+                }
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Submit
+        layout {
+            sequence: 40
+            region: @job-application-form
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P38_APPLICATION_NO
+        }
+    )
+
+    button delete (
+        buttonName: DELETE
+        label: Delete
+        layout {
+            sequence: 20
+            region: @job-application-form
+            slot: delete
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: delete
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: &APP_TEXT$DELETE_MSG!RAW.
+            style: danger
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P38_APPLICATION_NO
+        }
+    )
+
+    button description (
+        buttonName: Description
+        label: JD Details
+        layout {
+            sequence: 40
+            region: @job-application-form
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-audio-description
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Apply Changes
+        layout {
+            sequence: 30
+            region: @job-application-form
+            slot: change
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P38_APPLICATION_NO
+        }
+    )
+
+    dynamicAction open (
+        name: OPEN
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @description
+        }
+
+        action native-open-region (
+            action: openRegion
+            affectedElements {
+                selectionType: region
+                region: @cards-job
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @cards-job
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    computation p38-application-no (
+        itemName: P38_APPLICATION_NO
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            sqlQuery:
+                ```sql
+                SELECT NVL(MAX(TO_NUMBER(APPLICATION_NO)),0)+1
+                FROM   RIM_JOB_APPLICATION
+                ```
+        }
+    )
+
+    computation p38-client-id (
+        itemName: P38_CLIENT_ID
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: staticValue
+            staticValue: A1
+        }
+    )
+
+    process initialize-form-job-application-form (
+        name: Initialize form Job Application Form
+        type: formInitialization
+        formRegion: @job-application-form
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 174593519401703716
+        }
+    )
+
+    process new (
+        name: New
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                
+                    :SESSION_COMPANY_CODE := 'A1';
+                    :SESSION_USER_CODE :='01';
+                  --  :P38_APPLICATION_NO:=1;
+                  -- :P26_APPLICATION_NO :=100004;
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 173622679223528240
+        }
+    )
+
+    process process-form-job-application-form (
+        name: Process form Job Application Form
+        type: formAutoRowProcessing
+        formRegion: @job-application-form
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: "Job application "
+        }
+        advanced {
+            executionMappingIdentifier: 174593906501703716
+        }
+    )
+
+    branch (
+        name: Go To Page 39
+        execution {
+            sequence: 1
+        }
+        behavior {
+            target: {
+                page: 39
+                items: {
+                    P39_REOPEN: Your response has been recorded.
+                }
+            }
+        }
+    )
+
+)
+

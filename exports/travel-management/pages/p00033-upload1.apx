@@ -1,0 +1,175 @@
+page 33 (
+    name: Upload
+    alias: UPLOAD1
+    title: Upload
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        chained: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    css {
+        inline:
+            ```css
+            #my-custom-upload_dropzone {
+                background-color: #fff9e6 !important; /* Soft warm amber background */
+                border-color: #ffc107 !important;     /* Matching amber border */
+            }
+            
+            /* Optional: Change the upload icon or text color inside this specific item */
+            #my-custom-upload_dropzone .t-FileUpload-icon, 
+            #my-custom-upload_dropzone .t-FileUpload-label {
+                color: #b58100 !important;
+            }
+            ```
+    }
+    security {
+        authentication: public
+        formAutoComplete: false
+    }
+
+    pageItem P33_DOCUMENT (
+        type: fileUpload
+        label {
+            alignment: left
+        }
+        storage {
+            type: appTempFiles
+        }
+        layout {
+            sequence: 20
+            slot: contentBody
+            alignment: left
+            startNewRow: false
+            newColumn: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: my-custom-upload_dropzone
+            width: 30
+        }
+    )
+
+    pageItem P33_DOCUMENT_TYPE (
+        type: selectList
+        label {
+            label: Document Type
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:Passport Copy;Passport Copy,Passport Photograph;Passport Photograph,PCC;PCC,Educational Certificate;Educational Certificate,Invitation Letter;Invitation Letter,Employment Contract;Employment Contract,CV;CV,Other Supporting Documents;Other Supporting Documents,NRC;NRC,Permit Copy;Permit Copy,TPIN;TPIN,Bank Passbook;Bank Passbook
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+    )
+
+    pageItem P33_SESSION_ID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 40
+            slot: contentBody
+        }
+    )
+
+    button upload (
+        buttonName: Upload
+        label: Upload
+        layout {
+            sequence: 30
+            slot: contentBody
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-arrow-circle-down
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    process close (
+        name: close
+        type: closeDialog
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 169389691005364624
+        }
+        serverSideCondition {
+            whenButtonPressed: @upload
+        }
+    )
+
+    process save-doc (
+        name: Save DOC
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                BEGIN
+                    IF :P33_DOCUMENT_TYPE IS NOT NULL AND :P33_DOCUMENT IS NOT NULL THEN
+                        
+                        IF NOT APEX_COLLECTION.COLLECTION_EXISTS('CANDIDATE_DOCS') THEN
+                            APEX_COLLECTION.CREATE_COLLECTION('CANDIDATE_DOCS');
+                        END IF;
+                
+                        FOR rec IN (SELECT filename, mime_type, blob_content 
+                                      FROM apex_application_temp_files 
+                                     WHERE name = :P33_DOCUMENT) 
+                        LOOP
+                            APEX_COLLECTION.ADD_MEMBER(
+                                p_collection_name => 'CANDIDATE_DOCS',
+                                p_c001            => :P33_DOCUMENT_TYPE,
+                                p_c002            => rec.filename,
+                                p_c003            => rec.mime_type,
+                                p_c050            => :P33_SESSION_ID,
+                
+                                p_blob001         => rec.blob_content
+                            );
+                
+                        END LOOP;
+                        
+                        DELETE FROM apex_application_temp_files WHERE name = :P33_DOCUMENT;
+                        :P33_DOCUMENT := NULL;
+                        :P33_DOCUMENT_TYPE := NULL;
+                    END IF;
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 169389260506364623
+        }
+        serverSideCondition {
+            whenButtonPressed: @upload
+        }
+    )
+
+)
+

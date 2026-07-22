@@ -1,0 +1,1284 @@
+page 31 (
+    name: Manpower Requisition
+    alias: MANPOWER-REQUISITION1
+    title: Manpower Requisition
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/drawer
+        templateOptions: [
+            #DEFAULT#
+            t-Dialog--noPadding
+            t-DeferredRendering
+            js-dialog-class-t-Drawer--pullOutEnd
+            js-dialog-class-t-Drawer--xl
+        ]
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    css {
+        inline:
+            ```css
+            /* 1. Force the cells to allow multi-line text (Targets all APEX versions) */
+            .ui-dialog--popupLov table td,
+            .a-PopupLOV-dialog .a-GV-cell,
+            .a-PopupLOV-resultsTable td {
+                white-space: normal !important;
+                word-break: break-word !important;
+                overflow: visible !important;
+                text-overflow: clip !important;
+                padding-top: 10px !important;
+                padding-bottom: 10px !important;
+            }
+            
+            /* 2. Force the rows to expand dynamically */
+            .ui-dialog--popupLov table tr,
+            .a-PopupLOV-dialog .a-GV-row,
+            .a-PopupLOV-resultsTable tr {
+                height: auto !important;
+                max-height: none !important;
+            }
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region cards-job (
+        name: Cards JOB
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select RIM_JOB_DESCERIPTION.JD_NO as JD_NO,
+                    RIM_JOB_DESCERIPTION.JD_EFFECTIVE_DATE as JD_EFFECTIVE_DATE,
+                 REGEXP_REPLACE(TO_CHAR(substr(RIM_JOB_DESCERIPTION.DESCRIPTION,1,2000)),'\*\*|##|#', '') DESCRIPTION,
+                REGEXP_REPLACE(TO_CHAR(substr(RIM_JOB_DESCERIPTION.DESCRIPTION,1,100)),'\*\*|##|#', '')  DESCRIPTION_SHORT
+                 
+                 from RIM_JOB_DESCERIPTION RIM_JOB_DESCERIPTION  where dept_id=:P31_DEPT_ID
+                
+                ```
+            pageItemsToSubmit: P31_DEPT_ID
+        }
+        layout {
+            sequence: 60
+            slot: contentBody
+        }
+        appearance {
+            template: @/inline-dialog
+            templateOptions: [
+                #DEFAULT#
+                js-dialog-autoheight
+                js-dialog-size720x480
+            ]
+        }
+        advanced {
+            htmlDomId: my_cards_region
+        }
+        card {
+            primaryKeyColumn1: JD_NO
+        }
+        title {
+            column: JD_NO
+        }
+        subtitle {
+            column: JD_EFFECTIVE_DATE
+        }
+        body {
+            advancedFormatting: true
+            htmlExpression:
+                ```html
+                <details style="cursor: pointer;">
+                    <summary style="color: #ea580c; font-weight: 500;">
+                        &DESCRIPTION_SHORT.
+                    </summary>
+                    <div style="padding: 0.75rem; background: #d05b14; border-radius: 4px; margin-top: 4px; color: #d1d5db;">
+                        &DESCRIPTION.
+                    </div>
+                </details>
+                ```
+        }
+
+        action action (
+            label: Set
+            layout {
+                position: secondary
+                sequence: 10
+            }
+            behavior {
+                type: redirectUrl
+                targetUrl: javascript:apex.item("P31_JOB_DESC_ID").setValue("&JD_NO."); apex.theme.closeRegion("my_cards_region");
+            }
+            appearance {
+                displayType: textWithIcon
+                icon: fa-sm fa-flag-ch
+            }
+        )
+
+    )
+
+    region manpower-requisition (
+        name: Manpower Requisition
+        type: form
+        source {
+            location: localDatabase
+            tableName: MANPOWER_REQUISITION_TEMP
+            whereClause: :P31_SESSIONID =APP_SESSION
+            pageItemsToSubmit: P31_SESSIONID
+        }
+        layout {
+            sequence: 30
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    pageItem P31_ACCOMMODATION_REQ (
+        type: selectList
+        label {
+            label: Accommodation
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @accomodation
+        }
+        layout {
+            sequence: 120
+            region: @manpower-requisition
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @manpower-requisition
+            column: ACCOMMODATION_REQ
+            dataType: varchar2
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P31_AGE_FROM (
+        type: numberField
+        label {
+            label: Age From
+            alignment: left
+        }
+        layout {
+            sequence: 230
+            region: @manpower-requisition
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @manpower-requisition
+            column: AGE_FROM
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P31_AGE_TO (
+        type: numberField
+        label {
+            label: Age To
+            alignment: left
+        }
+        layout {
+            sequence: 250
+            region: @manpower-requisition
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @manpower-requisition
+            column: AGE_TO
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P31_APP_SESSION (
+        type: hidden
+        layout {
+            sequence: 40
+            slot: contentBody
+        }
+        source {
+            formRegion: @manpower-requisition
+            column: APP_SESSION
+            dataType: varchar2
+        }
+    )
+
+    pageItem P31_BUDGET_SALARY_FROM (
+        type: numberField
+        label {
+            label: Budget Salary From
+            alignment: left
+        }
+        layout {
+            sequence: 100
+            region: @manpower-requisition
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @manpower-requisition
+            column: BUDGET_SALARY_FROM
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P31_BUDGET_SALARY_TO (
+        type: numberField
+        label {
+            label: Budget Salary To
+            alignment: left
+        }
+        layout {
+            sequence: 110
+            region: @manpower-requisition
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @manpower-requisition
+            column: BUDGET_SALARY_TO
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P31_CLIENT_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @manpower-requisition
+            slot: regionBody
+        }
+        source {
+            formRegion: @manpower-requisition
+            column: CLIENT_ID
+            dataType: varchar2
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P31_COMPANY_ID (
+        type: selectList
+        label {
+            label: Company Name
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-companyname
+        }
+        layout {
+            sequence: 40
+            region: @manpower-requisition
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @manpower-requisition
+            column: COMPANY_ID
+            dataType: varchar2
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P31_DEPT_ID (
+        type: selectList
+        label {
+            label: Department Name
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-departments
+        }
+        layout {
+            sequence: 50
+            region: @manpower-requisition
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @manpower-requisition
+            column: DEPT_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P31_DESIGNATION_ID (
+        type: selectList
+        label {
+            label: "Designation "
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @employee-designation
+        }
+        layout {
+            sequence: 90
+            region: @manpower-requisition
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @manpower-requisition
+            column: DESIGNATION_ID
+            dataType: varchar2
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P31_EMPLOYMENT_TYPE (
+        type: selectList
+        label {
+            label: Employment Type
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @employment-type
+        }
+        layout {
+            sequence: 130
+            region: @manpower-requisition
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @manpower-requisition
+            column: EMPLOYMENT_TYPE
+            dataType: varchar2
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P31_EXP_YEARS (
+        type: numberField
+        label {
+            label: Exp Years
+            alignment: left
+        }
+        layout {
+            sequence: 210
+            region: @manpower-requisition
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @manpower-requisition
+            column: EXP_YEARS
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P31_GENDER_PREF (
+        type: selectList
+        label {
+            label: Gender
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-gender
+        }
+        layout {
+            sequence: 70
+            region: @manpower-requisition
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @manpower-requisition
+            column: GENDER_PREF
+            dataType: varchar2
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P31_JOB_DESC_ID (
+        type: popupLov
+        label {
+            label: Job Description
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 
+                    RIM_JOB_DESCERIPTION.JD_NO as JD_NOdc,RIM_JOB_DESCERIPTION.JD_NO as JD_NO
+                 from RIM_JOB_DESCERIPTION RIM_JOB_DESCERIPTION where dept_id=:P31_DEPT_ID
+                ```
+        }
+        cascadingLov {
+            parentItems: P31_DEPT_ID
+            itemsToSubmit: P31_DEPT_ID
+        }
+        layout {
+            sequence: 180
+            region: @manpower-requisition
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @manpower-requisition
+            column: JOB_DESC_ID
+            dataType: varchar2
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P31_LINE_NO (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 280
+            region: @manpower-requisition
+            slot: regionBody
+        }
+        source {
+            formRegion: @manpower-requisition
+            column: LINE_NO
+            dataType: number
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P31_MANPOWER_NO (
+        type: numberField
+        label {
+            label: Manpower No
+            alignment: left
+        }
+        layout {
+            sequence: 150
+            region: @manpower-requisition
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @manpower-requisition
+            column: MANPOWER_NO
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P31_MAR_DATE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 30
+            region: @manpower-requisition
+            slot: regionBody
+        }
+        source {
+            formRegion: @manpower-requisition
+            column: MAR_DATE
+            dataType: date
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P31_MAR_NO (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 270
+            region: @manpower-requisition
+            slot: regionBody
+        }
+        source {
+            formRegion: @manpower-requisition
+            column: MAR_NO
+            dataType: varchar2
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P31_NATIONALITY_PREF (
+        type: selectList
+        label {
+            label: Nationality
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-countries
+        }
+        layout {
+            sequence: 220
+            region: @manpower-requisition
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @manpower-requisition
+            column: NATIONALITY_PREF
+            dataType: varchar2
+        }
+        default {
+            type: static
+            staticValue: India
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P31_PRIORITY (
+        type: selectList
+        label {
+            label: Priority
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:High;High,Low;Low
+        }
+        layout {
+            sequence: 80
+            region: @manpower-requisition
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @manpower-requisition
+            column: PRIORITY
+            dataType: varchar2
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P31_QUALIFICATION (
+        type: selectList
+        label {
+            label: Qualification
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @job-qualification
+        }
+        layout {
+            sequence: 200
+            region: @manpower-requisition
+            slot: regionBody
+            alignment: left
+            columnSpan: 6
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @manpower-requisition
+            column: QUALIFICATION
+            dataType: varchar2
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P31_REMARKS (
+        type: textarea
+        label {
+            label: Remarks
+            alignment: left
+        }
+        layout {
+            sequence: 240
+            region: @manpower-requisition
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 60
+            height: 4
+        }
+        validation {
+            maxLength: 4000
+        }
+        source {
+            formRegion: @manpower-requisition
+            column: REMARKS
+            dataType: varchar2
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P31_REQUIRED_BY_DATE (
+        type: datePicker
+        label {
+            label: Required By Date
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @manpower-requisition
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @manpower-requisition
+            column: REQUIRED_BY_DATE
+            dataType: date
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P31_SEARCH (
+        type: textField
+        label {
+            label: Search JD
+            alignment: left
+        }
+        settings {
+            subtype: search
+        }
+        layout {
+            sequence: 10
+            region: @cards-job
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P31_SESSIONID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 50
+            slot: contentBody
+        }
+    )
+
+    pageItem P31_SKILLS_REQUIRED (
+        type: richTextEditor
+        label {
+            label: <b>Skills Required</b>
+            alignment: left
+        }
+        settings {
+            minHeight: 180
+        }
+        layout {
+            sequence: 260
+            region: @manpower-requisition
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @manpower-requisition
+            column: SKILLS_REQUIRED
+            dataType: varchar2
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @manpower-requisition
+            slot: copy
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-circle-arrow-out-west
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: "Add Details "
+        layout {
+            sequence: 10
+            region: @manpower-requisition
+            slot: copy
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-save
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: expression
+            language: sql
+            sqlExpression: :P31_LINE_NO is null
+        }
+    )
+
+    button delete (
+        buttonName: DELETE
+        label: Delete
+        layout {
+            sequence: 10
+            region: @manpower-requisition
+            slot: copy
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-circle-o
+        }
+        behavior {
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: delete
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: &APP_TEXT$DELETE_MSG!RAW.
+            style: danger
+        }
+        serverSideCondition {
+            type: expression
+            language: sql
+            sqlExpression: :P31_CLIENT_ID is not null and :P31_MAR_NO is not null
+        }
+    )
+
+    button description (
+        buttonName: Description
+        label: JD Details
+        layout {
+            sequence: 190
+            region: @manpower-requisition
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-audio-description
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Apply Changes
+        layout {
+            sequence: 10
+            region: @manpower-requisition
+            slot: copy
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-save
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: expression
+            language: sql
+            sqlExpression: :P31_LINE_NO is not null
+        }
+    )
+
+    dynamicAction cancel-dialog (
+        name: Cancel Dialog
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancel
+        }
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction open (
+        name: OPEN
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @description
+        }
+
+        action native-open-region (
+            action: openRegion
+            affectedElements {
+                selectionType: region
+                region: @cards-job
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @cards-job
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction search (
+        name: Search
+        execution {
+            sequence: 30
+        }
+        when {
+            event: keyup
+            selectionType: items
+            items: P31_SEARCH
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Get the text typed by the user and convert to lowercase
+                    var searchVal = $(this.triggeringElement).val().toLowerCase();
+                    
+                    // Loop through each card item inside your cards region
+                    $('#my_cards_region .a-CardView-item').each(function() {
+                        var cardText = $(this).text().toLowerCase();
+                        
+                        // Check if the typed value exists anywhere inside the text of the card
+                        if (cardText.indexOf(searchVal) > -1) {
+                            $(this).show(); // Match found, show card
+                        } else {
+                            $(this).hide(); // No match, hide card
+                        }
+                    });
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    validation validate (
+        name: Validate
+        execution {
+            sequence: 10
+        }
+        validation {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                BEGIN
+                
+                    -- Check if P6_APPLICATION_NO has a value
+                
+                        
+                        -- Check each field individually and return the specific column name in the error
+                        IF :P31_COMPANY_ID IS NULL THEN
+                            RETURN 'Please select a valid Company.';
+                            
+                        ELSIF :P31_DEPT_ID IS NULL THEN
+                            RETURN 'Please select a Department.';
+                            
+                        ELSIF :P31_REQUIRED_BY_DATE IS NULL THEN
+                            RETURN 'The "Required By Date" must be provided.';
+                
+                        ELSIF :P31_REQUIRED_BY_DATE < TRUNC(ESYSDATE) THEN
+                            RETURN 'Required By Date cannot be a past date.';
+                
+                        ELSIF :P31_BUDGET_SALARY_FROM IS NOT NULL
+                            AND :P31_BUDGET_SALARY_TO IS NOT NULL
+                            AND :P31_BUDGET_SALARY_FROM > :P31_BUDGET_SALARY_TO THEN
+                
+                                RETURN 'Budget Salary From cannot be greater than Budget Salary To.';
+                            
+                        ELSIF :P31_EMPLOYMENT_TYPE IS NULL THEN
+                            RETURN 'Please specify the Employment Type';
+                            
+                        ELSIF :P31_PRIORITY IS NULL THEN
+                            RETURN 'Please select a Priority level.';
+                            
+                        ELSIF :P31_DESIGNATION_ID IS NULL THEN
+                            RETURN 'Please choose a Designation.';
+                            
+                        ELSIF :P31_MANPOWER_NO IS NULL THEN
+                            RETURN 'Please enter the required number of manpower.';
+                            
+                        ELSIF :P31_SKILLS_REQUIRED IS NULL THEN
+                            RETURN 'Please specify the Required Skills.';
+                            
+                        ELSIF :P31_NATIONALITY_PREF IS NULL THEN
+                            RETURN 'Please select a Nationality Preference';
+                            
+                        ELSIF :P31_EXP_YEARS IS NULL THEN
+                            RETURN ' Please enter the required Years of Experience.';
+                            
+                        END IF;
+                
+                
+                    -- If all checks pass, return NULL to indicate success
+                    RETURN NULL;
+                END;
+                ```
+        }
+    )
+
+    computation p31-app-session (
+        itemName: P31_APP_SESSION
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :P31_SESSIONID
+        }
+    )
+
+    computation p31-client-id (
+        itemName: P31_CLIENT_ID
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :session_company_code
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        execution {
+            sequence: 30
+        }
+        advanced {
+            executionMappingIdentifier: 166272031285274742
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE,DELETE
+        }
+    )
+
+    process initialize-form-manpower-requisition (
+        name: Initialize form Manpower Requisition
+        type: formInitialization
+        formRegion: @manpower-requisition
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 166271266319274742
+        }
+    )
+
+    process process-form-manpower-requisition (
+        name: Process form Manpower Requisition
+        type: formAutoRowProcessing
+        formRegion: @manpower-requisition
+        execution {
+            sequence: 20
+        }
+        successMessage {
+            successMessage: "syncing detail lines from your MAR details "
+        }
+        advanced {
+            executionMappingIdentifier: 166271632177274742
+        }
+    )
+
+    process validate (
+        name: Validate
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                cnt   number:=0;
+                begin  
+                IF :P31_APP_SESSION IS null THEN 
+                :P31_APP_SESSION:=:P31_SESSIONID;
+                END IF;
+                
+                Exception when others then 
+                apex_error.add_error(p_message => 'Unknown Error .'||sqlerrm, 
+                                                p_display_location => apex_error.c_inline_in_notification);
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 164601818678238549
+        }
+    )
+
+)
+

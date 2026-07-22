@@ -1,0 +1,789 @@
+page 37 (
+    name: Print Travel PO
+    alias: PRINT-TRAVEL-PO
+    title: Print Travel PO
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: [
+            #DEFAULT#
+            ui-dialog--stretch
+        ]
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            function printElement(elementId) {
+                var element = document.getElementById(elementId);
+                if (!element) {
+                    apex.message.alert("Error: Region #" + elementId + " not found!");
+                    return;
+                }
+            
+                var iframe = document.createElement('iframe');
+                iframe.style.position = 'absolute';
+                iframe.style.width = '0px';
+                iframe.style.height = '0px';
+                iframe.style.left = '-1000px';
+                iframe.style.top = '-1000px';
+                document.body.appendChild(iframe);
+            
+                var doc = iframe.contentWindow.document;
+                doc.open();
+                doc.write('<!DOCTYPE html><html><head><title>Print Travel PO</title>');
+            
+                // Copy styles from main page
+                var styles = document.querySelectorAll('style, link[rel="stylesheet"]');
+                for (var i = 0; i < styles.length; i++) {
+                    doc.write(styles[i].outerHTML);
+                }
+                
+                // OVERRIDE PAGE BREAKS TO ATTACH TERMS & SIGNATURES TO PAGE 2 (NO PAGE 3!)
+                doc.write('<style>');
+                doc.write('@media print {');
+                doc.write('  @page { size: A4 landscape; margin: 5mm; }');
+                doc.write('  body { background: #fff !important; }');
+                doc.write('  .no-print, button, .t-Button { display: none !important; }');
+                doc.write('  .force-page-break { page-break-before: auto !important; break-before: auto !important; }');
+                doc.write('  .summary-section, .approval-section { page-break-inside: avoid !important; break-inside: avoid !important; margin-top: 15px !important; }');
+                doc.write('  table tr { page-break-inside: avoid !important; }');
+                doc.write('}');
+                doc.write('</style>');
+            
+                doc.write('</head><body>');
+                doc.write(element.outerHTML);
+                doc.write('</body></html>');
+                doc.close();
+            
+                setTimeout(function() {
+                    iframe.contentWindow.focus();
+                    iframe.contentWindow.print();
+                    setTimeout(function() {
+                        document.body.removeChild(iframe);
+                    }, 1000);
+                }, 250);
+            }
+            ```
+    }
+    css {
+        inline:
+            ```css
+            /* -------------------------------------------------------------
+               PRINT-ONLY OVERRIDES (LEAVES ON-SCREEN PREVIEW UNTOUCHED)
+               ------------------------------------------------------------- */
+            @media print {
+                /* 1. Hide APEX dialog header, footer, overlay, and scrollbars */
+                .ui-dialog-titlebar,
+                .ui-widget-overlay,
+                .t-Dialog-header,
+                .t-Dialog-footer,
+                .t-Header,
+                .t-Footer,
+                .t-Button,
+                .no-print,
+                button,
+                ::-webkit-scrollbar {
+                    display: none !important;
+                    width: 0 !important;
+                    height: 0 !important;
+                }
+            
+                /* 2. Allow print engine to render full content without scrollbars */
+                html, body, .t-PageBody, .t-Dialog, .ui-dialog, .ui-dialog-content, .t-Dialog-body, .t-Body-content {
+                    overflow: visible !important;
+                    overflow-x: visible !important;
+                    overflow-y: visible !important;
+                    height: auto !important;
+                    max-height: none !important;
+                    position: static !important;
+                    background: #ffffff !important;
+                    padding: 0 !important;
+                    margin: 0 !important;
+                    box-shadow: none !important;
+                    border: none !important;
+                }
+            
+                /* 3. Stretch print wrapper 100% across PDF page */
+                .page-print-wrapper {
+                    width: 100% !important;
+                    max-width: 100% !important;
+                    margin: 0 !important;
+                    padding: 5px !important;
+                    box-shadow: none !important;
+                    border: none !important;
+                    background: #ffffff !important;
+                }
+            
+                @page {
+                    size: A4 landscape;
+                    margin: 6mm;
+                }
+            }
+            
+            .btn-draft {
+                background-color: #e0eaf3 !important;
+                color: #0f4c81 !important;
+                border: 1px solid rgba(15, 76, 129, 0.2) !important;
+                font-weight: 700 !important;
+                border-radius: 8px !important;
+                transition: all 0.2s !important;
+            }
+            ```
+    }
+    headerAndFooter {
+        headerText:
+            ```html
+            <script>
+            /* 100% Offline Embedded Print Script */
+            !function(e){e.fn.printThis=function(p){var opt=e.extend({debug:!1,importCSS:!0,importStyle:!0,printContainer:!0,loadCSS:"",pageTitle:"",removeInline:!1,printDelay:333,header:null,footer:null,base:!1,formValues:!0,canvas:!1,doctypeString:"<!DOCTYPE html>",removeScripts:!1,copyTagClasses:!1},p),str=this;var f=e("<iframe id='printThisIframe' />");f.addClass("printThisElement"),f.css({position:"absolute",width:"0px",height:"0px",left:"-600px",top:"-600px"}),f.appendTo("body"),f.ready(function(){var doc=f.contents();doc.find("body").append(str.clone());doc.find("head").append("<style>@media print{@page{margin:5mm!important;}body{background:#fff!important;}.no-print,button,.t-Button{display:none!important;}}</style>");setTimeout(function(){f[0].contentWindow.focus();f[0].contentWindow.print();setTimeout(function(){f.remove()},1000)},opt.printDelay)})}}(apex.jQuery);
+            </script>
+            ```
+    }
+    security {
+        authentication: public
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region print (
+        name: Print
+        type: dynamicContent
+        source {
+            plsqlFunctionBody:
+                ```plsql
+                DECLARE
+                    l_html              CLOB;
+                    r_hdr               RIH_TRAVEL_PURCHASE_ORDER%ROWTYPE;
+                    v_found             BOOLEAN := FALSE;
+                    v_supplier_name     VARCHAR2(255);
+                    v_company_name      VARCHAR2(255);
+                    v_dept_name         VARCHAR2(255);
+                    v_prepared_name     VARCHAR2(255);
+                    v_currency_name     VARCHAR2(50);
+                    v_status_name       VARCHAR2(50);
+                    v_row_count         NUMBER := 0;
+                    v_break_class       VARCHAR2(50) := '';
+                    
+                    -- Master lookup decodes for line items
+                    v_orig_country      VARCHAR2(100);
+                    v_orig_city         VARCHAR2(100);
+                    v_dest_country      VARCHAR2(100);
+                    v_dest_city         VARCHAR2(100);
+                    v_airline_name      VARCHAR2(100);
+                BEGIN
+                    -- 1. Fetch Header Details safely
+                    BEGIN
+                        SELECT * INTO r_hdr
+                        FROM   RIH_TRAVEL_PURCHASE_ORDER
+                        WHERE  client_id = :SESSION_COMPANY_CODE
+                          AND  order_no  = :P37_ORDER_NO;
+                        v_found := TRUE;
+                    EXCEPTION WHEN OTHERS THEN
+                        v_found := FALSE;
+                    END;
+                
+                    -- 2. Handle Not Found condition
+                    IF NOT v_found THEN
+                        l_html := '<div style="padding:20px; color:red; font-weight:bold;">Purchase Order ' || apex_escape.html(:P37_ORDER_NO) || ' Not Found.</div>';
+                    ELSE
+                        -- Master Lookup Decodes
+                        BEGIN
+                            v_supplier_name := FUN_MASTERNAMES(p_companycode => r_hdr.client_id, P_mastercode => r_hdr.supplier_id, P_mastertype => 'account_name');
+                        EXCEPTION WHEN OTHERS THEN v_supplier_name := NVL(r_hdr.supplier_id, 'N/A');
+                        END;
+                
+                        BEGIN
+                            v_company_name := FUN_MASTERNAMES(p_companycode => r_hdr.company_id, P_mastercode => r_hdr.company_id, P_mastertype => 'COMPANY');
+                        EXCEPTION WHEN OTHERS THEN v_company_name := NVL(r_hdr.company_id, 'Surya Group');
+                        END;
+                
+                        BEGIN
+                            v_currency_name := FUN_MASTERNAMES(p_companycode => r_hdr.client_id, P_mastercode => r_hdr.currency_id, P_mastertype => 'CURRENCYNAME');
+                        EXCEPTION WHEN OTHERS THEN v_currency_name := NVL(r_hdr.currency_id, 'USD');
+                        END;
+                
+                        BEGIN
+                            v_prepared_name := FUN_MASTERNAMES(p_companycode => r_hdr.client_id, P_mastercode => r_hdr.PREPARED_BY, P_mastertype => 'USERNAME');
+                        EXCEPTION WHEN OTHERS THEN v_prepared_name := NVL(r_hdr.PREPARED_BY, 'Admin');
+                        END;
+                  v_status_name := case when r_hdr.AUTH_FLAG='Y' THEN 'Approved'
+                  Else 'Pending'
+                  End;
+                        -- Count Total Passenger Rows to check if page break is needed
+                        SELECT COUNT(*) INTO v_row_count
+                        FROM   RID_TRAVEL_PURCHASE_ORDER
+                        WHERE  client_id = :SESSION_COMPANY_CODE
+                          AND  order_no  = :P37_ORDER_NO;
+                
+                        -- If more than 30 rows, force Terms & Signatures to Page 2
+                        IF v_row_count > 30 THEN
+                            v_break_class := ' force-page-break';
+                        END IF;
+                
+                        -- 3. Embed Self-Contained CSS + HTML
+                        l_html := '
+                        <style>
+                        .page-print-wrapper {
+                            width: 100%;
+                            margin: 0 auto;
+                            background: #ffffff;
+                            padding: 15px;
+                            font-family: Arial, Helvetica, sans-serif;
+                            color: #222222;
+                            position: relative;
+                            box-sizing: border-box;
+                        }
+                
+                        .watermark {
+                            position: absolute;
+                            top: 40%;
+                            left: 25%;
+                            font-size: 75px;
+                            color: rgba(15, 76, 129, 0.05);
+                            transform: rotate(-30deg);
+                            font-weight: bold;
+                            pointer-events: none;
+                        }
+                
+                        .top-header {
+                            display: flex;
+                            justify-content: space-between;
+                            align-items: flex-start;
+                            border-bottom: 3px solid #0f4c81;
+                            padding-bottom: 12px;
+                            margin-bottom: 12px;
+                        }
+                
+                        .company-section { display: flex; gap: 15px; align-items: center; }
+                        .logo { width: 65px; height: 65px; background: #0f4c81; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #ffffff; font-size: 26px; font-weight: bold; }
+                        .company-details h1 { font-size: 22px; color: #0f4c81; margin-bottom: 3px; }
+                        .company-details p { font-size: 11px; color: #555555; line-height: 16px; }
+                
+                        .report-title { text-align: right; }
+                        .report-title h2 { font-size: 24px; color: #222222; margin-bottom: 3px; }
+                        .report-title p { font-size: 11px; color: #444444; line-height: 16px; }
+                
+                        .status-badge { display: inline-block; background: #28a745; color: #ffffff; padding: 4px 14px; border-radius: 20px; font-size: 10px; font-weight: bold; margin-top: 4px; }
+                
+                        .section-title {
+                            margin-top: 12px;
+                            margin-bottom: 6px;
+                            background: #0f4c81;
+                            color: #ffffff;
+                            padding: 6px 10px;
+                            font-size: 13px;
+                            font-weight: bold;
+                            border-radius: 4px;
+                        }
+                
+                        .info-grid {
+                            display: grid;
+                            grid-template-columns: repeat(4, 1fr);
+                            border: 1px solid #dddddd;
+                            background: #ffffff;
+                        }
+                
+                        .info-box { border-right: 1px solid #dddddd; border-bottom: 1px solid #dddddd; padding: 6px 10px; }
+                        .info-box label { display: block; font-size: 10px; color: #777777; margin-bottom: 2px; font-weight: bold; }
+                        .info-box span { font-size: 12px; font-weight: bold; color: #222222; }
+                
+                        .table-container { width: 100%; overflow-x: auto; margin-top: 6px; }
+                        table { width: 100%; border-collapse: collapse; }
+                        table thead { background: #0f4c81 !important; color: #ffffff !important; display: table-header-group; }
+                        table th { padding: 5px 6px !important; border: 1px solid #d9d9d9; font-size: 10px !important; font-weight: bold; text-align: left; background: #0f4c81 !important; color: #ffffff !important; white-space: nowrap; }
+                        table td { padding: 4px 6px !important; border: 1px solid #d9d9d9; font-size: 10px !important; white-space: nowrap; }
+                        table tbody tr:nth-child(even) { background: #f9fbfd; }
+                
+                        .summary-section { margin-top: 15px; display: flex; justify-content: space-between; gap: 20px; }
+                        .terms { width: 60%; border: 1px solid #dddddd; padding: 10px; border-radius: 6px; }
+                        .terms h3 { font-size: 12px; color: #0f4c81; margin-bottom: 4px; }
+                        .terms li { font-size: 10px; color: #444444; margin-bottom: 3px; }
+                
+                        .total-box { width: 280px; border: 2px solid #0f4c81; border-radius: 6px; overflow: hidden; }
+                        .total-row { display: flex; justify-content: space-between; padding: 6px 10px; border-bottom: 1px solid #dddddd; font-size: 12px; }
+                        .total-grand { background: #0f4c81; color: #ffffff; font-size: 15px; font-weight: bold; border: none; }
+                
+                         .approval-section { margin-top: 30px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+                        .sign-box { text-align: center; display: flex; flex-direction: column; justify-content: flex-end; min-height: 20px; }
+                        .sign-name { font-size: 10px; font-weight: bold; color: #0f4c81; margin-bottom: 3px; }
+                        .sign-line { border-top: 1px solid #333333; padding-top: 4px; font-size: 11px; font-weight: bold; }
+                
+                       .footer { margin-top: 15px; border-top: 1px solid #cccccc; padding-top: 8px; display: flex; justify-content: space-between; font-size: 10px; color: #666666; }
+                
+                        /* PRINT MEDIA PAGE BREAK RULES */
+                        @media print {
+                														 
+                            .ui-dialog-titlebar, .ui-widget-overlay, .t-Dialog-header, .t-Dialog-footer, .t-Header, .t-Footer, .t-Button, .no-print, button, ::-webkit-scrollbar {
+                															   
+                													
+                                display: none !important;
+                            }					
+                            html, body, .t-PageBody, .t-Dialog, .ui-dialog, .ui-dialog-content, .t-Dialog-body, .t-Body-content, .page-print-wrapper {
+                																	   
+                												   
+                                position: static !important;
+                                height: auto !important;
+                                min-height: 0 !important;
+                                max-height: none !important;
+                                overflow: visible !important;										   
+                                float: none !important;
+                                background: #ffffff !important;
+                                padding: 0 !important;
+                                margin: 0 !important;
+                                box-shadow: none !important;
+                                border: none !important;
+                            }
+                
+                            .page-print-wrapper { width: 100% !important; padding: 0 !important; }
+                            table tr { page-break-inside: avoid !important; }
+                			     /* 3. Auto-fit all 23 columns across A4 Landscape width */
+                            table {
+                                width: 100% !important;
+                                table-layout: auto !important;
+                                border-collapse: collapse !important;
+                            }
+                
+                            table th {
+                                font-size: 8px !important;
+                                padding: 3px 2px !important;
+                                background: #0f4c81 !important;
+                                color: #ffffff !important;
+                                -webkit-print-color-adjust: exact !important;
+                                print-color-adjust: exact !important;
+                                white-space: normal !important;
+                                word-wrap: break-word !important;
+                            }
+                
+                            table td {
+                                font-size: 8px !important;
+                                padding: 3px 2px !important;
+                                white-space: normal !important;
+                                word-wrap: break-word !important;
+                                border: 1px solid #cccccc !important;
+                            }
+                
+                            /* 4. Prevent bad page breaks inside rows and sections */
+                            table tr { 
+                                page-break-inside: avoid !important; 
+                                break-inside: avoid !important;
+                            }
+                
+                            .summary-section, .approval-section {
+                                page-break-inside: avoid !important;
+                                break-inside: avoid !important;
+                            }														  
+                				   
+                
+                            .force-page-break {
+                                page-break-before: always !important;
+                                break-before: page !important;
+                                margin-top: 20px !important;
+                            }
+                
+                            @page {
+                                size: A4 landscape;
+                                margin: 5mm;
+                            }
+                        }
+                        </style>
+                
+                        <div class="page-print-wrapper">
+                            <div class="watermark">SURYA GROUP</div>
+                
+                            <!-- HEADER -->
+                            <div class="top-header">
+                                <div class="company-section">
+                                    <div class="logo">SG</div>
+                                    <div class="company-details">
+                                        <h1>' || apex_escape.html(:SESSION_COMPANY_NAME) || '</h1>
+                                        <p>
+                                            Lusaka, Zambia<br>
+                                            Corporate Procurement Division<br>
+                                            Email: procurement@suryagroup.com<br>
+                                            Contact: +260 574 040 168
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="report-title">
+                                    <h2>TRAVEL PURCHASE ORDER</h2>
+                                    <p>
+                                        <strong>PO No :</strong> ' || apex_escape.html(r_hdr.order_no) || '<br>
+                                        <strong>PO Date :</strong> ' || TO_CHAR(r_hdr.order_date, 'DD-Mon-YYYY') || '<br>
+                                        <strong>Currency :</strong> ' || apex_escape.html(v_currency_name) || '
+                                    </p>
+                                    <div class="status-badge">' || UPPER(v_status_name) || '</div>
+                                </div>
+                            </div>
+                
+                            <!-- SUPPLIER INFORMATION -->
+                            <div class="section-title">Supplier & Travel Information</div>
+                            <div class="info-grid">
+                                <div class="info-box"><label>Company</label><span>' || apex_escape.html(v_company_name) || '</span></div>
+                                <div class="info-box"><label>Travel Agency Name</label><span>' || apex_escape.html(v_supplier_name) || '</span></div>
+                                 <div class="info-box"><label>Prepared By</label><span>' || apex_escape.html(NVL(v_prepared_name, 'ADMIN')) || '</span></div>
+                                <div class="info-box"><label>Trip Purpose</label><span>' || apex_escape.html(NVL(r_hdr.trip_purpose, 'N/A')) || '</span></div>
+                                <div class="info-box"><label>Payment Terms</label><span>' || apex_escape.html(NVL(r_hdr.payment_terms, 'N/A')) || '</span></div>
+                             
+                            </div>
+                
+                            <!-- PASSENGER DETAILS TABLE -->
+                            <div class="section-title">Passenger Travel Details</div>
+                            <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr> 
+                                        <th>#</th>
+                                        <th>Pax Name</th>
+                                        <th>Passport No</th>
+                                        <th>Department Name</th>
+                                        <th>Origin Country</th>
+                                        <th>Origin City</th>
+                                        <th>Dest. Country</th>
+                                        <th>Dest. City</th>
+                                        <th>Travel Date</th>
+                                        <th>Arrival Date</th>
+                                        <th>Return Date</th>
+                                        <th>Class</th>
+                                        <th>Amount</th>
+                                        <th>Membership No</th>
+                                        <th>Travel Type</th>
+                                        <th>Ticket Type</th>
+                                        <th>Return Type</th>
+                                        <th>Ticket Condition</th>
+                                        <th>Visa Type</th>
+                                        <th>Airline</th>
+                                        <th>Food Preference</th>
+                                        <th>Assistance Req.</th>
+                                    </tr>
+                                </thead>
+                                <tbody>';
+                
+                        -- Loop through passenger lines
+                        FOR d IN (
+                            SELECT CLIENT_ID,
+                                   ORDER_NO,
+                                   ORDER_DATE,
+                                   PAX_NAME,
+                                   GENDER,
+                                   PASSPORT_NO,
+                                  ORIGIN_COUNTRY,
+                                   ORIGIN_CITY,
+                                   DESTINATION_COUNTRY,
+                                   DESTINATION_CITY,
+                                   TRAVEL_DATE,
+                                   ARRIVAL_DATE,
+                                   RETURN_DATE,
+                                   AIRLINE_ID,
+                                    FUN_MASTERNAMES(p_companycode => CLIENT_ID, P_mastercode => TRAVEL_TYPE, P_mastertype => 'CM') TRAVEL_TYPE,
+                                  FUN_MASTERNAMES(p_companycode => CLIENT_ID, P_mastercode => TICKET_TYPE, P_mastertype => 'CM') TICKET_TYPE,
+                                   RETURN_TYPE,
+                                   FUN_MASTERNAMES(p_companycode => CLIENT_ID, P_mastercode => TICKET_CONDITION, P_mastertype => 'CM') TICKET_CONDITION,
+                                    FUN_MASTERNAMES(p_companycode => CLIENT_ID, P_mastercode => VISA_TYPE, P_mastertype => 'CM')  VISA_TYPE,
+                                   FUN_MASTERNAMES(p_companycode => CLIENT_ID, P_mastercode => FOOD_PREFERENCE, P_mastertype => 'CM')  FOOD_PREFERENCE,
+                                   ASSISTANCE_REQUIRED,
+                                   AMOUNT,
+                                   MEMBERSHIP_CARD_NO,
+                                   DECODE(TICKET_CLASS, 'F', 'First Class', 'E', 'Economy', 'B', 'Business', TICKET_CLASS) AS TICKET_CLASS,
+                                   TRAVEL_PO_DTL_ID,
+                                   dept_id
+                            FROM   RID_TRAVEL_PURCHASE_ORDER
+                            WHERE  CLIENT_ID = :SESSION_COMPANY_CODE
+                              AND  ORDER_NO  = :P37_ORDER_NO
+                            ORDER BY TRAVEL_PO_DTL_ID
+                        ) LOOP
+                
+                            -- Master Decodes for Line Fields
+                            BEGIN
+                                v_orig_country := FUN_MASTERNAMES(p_companycode => d.client_id, P_mastercode => d.origin_country, P_mastertype => 'COUNTRY');
+                            EXCEPTION WHEN OTHERS THEN v_orig_country := NVL(d.origin_country, 'N/A');
+                            END;
+                
+                            BEGIN
+                                v_orig_city := FUN_MASTERNAMES(p_companycode => d.client_id, P_mastercode => d.origin_city, P_mastertype => 'CITY');
+                            EXCEPTION WHEN OTHERS THEN v_orig_city := NVL(d.origin_city, 'N/A');
+                            END;
+                
+                            BEGIN
+                                v_dest_country := FUN_MASTERNAMES(p_companycode => d.client_id, P_mastercode => d.destination_country, P_mastertype => 'COUNTRY');
+                            EXCEPTION WHEN OTHERS THEN v_dest_country := NVL(d.destination_country, 'N/A');
+                            END;
+                
+                            BEGIN
+                                v_dest_city := FUN_MASTERNAMES(p_companycode => d.client_id, P_mastercode => d.destination_city, P_mastertype => 'CITY');
+                            EXCEPTION WHEN OTHERS THEN v_dest_city := NVL(d.destination_city, 'N/A');
+                            END;
+                
+                            BEGIN
+                                v_airline_name := FUN_MASTERNAMES(p_companycode => d.client_id, P_mastercode => d.airline_id, P_mastertype => 'CM');
+                            EXCEPTION WHEN OTHERS THEN v_airline_name := NVL(d.airline_id, 'N/A');
+                            END;
+                
+                
+                     BEGIN  
+                            v_dept_name := FUN_MASTERNAMES(p_companycode => d.client_id, P_mastercode => d.dept_id, P_mastertype => 'DEPT');
+                        EXCEPTION WHEN OTHERS THEN v_dept_name := NVL(d.dept_id, 'N/A');
+                        END;
+                            l_html := l_html || '
+                            <tr>
+                                <td>' || d.travel_po_dtl_id || '</td>
+                                <td>' || apex_escape.html(d.pax_name) || '</td>
+                                <td>' || apex_escape.html(d.passport_no) || '</td>
+                                <td>' || apex_escape.html(v_dept_name) || '</td> 
+                                <td>' || apex_escape.html(v_orig_country) || '</td>
+                                <td>' || apex_escape.html(v_orig_city) || '</td>
+                                <td>' || apex_escape.html(v_dest_country) || '</td>
+                                <td>' || apex_escape.html(v_dest_city) || '</td>
+                                <td>' || apex_escape.html(d.travel_date) || '</td>
+                                <td>' || apex_escape.html(d.arrival_date) || '</td>
+                                <td>' || apex_escape.html(d.return_date) || '</td>
+                                <td>' || apex_escape.html(d.ticket_class) || '</td>
+                                <td>' || TO_CHAR(d.amount, '999,999,990.00') || ' ' || apex_escape.html(v_currency_name) || '</td>
+                                <td>' || apex_escape.html(d.membership_card_no) || '</td>
+                                <td>' || apex_escape.html(d.travel_type) || '</td>
+                                <td>' || apex_escape.html(d.ticket_type) || '</td>
+                                <td>' || apex_escape.html(d.return_type) || '</td>
+                                <td>' || apex_escape.html(d.ticket_condition) || '</td>
+                                <td>' || apex_escape.html(d.visa_type) || '</td>
+                                <td>' || apex_escape.html(v_airline_name) || '</td>
+                                <td>' || apex_escape.html(d.food_preference) || '</td>
+                                <td>' || apex_escape.html(d.assistance_required) || '</td>
+                            </tr>';
+                        END LOOP;
+                
+                        l_html := l_html || '
+                                </tbody>
+                            </table>
+                            </div>
+                
+                            <!-- TERMS & TOTALS -->
+                            <div class="summary-section' || v_break_class || '">
+                                <div class="terms">
+                                    <h3>Terms & Conditions</h3>
+                                    <ul>
+                                        <li>Please issue confirmed tickets only.</li>
+                                        <li>All tickets must be refundable and changeable.</li>
+                                        <li>E-ticket copies should be shared by email immediately after issuance.</li>
+                                        <li>Any cancellation charges must be informed before processing.</li>
+                                        <li>Hotel and visa assistance to be arranged where applicable.</li>
+                                    </ul>
+                                </div>
+                                <div class="total-box">
+                                    <div class="total-row"><span>Sub Total</span><span>' || TO_CHAR(NVL(r_hdr.sub_total,0), '999,999,990.00') || ' ' || apex_escape.html(v_currency_name) || '</span></div>
+                                    <div class="total-row"><span>Tax</span><span>0.00 ' || apex_escape.html(v_currency_name) || '</span></div>
+                                    <div class="total-row total-grand"><span>Grand Total</span><span>' || TO_CHAR(NVL(r_hdr.sub_total,0), '999,999,990.00') || ' ' || apex_escape.html(v_currency_name) || '</span></div>
+                                </div>
+                            </div>
+                
+                            <!-- APPROVAL SIGNATURE BOXES -->
+                            <div class="approval-section"> 
+                              
+                                <div class="sign-box"><div class="sign-name">' || apex_escape.html(NVL(v_prepared_name, 'Admin')) || '</div> <div class="sign-line">Prepared By</div></div>        
+                                <div class="sign-box"><div class="sign-name">Sign:</div> <div class="sign-line">Department Head</div></div>               
+                                <div class="sign-box"><div class="sign-name">Sign:</div> <div class="sign-line">Finance Approval</div></div>             
+                                <div class="sign-box"><div class="sign-name">Sign:</div> <div class="sign-line">Authorized Signatory</div></div>
+                            </div>
+                
+                            <!-- FOOTER -->
+                            <div class="footer">
+                                <div>Generated through Surya ERP Travel Management System</div>
+                                <div>www.suryagroup.com</div>
+                            </div>
+                        </div>';
+                    END IF;
+                
+                    RETURN l_html;
+                END;
+                ```
+        }
+        layout {
+            sequence: 70
+            slot: contentBody
+            startNewRow: false
+            newColumn: false
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        accessibility {
+            landmarkType: form
+        }
+        advanced {
+            htmlDomId: po_print_area
+            excludeTitleFromTranslation: true
+        }
+    )
+
+    pageItem P37_CLIENT_ID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 60
+            slot: contentBody
+        }
+        default {
+            type: expression
+            plsqlExpression: :SESSION_COMPANY_CODE
+        }
+    )
+
+    pageItem P37_ORDER_NO (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 50
+            slot: contentBody
+        }
+    )
+
+    button closedialog (
+        buttonName: CloseDialog
+        label: Close dialog
+        layout {
+            sequence: 10
+            region: @print
+            slot: top
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+                t-Button--padLeft
+                t-Button--padRight
+            ]
+            cssClasses: btn-draft
+            icon: fa-file-pdf-o
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button print (
+        buttonName: Print
+        label: Print
+        layout {
+            sequence: 20
+            region: @print
+            slot: top
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+                t-Button--padLeft
+                t-Button--padRight
+            ]
+            cssClasses: btn-draft
+            icon: fa-file-pdf-o
+        }
+        behavior {
+            action: definedByDynamicAction
+            executeValidations: false
+        }
+    )
+
+    dynamicAction new (
+        name: New
+        execution {
+            sequence: 20
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: button
+            button: @closedialog
+        }
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction print (
+        name: print
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @print
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // 1. Hide the print button
+                    apex.jQuery('.t-Button, .no-print').hide();
+                    
+                    // 2. Focus and launch print dialog
+                    window.focus();
+                    setTimeout(function() {
+                        window.print();
+                        // 3. Bring button back after print dialog opens
+                        apex.jQuery('.t-Button, .no-print').show();
+                    }, 200);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+            serverSideCondition {
+                type: never
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode: printElement('po_print_area');
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    process new (
+        name: New
+        type: closeDialog
+        settings {
+            showSuccessMessages: false
+        }
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 176176439840824220
+        }
+        serverSideCondition {
+            whenButtonPressed: @closedialog
+        }
+    )
+
+)
+

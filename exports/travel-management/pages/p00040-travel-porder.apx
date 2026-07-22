@@ -1,0 +1,548 @@
+page 40 (
+    name: Travel POrder
+    alias: TRAVEL-PORDER
+    title: Travel POrder
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    css {
+        inline:
+            ```css
+            /* -------------------------------------------------------------
+               INTERACTIVE REPORT THEME MATCHING PAGE 36/37
+               ------------------------------------------------------------- */
+            body {
+                background-color: #f3f4f6 !important;
+            }
+            
+            /* 1. Main Region Card */
+            .t-Region {
+                background-color: #ffffff !important;
+                border: 1px solid #e5e7eb !important;
+                border-top: 5px solid #60a9ea !important;
+                border-radius: 14px !important;
+                box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.04), 0 4px 6px -4px rgba(0, 0, 0, 0.04) !important;
+                overflow: hidden !important;
+            }
+            
+            .t-Region-header {
+                background: linear-gradient(135deg, #ea7aab, #1e5c94) !important;
+                color: #ffffff !important;
+                padding: 12px 18px !important;
+            }
+            
+            .t-Region-title {
+                color: #ffffff !important;
+                font-size: 1.15rem !important;
+                font-weight: 700 !important;
+            }
+            
+            /* 2. Interactive Report Table Styling */
+            .a-IRR-table {
+                border-collapse: collapse !important;
+                width: 100% !important;
+            }
+            
+            .a-IRR-table th {
+                background: linear-gradient(135deg, #e4c5f0, #052745) !important;
+                color: #f69999 !important;
+                font-weight: 700 !important;
+                font-size: 12px !important;
+                text-transform: uppercase !important;
+                padding: 11px 10px !important;
+                border: none !important;
+                 box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.04), 0 4px 6px -4px rgba(0, 0, 0, 0.04) !important;
+            }
+            
+            .a-IRR-table th a {
+                color: #ffffff !important;
+            }
+            
+            .a-IRR-table td {
+                padding: 10px 12px !important;
+                font-size: 13px !important;
+                border-bottom: 1px solid #e2e8f0 !important;
+            }
+            
+            .a-IRR-table tr:nth-child(even) {
+                background-color: #f8fafc !important;
+            }
+            
+            .a-IRR-table tr:hover {
+                background-color: #f1f5f9 !important;
+            }
+            
+            /* 3. Status Badges */
+            .status-badge {
+                display: inline-block;
+                padding: 4px 12px;
+                border-radius: 20px;
+                font-size: 11px;
+                font-weight: 700;
+                text-align: center;
+                text-transform: uppercase;
+            }
+            
+            .status-approved, .status-2 {
+                background-color: #d1fae5;
+                color: #065f46;
+                border: 1px solid #a7f3d0;
+            }
+            
+            .status-submitted, .status-3 {
+                background-color: #ffedd5;
+                color: #9a3412;
+                border: 1px solid #fed7aa;
+            }
+            
+            .status-draft, .status-1 {
+                background-color: #e0eaf3;
+                color: #0f4c81;
+                border: 1px solid #cbd5e1;
+            }
+            
+            .status-canceled, .status-4 {
+                background-color: #fee2e2;
+                color: #991b1b;
+                border: 1px solid #fca5a5;
+            }
+            
+            /* 4. Action Buttons (Edit & Print) */
+            .btn-action {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                padding: 4px 10px;
+                font-size: 12px;
+                font-weight: 700;
+                border-radius: 6px;
+                text-decoration: none !important;
+                transition: all 0.2s ease;
+            }
+            
+            .btn-edit {
+                background-color: #e0eaf3;
+                color: #0f4c81 !important;
+                border: 1px solid rgba(15, 76, 129, 0.2);
+            }
+            
+            .btn-edit:hover {
+                background-color: #0f4c81;
+                color: #ffffff !important;
+            }
+            
+            .btn-print {
+                background-color: #10b981;
+                color: #ffffff !important;
+                border: 1px solid #10b981;
+            }
+            
+            .btn-print:hover {
+                background-color: #059669;
+            }
+            
+            .btn-draft {
+                background-color: #e0eaf3 !important;
+                color: #0f4c81 !important;
+                border: 1px solid rgba(15, 76, 129, 0.2) !important;
+                font-weight: 700 !important;
+                border-radius: 8px !important;
+                transition: all 0.2s !important;
+            }
+            
+            .btn-draft:hover {
+                background-color: #0f4c81 !important;
+                color: #ffffff !important;
+            }
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region search-results (
+        name: Search Results
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT a.CLIENT_ID,
+                
+                       FUN_MASTERNAMES(p_companycode => a.COMPANY_ID, P_mastercode => a.COMPANY_ID, P_mastertype => 'COMPANY')  AS COMPANY_NAME,
+                       a.ORDER_NO,
+                       a.ORDER_DATE,
+                       FUN_MASTERNAMES(p_companycode => a.client_id, P_mastercode => a.SUPPLIER_ID, P_mastertype => 'account_name') AS SUPPLIER_NAME,
+                       FUN_MASTERNAMES(p_companycode => a.client_id, P_mastercode => a.CURRENCY_ID, P_mastertype => 'CURRENCYNAME') AS CURRENCY_NAME,
+                       a.PAYMENT_TERMS,
+                       a.TRIP_PURPOSE,
+                       FUN_MASTERNAMES(p_companycode => a.client_id, P_mastercode => PREPARED_BY, P_mastertype => 'USERNAME') PREPARED_BY,
+                
+                       a.GRAND_TOTAL,
+                       a.CREATION_DATE,
+                       a.CREATED_BY,
+                       '<a href="' || apex_util.prepare_url('f?p=' || :APP_ID || ':36:' || :APP_SESSION || '::NO::P36_ORDER_NO:' || a.ORDER_NO) || '" class="btn-action btn-edit" title="Edit Order"><i class="fa fa-pencil"></i> Edit</a> ' ||
+                       '<a href="' || apex_util.prepare_url('f?p=' || :APP_ID || ':37:' || :APP_SESSION || '::NO::P37_ORDER_NO:' || a.ORDER_NO) || '" class="btn-action btn-print" title="Print PDF"><i class="fa fa-print"></i> PDF</a>' AS ACTIONS
+                FROM   "RIH_TRAVEL_PURCHASE_ORDER" a
+                WHERE  a.CLIENT_ID = :SESSION_COMPANY_CODE
+                ORDER BY a.CREATION_DATE DESC;
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        searchBar {
+            rowsPerPageSelector: true
+        }
+        actionsMenu {
+            rowsPerPage: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 176176744901824223
+        }
+
+        column ACTIONS (
+            type: plainText
+            heading {
+                heading: Actions
+            }
+            layout {
+                sequence: 250
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AB
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column CLIENT_ID (
+            type: hidden
+            heading {
+                heading: Client Id
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column COMPANY_NAME (
+            type: plainText
+            heading {
+                heading: Company Name
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column CREATED_BY (
+            type: plainText
+            heading {
+                heading: Created By
+            }
+            layout {
+                sequence: 230
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: W
+            }
+        )
+
+        column CREATION_DATE (
+            type: plainText
+            heading {
+                heading: Creation Date
+            }
+            layout {
+                sequence: 240
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: X
+            }
+        )
+
+        column CURRENCY_NAME (
+            type: plainText
+            heading {
+                heading: Currency Name
+            }
+            layout {
+                sequence: 120
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column GRAND_TOTAL (
+            type: plainText
+            heading {
+                heading: Grand Total
+                alignment: end
+            }
+            layout {
+                sequence: 220
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: V
+            }
+        )
+
+        column ORDER_DATE (
+            type: plainText
+            heading {
+                heading: Order Date
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column ORDER_NO (
+            type: plainText
+            heading {
+                heading: Order No
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column PAYMENT_TERMS (
+            type: plainText
+            heading {
+                heading: Payment Terms
+            }
+            layout {
+                sequence: 130
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column PREPARED_BY (
+            type: plainText
+            heading {
+                heading: Prepared By
+            }
+            layout {
+                sequence: 170
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: Q
+            }
+        )
+
+        column SUPPLIER_NAME (
+            type: plainText
+            heading {
+                heading: Supplier Name
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column TRIP_PURPOSE (
+            type: plainText
+            heading {
+                heading: Trip Purpose
+            }
+            layout {
+                sequence: 140
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport 1765853 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn ACTIONS (
+                sequence: 1
+            )
+
+            displayColumn COMPANY_NAME (
+                sequence: 2
+            )
+
+            displayColumn CURRENCY_NAME (
+                sequence: 6
+            )
+
+            displayColumn GRAND_TOTAL (
+                sequence: 10
+            )
+
+            displayColumn ORDER_DATE (
+                sequence: 4
+            )
+
+            displayColumn ORDER_NO (
+                sequence: 3
+            )
+
+            displayColumn PAYMENT_TERMS (
+                sequence: 7
+            )
+
+            displayColumn PREPARED_BY (
+                sequence: 9
+            )
+
+            displayColumn SUPPLIER_NAME (
+                sequence: 5
+            )
+
+            displayColumn TRIP_PURPOSE (
+                sequence: 8
+            )
+
+        )
+
+    )
+
+    region travel-purchase-order (
+        name: TRAVEL PURCHASE ORDER
+        title: TRAVEL PURCHASE ORDER
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--accent1
+                t-Region--noBorder
+                js-headingLevel-1
+                t-Region--hiddenOverflow
+                t-Form--slimPadding
+                margin-top-none
+                margin-bottom-none
+            ]
+        }
+    )
+
+    button addorder (
+        buttonName: AddOrder
+        label: Raise New Order
+        layout {
+            sequence: 10
+            region: @travel-purchase-order
+            slot: copy
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            cssClasses: btn-draft
+            icon: fa-user-plus
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 36
+                action: resetPagination
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+)
+

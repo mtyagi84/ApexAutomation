@@ -1,0 +1,315 @@
+page 5 (
+    name: Shortlist Candidate
+    alias: SHORTLIST-CANDIDATE1
+    title: Shortlist Candidate
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        title: Candidate Database
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--compactTitle
+                t-BreadcrumbRegion--useBreadcrumbTitle
+                t-BreadcrumbRegion--headingFontAlt
+                js-headingLevel-1
+                t-Form--slimPadding
+            ]
+            renderComponents: belowContent
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region candidate-database (
+        name: Candidate Database
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                 SELECT APPLICATION_NO,client_id,
+                       APPLICATION_CODE,
+                       FIRST_NAME || ' ' || LAST_NAME AS FULL_NAME,
+                       GET_LOV_DESCRIPTION(p_description_id => GENDER, p_type_id => 46) AS GENDER_DESC,
+                       (SELECT COUNTRY_NAME FROM RIM_COUNTRY a WHERE COUNTRY_ID = NATIONALITY_ID AND client_id = :SESSION_COMPANY_CODE) AS NATIONALITY_NAME,
+                       DATE_OF_BIRTH,
+                       MOBILE_NO,
+                       EMAIL,
+                       EXPECTED_JOINING_DATE,
+                       GET_LOV_DESCRIPTION(p_description_id => RECRUITMENT_SOURCE, p_type_id => 49) AS RECRUITMENT_SOURCE_DESC,
+                       NATIONAL_IDENTITY,
+                       GET_LOV_DESCRIPTION(p_description_id => MARITAL_STATUS, p_type_id => 49) AS MARITAL_STATUS ,
+                       STATUS
+                  FROM RIM_CANDIDATE_REGISTRATION
+                 WHERE client_id = :SESSION_COMPANY_CODE 
+                 Order by APPLICATION_NO desc
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/cards-container
+            templateOptions: [
+                #DEFAULT#
+                t-CardsRegion--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        advanced {
+            htmlDomId: candi
+        }
+        componentAppearance {
+            gridColumns: 2
+        }
+        card {
+            primaryKeyColumn1: APPLICATION_NO
+            primaryKeyColumn2: CLIENT_ID
+        }
+        title {
+            advancedFormatting: true
+            htmlExpression:
+                ```html
+                <span style="font-size: 18px; font-weight: 700; color: #056BCC;">
+                    &APPLICATION_CODE.
+                </span>
+                ```
+        }
+        subtitle {
+            advancedFormatting: true
+            htmlExpression:
+                ```html
+                <span style="font-size: 15px; font-weight: 600; color: #222222; text-transform: uppercase;">
+                    &FULL_NAME.
+                </span>
+                ```
+        }
+        body {
+            advancedFormatting: true
+            htmlExpression:
+                ```html
+                <div style="display: flex; flex-wrap: wrap; gap: 12px 28px; padding: 10px 0; align-items: center; font-size: 14px;">
+                    
+                    <!-- Email -->
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span style="color: #056BCC; font-size: 16px;">
+                            <i class="fa fa-envelope" aria-hidden="true"></i>
+                        </span>
+                        <span style="color: #444444; font-weight: 600;">Email:</span>
+                        <strong style="color: #000000; font-size: 15px;">&EMAIL.</strong>
+                    </div>
+                
+                    <!-- Mobile -->
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span style="color: #056BCC; font-size: 16px;">
+                            <i class="fa fa-phone" aria-hidden="true"></i>
+                        </span>
+                        <span style="color: #444444; font-weight: 600;">Mobile:</span>
+                        <strong style="color: #000000; font-size: 15px;">&MOBILE_NO.</strong>
+                    </div>
+                
+                    <!-- Nationality -->
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span style="color: #056BCC; font-size: 16px;">
+                            <i class="fa fa-globe" aria-hidden="true"></i>
+                        </span>
+                        <span style="color: #444444; font-weight: 600;">Nationality:</span>
+                        <strong style="color: #000000; font-size: 15px;">&NATIONALITY_NAME.</strong>
+                    </div>
+                
+                    <!-- Status -->
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span style="color: #056BCC; font-size: 16px;">
+                            <i class="fa fa-user" aria-hidden="true"></i>
+                        </span>
+                        <span style="color: #444444; font-weight: 600;">Status:</span>
+                        <strong style="color: #000000; font-size: 15px;">&GENDER_DESC. / &MARITAL_STATUS.</strong>
+                    </div>
+                    
+                    <!-- City -->
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span style="color: #056BCC; font-size: 16px;">
+                            <i class="fa fa-building-o" aria-hidden="true"></i>
+                        </span>
+                        <span style="color: #444444; font-weight: 600;">City:</span>
+                        <strong style="color: #000000; font-size: 15px;">&CITY.</strong>
+                    </div>
+                
+                </div>
+                ```
+        }
+
+        action action (
+            label: "View profile "
+            layout {
+                sequence: 10
+            }
+            behavior {
+                target: {
+                    page: 6
+                    items: {
+                        P6_APPLICATION_NO: &APPLICATION_NO.
+                        P6_CLIENT_ID: &CLIENT_ID.
+                    }
+                    action: resetPagination
+                }
+                linkAttributes: &APPLICATION_CODE.
+            }
+            appearance {
+                displayType: textWithIcon
+                icon: fa-materialized-view
+                hot: true
+            }
+        )
+
+    )
+
+    pageItem P5_SERACH (
+        type: textField
+        label {
+            label: Serach
+            alignment: left
+        }
+        settings {
+            subtype: search
+        }
+        layout {
+            sequence: 20
+            region: @breadcrumb
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            icon: fa-database-search
+            width: 200
+            valuePlaceholder: Search anything for candidate..........
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 10
+            region: @candidate-database
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-clipboard-plus
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 6
+                clearCache: 6
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button create-2 (
+        buttonName: Create
+        label: "Create Candidate "
+        layout {
+            sequence: 10
+            region: @breadcrumb
+            slot: copy
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-clipboard-plus
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 6
+                items: {
+                    P6_APPLICATION_NO:
+                }
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction search (
+        name: search
+        execution {
+            sequence: 10
+            eventScope: dynamic
+        }
+        when {
+            event: keyup
+            selectionType: items
+            items: P5_SERACH
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Get the text typed by the user and convert to lowercase
+                    var searchVal = $(this.triggeringElement).val().toLowerCase();
+                    
+                    // Loop through each card item inside your cards region
+                    $('#candi .a-CardView-item').each(function() {
+                        var cardText = $(this).text().toLowerCase();
+                        
+                        // Check if the typed value exists anywhere inside the text of the card
+                        if (cardText.indexOf(searchVal) > -1) {
+                            $(this).show(); // Match found, show card
+                        } else {
+                            $(this).hide(); // No match, hide card
+                        }
+                    });
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

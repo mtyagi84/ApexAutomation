@@ -1,0 +1,1245 @@
+page 41 (
+    name: Create/Update PO
+    alias: CREATE-UPDATE-PO
+    title: Create/Update PO
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        width: 1200
+        height: 800
+        maxWidth: 1200
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    css {
+        inline:
+            ```css
+            /* -------------------------------------------------------------
+               Page 36: Corporate Glassmorphism & Gradient Overrides
+               ------------------------------------------------------------- */
+            body {
+                background-color: #caecc5 !important;
+            }
+            
+            /* 1. Region Containers (Form, Interactive Grid, Summary) */
+            .t-Region {
+                background-color: #ffffff !important;
+                border: 1px solid #e5e7eb !important;
+                border-radius: 16px !important;
+                box-shadow: 0 10px 11px -3px rgba(0, 0, 0, 0.03), 0 4px 6px -4px rgba(0, 0, 0, 0.03) !important;
+                margin-bottom: 1.5rem !important;
+                overflow: hidden !important;
+                transition: transform 0.2s ease, box-shadow 0.2s ease;
+            }
+            
+            /* Add a premium top blue gradient bar to the main regions */
+            .t-Region:first-of-type, #travel_detail_ig {
+                border-top: 6px solid #0f4c81 !important;
+            }
+            
+            .t-Region-title {
+                font-size: 1.10rem !important;
+                font-weight: 700 !important;
+                color: #111827 !important;
+                letter-spacing: -0.3px;
+            }
+            
+            /* 2. Form Labels & Input Fields */
+            .t-Form-label {
+                font-size: 11px !important;
+                font-weight: 700 !important;
+                color: #374151 !important;
+                margin-bottom: 4px !important;
+            }
+            
+            .t-Form-inputContainer input, 
+            .t-Form-inputContainer select, 
+            .t-Form-inputContainer textarea {
+                padding: .75rem 1rem !important;
+                border: 1px solid #b1c6ef !important;
+                border-radius: 8px !important;
+                font-size: 12px !important;
+                background-color: #eef2f6 !important;
+                transition: all 0.2s ease !important;
+            }
+            
+            .t-Form-inputContainer input:focus, 
+            .t-Form-inputContainer select:focus, 
+            .t-Form-inputContainer textarea:focus {
+                border-color: #0f4c81 !important;
+                background-color: #eda9a9 !important;
+                box-shadow: 0 0 0 4px rgba(15, 76, 129, 0.1) !important;
+                outline: none !important;
+            }
+            
+            
+            /* 4. Button Restyling */
+            .btn-draft {
+                background-color: #e0eaf3 !important;
+                color: #0f4c81 !important;
+                border: 1px solid rgba(15, 76, 129, 0.2) !important;
+                font-weight: 700 !important;
+                border-radius: 8px !important;
+                transition: all 0.2s !important;
+            }
+            
+            .btn-draft:hover {
+                background-color: #0f4c81 !important;
+                color: #ffffff !important;
+            }
+            
+            .btn-approve {
+                background-color: #10b981 !important;
+                color: #ffffff !important;
+                border: 1px solid #10b981 !important;
+                font-weight: 700 !important;
+                border-radius: 8px !important;
+                box-shadow: 0 2px 4px rgba(16, 185, 129, 0.2) !important;
+                transition: all 0.2s !important;
+            }
+            
+            .btn-approve:hover {
+                background-color: #059669 !important;
+                box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3) !important;
+            }
+            .wrap-text {
+                white-space: normal !important;
+                word-break: break-word;
+            }
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogHeader
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            outputAs: text
+        }
+    )
+
+    region create-update-po (
+        name: Create/Update PO
+        type: form
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT A.SEQ_ID,
+                       C003 AS PAX_NAME,
+                       C004 AS GENDER,
+                       C005 AS PASSPORT_NO,
+                       C006 AS MEMBERSHIP_CARD_NO,
+                       C007 AS ORIGIN_COUNTRY,
+                       C008 AS ORIGIN_CITY,
+                       C009 AS DESTINATION_COUNTRY,
+                       C010 AS DESTINATION_CITY,
+                       TODATE(C011) AS TRAVEL_DATE,
+                       TODATE(C012) AS ARRIVAL_DATE,
+                       TODATE(C013) AS RETURN_DATE,
+                       C014 AS AIRLINE_ID,
+                       C015 AS TICKET_CLASS,
+                       C016 AS TRAVEL_TYPE,
+                       C017 AS TICKET_TYPE,
+                       C018 AS RETURN_TYPE,
+                       C019 AS TICKET_CONDITION,
+                       C020 AS VISA_TYPE,
+                       C021 AS FOOD_PREFERENCE,
+                       C022 AS ASSISTANCE_REQUIRED,
+                       TONUMBER(C023) AS AMOUNT,
+                       c024 as DEPT_ID
+                FROM   APEX_COLLECTIONS A
+                WHERE  A.COLLECTION_NAME = 'TRAVEL_CHK_DETAILS'
+                  --AND  A.C050            = :P41_SESSIONID
+                ORDER BY A.SEQ_ID;
+                ```
+            pageItemsToSubmit: P41_SESSIONID
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P41_AIRLINE_ID (
+        type: selectList
+        label {
+            label: Airline
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT DESCRIPTION,DESCRIPTION_ID
+                FROM RIM_COMMON_LOV
+                WHERE CLIENT_ID=:SESSION_COMPANY_CODE
+                AND   TYPE_ID=71
+                ORDER BY 1
+                ```
+        }
+        layout {
+            sequence: 150
+            region: @create-update-po
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @create-update-po
+            column: AIRLINE_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P41_AMOUNT (
+        type: numberField
+        label {
+            label: Amount
+            alignment: left
+        }
+        layout {
+            sequence: 240
+            region: @create-update-po
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @create-update-po
+            column: AMOUNT
+            dataType: number
+        }
+    )
+
+    pageItem P41_ARRIVAL_DATE (
+        type: datePicker
+        label {
+            label: Arrival Date
+            alignment: left
+        }
+        layout {
+            sequence: 130
+            region: @create-update-po
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        source {
+            formRegion: @create-update-po
+            column: ARRIVAL_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P41_ASSISTANCE_REQUIRED (
+        type: selectList
+        label {
+            label: Assistance Required
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:Yes;Yes,No;No
+        }
+        layout {
+            sequence: 230
+            region: @create-update-po
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @create-update-po
+            column: ASSISTANCE_REQUIRED
+            dataType: varchar2
+        }
+    )
+
+    pageItem P41_CLIENT_ID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 270
+            region: @create-update-po
+            slot: regionBody
+        }
+    )
+
+    pageItem P41_DEPT_ID (
+        type: selectList
+        label {
+            label: Department Name
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-departments
+        }
+        layout {
+            sequence: 70
+            region: @create-update-po
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @create-update-po
+            column: DEPT_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P41_DESTINATION_CITY (
+        type: popupLov
+        label {
+            label: Destination City
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT A.CITY_NAME, A.CITY_ID
+                FROM RIM_STATE_CITY A,
+                            RIM_COUNTRY B
+                            WHERE A.CLIENT_ID=B.CLIENT_ID
+                            AND A.COUNTRY_ID=B.COUNTRY_ID
+                            AND   A.CITY_STATE='C'
+                            AND   A.CLIENT_ID= :SESSION_COMPANY_CODE
+                            AND  B.COUNTRY_ID=:P41_DESTINATION_COUNTRY
+                            ORDER BY 1
+                ```
+        }
+        cascadingLov {
+            parentItems: P41_DESTINATION_COUNTRY
+            itemsToSubmit: P41_DESTINATION_COUNTRY
+        }
+        layout {
+            sequence: 110
+            region: @create-update-po
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+            maxLength: 6
+        }
+        source {
+            formRegion: @create-update-po
+            column: DESTINATION_CITY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P41_DESTINATION_COUNTRY (
+        type: popupLov
+        label {
+            label: Destination Country
+            alignment: left
+        }
+        settings {
+            fetchOnSearch: true
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-countries
+        }
+        layout {
+            sequence: 100
+            region: @create-update-po
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @create-update-po
+            column: DESTINATION_COUNTRY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P41_FOOD_PREFERENCE (
+        type: selectList
+        label {
+            label: Food Preference
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT DESCRIPTION,DESCRIPTION_ID
+                FROM RIM_COMMON_LOV
+                WHERE CLIENT_ID=:SESSION_COMPANY_CODE
+                AND   TYPE_ID=72
+                ORDER BY 1
+                ```
+        }
+        layout {
+            sequence: 220
+            region: @create-update-po
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @create-update-po
+            column: FOOD_PREFERENCE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P41_GENDER (
+        type: selectList
+        label {
+            label: Gender
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-gender
+        }
+        layout {
+            sequence: 40
+            region: @create-update-po
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @create-update-po
+            column: GENDER
+            dataType: varchar2
+        }
+    )
+
+    pageItem P41_MEMBERSHIP_CARD_NO (
+        type: textField
+        label {
+            label: Membership Card No
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @create-update-po
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 50
+        }
+        source {
+            formRegion: @create-update-po
+            column: MEMBERSHIP_CARD_NO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P41_ORIGIN_CITY (
+        type: popupLov
+        label {
+            label: Origin City
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT A.CITY_NAME, A.CITY_ID
+                FROM RIM_STATE_CITY A,
+                            RIM_COUNTRY B
+                            WHERE A.CLIENT_ID=B.CLIENT_ID
+                            AND A.COUNTRY_ID=B.COUNTRY_ID
+                            AND   A.CITY_STATE='C'
+                            AND   A.CLIENT_ID= :SESSION_COMPANY_CODE
+                            AND  B.COUNTRY_ID=:P41_ORIGIN_COUNTRY
+                            ORDER BY 1
+                            
+                ```
+        }
+        cascadingLov {
+            parentItems: P41_ORIGIN_COUNTRY
+            itemsToSubmit: P41_ORIGIN_COUNTRY
+        }
+        layout {
+            sequence: 90
+            region: @create-update-po
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+            maxLength: 6
+        }
+        source {
+            formRegion: @create-update-po
+            column: ORIGIN_CITY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P41_ORIGIN_COUNTRY (
+        type: popupLov
+        label {
+            label: Origin Country
+            alignment: left
+        }
+        settings {
+            fetchOnSearch: true
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-countries
+        }
+        layout {
+            sequence: 80
+            region: @create-update-po
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @create-update-po
+            column: ORIGIN_COUNTRY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P41_PASSPORT_NO (
+        type: textField
+        label {
+            label: Passport No
+            alignment: left
+        }
+        settings {
+            textCase: upper
+        }
+        layout {
+            sequence: 50
+            region: @create-update-po
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 50
+        }
+        source {
+            formRegion: @create-update-po
+            column: PASSPORT_NO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P41_PAX_NAME (
+        type: textField
+        label {
+            label: Pax Name
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @create-update-po
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @create-update-po
+            column: PAX_NAME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P41_RETURN_DATE (
+        type: datePicker
+        label {
+            label: Return Date
+            alignment: left
+        }
+        layout {
+            sequence: 140
+            region: @create-update-po
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        source {
+            formRegion: @create-update-po
+            column: RETURN_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P41_RETURN_TYPE (
+        type: selectList
+        label {
+            label: Return Type
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:Dummy;Dummy,Date select;Date select
+        }
+        layout {
+            sequence: 190
+            region: @create-update-po
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @create-update-po
+            column: RETURN_TYPE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P41_SEQ_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @create-update-po
+            slot: regionBody
+        }
+        source {
+            formRegion: @create-update-po
+            column: SEQ_ID
+            dataType: number
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P41_SESSIONID (
+        type: hidden
+        layout {
+            sequence: 260
+            region: @create-update-po
+            slot: regionBody
+        }
+    )
+
+    pageItem P41_TICKET_CLASS (
+        type: selectList
+        label {
+            label: Ticket Class
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:Economy;E,Business;B,First Class;F
+        }
+        layout {
+            sequence: 160
+            region: @create-update-po
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @create-update-po
+            column: TICKET_CLASS
+            dataType: varchar2
+        }
+    )
+
+    pageItem P41_TICKET_CONDITION (
+        type: selectList
+        label {
+            label: Ticket Condition
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT DESCRIPTION,DESCRIPTION_ID
+                FROM RIM_COMMON_LOV
+                WHERE CLIENT_ID=:SESSION_COMPANY_CODE
+                AND   TYPE_ID=73
+                ORDER BY 1
+                ```
+        }
+        layout {
+            sequence: 200
+            region: @create-update-po
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @create-update-po
+            column: TICKET_CONDITION
+            dataType: varchar2
+        }
+    )
+
+    pageItem P41_TICKET_TYPE (
+        type: selectList
+        label {
+            label: Ticket Type
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT DESCRIPTION,DESCRIPTION_ID
+                FROM RIM_COMMON_LOV
+                WHERE CLIENT_ID=:SESSION_COMPANY_CODE
+                AND   TYPE_ID=75
+                ORDER BY 1
+                ```
+        }
+        layout {
+            sequence: 180
+            region: @create-update-po
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @create-update-po
+            column: TICKET_TYPE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P41_TRAVEL_DATE (
+        type: datePicker
+        label {
+            label: Travel Date
+            alignment: left
+        }
+        layout {
+            sequence: 120
+            region: @create-update-po
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @create-update-po
+            column: TRAVEL_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P41_TRAVEL_TYPE (
+        type: selectList
+        label {
+            label: Travel Type
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT DESCRIPTION,DESCRIPTION_ID
+                FROM RIM_COMMON_LOV
+                WHERE CLIENT_ID=:SESSION_COMPANY_CODE
+                AND   TYPE_ID=74
+                ORDER BY 1
+                ```
+        }
+        layout {
+            sequence: 170
+            region: @create-update-po
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @create-update-po
+            column: TRAVEL_TYPE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P41_VISA_TYPE (
+        type: selectList
+        label {
+            label: Visa Type
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @visa-type
+        }
+        layout {
+            sequence: 210
+            region: @create-update-po
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-above
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @create-update-po
+            column: VISA_TYPE
+            dataType: varchar2
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+            cssClasses: btn-draft
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button delete (
+        buttonName: DELETE
+        label: Delete
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: delete
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+            cssClasses: btn-draft
+        }
+        behavior {
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: &APP_TEXT$DELETE_MSG!RAW.
+            style: danger
+        }
+        serverSideCondition {
+            type: expression
+            language: sql
+            sqlExpression: " :P41_SEQ_ID is not null"
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Apply Changes
+        layout {
+            sequence: 30
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+            cssClasses: btn-draft
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction cancel-dialog (
+        name: Cancel Dialog
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancel
+        }
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    validation check-validation (
+        name: Check-Validation
+        execution {
+            sequence: 10
+        }
+        validation {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                DECLARE
+                l_has_errors boolean := false;
+                l_entrymode  varchar2(1);
+                l_approve    varchar2(1);
+                l_validation_result varchar2(200);
+                BEGIN
+                
+                   IF :P41_TRAVEL_DATE IS NOT NULL AND :P41_TRAVEL_DATE < TRUNC(SYSDATE)  THEN
+                            
+                      
+                           PROC_SHOWERRORS (p_message=>'Travel Date cannot be less than current date (today).', p_pageitem =>'P41_TRAVEL_DATE', p_result=>l_validation_result);
+                           
+                           l_has_errors:=true;
+                         END IF;
+                
+                   IF :P41_RETURN_DATE IS NOT NULL AND :P41_RETURN_DATE < :P41_TRAVEL_DATE  THEN
+                            
+                         
+                           PROC_SHOWERRORS (p_message=>'Return Date cannot be earlier than Travel Date', p_pageitem =>'P41_RETURN_DATE', p_result=>l_validation_result);
+                           
+                           l_has_errors:=true;
+                         END IF;
+                
+                            IF :P41_ARRIVAL_DATE IS NOT NULL AND :P41_ARRIVAL_DATE < :P41_TRAVEL_DATE  THEN
+                            
+                         
+                           PROC_SHOWERRORS (p_message=>'Arrival Date cannot be later than travel Date.', p_pageitem =>'P41_ARRIVAL_DATE', p_result=>l_validation_result);
+                           
+                           l_has_errors:=true;
+                         END IF;
+                        
+                       IF :P41_RETURN_DATE IS NOT NULL AND :P41_RETURN_DATE  < :P41_ARRIVAL_DATE  THEN
+                            
+                         
+                           PROC_SHOWERRORS (p_message=>'Arrival Date cannot be later than Return Date.', p_pageitem =>'P41_ARRIVAL_DATE', p_result=>l_validation_result);
+                           
+                           l_has_errors:=true;
+                         END IF;
+                IF l_has_errors THEN 
+                   RETURN 'Errors.. Please correct';
+                END IF;
+                END;
+                ```
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        execution {
+            sequence: 30
+        }
+        successMessage {
+            successMessage: done.
+        }
+        advanced {
+            executionMappingIdentifier: 176880720672936817
+        }
+    )
+
+    process form-dml (
+        name: Form DML
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                  
+                  
+                 declare 
+                  L_RESPONSE        VARCHAR2(200);
+                  V_RESULT          VARCHAR2(200);
+                  l_entrymode  varchar2(1);
+                  l_approve    varchar2(1);
+                begin 
+                tbs_util.entry_mode (p_id =>:P41_SEQ_ID,p_entrymode =>l_entrymode, p_approve =>l_approve);
+                apex_debug.message( '## l_entrymode while saving  ## '||l_entrymode);
+                If :P41_SEQ_ID is not NULL THEN
+                  
+                  PKG_A28_P36.update_pax_collection(
+                        p_seqid               =>:P41_SEQ_ID,
+                        p_pax_name            =>:P41_PAX_NAME,
+                        p_gender              =>:P41_GENDER,
+                        p_passport_no         =>:P41_PASSPORT_NO,
+                        p_membership_card_no  =>:P41_MEMBERSHIP_CARD_NO,
+                        p_origin_country      =>:P41_ORIGIN_COUNTRY,
+                        p_origin_city         =>:P41_ORIGIN_CITY,
+                        p_destination_country =>:P41_DESTINATION_COUNTRY,
+                        p_destination_city    =>:P41_DESTINATION_CITY,
+                        p_travel_date         =>:P41_TRAVEL_DATE,
+                        p_arrival_date        =>:P41_ARRIVAL_DATE,
+                        p_return_date         =>:P41_RETURN_DATE,
+                        p_airline_id          =>:P41_AIRLINE_ID,
+                        p_ticket_class        =>:P41_TICKET_CLASS,
+                        p_travel_type         =>:P41_TRAVEL_TYPE,
+                        p_ticket_type         =>:P41_TICKET_TYPE,
+                        p_return_type         =>:P41_RETURN_TYPE,
+                        p_ticket_condition    =>:P41_TICKET_CONDITION,
+                        p_visa_type           =>:P41_VISA_TYPE,
+                        p_food_preference     =>:P41_FOOD_PREFERENCE,
+                        p_assistance_required =>:P41_ASSISTANCE_REQUIRED,
+                        p_amount             =>:P41_AMOUNT,
+                         p_dept_id            =>:P41_DEPT_ID,
+                        p_result              =>V_RESULT);
+                
+                
+                        Else
+                
+                  PKG_A28_P36.add_pax_collection(
+                
+                        p_pax_name            =>:P41_PAX_NAME,
+                        p_gender              =>:P41_GENDER,
+                        p_passport_no         =>:P41_PASSPORT_NO,
+                        p_membership_card_no  =>:P41_MEMBERSHIP_CARD_NO,
+                        p_origin_country      =>:P41_ORIGIN_COUNTRY,
+                        p_origin_city         =>:P41_ORIGIN_CITY,
+                        p_destination_country =>:P41_DESTINATION_COUNTRY,
+                        p_destination_city    =>:P41_DESTINATION_CITY,
+                        p_travel_date         =>:P41_TRAVEL_DATE,
+                        p_arrival_date        =>:P41_ARRIVAL_DATE,
+                        p_return_date         =>:P41_RETURN_DATE,
+                        p_airline_id          =>:P41_AIRLINE_ID,
+                        p_ticket_class        =>:P41_TICKET_CLASS,
+                        p_travel_type         =>:P41_TRAVEL_TYPE,
+                        p_ticket_type         =>:P41_TICKET_TYPE,
+                        p_return_type         =>:P41_RETURN_TYPE,
+                        p_ticket_condition    =>:P41_TICKET_CONDITION,
+                        p_visa_type           =>:P41_VISA_TYPE,
+                        p_food_preference     =>:P41_FOOD_PREFERENCE,
+                        p_assistance_required =>:P41_ASSISTANCE_REQUIRED,
+                        p_amount             =>:P41_AMOUNT,
+                        p_dept_id            =>:P41_DEPT_ID,
+                        p_result              =>V_RESULT);
+                
+                
+                        END if;
+                EXCEPTION  WHEN OTHERS THEN 
+                RAISE;
+                END;
+                         
+                
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 176938845571112207
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+    )
+
+    process form-dml-2 (
+        name: Form DML_1
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                  
+                  
+                 declare 
+                  L_RESPONSE        VARCHAR2(200);
+                  V_RESULT          VARCHAR2(200);
+                  l_entrymode  varchar2(1);
+                  l_approve    varchar2(1);
+                begin 
+                
+                If :P41_SEQ_ID is not NULL THEN
+                  
+                
+                  PKG_A28_P36.delete_pax_collection(
+                        p_seqid =>:P41_SEQ_ID,
+                        p_result =>V_RESULT);
+                
+                       
+                        END if;
+                EXCEPTION 
+                 WHEN OTHERS THEN 
+                RAISE;
+                END;
+                         
+                
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 176940821947112227
+        }
+        serverSideCondition {
+            whenButtonPressed: @delete
+        }
+    )
+
+    process initialize-form-po (
+        name: Initialize form-PO
+        type: formInitialization
+        formRegion: @create-update-po
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 176936193742098631
+        }
+    )
+
+)
+

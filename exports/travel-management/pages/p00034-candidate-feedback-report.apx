@@ -1,0 +1,552 @@
+page 34 (
+    name: Candidate Feedback Report
+    alias: CANDIDATE-FEEDBACK-REPORT
+    title: Candidate Feedback Report
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region candidate-feedback-report (
+        name: Candidate Feedback Report
+        type: form
+        source {
+            location: localDatabase
+            tableName: CANDIDATE_FEEDBACK
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    pageItem P34_CANDIDATE_NAME (
+        type: textField
+        label {
+            label: Candidate Name
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @candidate-feedback-report
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @candidate-feedback-report
+            column: CANDIDATE_NAME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P34_CREATED_BY (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 100
+            region: @candidate-feedback-report
+            slot: regionBody
+        }
+        source {
+            formRegion: @candidate-feedback-report
+            column: CREATED_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P34_CREATED_ON (
+        type: displayOnly
+        label {
+            label: Created On
+            alignment: left
+        }
+        layout {
+            sequence: 110
+            region: @candidate-feedback-report
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @candidate-feedback-report
+            column: CREATED_ON
+            dataType: timestamp
+        }
+    )
+
+    pageItem P34_FEEDBACK_STATUS (
+        type: selectList
+        label {
+            label: Feedback Status
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:Selected;Selected,Rejected;Rejected,Reschedule;Reschedule
+        }
+        layout {
+            sequence: 60
+            region: @candidate-feedback-report
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @candidate-feedback-report
+            column: FEEDBACK_STATUS
+            dataType: varchar2
+        }
+    )
+
+    pageItem P34_INTERVIEW_PANEL (
+        type: selectList
+        label {
+            label: Interview Panel
+            alignment: left
+        }
+        lov {
+            type: staticValues
+        }
+        layout {
+            sequence: 40
+            region: @candidate-feedback-report
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @candidate-feedback-report
+            column: INTERVIEW_PANEL
+            dataType: varchar2
+        }
+    )
+
+    pageItem P34_MAR_DATE (
+        type: datePicker
+        label {
+            label: Mar Date
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @candidate-feedback-report
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @candidate-feedback-report
+            column: MAR_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P34_MAR_NO (
+        type: textField
+        label {
+            label: MAR NO
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @candidate-feedback-report
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @candidate-feedback-report
+            column: MAR_NO
+            dataType: number
+            queryOnly: true
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P34_REMARKS (
+        type: textarea
+        label {
+            label: Remarks
+            alignment: left
+        }
+        layout {
+            sequence: 90
+            region: @candidate-feedback-report
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 60
+            height: 4
+        }
+        validation {
+            maxLength: 4000
+        }
+        source {
+            formRegion: @candidate-feedback-report
+            column: REMARKS
+            dataType: varchar2
+        }
+    )
+
+    pageItem P34_RESCHEDULE_DATE (
+        type: datePicker
+        label {
+            label: Reschedule Date
+            alignment: left
+        }
+        layout {
+            sequence: 70
+            region: @candidate-feedback-report
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @candidate-feedback-report
+            column: RESCHEDULE_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P34_RESCHEDULE_TIME (
+        type: popupLov
+        label {
+            label: Reschedule Time
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT TO_CHAR(trunc(ESYSDATE) + (LEVEL - 1) / 1440, 'HH24:MI') d , TO_CHAR(trunc(ESYSDATE)+ (LEVEL - 1) / 1440, 'HH24:MI') r 
+                FROM DUAL
+                CONNECT BY LEVEL <= (12 * 60);
+                ```
+        }
+        layout {
+            sequence: 80
+            region: @candidate-feedback-report
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @candidate-feedback-report
+            column: RESCHEDULE_TIME
+            dataType: varchar2
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @candidate-feedback-report
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 1
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 40
+            region: @candidate-feedback-report
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P34_MAR_NO
+        }
+    )
+
+    button delete (
+        buttonName: DELETE
+        label: Delete
+        layout {
+            sequence: 20
+            region: @candidate-feedback-report
+            slot: delete
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: delete
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: &APP_TEXT$DELETE_MSG!RAW.
+            style: danger
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P34_MAR_NO
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Apply Changes
+        layout {
+            sequence: 30
+            region: @candidate-feedback-report
+            slot: change
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P34_MAR_NO
+        }
+    )
+
+    dynamicAction toggle-reschedule-date (
+        name: Toggle Reschedule Date
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P34_FEEDBACK_STATUS
+        }
+        clientSideCondition {
+            type: item=value
+            item: P34_FEEDBACK_STATUS
+            value: Reschedule
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: items
+                items: [
+                    P34_RESCHEDULE_DATE
+                    P34_RESCHEDULE_TIME
+                ]
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: items
+                items: [
+                    P34_RESCHEDULE_DATE
+                    P34_RESCHEDULE_TIME
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    validation p34-created-on-must-be-timestamp (
+        name: P34_CREATED_ON must be timestamp
+        execution {
+            sequence: 90
+        }
+        validation {
+            type: itemIsAValidTimestamp
+            item: P34_CREATED_ON
+        }
+        error {
+            errorMessage: #LABEL# must be a valid timestamp.
+            associatedItem: @P34_CREATED_ON
+        }
+    )
+
+    validation reschedule-date-is-required (
+        name: Reschedule Date is Required
+        execution {
+            sequence: 100
+        }
+        validation {
+            type: itemIsNotNull
+            item: P34_RESCHEDULE_DATE
+            alwaysExecute: true
+        }
+        error {
+            errorMessage: Please enter a Reschedule Date.
+            associatedItem: @P34_RESCHEDULE_DATE
+        }
+        serverSideCondition {
+            whenButtonPressed: @create
+            type: item=value
+            item: P34_RESCHEDULE_DATE
+            value: Reschedule
+        }
+    )
+
+    validation reschedule-time-is-required (
+        name: Reschedule Time is Required
+        execution {
+            sequence: 110
+        }
+        validation {
+            type: itemIsNotNull
+            item: P34_RESCHEDULE_TIME
+            alwaysExecute: true
+        }
+        error {
+            errorMessage: Please enter a Reschedule Time.
+            associatedItem: @P34_RESCHEDULE_TIME
+        }
+        serverSideCondition {
+            whenButtonPressed: @create
+            type: item=value
+            item: P34_RESCHEDULE_TIME
+            value: Reschedule
+        }
+    )
+
+    process initialize-form-candidate-feedback-report (
+        name: Initialize form Candidate Feedback Report
+        type: formInitialization
+        formRegion: @candidate-feedback-report
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 167210825357511709
+        }
+    )
+
+    process process-form-candidate-feedback-report (
+        name: Process form Candidate Feedback Report
+        type: formAutoRowProcessing
+        formRegion: @candidate-feedback-report
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 167211215358511710
+        }
+    )
+
+    branch (
+        execution {
+            sequence: 1
+        }
+        behavior {
+            target: {
+                page: 1
+            }
+        }
+    )
+
+)
+
