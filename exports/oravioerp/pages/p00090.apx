@@ -1,0 +1,1436 @@
+page 90 (
+    name: Stock Summary
+    title: Stock Summary
+    appearance {
+        pageTemplate: @apib-standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    css {
+        fileUrls: #APP_IMAGES#TriopexBS.css
+        inline:
+            ```css
+            .t-Form-label{
+                font-weight: bolder;
+                color: red;
+            }
+            
+            #P77_VF_STORECODE_LABEL, #P77_VF_LEVELZERO_LABEL, #P77_VF_LEVELONE_LABEL,#P77_VF_COMPANYCODE{
+                 color: red;
+            }
+            
+             .a-IRR-header--group {
+                color: red;
+                border: solid 1px;
+            }
+            
+            #btn1{margin-bottom: 4px;
+                width: inherit;
+            }
+            
+            #btn2{margin-bottom: 4px;
+                width: inherit;
+            }
+            
+            
+            
+            #P77_VF_CHECKALLSTORE_CONTAINER, #P77_VF_CHECKALLSTORE,#P77_VF_CHECKALLLEVELZERO,#P77_VF_CHECKALLLEVELZERO_CONTAINER{
+            padding:0px;
+                padding-left:5px;
+            }
+            
+            #P77_VF_CHECKALLCOMPANY,#P77_VF_CHECKALLCOMPANY,#P77_VF_CHECKALLSTORE,#P77_VF_CHECKALLLEVELZERO,#P77_VF_CHECKALLLEVELONE,#P77_VF_COMPANYCODE{padding:0px;}
+            
+            #filter5{background-color: blue;
+                background-image: linear-gradient(180deg, white, PowderBlue);
+            }
+            
+            ```
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region company (
+        name: Company
+        type: staticContent
+        layout {
+            sequence: 10
+            parentRegion: @filters
+            slot: subRegions
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter4
+        }
+    )
+
+    region filters (
+        name: Filters
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                is-expanded
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter1
+            regionDisplaySelector: true
+        }
+    )
+
+    region ig (
+        name: IG
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 
+                														C001        nf_serialno,
+                														C002	    vf_companyname,
+                														C003		vf_storename,
+                														C004		vf_itemcode,
+                														C005		vf_barcode,
+                														C006		vf_itemname,
+                														C007		vf_unit,
+                														C008		vf_transno,
+                														to_date(C009,'dd-mm-rrrr')		df_transdate,
+                														C010		vf_transdescription ,
+                														to_number(C011)		nf_inqty,
+                														to_number(C012)		nf_outqty,
+                														to_number(C013)		nf_runningqty,
+                														to_number(C014)		nf_transcost,
+                														to_number(C015)		nf_transval
+                                                                        from apex_collections
+                where collection_name ='CL_STOCKLEDGER'
+                order by 2,3,4.9,8
+                
+                
+                ```
+            pageItemsToSubmit: [
+                P90_VF_STORECODE
+                P90_VF_LEVELZERO
+                P90_VF_LEVELONE
+                P90_VF_COMPANYCODE
+            ]
+        }
+        layout {
+            sequence: 60
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: customAlternatingRow
+        }
+        advanced {
+            htmlDomId: MYIR1
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+            displayPosition: topAndBottomRight
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        actionsMenu {
+            flashback: false
+            subscription: false
+        }
+        download {
+            formats: [
+                csv
+                excel
+            ]
+            sendAsEmail: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 26568082477192908
+        }
+
+        column DF_TRANSDATE (
+            type: plainText
+            heading {
+                heading: Transaction Date
+                alignment: center
+            }
+            layout {
+                sequence: 134
+                columnAlignment: center
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: AD
+            }
+            enableUsersTo {
+                hide: false
+                sort: false
+            }
+        )
+
+        column NF_INQTY (
+            type: plainText
+            heading {
+                heading: In Qty
+                alignment: end
+            }
+            layout {
+                sequence: 144
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AE
+            }
+            enableUsersTo {
+                hide: false
+                sort: false
+            }
+        )
+
+        column NF_OUTQTY (
+            type: plainText
+            heading {
+                heading: Out Qty
+                alignment: end
+            }
+            layout {
+                sequence: 154
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AF
+            }
+            enableUsersTo {
+                hide: false
+                sort: false
+            }
+        )
+
+        column NF_RUNNINGQTY (
+            type: plainText
+            heading {
+                heading: Running Qty
+                alignment: end
+            }
+            layout {
+                sequence: 164
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AG
+            }
+            enableUsersTo {
+                hide: false
+                sort: false
+            }
+        )
+
+        column NF_SERIALNO (
+            type: hidden
+            heading {
+                heading: Serial No
+            }
+            layout {
+                sequence: 24
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: S
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column NF_TRANSCOST (
+            type: hidden
+            heading {
+                heading: Nf Transcost
+            }
+            layout {
+                sequence: 174
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AH
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column NF_TRANSVAL (
+            type: hidden
+            heading {
+                heading: Nf Transval
+            }
+            layout {
+                sequence: 184
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AI
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column VF_BARCODE (
+            type: plainText
+            heading {
+                heading: Barcode
+            }
+            layout {
+                sequence: 13
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: M
+            }
+            enableUsersTo {
+                hide: false
+                sort: false
+            }
+        )
+
+        column VF_COMPANYNAME (
+            type: plainText
+            heading {
+                heading: Company Name
+                alignment: center
+            }
+            layout {
+                sequence: 34
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: T
+            }
+            enableUsersTo {
+                hide: false
+                sort: false
+            }
+        )
+
+        column VF_ITEMCODE (
+            type: plainText
+            heading {
+                heading: Item Code
+            }
+            layout {
+                sequence: 12
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: L
+            }
+            enableUsersTo {
+                hide: false
+                sort: false
+            }
+        )
+
+        column VF_ITEMNAME (
+            type: plainText
+            heading {
+                heading: Item Name
+            }
+            layout {
+                sequence: 14
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: N
+            }
+            enableUsersTo {
+                hide: false
+                sort: false
+            }
+        )
+
+        column VF_STORENAME (
+            type: plainText
+            heading {
+                heading: Store
+            }
+            layout {
+                sequence: 3
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+            enableUsersTo {
+                hide: false
+                sort: false
+            }
+        )
+
+        column VF_TRANSDESCRIPTION (
+            type: plainText
+            heading {
+                heading: Transaction Type
+                alignment: center
+            }
+            layout {
+                sequence: 74
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: X
+            }
+            enableUsersTo {
+                hide: false
+                sort: false
+            }
+        )
+
+        column VF_TRANSNO (
+            type: plainText
+            heading {
+                heading: Transaction No
+                alignment: center
+            }
+            layout {
+                sequence: 54
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: V
+            }
+            enableUsersTo {
+                hide: false
+                sort: false
+            }
+        )
+
+        column VF_UNIT (
+            type: plainText
+            heading {
+                heading: Unit
+                alignment: center
+            }
+            layout {
+                sequence: 44
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: U
+            }
+            enableUsersTo {
+                hide: false
+                sort: false
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport 53323 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn DF_TRANSDATE (
+                sequence: 8
+            )
+
+            displayColumn NF_INQTY (
+                sequence: 10
+            )
+
+            displayColumn NF_OUTQTY (
+                sequence: 11
+            )
+
+            displayColumn NF_RUNNINGQTY (
+                sequence: 12
+            )
+
+            displayColumn NF_TRANSCOST (
+                sequence: 13
+            )
+
+            displayColumn NF_TRANSVAL (
+                sequence: 14
+            )
+
+            displayColumn VF_BARCODE (
+                sequence: 4
+            )
+
+            displayColumn VF_COMPANYNAME (
+                sequence: 1
+            )
+
+            displayColumn VF_ITEMCODE (
+                sequence: 3
+            )
+
+            displayColumn VF_ITEMNAME (
+                sequence: 5
+            )
+
+            displayColumn VF_STORENAME (
+                sequence: 2
+            )
+
+            displayColumn VF_TRANSDESCRIPTION (
+                sequence: 9
+            )
+
+            displayColumn VF_TRANSNO (
+                sequence: 7
+            )
+
+            displayColumn VF_UNIT (
+                sequence: 6
+            )
+
+            sort (
+                column: VF_ITEMNAME
+                sort {
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: DF_TRANSDATE
+                sort {
+                    sequence: 2
+                }
+            )
+
+            aggregate (
+                column: NF_CURRENTQTY
+            )
+
+            aggregate (
+                column: NF_VALUE
+            )
+
+            aggregate (
+                column: NF_INQTY
+            )
+
+            aggregate (
+                column: NF_OUTQTY
+            )
+
+            controlBreak (
+                column: VF_COMPANYNAME
+                layout {
+                    sequence: 1
+                }
+            )
+
+            controlBreak (
+                column: VF_STORENAME
+                layout {
+                    sequence: 2
+                }
+            )
+
+            controlBreak (
+                column: VF_ITEMCODE
+                layout {
+                    sequence: 3
+                }
+            )
+
+        )
+
+    )
+
+    region item-selection (
+        name: Item Selection
+        type: staticContent
+        layout {
+            sequence: 50
+            parentRegion: @filters
+            slot: subRegions
+            startNewRow: false
+            columnSpan: 4
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                i-h320
+                t-Region--removeHeader js-removeLandmark
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter3
+        }
+    )
+
+    region level-one-selection (
+        name: Level One Selection
+        type: staticContent
+        layout {
+            sequence: 40
+            parentRegion: @filters
+            slot: subRegions
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter3
+        }
+    )
+
+    region lever-zero-selection (
+        name: Lever Zero Selection
+        type: staticContent
+        layout {
+            sequence: 30
+            parentRegion: @filters
+            slot: subRegions
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter2
+        }
+    )
+
+    region store-selection (
+        name: Store Selection
+        type: staticContent
+        layout {
+            sequence: 20
+            parentRegion: @filters
+            slot: subRegions
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter5
+        }
+    )
+
+    pageItem P90_DF_FROMDATE (
+        type: datePickerJquery
+        label {
+            label: From
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @company
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P90_DF_TODATE (
+        type: datePickerJquery
+        label {
+            label: To
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @company
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P90_VF_CHECKALLCOMPANY (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:All;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 30
+            region: @company
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P90_VF_CHECKALLLEVELONE (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:All;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 90
+            region: @level-one-selection
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P90_VF_CHECKALLLEVELZERO (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:All;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 80
+            region: @lever-zero-selection
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P90_VF_CHECKALLSTORE (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:All;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 70
+            region: @store-selection
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P90_VF_COMPANYCODE (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select vf_companyname,vf_companycode
+                from  tm_companies a
+                where exists (select 1 from tc_usermenus b
+                             where a.vf_companycode=b.vf_companycode
+                             and   b.vf_usercode=:session_user_code)
+                             order by 1
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 40
+            region: @company
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P90_VF_ITEMCODE (
+        type: popupLov
+        label {
+            label: Items
+            alignment: left
+        }
+        settings {
+            displayAs: modalDialog
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct  vf_itemname  dis, vf_itemcode ret
+                from   vw_currentstock a
+                where  a.vf_companycode=:session_company_code
+                and   instr(':'||:P90_VF_LEVELZERO||':',':'||a.vf_levelzero||':') > 0
+                and   instr(':'||:P90_VF_LEVELONE||':',':'||a.vf_levelone||':') > 0
+                order by 1
+                ```
+            displayExtraValues: false
+        }
+        cascadingLov {
+            parentItems: [
+                P90_VF_LEVELZERO
+                P90_VF_LEVELONE
+            ]
+            itemsToSubmit: [
+                P90_VF_LEVELZERO
+                P90_VF_LEVELONE
+            ]
+        }
+        multipleValues {
+            type: delimitedList
+        }
+        layout {
+            sequence: 20
+            region: @item-selection
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P90_VF_LEVELONE (
+        type: checkboxGroup
+        label {
+            label: Level One
+            alignment: left
+        }
+        settings {
+            noOfCols: 2
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct  vf_levelonedescription  dis, vf_levelone ret
+                from   vw_currentstock a
+                where  a.vf_companycode=:session_company_code
+                order by 1
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 130
+            region: @level-one-selection
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P90_VF_LEVELZERO (
+        type: checkboxGroup
+        label {
+            label: Level Zero
+            alignment: left
+        }
+        settings {
+            noOfCols: 2
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct  vf_levelzerodescription  dis, vf_levelzero ret
+                from   vw_currentstock a
+                where  a.vf_companycode=:session_company_code
+                order by 1
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 120
+            region: @lever-zero-selection
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P90_VF_STORECODE (
+        type: checkboxGroup
+        label {
+            label: Store
+            alignment: left
+        }
+        settings {
+            noOfCols: 2
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct  vf_storename  dis, vf_storecode ret
+                from   vw_usersstores a
+                where  a.vf_companycode=:session_company_code
+                and    vf_usercode=:session_user_code
+                order by 1
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 90
+            region: @store-selection
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button tpb-excel (
+        buttonName: TPB_EXCEL
+        label: Run
+        layout {
+            sequence: 100
+            region: @company
+            slot: belowBox
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+            ]
+            icon: fa fa-file-excel-o
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction check-company-selection (
+        name: Check Company selection
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P90_VF_CHECKALLCOMPANY
+        }
+        clientSideCondition {
+            type: item=value
+            item: P90_VF_CHECKALLCOMPANY
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P90_VF_COMPANYCODE',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P90_VF_COMPANYCODE',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-item-selected (
+        name: Check Item Selected
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P90_VF_ITEMCODE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: apex.message.alert('Please select Item Name')
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-level-one-selection (
+        name: Check level one selection
+        execution {
+            sequence: 40
+        }
+        when {
+            selectionType: items
+            items: P90_VF_CHECKALLLEVELONE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P90_VF_CHECKALLLEVELONE
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P90_VF_LEVELONE',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P90_VF_LEVELONE',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-level-one-selection-2 (
+        name: Check level one selection_1
+        execution {
+            sequence: 50
+        }
+        when {
+            selectionType: items
+            items: P90_VF_CHECKALLITEM
+        }
+        clientSideCondition {
+            type: item=value
+            item: P90_VF_CHECKALLITEM
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P90_VF_ITEMCODE',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P90_VF_ITEMCODE',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-level-zero-selection (
+        name: Check Level Zero selection
+        execution {
+            sequence: 30
+        }
+        when {
+            selectionType: items
+            items: P90_VF_CHECKALLLEVELZERO
+        }
+        clientSideCondition {
+            type: item=value
+            item: P90_VF_CHECKALLLEVELZERO
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P90_VF_LEVELZERO',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P90_VF_LEVELZERO',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-store-selection (
+        name: Check Store selection
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P90_VF_CHECKALLSTORE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P90_VF_CHECKALLSTORE
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P90_VF_STORECODE',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P90_VF_STORECODE',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-stock (
+        name: Refresh Stock
+        execution {
+            sequence: 60
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode: " proc_stockledger(:P90_VF_COMPANYCODE,:P90_VF_STORECODE,:P90_VF_ITEMCODE, :P90_DF_FROMDATE,:P90_DF_TODATE) ;"
+                itemsToSubmit: [
+                    P90_DF_FROMDATE
+                    P90_DF_TODATE
+                    P90_VF_COMPANYCODE
+                    P90_VF_STORECODE
+                    P90_VF_ITEMCODE
+                ]
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @ig
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-all (
+        name: Select All
+        execution {
+            sequence: 70
+        }
+        when {
+            event: ready
+        }
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: Y
+            }
+            affectedElements {
+                selectionType: items
+                items: [
+                    P90_VF_CHECKALLCOMPANY
+                    P90_VF_CHECKALLSTORE
+                    P90_VF_CHECKALLLEVELZERO
+                    P90_VF_CHECKALLLEVELONE
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+)
+

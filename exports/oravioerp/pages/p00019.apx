@@ -1,0 +1,1397 @@
+page 19 (
+    name: all Levels Non Modal
+    title: all Levels Non Modal
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        warnOnUnsavedChanges: false
+    }
+    css {
+        inline:
+            ```css
+            
+            
+            #P17_LEVEL_TYPE {     color: red;
+                padding-top: 0px;
+                background: blue;
+                margin-left: 1px;
+            }
+            #P17_LEVEL_TYPE_CONTAINER{
+                padding-top: 1px;
+                margin-left: 1px;
+            }
+            
+                
+                .t-Form-fieldContainer--floatingLabel.t-Form-fieldContainer {
+                display: flex;
+                padding: .8rem;
+                align-items: flex-start;
+                padding: 1px;
+            }
+            .t-Button--hot{padding-left: 32px;
+                padding-right: 32px;}
+            
+            .apex-item-grid-row {
+                display: contents;
+            }
+            .t-region{
+                border: hidden;}
+            ```
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region buttons (
+        name: BUTTONS
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: [
+                #DEFAULT#
+                t-ButtonRegion--noPadding
+                margin-top-sm
+            ]
+        }
+    )
+
+    region header (
+        name: Header
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+                t-Form--noPadding
+                margin-top-none
+                margin-bottom-none
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    region level (
+        name: Level
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select level_id,level_description,level_alias
+                from  RIM_ITEM_LEVEL_ZERO
+                where client_id=:SESSION_COMPANY_CODE
+                and   :P19_LEVEL_TYPE='0' 
+                Union
+                select level_id_2,level_description,level_alias
+                from RIM_ITEM_LEVEL_ONE
+                where client_id=:SESSION_COMPANY_CODE
+                and   :P19_LEVEL_TYPE='1'
+                and   level_zero=:P19_VF_LEVELCODEZERO
+                
+                Union
+                select level_id_2,level_description,level_alias
+                from RIM_ITEM_LEVEL_TWO
+                where client_id=:SESSION_COMPANY_CODE
+                and:P19_LEVEL_TYPE='2'
+                and   level_one=:P19_VF_LEVELCODEONE
+                Union
+                
+                select level_id_2,level_description,level_alias
+                from   RIM_ITEM_LEVEL_THREE
+                where client_id=:SESSION_COMPANY_CODE
+                and   :P19_LEVEL_TYPE='3'
+                and   level_two=:P19_VF_LEVELCODETWO;
+                
+                
+                
+                
+                ```
+            pageItemsToSubmit: [
+                P19_LEVEL_TYPE
+                P19_VF_LEVELCODEZERO
+                P19_VF_LEVELCODEONE
+                P19_VF_LEVELCODETWO
+            ]
+        }
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: ig_emp
+            regionDisplaySelector: true
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        toolbar {
+            show: false
+        }
+        enableUsersTo {
+            flashback: false
+            defineChartView: false
+        }
+        download {
+            formats: csv
+            sendAsEmail: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 27813994420939724
+        }
+
+        savedReport 16061 (
+            visibility: primary
+            view {
+                default: grid
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @level_id
+                layout {
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @level_alias
+                layout {
+                    width: 80
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @level_description
+                layout {
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @APEX$ROW_ACTION
+                layout {
+                    sequence: 0
+                }
+            )
+
+        )
+
+        column APEX$ROW_ACTION (
+            type: actionsMenu
+            layout {
+                sequence: 20
+            }
+        )
+
+        column APEX$ROW_SELECTOR (
+            type: rowSelector
+            layout {
+                sequence: 10
+            }
+        )
+
+        column level_alias (
+            type: textField
+            heading {
+                heading: Alias
+            }
+            layout {
+                sequence: 70
+            }
+            validation {
+                maxLength: 6
+            }
+            source {
+                databaseColumn: level_alias
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column level_description (
+            type: textField
+            heading {
+                heading: Level Description
+            }
+            layout {
+                sequence: 60
+            }
+            validation {
+                maxLength: 100
+            }
+            source {
+                databaseColumn: level_description
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column level_id (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                databaseColumn: level_id
+                dataType: varchar2
+                primaryKey: true
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+    )
+
+    region new (
+        name: New
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    pageItem P19_LEVEL_TYPE (
+        type: radioGroup
+        label {
+            alignment: left
+        }
+        settings {
+            noOfCols: 4
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Level Zero;0,Level One;1,Level Two;2,Level Three;3
+            nullDisplayValue: Not Selected
+            nullReturnValue: -
+        }
+        layout {
+            sequence: 20
+            region: @header
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-top-none
+                margin-bottom-none
+                t-Form-fieldContainer--radioButtonGroup
+            ]
+        }
+        validation {
+            valueRequired: true
+        }
+        default {
+            type: static
+            staticValue: 1
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P19_NEW (
+        type: selectList
+        label {
+            label: Level Zero
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select level_description,level_id
+                from   RIM_ITEM_LEVEL_ZERO
+                where client_id=:SESSION_COMPANY_CODE
+                order by 1
+                ```
+        }
+        layout {
+            sequence: 30
+            region: @header
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+    )
+
+    pageItem P19_NEW_1 (
+        type: textField
+        label {
+            label: New
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @new
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P19_VF_LEVELCODEONE (
+        type: selectList
+        label {
+            label: Level One
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select level_description,level_id
+                from   RIM_ITEM_LEVEL_ONE
+                where client_id=:SESSION_COMPANY_CODE
+                and   level_zero=:P19_VF_LEVELCODEZERO
+                order by 1
+                ```
+        }
+        cascadingLov {
+            parentItems: P19_VF_LEVELCODEZERO
+        }
+        layout {
+            sequence: 60
+            region: @header
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P19_VF_LEVELCODETWO (
+        type: selectList
+        label {
+            label: Level Two
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select level_description,level_id
+                from RIM_ITEM_LEVEL_TWO
+                where client_id=:SESSION_COMPANY_CODE
+                and   level_one=:P19_VF_LEVELCODEONE
+                order by 1
+                ```
+        }
+        cascadingLov {
+            parentItems: P19_VF_LEVELCODEONE
+        }
+        layout {
+            sequence: 70
+            region: @header
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P19_VF_LEVELCODEZERO (
+        type: selectList
+        label {
+            label: Level Zero
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select level_description,level_id
+                from   RIM_ITEM_LEVEL_ZERO
+                where client_id=:SESSION_COMPANY_CODE
+                order by 1
+                ```
+        }
+        layout {
+            sequence: 40
+            region: @header
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P19_VF_LEVELCODEZERO_1 (
+        type: selectList
+        label {
+            label: Level Zero
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select level_description,level_id
+                from   RIM_ITEM_LEVEL_ZERO
+                where client_id=:SESSION_COMPANY_CODE
+                order by 1
+                ```
+        }
+        layout {
+            sequence: 50
+            region: @header
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button add (
+        buttonName: Add
+        label: Add Row
+        layout {
+            sequence: 90
+            region: @buttons
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--success
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-plus-square
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button close (
+        buttonName: Close
+        label: Close
+        layout {
+            sequence: 120
+            region: @buttons
+            slot: regionBody
+            startNewRow: false
+            newColumn: false
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--warning
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-circle-arrow-out-west
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 1
+                clearCache: 19
+                action: resetPagination
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button delete (
+        buttonName: Delete
+        label: Delete Row
+        layout {
+            sequence: 100
+            region: @buttons
+            slot: regionBody
+            startNewRow: false
+            newColumn: false
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-trash
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button save (
+        buttonName: Save
+        label: Save
+        layout {
+            sequence: 110
+            region: @buttons
+            slot: regionBody
+            startNewRow: false
+            newColumn: false
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-save
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction add (
+        name: add
+        execution {
+            sequence: 40
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @add
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: apex.region( "ig_emp" ).widget().interactiveGrid( "getActions" ).invoke( "selection-add-row" );
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction delte (
+        name: Delte
+        execution {
+            sequence: 50
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @delete
+        }
+
+        action native-confirm (
+            action: confirm
+            settings {
+                message: Sure you want to Delete this record
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: apex.region( "ig_emp" ).widget().interactiveGrid( "getActions" ).invoke( "selection-delete" );
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction hide-level (
+        name: Hide Level
+        execution {
+            sequence: 70
+        }
+        when {
+            selectionType: items
+            items: P19_LEVEL_TYPE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P19_LEVEL_TYPE
+            value: -
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: items
+                items: [
+                    P19_VF_LEVELCODEZERO
+                    P19_VF_LEVELCODEONE
+                    P19_VF_LEVELCODETWO
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-hide-2 (
+            action: hide
+            affectedElements {
+                selectionType: button
+                button: @save
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action native-hide-3 (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @level
+            }
+            execution {
+                sequence: 50
+            }
+        )
+
+        action native-hide-4 (
+            action: hide
+            affectedElements {
+                selectionType: button
+                button: @add
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+        action native-hide-5 (
+            action: hide
+            affectedElements {
+                selectionType: button
+                button: @delete
+            }
+            execution {
+                sequence: 40
+            }
+        )
+
+    )
+
+    dynamicAction referesh (
+        name: Referesh
+        execution {
+            sequence: 130
+        }
+        when {
+            selectionType: items
+            items: P19_LEVEL_TYPE
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @level
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction referesh-2 (
+        name: referesh
+        execution {
+            sequence: 150
+        }
+        when {
+            selectionType: items
+            items: P19_VF_LEVELCODEONE
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @level
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh (
+        name: Refresh
+        execution {
+            sequence: 140
+        }
+        when {
+            selectionType: items
+            items: P19_VF_LEVELCODEZERO
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @level
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refreshh (
+        name: Refreshh
+        execution {
+            sequence: 160
+        }
+        when {
+            selectionType: items
+            items: P19_VF_LEVELCODETWO
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @level
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction save-data (
+        name: Save Data
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @save
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: apex.region( "ig_emp" ).widget().interactiveGrid( "getActions" ).invoke( "save" );
+            }
+            affectedElements {
+                selectionType: region
+                region: @level
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @level
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction set-values (
+        name: Set Values
+        execution {
+            sequence: 60
+        }
+        when {
+            event: ready
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: items
+                items: [
+                    P19_VF_LEVELCODEZERO
+                    P19_VF_LEVELCODEONE
+                    P19_VF_LEVELCODETWO
+                ]
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action native-hide-2 (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @level
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: -
+            }
+            affectedElements {
+                selectionType: items
+                items: [
+                    P19_LEVEL_TYPE
+                    P19_VF_LEVELCODEZERO
+                    P19_VF_LEVELCODEONE
+                    P19_VF_LEVELCODETWO
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction show-level (
+        name: Show Level0
+        execution {
+            sequence: 100
+        }
+        when {
+            selectionType: items
+            items: P19_LEVEL_TYPE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P19_LEVEL_TYPE
+            value: 1
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: items
+                items: [
+                    P19_VF_LEVELCODEONE
+                    P19_VF_LEVELCODETWO
+                ]
+            }
+            execution {
+                sequence: 60
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: items
+                items: P19_VF_LEVELCODEZERO
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action native-show-2 (
+            action: show
+            affectedElements {
+                selectionType: button
+                button: @save
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+        action native-show-3 (
+            action: show
+            affectedElements {
+                selectionType: button
+                button: @add
+            }
+            execution {
+                sequence: 40
+            }
+        )
+
+        action native-show-4 (
+            action: show
+            affectedElements {
+                selectionType: button
+                button: @delete
+            }
+            execution {
+                sequence: 50
+            }
+        )
+
+    )
+
+    dynamicAction show-level-2 (
+        name: Show Level01
+        execution {
+            sequence: 110
+        }
+        when {
+            selectionType: items
+            items: P19_LEVEL_TYPE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P19_LEVEL_TYPE
+            value: 2
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: items
+                items: P19_VF_LEVELCODETWO
+            }
+            execution {
+                sequence: 50
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: items
+                items: [
+                    P19_VF_LEVELCODEZERO
+                    P19_VF_LEVELCODEONE
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-show-2 (
+            action: show
+            affectedElements {
+                selectionType: button
+                button: @save
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action native-show-3 (
+            action: show
+            affectedElements {
+                selectionType: button
+                button: @add
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+        action native-show-4 (
+            action: show
+            affectedElements {
+                selectionType: button
+                button: @delete
+            }
+            execution {
+                sequence: 40
+            }
+        )
+
+    )
+
+    dynamicAction show-level-3 (
+        name: Show Level012
+        execution {
+            sequence: 120
+        }
+        when {
+            selectionType: items
+            items: P19_LEVEL_TYPE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P19_LEVEL_TYPE
+            value: 3
+        }
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: items
+                items: [
+                    P19_VF_LEVELCODEZERO
+                    P19_VF_LEVELCODEONE
+                    P19_VF_LEVELCODETWO
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-show-2 (
+            action: show
+            affectedElements {
+                selectionType: button
+                button: @save
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action native-show-3 (
+            action: show
+            affectedElements {
+                selectionType: button
+                button: @add
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+        action native-show-4 (
+            action: show
+            affectedElements {
+                selectionType: button
+                button: @delete
+            }
+            execution {
+                sequence: 40
+            }
+        )
+
+    )
+
+    dynamicAction show-region (
+        name: Show Region
+        execution {
+            sequence: 90
+        }
+        when {
+            selectionType: items
+            items: P19_LEVEL_TYPE
+        }
+        clientSideCondition {
+            type: item!=value
+            item: P19_LEVEL_TYPE
+            value: -
+        }
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @level
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction show-save-at-level-zero (
+        name: Show Save at Level Zero
+        execution {
+            sequence: 80
+        }
+        when {
+            selectionType: items
+            items: P19_LEVEL_TYPE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P19_LEVEL_TYPE
+            value: 0
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: items
+                items: [
+                    P19_VF_LEVELCODEZERO
+                    P19_VF_LEVELCODEONE
+                    P19_VF_LEVELCODETWO
+                ]
+            }
+            execution {
+                sequence: 40
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: button
+                button: @save
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-show-2 (
+            action: show
+            affectedElements {
+                selectionType: button
+                button: @add
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action native-show-3 (
+            action: show
+            affectedElements {
+                selectionType: button
+                button: @delete
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+    )
+
+    validation validation (
+        name: validation
+        execution {
+            sequence: 10
+        }
+        validation {
+            editableRegion: @level
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                declare
+                begin
+                if nvl(:P19_LEVEL_TYPE,'x')='x' or nvl(:P19_LEVEL_TYPE,'x') not in ('0','1','2','3') then 
+                  return 'Please select Level Type '||nvl(:P19_LEVEL_TYPE,'x');
+                end if ;
+                
+                if nvl(:P19_LEVEL_TYPE,'x')='1' and  :P19_VF_LEVELCODEZERO is null then 
+                  return 'Please select Level Zero Description';
+                end if ;
+                if nvl(:P19_LEVEL_TYPE,'x')='2' and  :P19_VF_LEVELCODEONE is null then 
+                  return 'Please select Level One Description';
+                end if ;
+                if nvl(:P19_LEVEL_TYPE,'x')='3' and  :P19_VF_LEVELCODETWO is null then 
+                  return 'Please select Level Two Description';
+                end if ;
+                return null;
+                end;
+                ```
+            alwaysExecute: true
+        }
+        error {
+            associatedColumn: "level_description"
+        }
+    )
+
+    process leve-save-interactive-grid-data (
+        name: Leve - Save Interactive Grid Data
+        type: executeCode
+        editableRegion: @level
+        source {
+            plsqlCode:
+                ```plsql
+                Declare
+                lcode varchar2(6);
+                n  number;
+                begin
+                
+                if :APEX$ROW_STATUS='C' then
+                if :P19_LEVEL_TYPE='0' then 
+                                  begin
+                                  select nvl(max(to_number(level_id)),0)+1
+                                  into   lcode
+                                  from   RIM_ITEM_LEVEL_ZERO
+                                  where  client_id=:SESSION_COMPANY_CODE;
+                                  Exception when no_data_found then 
+                                  lcode:=1;
+                                  end;
+                                  insert into RIM_ITEM_LEVEL_ZERO(client_id,level_id,level_description,level_alias,created_by)
+                                  values (:SESSION_COMPANY_CODE,lcode,:level_description,:level_alias,:SESSION_USER_CODE);
+                end if;
+                 if :P19_LEVEL_TYPE='1' then 
+                                  begin
+                                  select nvl(max(to_number(level_id)),0)+1
+                                  into   lcode
+                                  from   RIM_ITEM_LEVEL_ONE
+                                  where  client_id=:SESSION_COMPANY_CODE;
+                                  Exception when no_data_found then 
+                                  lcode:=1;
+                                  end;
+                                  insert into RIM_ITEM_LEVEL_ONE(client_id,level_zero,level_id,level_description,level_alias,created_by)
+                                  values (:SESSION_COMPANY_CODE,:P19_VF_LEVELCODEZERO,lcode,:level_description,:level_alias,:SESSION_USER_CODE);
+                               end if;
+                            if :P19_LEVEL_TYPE='2' then 
+                                  begin
+                                  select nvl(max(to_number(level_id)),0)+1
+                                  into   lcode
+                                  from   RIM_ITEM_LEVEL_TWO
+                                  where  client_id=:SESSION_COMPANY_CODE;
+                                  Exception when no_data_found then 
+                                  lcode:=1;
+                                  end;
+                                  insert into RIM_ITEM_LEVEL_TWO(client_id,level_one,level_id,level_description,level_alias,created_by)
+                                  values (:SESSION_COMPANY_CODE,:P19_VF_LEVELCODEONE,lcode,:level_description,:level_alias,:SESSION_USER_CODE);
+                               end if;
+                  if :P19_LEVEL_TYPE='3' then 
+                                  begin
+                                  select nvl(max(to_number(level_id)),0)+1
+                                  into   lcode
+                                  from   RIM_ITEM_LEVEL_THREE
+                                  where  client_id=:SESSION_COMPANY_CODE;
+                                  Exception when no_data_found then 
+                                  lcode:=1;
+                                  end;
+                                  insert into RIM_ITEM_LEVEL_THREE(client_id,level_two,level_id,level_description,level_alias,created_by)
+                                  values (:SESSION_COMPANY_CODE,:P19_VF_LEVELCODETWO,lcode,:level_description,:level_alias,:SESSION_USER_CODE);
+                               end if;
+                end if;
+                
+                End;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 14014331599422950
+        }
+    )
+
+)
+

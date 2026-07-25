@@ -1,0 +1,414 @@
+page 311 (
+    name: Tank Master
+    alias: TANK-MASTER
+    title: Tank Master
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 30
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region tank-master (
+        name: Tank Master
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select TANK_ID,
+                       CLIENT_ID,
+                       TANK_CODE,
+                       TANK_NAME,
+                        GET_LOV_DESCRIPTION(
+                           p_description_id => e.TANK_TYPE,
+                           p_type_id        => 67
+                       ) AS TANK_TYPE, 
+                            GET_LOV_DESCRIPTION(
+                           p_description_id => e.PRODUCT_TYPE,
+                           p_type_id        => 68
+                       ) AS PRODUCT_TYPE ,
+                       CAPACITY,
+                         GET_LOV_DESCRIPTION(
+                           p_description_id => e.UOM,
+                           p_type_id        => 2
+                       ) AS UOM,
+                       DIP_CHART_REQUIRED,
+                       LOCATION,
+                       ACTIVE_FLAG,
+                      
+                       TIMESTAMP
+                  from RIM_TANK e
+                 where e.client_id = :SESSION_COMPANY_CODE
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 312
+                items: {
+                    P312_TANK_ID: \#TANK_ID#\
+                }
+                action: resetPagination
+            }
+            linkIcon: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        advanced {
+            savedReportMappingIdentifier: 173505682026656071
+        }
+
+        column ACTIVE_FLAG (
+            type: plainText
+            heading {
+                heading: Active Flag
+            }
+            layout {
+                sequence: 11
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column CAPACITY (
+            type: plainText
+            heading {
+                heading: Capacity
+                alignment: end
+            }
+            layout {
+                sequence: 7
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column CLIENT_ID (
+            type: plainText
+            heading {
+                heading: Client ID
+            }
+            layout {
+                sequence: 2
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column DIP_CHART_REQUIRED (
+            type: plainText
+            heading {
+                heading: Dip Chart Required
+            }
+            layout {
+                sequence: 9
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column LOCATION (
+            type: plainText
+            heading {
+                heading: Location
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column PRODUCT_TYPE (
+            type: plainText
+            heading {
+                heading: Product Type
+            }
+            layout {
+                sequence: 6
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column TANK_CODE (
+            type: plainText
+            heading {
+                heading: Tank Code
+            }
+            layout {
+                sequence: 3
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column TANK_ID (
+            type: hidden
+            heading {
+                heading: Tank ID
+            }
+            layout {
+                sequence: 0
+            }
+            source {
+                primaryKey: true
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column TANK_NAME (
+            type: plainText
+            heading {
+                heading: Tank Name
+            }
+            layout {
+                sequence: 4
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column TANK_TYPE (
+            type: plainText
+            heading {
+                heading: Tank Type
+            }
+            layout {
+                sequence: 5
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column TIMESTAMP (
+            type: plainText
+            heading {
+                heading: Timestamp
+            }
+            layout {
+                sequence: 16
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column UOM (
+            type: plainText
+            heading {
+                heading: Uom
+            }
+            layout {
+                sequence: 8
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Tank Master
+        }
+
+        savedReport 1735143 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn ACTIVE_FLAG (
+                sequence: 9
+            )
+
+            displayColumn CAPACITY (
+                sequence: 5
+            )
+
+            displayColumn DIP_CHART_REQUIRED (
+                sequence: 7
+            )
+
+            displayColumn LOCATION (
+                sequence: 8
+            )
+
+            displayColumn PRODUCT_TYPE (
+                sequence: 4
+            )
+
+            displayColumn TANK_CODE (
+                sequence: 1
+            )
+
+            displayColumn TANK_NAME (
+                sequence: 2
+            )
+
+            displayColumn TANK_TYPE (
+                sequence: 3
+            )
+
+            displayColumn TIMESTAMP (
+                sequence: 10
+            )
+
+            displayColumn UOM (
+                sequence: 6
+            )
+
+        )
+
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create Tank
+        layout {
+            sequence: 10
+            region: @tank-master
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-clipboard-plus
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 312
+                clearCache: 312
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction edit-report-dialog-closed (
+        name: Edit Report - Dialog Closed
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @tank-master
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @tank-master
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

@@ -1,0 +1,1163 @@
+page 154 (
+    name: Minimum Stock
+    alias: MINIMUM-STOCK
+    title: Minimum Stock
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region item-list (
+        name: Item List
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT          C001 ITEM_ID,
+                                C001 VF_PRIMARYKEY,
+                                TONUMBER(C002) CURRENT_QTY,
+                                TONUMBER(C003) CURRENT_COST,
+                                TONUMBER(C004) MINIMUM_QTY,
+                                TONUMBER(C005) NF_REORDERQTY,
+                                C006 VF_STATUSFLAG,
+                                C050 SESSIONID,
+                                TONUMBER(SEQ_ID) SEQ_ID
+                FROM  APEX_COLLECTIONS
+                WHERE COLLECTION_NAME='STORE_DATA'
+                AND   C050=:P154_SESSIONID
+                AND   C007 LIKE '%'||(:P154_SEARCHITEMBYNAME)||'%'
+                ```
+            pageItemsToSubmit: [
+                P154_STORE_ID
+                P154_SESSIONID
+                P154_SEARCHITEMBYNAME
+            ]
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            htmlDomId: IG_ID
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+            ]
+        }
+        performance {
+            lazyLoading: true
+        }
+        pagination {
+            type: page
+        }
+        messages {
+            whenNoDataFound: No Items Present on selected Store.
+        }
+        toolbar {
+            controls: [
+                searchCol
+                searchField
+                actionsMenu
+                resetButton
+            ]
+        }
+        enableUsersTo {
+            savePublicReport: true
+            flashback: false
+            defineChartView: false
+        }
+        download {
+            formats: [
+                csv
+                pdf
+                excel
+            ]
+            sendAsEmail: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 13078170474304537
+        }
+
+        savedReport 133813 (
+            visibility: primary
+            view {
+                default: grid
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @VF_PRIMARYKEY
+                layout {
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @ITEM_ID
+                layout {
+                    width: 439
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @CURRENT_QTY
+                layout {
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @CURRENT_COST
+                layout {
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @MINIMUM_QTY
+                layout {
+                    sequence: 9
+                }
+            )
+
+            displayColumn (
+                column: @NF_REORDERQTY
+                layout {
+                    sequence: 10
+                }
+            )
+
+            displayColumn (
+                column: @VF_STATUSFLAG
+                layout {
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @SESSIONID
+                layout {
+                    sequence: 8
+                }
+            )
+
+            displayColumn (
+                column: @SEQ_ID
+                layout {
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @APEX$ROW_ACTION
+                layout {
+                    frozen: true
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: @SEQ_ID
+                sort {
+                    nulls: last
+                    sequence: 1
+                }
+            )
+
+        )
+
+        column APEX$ROW_ACTION (
+            type: actionsMenu
+            layout {
+                sequence: 20
+            }
+        )
+
+        column APEX$ROW_SELECTOR (
+            type: rowSelector
+            layout {
+                sequence: 10
+            }
+        )
+
+        column CURRENT_COST (
+            type: numberField
+            heading {
+                heading: Cost Price
+                alignment: end
+            }
+            layout {
+                sequence: 50
+                columnAlignment: end
+            }
+            appearance {
+                cssClasses: apex_disabled
+            }
+            validation {
+                maxLength: 32767
+            }
+            source {
+                databaseColumn: CURRENT_COST
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column CURRENT_QTY (
+            type: numberField
+            heading {
+                heading: Current Stock
+                alignment: end
+            }
+            layout {
+                sequence: 40
+                columnAlignment: end
+            }
+            appearance {
+                cssClasses: apex_disabled
+            }
+            validation {
+                maxLength: 32767
+            }
+            source {
+                databaseColumn: CURRENT_QTY
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column ITEM_ID (
+            type: popupLov
+            heading {
+                heading: Item Name
+            }
+            settings {
+                displayAs: modalDialog
+                fetchOnSearch: true
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-all-items
+            }
+            layout {
+                sequence: 30
+            }
+            validation {
+                maxLength: 32767
+            }
+            source {
+                databaseColumn: ITEM_ID
+                dataType: varchar2
+                queryOnly: true
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+            enableUsersTo {
+                controlBreakAggregate: false
+                hide: false
+            }
+        )
+
+        column MINIMUM_QTY (
+            type: numberField
+            heading {
+                heading: Minimum Qty
+                alignment: end
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            validation {
+                maxLength: 32767
+            }
+            source {
+                databaseColumn: MINIMUM_QTY
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column NF_REORDERQTY (
+            type: numberField
+            heading {
+                heading: Reorder Qty
+                alignment: end
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            validation {
+                maxLength: 32767
+            }
+            source {
+                databaseColumn: NF_REORDERQTY
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column SEQ_ID (
+            type: numberField
+            heading {
+                heading: Sr No
+                alignment: end
+            }
+            layout {
+                sequence: 100
+                columnAlignment: end
+            }
+            appearance {
+                cssClasses: apex_disabled
+            }
+            source {
+                databaseColumn: SEQ_ID
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column SESSIONID (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                databaseColumn: SESSIONID
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column VF_PRIMARYKEY (
+            type: textField
+            heading {
+                heading: Item Code
+            }
+            layout {
+                sequence: 110
+            }
+            appearance {
+                cssClasses: apex_disabled
+            }
+            validation {
+                maxLength: 32767
+            }
+            source {
+                databaseColumn: VF_PRIMARYKEY
+                dataType: varchar2
+                primaryKey: true
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column VF_STATUSFLAG (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                databaseColumn: VF_STATUSFLAG
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Item List
+        }
+    )
+
+    region minimum-stock (
+        name: Minimum Stock
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    pageItem P154_ERRORMESSAGE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 40
+            region: @minimum-stock
+            slot: regionBody
+        }
+    )
+
+    pageItem P154_SEARCHITEMBYNAME (
+        type: textField
+        label {
+            label: Search Item by Name
+            alignment: left
+        }
+        settings {
+            textCase: upper
+        }
+        layout {
+            sequence: 20
+            region: @minimum-stock
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            icon: fa-search
+            width: 30
+        }
+    )
+
+    pageItem P154_SESSIONID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 30
+            region: @minimum-stock
+            slot: regionBody
+        }
+    )
+
+    pageItem P154_STORE_ID (
+        type: selectList
+        label {
+            label: Store Name
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT STORE_NAME,STORE_ID
+                FROM   VW_USER_STORE_LINK
+                WHERE  CLIENT_ID=:SESSION_COMPANY_CODE
+                AND    USER_ID=:SESSION_USER_CODE
+                ```
+        }
+        layout {
+            sequence: 10
+            region: @minimum-stock
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 20
+            region: @breadcrumb
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--warning
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-circle-arrow-out-west
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 1
+                clearCache: 154
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Save
+        layout {
+            sequence: 10
+            region: @breadcrumb
+            slot: change
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-save
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction add-new-item-to-collection (
+        name: Add New Item To Collection
+        execution {
+            sequence: 50
+        }
+        when {
+            selectionType: columns
+            interactiveGrid: @item-list
+            columns: ITEM_ID
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE 
+                    V_RESULT      VARCHAR2(200);
+                    V_SEQID       NUMBER;
+                    V_ITEMNAME    RIM_STOCK_ITEM.ITEM_NAME%TYPE;
+                    BEGIN 
+                    --- DO NOTHING IS ITEMCODE IS NULL..
+                    IF :ITEM_ID IS NULL THEN 
+                       RETURN;
+                    END IF;
+                    
+                    BEGIN
+                    SELECT ITEM_NAME
+                    INTO   V_ITEMNAME
+                    FROM   RIM_STOCK_ITEM
+                    WHERE  CLIENT_ID=:SESSION_COMPANY_CODE
+                    AND    ITEM_ID=:ITEM_ID;
+                    EXCEPTION WHEN OTHERS THEN 
+                    RETURN;
+                    END;
+                    
+                    --- TRY TO GET SEQUENCE ID IF ITEM AVAIALABLE IN COLLECTION 
+                    V_RESULT:=NULL;
+                    PROC_COLLECTION (P_COLLECTIONNAME => 'STORE_DATA',
+                                    P_ACTION          => 'GS',
+                                    P_RESULT          => V_RESULT,
+                                    P_PRIMARYKEY      => :ITEM_ID);
+                    
+                    apex_debug.info('Important: '||V_RESULT);
+                    --- ADD ITEM TO COLLECTION IF SEQUENCE ID IS NULL
+                    IF V_RESULT IS NULL THEN 
+                    PROC_COLLECTION (P_COLLECTIONNAME => 'STORE_DATA',
+                                    P_ACTION          => 'AM',
+                                    P_RESULT          => V_RESULT,
+                                    P_PRIMARYKEY      => :ITEM_ID,
+                                    P_C001            => :ITEM_ID,
+                                    P_C002            => :CURRENT_QTY,
+                                    P_C003            => :CURRENT_COST,
+                                    P_C004            => :MINIMUM_QTY,
+                                    P_C005            => :NF_REORDERQTY,
+                                    P_C006            => 'N',
+                                    P_C007            => V_ITEMNAME,
+                                    P_C050            => :P154_SESSIONID);
+                    
+                     PROC_COLLECTION (P_COLLECTIONNAME => 'STORE_DATA',
+                                    P_ACTION          => 'GS',
+                                    P_RESULT          =>  :SEQ_ID,
+                                    P_PRIMARYKEY      => :ITEM_ID);               
+                     --:VF_PRIMARYKEY:=:ITEM_ID;
+                    
+                    
+                    --- UPDATE MEMBER IF SEQUENCE ID IS NOT NULL
+                    ELSE
+                    
+                    :P154_ERRORMESSAGE:='Duplicate Item at line no '||V_RESULT|| ' System will ignore this item.';
+                    
+                    /*
+                    PROC_COLLECTION (P_COLLECTIONNAME => 'STORE_DATA',
+                                    P_ACTION          => 'UM',
+                                    P_RESULT          => V_RESULT,
+                                    P_PRIMARYKEY      => :ITEM_ID,
+                                    P_SEQID           => V_RESULT,
+                                    P_C004            => :MINIMUM_QTY,
+                                    P_C005            => :NF_REORDERQTY,
+                                    P_C006            => 'U'
+                                   );
+                    */
+                    
+                    
+                    END IF;
+                    END;
+                    ```
+                itemsToSubmit: [
+                    ITEM_ID
+                    P154_SESSIONID
+                    CURRENT_QTY
+                    CURRENT_COST
+                    MINIMUM_QTY
+                    NF_REORDERQTY
+                ]
+                itemsToReturn: [
+                    SEQ_ID
+                    P154_ERRORMESSAGE
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction display-error-message (
+        name: Display Error Message
+        execution {
+            sequence: 60
+        }
+        when {
+            selectionType: items
+            items: P154_ERRORMESSAGE
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P154_ERRORMESSAGE
+        }
+
+        action native-alert (
+            action: alert
+            settings {
+                message: &P154_ERRORMESSAGE.
+                style: warning
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode: :P154_ERRORMESSAGE:=NULL;
+                itemsToReturn: P154_ERRORMESSAGE
+                showProcessing: true
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction filter-store-data (
+        name: Filter Store Data
+        execution {
+            sequence: 30
+        }
+        when {
+            event: keyup
+            selectionType: items
+            items: P154_SEARCHITEMBYNAME
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: apex.region("IG_ID").widget().interactiveGrid('getViews', 'grid').model.clearChanges();
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @item-list
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction get-store-data (
+        name: Get Store Data
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P154_STORE_ID
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    V_RESULT   VARCHAR2(100);
+                    CURSOR STORE_DATA IS 
+                    select A.ITEM_ID,
+                           A.CURRENT_QTY,
+                           A.CURRENT_COST,
+                           A.MINIMUM_QTY,
+                           A.REORDER_QTY,
+                           UPPER(B.ITEM_NAME)ITEM_NAME
+                      from   RIM_CURRENT_STOCK A,
+                             RIM_STOCK_ITEM B
+                     where   A.CLIENT_ID=:SESSION_COMPANY_CODE
+                      and    A.STORE_ID  =:P154_STORE_ID
+                      AND    A.CLIENT_ID=B.CLIENT_ID
+                      AND    A.ITEM_ID=B.ITEM_ID
+                      ORDER BY UPPER(B.ITEM_NAME);
+                    BEGIN
+                    PROC_COLLECTION (P_COLLECTIONNAME => 'STORE_DATA',
+                                    P_ACTION          => 'DC',
+                                    P_RESULT          => V_RESULT);
+                    
+                                   
+                    FOR R IN STORE_DATA
+                    LOOP
+                    PROC_COLLECTION (P_COLLECTIONNAME => 'STORE_DATA',
+                                    P_ACTION          => 'AM',
+                                    P_RESULT          => V_RESULT,
+                                    P_PRIMARYKEY      => R.ITEM_ID,
+                                    P_C001            => R.ITEM_ID,
+                                    P_C002            => R.CURRENT_QTY,
+                                    P_C003            => R.CURRENT_COST,
+                                    P_C004            => R.MINIMUM_QTY,
+                                    P_C005            => R.REORDER_QTY,
+                                    P_C006            => 'O',
+                                    P_C007            => R.ITEM_NAME,
+                                    P_C050            => :P154_SESSIONID);
+                                    
+                    END LOOP;
+                    END;
+                    
+                    ```
+                itemsToSubmit: P154_STORE_ID
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @item-list
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction save-ig-data (
+        name: Save IG Data
+        execution {
+            sequence: 40
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @save
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.region( "IG_ID" ).widget().interactiveGrid( "getActions" ).invoke( "save" );
+                    
+                    apex.server.process("Update_Main_Table", {
+                        x01: "test",
+                        f01:  'xx' ,
+                        PAGE_ITEMS: "#P154_STORE_ID,#P154_SESSIONID,#P154_SEARCHITEMBYNAME"
+                    }, {
+                        dataType: 'text',
+                        success: function (data) {
+                           
+                            var parsedData = JSON.parse(data);
+                           if (parsedData.output[0].lv_error_code == 1) {
+                               apex.region( "IG_ID" ).widget().interactiveGrid('getViews', 'grid').model.clearChanges();
+                               apex.region( "IG_ID" ).refresh();
+                           }else {
+                               apex.message.alert(parsedData.output[0].lv_error_msg);
+                           }
+                    
+                        },
+                        error: function( jqXHR, textStatus, errorThrown ) {
+                             apex.message.alert('Error Please contact Technical team.');
+                      }
+                    });
+                    
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction update-qty-in-collection (
+        name: Update Qty in Collection
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: columns
+            interactiveGrid: @item-list
+            columns: [
+                MINIMUM_QTY
+                NF_REORDERQTY
+            ]
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    V_RESULT   VARCHAR2(200);
+                    BEGIN
+                    IF :SEQ_ID IS NULL THEN 
+                       RETURN;
+                    END IF;
+                    PROC_COLLECTION (P_COLLECTIONNAME => 'STORE_DATA',
+                                    P_ACTION          => 'UM',
+                                    P_RESULT          => V_RESULT,
+                                    P_PRIMARYKEY      => :ITEM_ID,
+                                    P_SEQID           => :SEQ_ID,
+                                    P_C004            => TONUMBER(:MINIMUM_QTY),
+                                    P_C005            => TONUMBER(:NF_REORDERQTY),
+                                    P_C006            => 'U');
+                    END;
+                    ```
+                itemsToSubmit: [
+                    ITEM_ID
+                    MINIMUM_QTY
+                    NF_REORDERQTY
+                    P154_STORE_ID
+                    P154_SESSIONID
+                    SEQ_ID
+                ]
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    process item-list-save-interactive-grid-data (
+        name: Item List - Save Interactive Grid Data
+        type: executeCode
+        editableRegion: @item-list
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                
+                BEGIN
+                
+                IF :APEX$ROW_STATUS ='C' THEN 
+                
+                    UPDATE RIM_CURRENT_STOCK
+                    SET    MINIMUM_QTY=:MINIMUM_QTY,
+                           NF_REORDERQTY=:NF_REORDERQTY,
+                           MODIFICATION_DATE =SYSDATE,
+                           MODIFIED_BY=:SESSION_USER_cODE
+                    WHERE  STORE_ID=:P154_STORE_ID
+                    AND    CLIENT_ID=:SESSION_COMPANY_CODE
+                    AND    ITEM_ID=:ITEM_ID;
+                
+                
+                    IF SQL%ROWCOUNT <=0 THEN 
+                       INSERT INTO RIM_CURRENT_STOCK (CLIENT_ID,
+                                                             STORE_ID,
+                                                             ITEM_ID,
+                                                             CURRENT_QTY,
+                                                             CURRENT_COST,
+                                                             CREATED_BY,
+                                                             CREATION_DATE,
+                                                             MODIFIED_BY,
+                                                             MODIFICATION_DATE,
+                                                             TIMESTAMP,
+                                                             MINIMUM_QTY,
+                                                             NF_REORDERQTY)
+                                                    VALUES ( :SESSION_COMPANY_CODE,
+                                                             :P154_STORE_ID,
+                                                             :ITEM_ID,
+                                                             NVL(TONUMBER(:CURRENT_QTY),0),
+                                                             NVL(TONUMBER(:CURRENT_COST),0),
+                                                             :SESSION_USER_cODE,
+                                                             SYSDATE,
+                                                             NULL,
+                                                             NULL,
+                                                             TO_CHAR(SYSDATE,'DD-MM-RRRR HH24:MI:SS'),
+                                                             TONUMBER(:MINIMUM_QTY),
+                                                             TONUMBER(:NF_REORDERQTY));
+                   END IF;
+                END IF;
+                
+                
+                END;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        successMessage {
+            successMessage: Minimum Qty/Reorder Qty updated successfully.
+        }
+        advanced {
+            executionMappingIdentifier: 13079208428304548
+        }
+    )
+
+    process set-session-id (
+        name: Set Session ID
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                :P154_SESSIONID:=:SESSION_COMPANY_CODE||:SESSION_USER_CODE||TO_CHAR(SYSDATE,'DDMMRRHH24MISS');
+                :P154_STORE_ID:=NULL;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 13077848150304534
+        }
+    )
+
+    process update-main-table (
+        name: Update_Main_Table
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                CURSOR UPDATED_DATA IS 
+                SELECT  C001 ITEM_ID,
+                        TONUMBER(C002) CURRENT_QTY,
+                        TONUMBER(C003) CURRENT_COST,
+                        TONUMBER(C004) MINIMUM_QTY,
+                        TONUMBER(C005) NF_REORDERQTY,
+                        C006           VF_STATUSFLAG,
+                        C050           SESSION_ID
+                FROM    APEX_COLLECTIONS
+                WHERE   COLLECTION_NAME='STORE_DATA' 
+                AND     C050          =:P154_SESSIONID   
+                AND     C006          = 'U'    ;    
+                
+                V_ERRORCODE  VARCHAR2(10):=1;
+                V_RETURN     VARCHAR2(100);
+                BEGIN
+                
+                BEGIN
+                FOR R IN UPDATED_DATA
+                LOOP
+                    UPDATE RIM_CURRENT_STOCK
+                    SET    MINIMUM_QTY=R.MINIMUM_QTY,
+                           NF_REORDERQTY=R.NF_REORDERQTY,
+                           MODIFICATION_DATE =SYSDATE,
+                           MODIFIED_BY=:SESSION_USER_cODE
+                    WHERE  STORE_ID=:P154_STORE_ID
+                    AND    CLIENT_ID=:SESSION_COMPANY_CODE
+                    AND    ITEM_ID=R.ITEM_ID;
+                
+                    IF SQL%ROWCOUNT <=0 THEN 
+                       INSERT INTO RIM_CURRENT_STOCK (CLIENT_ID,
+                                                             STORE_ID,
+                                                             ITEM_ID,
+                                                             CURRENT_QTY,
+                                                             CURRENT_COST,
+                                                             CREATED_BY,
+                                                             CREATION_DATE,
+                                                             MODIFIED_BY,
+                                                             MODIFICATION_DATE,
+                                                             TIMESTAMP,
+                                                             MINIMUM_QTY,
+                                                             NF_REORDERQTY)
+                                                    VALUES ( :SESSION_COMPANY_CODE,
+                                                             :P154_STORE_ID,
+                                                             R.ITEM_ID,
+                                                             R.CURRENT_QTY,
+                                                             R.CURRENT_COST,
+                                                             :SESSION_USER_cODE,
+                                                             SYSDATE,
+                                                             NULL,
+                                                             NULL,
+                                                             TO_CHAR(SYSDATE,'DD-MM-RRRR HH24:MI:SS'),
+                                                             R.MINIMUM_QTY,
+                                                             R.NF_REORDERQTY);
+                    END IF;
+                END LOOP;
+                EXCEPTION WHEN OTHERS THEN 
+                  V_ERRORCODE :=10;
+                  V_RETURN    :='Error while updating Stock level';
+                  raise;
+                END;
+                
+                /* below, the function return a JSON formatted string*/
+                  apex_json.open_object;
+                  apex_json.open_array('output');
+                  apex_json.open_object;
+                  apex_json.write('lv_error_code', V_ERRORCODE);
+                  apex_json.write('lv_error_msg', V_RETURN);
+                  apex_json.close_object; 
+                  apex_json.close_array;
+                  apex_json.close_object;
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: ajaxCallback
+        }
+        error {
+            errorMessage: #SQLERRM#
+        }
+        advanced {
+            executionMappingIdentifier: 13410429376888620
+        }
+    )
+
+)
+

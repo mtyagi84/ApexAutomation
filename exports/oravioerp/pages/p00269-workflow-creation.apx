@@ -1,0 +1,1282 @@
+page 269 (
+    name: Workflow Creation
+    alias: WORKFLOW-CREATION
+    title: Workflow Creation
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        executeWhenPageLoads:
+            ```javascript-browser
+            disable_item('P190_CREATEDBY');
+            disable_item('P190_CREATEDON');
+            disable_item('P190_MODIFIEDBY');
+            disable_item('P190_MODIFIEDON');
+            disable_item('P190_ETIMESTAMP');
+            disable_item('P190_CONDITION_TYPE');
+            disable_item('P190_NO_OF_STAGES');
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region audit-details (
+        name: Audit Details
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 30
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region region-display-selector (
+        name: Region Display Selector
+        type: regionDisplaySelector
+        layout {
+            sequence: 20
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            htmlDomId: Display_Selector
+            regionDisplaySelector: true
+        }
+        settings {
+            displayRegionIcons: true
+            includeShowAll: false
+            rememberSelection: false
+        }
+    )
+
+    region stages (
+        name: Stages
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            tableName: RID_APPROVAL_STAGE_INFO
+            whereClause: APPROVAL_ID=:P269_APPROVAL_ID
+        }
+        layout {
+            sequence: 10
+            parentRegion: @workflow-stages
+            slot: subRegions
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            htmlDomId: Stages
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+        toolbar {
+            controls: [
+                searchCol
+                searchField
+                actionsMenu
+                resetButton
+            ]
+        }
+        download {
+            formats: [
+                csv
+                html
+                excel
+                pdf
+            ]
+        }
+        advanced {
+            savedReportMappingIdentifier: 287109804238195139
+        }
+
+        savedReport 169380 (
+            visibility: primary
+            view {
+                default: grid
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @CLIENT_ID
+                layout {
+                    sequence: 11
+                }
+            )
+
+            displayColumn (
+                column: @SERIAL_NO
+                layout {
+                    width: 106
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @APPROVAL_ID
+                layout {
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @STAGE_ID
+                layout {
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @STAGE_DESC
+                layout {
+                    width: 257
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @APPROVERS
+                layout {
+                    width: 579
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @STAGE_COMPLETE_WHEN
+                layout {
+                    width: 166
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @CAN_SKIPPED
+                layout {
+                    width: 107
+                    sequence: 8
+                }
+            )
+
+            displayColumn (
+                column: @SEND_NOTIF_ON_COMPLETE
+                layout {
+                    width: 159
+                    sequence: 9
+                }
+            )
+
+            displayColumn (
+                column: @EXPIRE_APPROVE_CONDITIONS
+                layout {
+                    width: 208
+                    sequence: 10
+                }
+            )
+
+            displayColumn (
+                column: @EXPIRE_APPROVE_DAYS
+                layout {
+                    sequence: 12
+                }
+            )
+
+            displayColumn (
+                column: @APEX$ROW_ACTION
+                layout {
+                    frozen: true
+                    width: 52
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: @SERIAL_NO
+                sort {
+                    nulls: last
+                    sequence: 1
+                }
+            )
+
+        )
+
+        column APEX$ROW_ACTION (
+            type: actionsMenu
+            layout {
+                sequence: 20
+            }
+        )
+
+        column APEX$ROW_SELECTOR (
+            type: rowSelector
+            layout {
+                sequence: 10
+            }
+        )
+
+        column APPROVAL_ID (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                databaseColumn: APPROVAL_ID
+                dataType: number
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column APPROVERS (
+            type: popupLov
+            heading {
+                heading: Approvers
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-username
+            }
+            multipleValues {
+                type: delimitedList
+            }
+            layout {
+                sequence: 80
+            }
+            validation {
+                valueRequired: true
+                maxLength: 100
+            }
+            source {
+                databaseColumn: APPROVERS
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column CAN_SKIPPED (
+            type: selectList
+            heading {
+                heading: Can Skipped ?
+            }
+            lov {
+                type: sharedComponent
+                lov: @yes-no
+            }
+            layout {
+                sequence: 100
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: CAN_SKIPPED
+                dataType: varchar2
+            }
+            default {
+                type: static
+                staticValue: N
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column CLIENT_ID (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 140
+            }
+            source {
+                databaseColumn: CLIENT_ID
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column EXPIRE_APPROVE_CONDITIONS (
+            type: selectList
+            heading {
+                heading: Expire/Approve Conditions
+            }
+            lov {
+                type: staticValues
+                staticValues: STATIC:Auto Approve;AA,Auto Reject;AR,Goes on Hold;H
+            }
+            layout {
+                sequence: 120
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: EXPIRE_APPROVE_CONDITIONS
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column EXPIRE_APPROVE_DAYS (
+            type: numberField
+            heading {
+                heading: Expire/Approve Days
+                alignment: end
+            }
+            layout {
+                sequence: 130
+                columnAlignment: end
+            }
+            source {
+                databaseColumn: EXPIRE_APPROVE_DAYS
+                dataType: number
+            }
+            default {
+                type: static
+                staticValue: 7
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column SEND_NOTIF_ON_COMPLETE (
+            type: switch
+            heading {
+                heading: Send Notif On Complete
+            }
+            layout {
+                sequence: 110
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: SEND_NOTIF_ON_COMPLETE
+                dataType: varchar2
+            }
+            default {
+                type: static
+                staticValue: Y
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column SERIAL_NO (
+            type: numberField
+            heading {
+                heading: Serial No
+                alignment: end
+            }
+            layout {
+                sequence: 150
+                columnAlignment: end
+            }
+            source {
+                databaseColumn: SERIAL_NO
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column STAGE_COMPLETE_WHEN (
+            type: selectList
+            heading {
+                heading: Stage Complete When
+            }
+            lov {
+                type: staticValues
+                staticValues: STATIC:Any one approves;Any,All approvers must approve;All
+            }
+            layout {
+                sequence: 90
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: STAGE_COMPLETE_WHEN
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column STAGE_DESC (
+            type: textField
+            heading {
+                heading: Stage Description
+            }
+            layout {
+                sequence: 70
+            }
+            validation {
+                valueRequired: true
+                maxLength: 50
+            }
+            source {
+                databaseColumn: STAGE_DESC
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column STAGE_ID (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                databaseColumn: STAGE_ID
+                dataType: number
+                primaryKey: true
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Stages
+        }
+    )
+
+    region workflow-creation (
+        name: Workflow Creation
+        type: form
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select CLIENT_ID,
+                       APPROVAL_HEAD_ID,
+                       APPROVAL_ID,
+                       SERIALNO,
+                       FROM_AMOUNT,
+                       TO_AMOUNT,
+                       NO_OF_STAGES,
+                       CREATED_BY,
+                       CREATED_ON,
+                       MODIFIED_BY,
+                       MODIFIED_ON,
+                       ETIMESTAMP,
+                       IS_ACTIVE
+                  from RIM_APPROVAL_INFO
+                  where CLIENT_ID = :SESSION_COMPANY_CODE
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    region workflow-stages (
+        name: Workflow Stages
+        type: staticContent
+        layout {
+            sequence: 20
+            parentRegion: @workflow-creation
+            slot: subRegions
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    pageItem P269_APPROVAL_HEAD_ID (
+        type: popupLov
+        label {
+            label: "Approval Head "
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-approval-head
+        }
+        layout {
+            sequence: 40
+            region: @workflow-creation
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 3
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @workflow-creation
+            column: APPROVAL_HEAD_ID
+            dataType: number
+        }
+    )
+
+    pageItem P269_APPROVAL_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @workflow-creation
+            slot: regionBody
+        }
+        source {
+            formRegion: @workflow-creation
+            column: APPROVAL_ID
+            dataType: number
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P269_CLIENT_ID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 90
+            region: @workflow-creation
+            slot: regionBody
+        }
+        source {
+            formRegion: @workflow-creation
+            column: CLIENT_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P269_CONDITION_TYPE (
+        type: popupLov
+        label {
+            label: Condition Type
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-workflow-conditions
+        }
+        layout {
+            sequence: 50
+            region: @workflow-creation
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P269_CREATED_BY (
+        type: textField
+        label {
+            label: Created By
+            alignment: left
+        }
+        layout {
+            sequence: 100
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            maxLength: 6
+        }
+        source {
+            formRegion: @workflow-creation
+            column: CREATED_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P269_CREATED_ON (
+        type: datePicker
+        label {
+            label: Created On
+            alignment: left
+        }
+        layout {
+            sequence: 110
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @workflow-creation
+            column: CREATED_ON
+            dataType: date
+        }
+    )
+
+    pageItem P269_ETIMESTAMP (
+        type: textField
+        label {
+            label: Timestamp
+            alignment: left
+        }
+        settings {
+            trimSpaces: none
+        }
+        layout {
+            sequence: 140
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 19
+        }
+        source {
+            formRegion: @workflow-creation
+            column: ETIMESTAMP
+            dataType: varchar2
+        }
+    )
+
+    pageItem P269_FROM_AMOUNT (
+        type: numberField
+        label {
+            label: From Amount
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @workflow-creation
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @workflow-creation
+            column: FROM_AMOUNT
+            dataType: number
+        }
+    )
+
+    pageItem P269_IS_ACTIVE (
+        type: selectList
+        label {
+            label: Is Active
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @yes-no
+        }
+        layout {
+            sequence: 140
+            region: @workflow-creation
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @workflow-creation
+            column: IS_ACTIVE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P269_MODIFIED_BY (
+        type: textField
+        label {
+            label: Modified By
+            alignment: left
+        }
+        layout {
+            sequence: 120
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            maxLength: 6
+        }
+        source {
+            formRegion: @workflow-creation
+            column: MODIFIED_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P269_MODIFIED_ON (
+        type: datePicker
+        label {
+            label: Modified On
+            alignment: left
+        }
+        layout {
+            sequence: 130
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @workflow-creation
+            column: MODIFIED_ON
+            dataType: date
+        }
+    )
+
+    pageItem P269_NO_OF_STAGES (
+        type: numberField
+        label {
+            label: No Of Stages
+            alignment: left
+        }
+        layout {
+            sequence: 80
+            region: @workflow-creation
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @workflow-creation
+            column: NO_OF_STAGES
+            dataType: number
+        }
+        help {
+            helpText: Number of stages will automatically updated when you create stages under Workflow stages.
+        }
+    )
+
+    pageItem P269_SERIAL_NO (
+        type: numberField
+        label {
+            label: Serial No
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @workflow-creation
+            slot: regionBody
+            alignment: left
+            columnSpan: 3
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @workflow-creation
+            column: SERIALNO
+            dataType: number
+        }
+    )
+
+    pageItem P269_TO_AMOUNT (
+        type: numberField
+        label {
+            label: To Amount
+            alignment: left
+        }
+        layout {
+            sequence: 70
+            region: @workflow-creation
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @workflow-creation
+            column: TO_AMOUNT
+            dataType: number
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @breadcrumb
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--warning
+            ]
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 266
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 40
+            region: @breadcrumb
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P269_APPROVAL_ID
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Apply Changes
+        layout {
+            sequence: 30
+            region: @breadcrumb
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P269_APPROVAL_ID
+        }
+    )
+
+    dynamicAction get-condition-type (
+        name: Get Condition type
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P269_APPROVAL_HEAD_ID
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    BEGIN
+                    SELECT condition_type
+                    INTO   :P269_CONDITION_TYPE
+                    FROM   RIC_approval
+                    WHERE  approval_head_id =:P269_APPROVAL_HEAD_ID;
+                    EXCEPTION WHEN OTHERS THEN NULL;
+                    END;
+                    ```
+                itemsToSubmit: P269_APPROVAL_HEAD_ID
+                itemsToReturn: P269_CONDITION_TYPE
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction hide-to-amount (
+        name: Hide To Amount
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P269_CONDITION_TYPE
+        }
+        clientSideCondition {
+            type: item!=value
+            item: P269_CONDITION_TYPE
+            value: B
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: items
+                items: P269_TO_AMOUNT
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: items
+                items: P269_TO_AMOUNT
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+            }
+        )
+
+    )
+
+    dynamicAction new (
+        name: New
+        execution {
+            sequence: 30
+        }
+        when {
+            event: region/interactiveGrid/apexbeginrecordedit
+            selectionType: region
+            region: @stages
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    var totalRec = apex.region("Stages").widget().interactiveGrid("getViews", "grid").model.getTotalRecords()
+                    apex.item( "P269_NO_OF_STAGES" ).setValue( totalRec );
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    computation p269-approval-id (
+        itemName: P269_APPROVAL_ID
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            sqlQuery:
+                ```sql
+                SELECT NVL(MAX(NVL(APPROVAL_ID,0)),0)+1
+                FROM   RIM_APPROVAL_INFO
+                ```
+        }
+        serverSideCondition {
+            type: request=Value
+            value: CREATE
+        }
+    )
+
+    computation p269-client-id (
+        itemName: P269_CLIENT_ID
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_COMPANY_CODE
+        }
+        serverSideCondition {
+            type: request=Value
+            value: CREATE
+        }
+    )
+
+    computation p269-etimestamp (
+        itemName: P269_ETIMESTAMP
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: TO_CHAR(SYSDATE,'DD-MM-RRRR HH24:MI:SS')
+        }
+    )
+
+    process initialize-form-workflow-creation (
+        name: Initialize form Workflow Creation
+        type: formInitialization
+        formRegion: @workflow-creation
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 136035554632288644
+        }
+    )
+
+    process process-form-workflow-creation (
+        name: Process form Workflow Creation
+        type: formAutoRowProcessing
+        formRegion: @workflow-creation
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: "Workflow created. "
+        }
+        advanced {
+            executionMappingIdentifier: 136035948362288644
+        }
+    )
+
+    process stages-pre-insert (
+        name: Stages - Pre Insert
+        type: executeCode
+        editableRegion: @stages
+        source {
+            plsqlCode:
+                ```plsql
+                :CLIENT_ID     := :SESSION_COMPANY_CODE;
+                :APPROVAL_ID  := :P269_APPROVAL_ID;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 136043428625288653
+        }
+    )
+
+    process stages-save-interactive-grid-data (
+        name: Stages - Save Interactive Grid Data
+        type: interactiveGridAutoRowProcessing
+        editableRegion: @stages
+        execution {
+            sequence: 30
+        }
+        advanced {
+            executionMappingIdentifier: 136043094217288653
+        }
+    )
+
+    branch (
+        name: Go To Page 266
+        execution {
+            sequence: 1
+        }
+        behavior {
+            target: {
+                page: 266
+            }
+        }
+    )
+
+)
+

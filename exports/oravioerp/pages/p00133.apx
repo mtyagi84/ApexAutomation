@@ -1,0 +1,1126 @@
+page 133 (
+    name: Expense Details
+    title: Expense Details
+    appearance {
+        pageTemplate: @apib-standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    css {
+        fileUrls: #APP_IMAGES#TriopexBS.css
+        inline:
+            ```css
+            #P68_VF_CATEGORYCODE_LABEL,#P68_VF_STORECODE_LABEL,#P68_VF_LEVELZERO_LABEL,#P68_VF_CUSTOMERCODE_LABEL,#P68_VF_MAINSUPPLIERCODE_LABEL,#P68_VF_LEVELONE_LABEL
+            {
+            color: red;
+                font-weight: bolder;}
+            ```
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region date-range (
+        name: Date Range
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+            columnSpan: 4
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                is-expanded
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter2
+            regionDisplaySelector: true
+        }
+    )
+
+    region expense-details (
+        name: Expense Details
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select VF_TRANSNO,DF_TRANSDATE,VF_ACCOUNTNAME,VF_REMARKS,DECODE(VF_TRANSNATURE,'Dr',NF_LOCALAMOUNTDEBIT-NF_LOCALAMOUNTCREDIT) NF_LOCALAMOUNTDEBIT,
+                DECODE(VF_TRANSNATURE,'Dr',NF_BASEAMOUNTDEBIT-NF_BASEAMOUNTCREDIT) NF_BASEAMOUNTDEBIT from vw_financetransactions
+                where vf_companycode=:SESSION_COMPANY_CODE
+                and   to_date(df_transdate,'dd-mm-rrrr')>=to_date(:P133_DF_FROMDATE,'dd-mm-rrrr')
+                and   to_date(df_transdate,'dd-mm-rrrr')<=to_date(:P133_DF_TODATE,'dd-mm-rrrr')
+                AND vf_transtype in ('CPV','CRV')
+                AND VF_GROUPCODE LIKE '4%'
+                and instr(':'||:P133_VF_STORECODE||':',':'||VF_STORECODE||':') > 0
+                and   nvl(vf_authflag,'N') like decode(nvl(:P133_VF_AUTHFLAG,'A'),'A','%',:P133_VF_AUTHFLAG)
+                order by VF_TRANSNO,DF_TRANSDATE
+                ```
+            pageItemsToSubmit: [
+                P133_DF_FROMDATE
+                P133_DF_TODATE
+                P133_VF_STORECODE
+                P133_VF_AUTHFLAG
+            ]
+        }
+        layout {
+            sequence: 40
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            htmlDomId: MYIR1
+            regionDisplaySelector: true
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToYOfZ
+            displayPosition: topAndBottomRight
+        }
+        performance {
+            maxRowsToProcess: 1000010
+        }
+        componentAdvanced {
+            maxRowsPerPageInSelector: 1000010
+        }
+        advanced {
+            savedReportMappingIdentifier: 30250451320635255
+        }
+
+        column DF_TRANSDATE (
+            type: plainText
+            heading {
+                heading: Date
+                alignment: center
+            }
+            layout {
+                sequence: 20
+                columnAlignment: center
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: BC
+            }
+        )
+
+        column NF_BASEAMOUNTDEBIT (
+            type: plainText
+            heading {
+                heading: Amount(Base)
+                alignment: center
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: BG
+            }
+        )
+
+        column NF_LOCALAMOUNTDEBIT (
+            type: plainText
+            heading {
+                heading: Amount (Local)
+                alignment: center
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: BF
+            }
+        )
+
+        column VF_ACCOUNTNAME (
+            type: plainText
+            heading {
+                heading: Account Name
+                alignment: center
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BD
+            }
+        )
+
+        column VF_REMARKS (
+            type: plainText
+            heading {
+                heading: Remarks
+                alignment: center
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BE
+            }
+        )
+
+        column VF_TRANSNO (
+            type: plainText
+            heading {
+                heading: Transaction No
+                alignment: center
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BB
+            }
+        )
+
+        page {
+            width: 8.5
+            height: 11
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 143150 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 1000
+            }
+
+            displayColumn DF_TRANSDATE (
+                sequence: 2
+            )
+
+            displayColumn NF_BASEAMOUNTDEBIT (
+                sequence: 6
+            )
+
+            displayColumn NF_LOCALAMOUNTDEBIT (
+                sequence: 5
+            )
+
+            displayColumn VF_ACCOUNTNAME (
+                sequence: 3
+            )
+
+            displayColumn VF_REMARKS (
+                sequence: 4
+            )
+
+            displayColumn VF_TRANSNO (
+                sequence: 1
+            )
+
+            sort (
+                column: INVOICEDATE
+                sort {
+                    sequence: 1
+                }
+            )
+
+            aggregate (
+                column: NF_FINALAMOUNT
+            )
+
+            aggregate (
+                column: NF_ITEMCOSTOFSALES
+            )
+
+            aggregate (
+                column: NF_PROFIT
+            )
+
+            aggregate (
+                column: NF_SALESAMOUNT
+            )
+
+            aggregate (
+                column: NF_DISCOUNTAMOUNT
+            )
+
+            aggregate (
+                column: NF_AFTERDISCOUNTAMOUNT
+            )
+
+            aggregate (
+                column: NF_POSTVATCHARGES
+            )
+
+            aggregate (
+                column: NF_PREVATCHARGES
+            )
+
+            aggregate (
+                column: NF_VATONCHARGES
+            )
+
+            aggregate (
+                column: NF_ITEMFINALAMOUNT
+            )
+
+            aggregate (
+                column: NF_VATAMOUNT
+            )
+
+            aggregate (
+                column: NF_LOCALAMOUNTDEBIT
+            )
+
+            aggregate (
+                column: NF_BASEAMOUNTDEBIT
+            )
+
+        )
+
+    )
+
+    region filters (
+        name: Filters
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: contentBody
+            startNewRow: false
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                is-expanded
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter1
+            regionDisplaySelector: true
+        }
+    )
+
+    pageItem P133_DF_FROMDATE (
+        type: datePickerJquery
+        label {
+            label: From Date
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @date-range
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P133_DF_TODATE (
+        type: datePickerJquery
+        label {
+            label: To Date
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @date-range
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P133_VF_AUTHFLAG (
+        type: radioGroup
+        label {
+            label: Transaction Type
+            alignment: left
+        }
+        settings {
+            noOfCols: 3
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:All;A,Authorized;Y,Un authorized;N
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 100
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        default {
+            type: static
+            staticValue: A
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P133_VF_CHECKALLSTORE (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:All;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 70
+            region: @filters
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P133_VF_STORECODE (
+        type: checkboxGroup
+        label {
+            label: Store
+            alignment: left
+        }
+        settings {
+            noOfCols: 2
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct  vf_storename  dis, vf_storecode ret
+                from   vw_salesdeliveries a
+                where  a.vf_companycode=:session_company_code
+                and    exists (select 1 from vw_usersstores b
+                              where a.vf_companycode=b.vf_companycode
+                              and   a.vf_storecode=b.vf_storecode
+                              and   b.vf_usercode=:SESSION_USER_CODE)
+                order by 1
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 90
+            region: @filters
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button tpb-excel (
+        buttonName: TPB_EXCEL
+        label: Excel
+        layout {
+            sequence: 60
+            region: @date-range
+            slot: regionBody
+            columnSpan: 0
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+            ]
+            icon: fa fa-file-excel-o
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button tpb-pdf (
+        buttonName: TPB_PDF
+        label: Run
+        layout {
+            sequence: 70
+            region: @date-range
+            slot: regionBody
+            startNewRow: false
+            columnSpan: 0
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+            ]
+            icon: fa-file-pdf-o
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction call-rdf (
+        name: Call Rdf
+        execution {
+            sequence: 170
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-pdf
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                                                                  
+                                                                  var v_storecode=apex.item( "P133_VF_STORECODE" ).getValue();                                          
+                                                                  var v_authflag =apex.item( "P133_VF_AUTHFLAG" ).getValue();      
+                                                                  var v_fromdate=apex.item( "P133_DF_FROMDATE" ).getValue();
+                                                                  var v_todate=apex.item( "P133_DF_TODATE" ).getValue();
+                                                                  
+                                                        
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    javascript:window.open('HTTP://&SESSION_HOST_NAME.:9002/reports/rwservlet?report=&SESSION_SOURCEDIR.:/litelink/litelinkB/rpt/th_expensedetails.rdf&destype=cache&desformat=pdf&userid=apib/apiB@orcl p_fromdate='+v_fromdate+' p_todate='+v_todate+' p_storecode='+v_storecode+' p_authflag='+v_authflag+' P_COMPANYCODE=&SESSION_COMPANY_CODE. P_LOCATIONCODE=01','_blank');
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-date (
+        name: Check Date
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P133_DF_FROMDATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please enter date.');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-date-pdf (
+        name: Check Date_pdf
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-pdf
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P133_DF_FROMDATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please enter date.');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-date-vs-system-date (
+        name: Check Date vs System Date
+        execution {
+            sequence: 120
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: checkDateVsSytemDate("P133_DFAONDATE");
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-date-vs-system-date-pdf (
+        name: Check Date vs System Date_pdf
+        execution {
+            sequence: 130
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-pdf
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: checkDateVsSytemDate("P133_DFAONDATE");
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-store (
+        name: Check Store
+        execution {
+            sequence: 40
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P133_VF_STORECODE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select at least one Store.');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-store-pdf (
+        name: Check Store_pdf
+        execution {
+            sequence: 50
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-pdf
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P133_VF_STORECODE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select at least one Store.');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-report (
+        name: Refresh Report
+        execution {
+            sequence: 150
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @expense-details
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-deselect-all-category (
+        name: Select Deselect all Category
+        execution {
+            sequence: 190
+        }
+        when {
+            selectionType: items
+            items: P133_VF_CHECKALLCATEGORY
+        }
+        clientSideCondition {
+            type: item=value
+            item: P133_VF_CHECKALLCATEGORY
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P133_VF_CATEGORYCODE',true);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P133_VF_CATEGORYCODE',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-deselect-all-currency (
+        name: Select Deselect all Currency
+        execution {
+            sequence: 100
+        }
+        when {
+            selectionType: items
+            items: P133_VF_CHECKALLCURRENCY
+        }
+        clientSideCondition {
+            type: item=value
+            item: P133_VF_CHECKALLCURRENCY
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    //checkboxSetAll("P56_VF_TRANSTYPE", false); //select none
+                    //checkboxSetAll("P56_VF_TRANSTYPE", true); //select all
+                    check_uncheck_checkbox('P133_VF_CURRENCYCODE',true);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    //checkboxSetAll("P56_VF_TRANSTYPE", false); //select none
+                    //checkboxSetAll("P56_VF_TRANSTYPE", true); //select all
+                    check_uncheck_checkbox('P133_VF_CURRENCYCODE',false);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-deselect-all-customers (
+        name: Select Deselect all Customers
+        execution {
+            sequence: 210
+        }
+        when {
+            selectionType: items
+            items: P133_VF_CHECKALLCUSTOMER
+        }
+        clientSideCondition {
+            type: item=value
+            item: P133_VF_CHECKALLCUSTOMER
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P133_VF_CUSTOMERCODE',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P133_VF_CUSTOMERCODE',true);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-deselect-all-groups (
+        name: Select Deselect all Groups
+        execution {
+            sequence: 110
+        }
+        when {
+            selectionType: items
+            items: P133_VF_CHECKALLSTORE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P133_VF_CHECKALLSTORE
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P133_VF_STORECODE',true);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P133_VF_STORECODE',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-deselect-all-level-one (
+        name: Select Deselect all Level One
+        execution {
+            sequence: 200
+        }
+        when {
+            selectionType: items
+            items: P133_VF_CHECKALLLEVELONE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P133_VF_CHECKALLLEVELONE
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P133_VF_LEVELONE',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P133_VF_LEVELONE',true);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-deselect-all-supplier (
+        name: Select Deselect all Supplier
+        execution {
+            sequence: 220
+        }
+        when {
+            selectionType: items
+            items: P133_VF_CHECKALLSUPPLIER
+        }
+        clientSideCondition {
+            type: item=value
+            item: P133_VF_CHECKALLSUPPLIER
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P133_VF_MAINSUPPLIERCODE',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P133_VF_MAINSUPPLIERCODE',true);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction set-initial-values (
+        name: Set Initial Values
+        execution {
+            sequence: 160
+        }
+        when {
+            event: ready
+        }
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: Y
+            }
+            affectedElements {
+                selectionType: items
+                items: P133_VF_CHECKALLSTORE
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+)
+

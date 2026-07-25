@@ -1,0 +1,145 @@
+page 177 (
+    name: Document Viewer
+    alias: DOCUMENT-VIEWER
+    title: Document Viewer
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: [
+            #DEFAULT#
+            ui-dialog--stretch
+        ]
+    }
+    dialog {
+        resizable: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            async function getData(){
+            
+            // document id passed from calling page
+            doc_id = apex.item('P177_DOCUMENT_ID').getValue();
+            
+            // make rest call -- to request handler created in REST full services
+            let afetch = await fetch('https://g0f64e949e59aa7-tbsdb20210810.adb.ap-mumbai-1.oraclecloudapps.com/ords/triopexb/banner/banner/'+doc_id);
+            
+            // get blob from response data
+            let blob = await afetch.blob();
+            
+            
+            // generate URl for Iframe
+            let blobUrl = URL.createObjectURL(blob);
+            
+            // get Container div (by ID) -- div created in Region
+            let pdfContainer = document.getElementById('pdf-viewer');
+            
+            //let pdfContainer = document.getElementById('doc-viewer');
+            //blobUrl = 'https://view.officeapps.live.com/op/embed.aspx?src='+blobUrl
+            //set sourve of iframe
+            pdfContainer.getElementsByTagName('iframe')[0].src = blobUrl;
+            
+            }
+            ```
+        executeWhenPageLoads: getData();
+    }
+    css {
+        inline:
+            ```css
+            .i-h640>.t-Region-bodyWrap>.t-Region-body {
+                height: 1000PX;
+            }
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region pdf-viewer (
+        name: Pdf Viewer
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <div id="pdf-viewer" style="width:100%; height:100%;">
+                    <iframe  src="" style="border:none;" type="application/pdf" width="100%" height="100%"> </iframe>
+                <div>
+                
+                <div id="doc-viewer" style="width:100%; height:100%;">
+                    <iframe src='https://view.officeapps.live.com/op/embed.aspx?src=https://www.codexworld.com/files/Brochure.docx' width='100%' height='650px' frameborder='0'></iframe>
+                <div>
+                
+                   
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                js-showMaximizeButton
+                i-h640
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noUI
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: Pdf-Viewer-Region
+        }
+    )
+
+    pageItem P177_DOCUMENT_ID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 10
+            region: @pdf-viewer
+            slot: regionBody
+        }
+    )
+
+    dynamicAction pdf-viewer (
+        name: Pdf-Viewer
+        execution {
+            sequence: 10
+        }
+        when {
+            event: custom
+            customEvent: PdfViewer
+            selectionType: jsExpression
+            javaScriptExpression: document
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    //let id = this.data.id; 
+                    
+                    
+                    
+                    getData();
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

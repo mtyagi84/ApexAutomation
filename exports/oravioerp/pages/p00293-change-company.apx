@@ -1,0 +1,124 @@
+page 293 (
+    name: Change Company
+    alias: CHANGE-COMPANY
+    title: Change Company
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region change-company (
+        name: Change Company
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select company_name,client_id
+                from   rim_client_setup cs
+                where  exists(
+                    select 1 
+                    from  ric_user_menu um 
+                         ,rim_user u
+                    where cs.client_id=um.client_id
+                    and   um.client_id = u.client_id
+                    and   um.user_id   = u.user_id
+                    and   upper(u.username) = upper(:SESSION_USER_NAME)
+                )
+                and client_id != :SESSION_COMPANY_CODE
+                
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        searchBar {
+            includeSearchBar: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 162587317615296830
+        }
+
+        column CLIENT_ID (
+            type: hidden
+            heading {
+                heading: Client Id
+            }
+            layout {
+                sequence: 2
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column COMPANY_NAME (
+            type: link
+            heading {
+                heading: Company Name
+            }
+            layout {
+                sequence: 1
+            }
+            link {
+                target: {
+                    page: 1
+                    items: {
+                        SESSION_COMPANY_CODE: #CLIENT_ID#
+                        SESSION_COMPANY_NAME: #COMPANY_NAME#
+                    }
+                }
+                linkText: #COMPANY_NAME#
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        savedReport 1625901 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn CLIENT_ID (
+                sequence: 2
+            )
+
+            displayColumn COMPANY_NAME (
+                sequence: 1
+            )
+
+        )
+
+    )
+
+)
+

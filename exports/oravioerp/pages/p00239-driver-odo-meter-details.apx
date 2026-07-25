@@ -1,0 +1,821 @@
+page 239 (
+    name: Driver Odo Meter Details
+    alias: DRIVER-ODO-METER-DETAILS
+    title: Driver Odo Meter Details
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region driver-odo-meter-details (
+        name: Driver Odo Meter Details
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                return q'~
+                select * from (
+                -- SECTION 1: Records from the Link table (Active RIM_TRIP)
+                SELECT 
+                    '0' AS UNIQUE_ID,
+                    L.DRIVER_ID, 
+                    L.VEHICLE_ID,
+                    null ODO_METER_DATE,
+                    NULL AS ODO_READING -- Link table might not have the reading yet
+                FROM RIM_DRIVER_VEHICLE_LINK L
+                WHERE L.CLIENT_ID = :SESSION_COMPANY_CODE
+                  AND L.STATUS = 'Y'
+                UNION ALL
+                
+                -- SECTION 2: Records from the Odometer table (Historical/Existing)
+                SELECT 
+                    O.ODO_ID AS UNIQUE_ID_2,
+                    O.DRIVER_ID,
+                    O.VEHICLE_ID,
+                    O.ODO_METER_DATE,
+                    O.ODO_METER_READING
+                FROM RIM_VEHICLE_ODO_METER O
+                WHERE O.CLIENT_ID = :SESSION_COMPANY_CODE
+                AND   (O.ODO_METER_DATE = TODATE(substr(:P239_SATRT_DATE,1,10)) OR :P239_SATRT_DATE IS NULL ) )
+                 Where 1=1  and  VEHICLE_ID = nvl(:P239_VEHICLE_N,VEHICLE_ID)
+                
+                ~';
+                ```
+            pageItemsToSubmit: [
+                P239_VEHICLE_N
+                P239_SATRT_DATE
+            ]
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: ODO
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+            addRowIfEmpty: false
+        }
+        toolbar {
+            controls: [
+                searchCol
+                searchField
+                actionsMenu
+                resetButton
+                saveButton
+            ]
+        }
+        download {
+            formats: [
+                csv
+                html
+                pdf
+                excel
+            ]
+        }
+        advanced {
+            savedReportMappingIdentifier: 69854497014742279
+        }
+
+        savedReport 698549 (
+            visibility: primary
+            view {
+                default: grid
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @UNIQUE_ID
+                layout {
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @ODO_METER_READING
+                layout {
+                    width: 164.55600000000004
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @ODO_METER_DATE
+                layout {
+                    width: 260.69399999999996
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @DRIVER_ID
+                layout {
+                    width: 167.58300000000003
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @VEHICLE_ID
+                layout {
+                    width: 186.58300000000003
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @APEX$ROW_ACTION
+                layout {
+                    frozen: true
+                    width: 59.56900000000002
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: @ODO_METER_DATE
+                sort {
+                    direction: desc
+                    nulls: last
+                    sequence: 2
+                }
+            )
+
+            sort (
+                column: @VEHICLE_ID
+                sort {
+                    nulls: last
+                    sequence: 1
+                }
+            )
+
+        )
+
+        column APEX$ROW_ACTION (
+            type: actionsMenu
+            layout {
+                sequence: 20
+            }
+        )
+
+        column APEX$ROW_SELECTOR (
+            type: rowSelector
+            layout {
+                sequence: 10
+            }
+        )
+
+        column DRIVER_ID (
+            type: selectList
+            heading {
+                heading: Driver Name
+            }
+            lov {
+                type: sqlQuery
+                sqlQuery: select DRIVER_NAME d, DRIVER_ID R from RIM_DRIVER where 	IS_ACTIVE='Y'
+            }
+            layout {
+                sequence: 40
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: DRIVER_ID
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+            enableUsersTo {
+                controlBreakAggregate: false
+                hide: false
+            }
+        )
+
+        column ODO_METER_DATE (
+            type: datePicker
+            heading {
+                heading: Odo Meter Date
+                alignment: center
+            }
+            settings {
+                showTime: true
+                useDefaults: false
+                appearanceBehavior: [
+                    monthPicker
+                    yearPicker
+                    paginateByMultipleMonths
+                    showTodayButton
+                ]
+            }
+            layout {
+                sequence: 70
+            }
+            appearance {
+                formatMask: DD-MON-YYYY HH:MI:SS
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: ODO_METER_DATE
+                dataType: timestamp
+            }
+            default {
+                type: item
+                item: P239_SATRT_DATE
+            }
+        )
+
+        column ODO_METER_READING (
+            type: numberField
+            heading {
+                heading: Odo Meter Reading
+                alignment: end
+            }
+            layout {
+                sequence: 80
+                columnAlignment: end
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: ODO_READING
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column UNIQUE_ID (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: UNIQUE_ID
+                dataType: varchar2
+                primaryKey: true
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column VEHICLE_ID (
+            type: selectList
+            heading {
+                heading: Vehicle No.
+            }
+            lov {
+                type: sqlQuery
+                sqlQuery: select REGISTRATION_NO ||' - '|| DESCRIPTION d, VEHICLE_ID r from RIM_VEHICLE where IS_ACTIVE='Y'
+            }
+            layout {
+                sequence: 50
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: VEHICLE_ID
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+            enableUsersTo {
+                controlBreakAggregate: false
+                hide: false
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Driver Odo Meter Details
+        }
+    )
+
+    region filter (
+        name: Filter
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    pageItem P239_READING_TYPE (
+        type: radioGroup
+        label {
+            label: Reading Type
+            alignment: left
+        }
+        settings {
+            noOfCols: 3
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Select;S,Date Wise;D,Vehicle Wise;V
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @filter
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        default {
+            type: static
+            staticValue: S
+        }
+    )
+
+    pageItem P239_SATRT_DATE (
+        type: datePicker
+        label {
+            label: Entry Date
+            alignment: left
+        }
+        settings {
+            showTime: true
+        }
+        layout {
+            sequence: 30
+            region: @filter
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: DD-MON-YYYY HH24:MI:SS
+            width: 30
+        }
+    )
+
+    pageItem P239_VEHICLE_N (
+        type: selectList
+        label {
+            label: Vehicle No
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select        REGISTRATION_NO||' - '||DESCRIPTION D ,VEHICLE_ID  R from 
+                 RIM_VEHICLE where IS_ACTIVE='Y'
+                ```
+        }
+        layout {
+            sequence: 60
+            region: @filter
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 10
+            region: @breadcrumb
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-plus-square
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 243
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction hide-and-show-date (
+        name: Hide and Show Date
+        execution {
+            sequence: 60
+        }
+        when {
+            selectionType: items
+            items: P239_READING_TYPE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P239_READING_TYPE
+            value: D
+        }
+
+        action hide-date (
+            name: Hide Date
+            action: hide
+            affectedElements {
+                selectionType: items
+                items: P239_SATRT_DATE
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+            }
+        )
+
+        action set-date-null (
+            name: Set Date null
+            action: setValue
+            affectedElements {
+                selectionType: items
+                items: P239_SATRT_DATE
+            }
+            execution {
+                sequence: 20
+                fireWhenEventResultIs: false
+            }
+        )
+
+        action show-date (
+            name: Show Date
+            action: show
+            affectedElements {
+                selectionType: items
+                items: P239_SATRT_DATE
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction hide-and-show-grid (
+        name: Hide and Show Grid
+        execution {
+            sequence: 40
+        }
+        when {
+            selectionType: items
+            items: P239_READING_TYPE
+        }
+        clientSideCondition {
+            type: item!=value
+            item: P239_READING_TYPE
+            value: S
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @driver-odo-meter-details
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @driver-odo-meter-details
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction hide-and-show-vehicle (
+        name: Hide and Show Vehicle
+        execution {
+            sequence: 50
+        }
+        when {
+            selectionType: items
+            items: P239_READING_TYPE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P239_READING_TYPE
+            value: V
+        }
+
+        action hide-vehicle (
+            name: Hide Vehicle
+            action: hide
+            affectedElements {
+                selectionType: items
+                items: P239_VEHICLE_N
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+            }
+        )
+
+        action set-vehicle-null (
+            name: Set  Vehicle Null
+            action: setValue
+            affectedElements {
+                selectionType: items
+                items: P239_VEHICLE_N
+            }
+            execution {
+                sequence: 20
+                fireWhenEventResultIs: false
+            }
+        )
+
+        action show-vehicle (
+            name: Show Vehicle
+            action: show
+            affectedElements {
+                selectionType: items
+                items: P239_VEHICLE_N
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction refresh-ig (
+        name: Refresh IG
+        execution {
+            sequence: 30
+        }
+        when {
+            selectionType: items
+            items: [
+                P239_VEHICLE_N
+                P239_SATRT_DATE
+            ]
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @driver-odo-meter-details
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction show (
+        name: Show
+        execution {
+            sequence: 40
+        }
+        when {
+            selectionType: items
+            items: P239_END_DATE
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @driver-odo-meter-details
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    process before-save (
+        name: Before-save
+        type: executeCode
+        editableRegion: @driver-odo-meter-details
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                cnt   number:=0;
+                Next_no varchar2(8);
+                begin  
+                
+                   
+                       begin
+                       select nvl(max(to_number(ODO_ID)),0)+1
+                       into   Next_no
+                       from   RIM_VEHICLE_ODO_METER
+                       where  CLIENT_ID=:SESSION_COMPANY_CODE;
+                       exception 
+                       when no_data_found then 
+                        Next_no:=1;
+                       end;
+                
+                
+                case :APEX$ROW_STATUS     when 'C' then 
+                 
+                MERGE INTO RIM_VEHICLE_ODO_METER target
+                USING (
+                    -- This is your source data (e.g., from the APEX Grid or a specific trip)
+                    SELECT 
+                         :SESSION_COMPANY_CODE   AS CLIENT_ID,
+                        :DRIVER_ID   AS DRIVER_ID,
+                        :VEHICLE_ID  AS VEHICLE_ID,
+                        :ODO_METER_DATE as ODO_METER_DATE,
+                        :UNIQUE_ID as ODO_ID
+                    FROM DUAL
+                ) source
+                ON (target.ODO_ID =source.ODO_ID)
+                -- 1. If a record already exists for this Driver/Vehicle combo, Update it
+                WHEN MATCHED THEN
+                    UPDATE SET 
+                        target.ODO_METER_READING = :ODO_METER_READING,
+                        target.ODO_METER_DATE  = TO_DATE(source.ODO_METER_DATE, 'DD-MON-YYYY HH24:MI:SS') 
+                              
+                   
+                
+                -- 2. If it's a new combination, Insert a new row
+                WHEN NOT MATCHED THEN
+                    INSERT (
+                        ODO_ID, 
+                        CLIENT_ID, 
+                        DRIVER_ID, 
+                        VEHICLE_ID, 
+                        ODO_METER_READING,
+                        ODO_METER_DATE,
+                        CREATED_BY
+                    )
+                    VALUES (
+                        Next_no, -- Use your sequence here
+                        source.CLIENT_ID,
+                        source.DRIVER_ID,
+                        source.VEHICLE_ID,
+                        :ODO_METER_READING,
+                        source.ODO_METER_DATE,
+                       :SESSION_USER_CODE
+                    );
+                
+                
+                     when 'U' then  
+                
+                       MERGE INTO RIM_VEHICLE_ODO_METER target
+                USING (
+                    -- This is your source data (e.g., from the APEX Grid or a specific trip)
+                    SELECT 
+                        :SESSION_COMPANY_CODE   AS CLIENT_ID,
+                        :DRIVER_ID   AS DRIVER_ID,
+                        :VEHICLE_ID  AS VEHICLE_ID,
+                        :ODO_METER_DATE as ODO_METER_DATE,
+                        :UNIQUE_ID as ODO_ID
+                    FROM DUAL
+                ) source
+                ON (target.ODO_ID =source.ODO_ID)
+                -- 1. If a record already exists for this Driver/Vehicle combo, Update it
+                WHEN MATCHED THEN
+                    UPDATE SET 
+                        target.ODO_METER_READING = :ODO_METER_READING,
+                        target.ODO_METER_DATE  = TO_DATE(source.ODO_METER_DATE, 'DD-MON-YYYY HH24:MI:SS') 
+                -- 2. If it's a new combination, Insert a new row
+                WHEN NOT MATCHED THEN
+                    INSERT (
+                        ODO_ID, 
+                        CLIENT_ID, 
+                        DRIVER_ID, 
+                        VEHICLE_ID, 
+                        ODO_METER_READING,
+                        ODO_METER_DATE
+                    )
+                    VALUES (
+                        Next_no, -- Use your sequence here
+                        source.CLIENT_ID,
+                        source.DRIVER_ID,
+                        source.VEHICLE_ID,
+                        :ODO_METER_READING,
+                        source.ODO_METER_DATE
+                    );
+                       
+                     when 'D' then  
+                          apex_error.add_error(p_message => 'Please Check : Record cannot be Deleted.', 
+                                                p_display_location => apex_error.c_inline_in_notification);
+                								
+                     end case;  
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 69649882926734313
+        }
+    )
+
+)
+

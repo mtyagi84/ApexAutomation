@@ -1,0 +1,100 @@
+plugin downloadApexReport (
+    name: Download APEX Report
+    staticId: COM.UK.EXPLORER.DLAR
+    type: dynamicAction
+    component {
+        standardAttributes: [
+            forRegion
+            affectedElementRequired
+        ]
+    }
+    source {
+        plsqlCode:
+            ```plsql
+              /*-------------------------------------
+              * Name: Download APEX Report
+              * Version: 19.2.1
+              * Author:  Matt Mulvaney
+              *-------------------------------------
+              */
+              FUNCTION render(p_dynamic_action IN apex_plugin.t_dynamic_action,
+                              p_plugin         IN apex_plugin.t_plugin)
+              RETURN apex_plugin.t_dynamic_action_render_result 
+              IS
+                -- plugin attributes
+                l_result                   apex_plugin.t_dynamic_action_render_result;
+                l_download_format          p_dynamic_action.attribute_01%TYPE := p_dynamic_action.attribute_01; 
+                l_suppress_message         p_dynamic_action.attribute_02%TYPE := p_dynamic_action.attribute_02; 
+                l_other_format             p_dynamic_action.attribute_03%TYPE := apex_plugin_util.replace_substitutions(p_dynamic_action.attribute_03); 
+                l_warn_on_unsaved_changes  apex_application_pages.warn_on_unsaved_changes%TYPE DEFAULT NULL;
+                l_report_regions           VARCHAR2(32767) DEFAULT NULL;
+                
+                -- Types
+                c sys_refcursor;
+                
+              BEGIN
+            
+                -- Debug
+                IF apex_application.g_debug 
+                THEN
+                  apex_plugin_util.debug_dynamic_action(p_plugin         => p_plugin,
+                                                        p_dynamic_action => p_dynamic_action);
+                END IF;
+                
+                SELECT warn_on_unsaved_changes
+                  INTO l_warn_on_unsaved_changes
+                  FROM apex_application_pages
+                 WHERE application_id = :APP_ID
+                   AND page_id = :APP_PAGE_ID;
+                   
+                 apex_json.initialize_clob_output;  
+                 OPEN c FOR
+                 SELECT nvl(static_id, 'R' || region_id) affectedID, 
+                        static_id staticId, 
+                        to_char( region_id ) regionID,
+                        source_type_plugin_name regionType
+                   FROM apex_application_page_regions 
+                  WHERE application_id = :APP_ID
+                    AND page_id IN ( 0, :APP_PAGE_ID )
+                    AND source_type_plugin_name IN ( 'NATIVE_IG', 'NATIVE_IR', 'NATIVE_SQL_REPORT');
+                 apex_json.write(c);
+                 l_report_regions := apex_json.get_clob_output;
+                 apex_json.free_output;
+                
+                  l_result.javascript_function := 
+                  q'[function() {
+                    explorerDLAR.render({
+                      da: this,
+                      page: {warnOnUnsavedChanges: #warnOnUnsavedChanges# },
+                      reportRegions: #reportRegions#
+                    });
+                  }]';
+                  
+               l_result.javascript_function := REPLACE( l_result.javascript_function, '#warnOnUnsavedChanges#', apex_debug.tochar(l_warn_on_unsaved_changes = 'Yes') );      
+               l_result.javascript_function := REPLACE( l_result.javascript_function, '#reportRegions#', l_report_regions );      
+            
+                l_result.attribute_01 := CASE l_download_format WHEN 'OTHER' THEN l_other_format ELSE l_download_format END; 
+                l_result.attribute_02 := l_suppress_message;
+                RETURN l_result;
+            
+              END render;
+            ```
+    }
+    callbacks {
+        apiInterface: function
+        renderProcedureName: render
+    }
+    advanced {
+        filePrefix: &G_DLAR_FILE_PREFIX.
+        category: execute
+        substituteAttributeValues: true
+    }
+    javaScript {
+        fileUrls: #PLUGIN_FILES#js/explorerDLAR#MIN#.js
+    }
+    information {
+        version: 19.2.1
+        aboutUrl: https://github.com/ExplorerUK/Download-APEX-Report-Plugin
+    }
+)
+

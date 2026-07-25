@@ -1,0 +1,473 @@
+page 152 (
+    name: Date wise Balances
+    alias: DATE-WISE-BALANCES
+    title: Date wise Balances
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region date-wise-balances (
+        name: Date wise Balances
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT STORE_ID,ACCOUNT_ID,ACCOUNT_NAME,TRANS_DATE,OPENING,RECEIPT,PAYMENT,NVL(OPENING,0)+NVL(RECEIPT,0)-NVL(PAYMENT,0) CLOSING 
+                FROM (
+                SELECT STORE_ID_2,ACCOUNT_ID,ACCOUNT_NAME,TRANS_DATE,
+                fun_accountbalance(
+                                          A.CLIENT_ID ,
+                                          A.STORE_ID,
+                                          A.ACCOUNT_ID,
+                                          A.TRANS_DATE-1,
+                                          '%'
+                                          ) OPENING,
+                                          RECEIPT,
+                                          PAYMENT
+                                          FROM (SELECT A.CLIENT_ID,A.ACCOUNT_ID,B.ACCOUNT_NAME,A.TRANS_DATE, A.STORE_ID,
+                                          SUM(DECODE(TRANS_NATURE,'Dr',PARTY_AMOUNT,0))RECEIPT,
+                                          SUM(DECODE(TRANS_NATURE,'Cr',PARTY_AMOUNT,0))PAYMENT
+                FROM RID_FINANCE_ENTRY A,
+                     RIM_LEDGERS B
+                WHERE A.CLIENT_ID=B.CLIENT_ID
+                AND   A.ACCOUNT_ID=B.ACCOUNT_ID
+                AND  ( B.GROUP_ID LIKE '1002004%' OR  B.GROUP_ID LIKE '1002005%')
+                AND  A.CLIENT_ID=:SESSION_COMPANY_CODE
+                AND  A.STORE_ID=:P152_STORECODE
+                AND  A.ACCOUNT_ID=:P152_ACCOUNTCODE
+                AND  TO_DATE(A.TRANS_DATE,'DD-MM-RRRR')>=TO_DATE(:P152_FROMDATE,'DD-MM-RRRR')
+                AND  TO_DATE(A.TRANS_DATE,'DD-MM-RRRR')<=TO_DATE(:P152_TODATE,'DD-MM-RRRR')
+                GROUP BY A.CLIENT_ID,A.ACCOUNT_ID,B.ACCOUNT_NAME,A.TRANS_DATE,A.STORE_ID) A)
+                ORDER BY 1,2,4;
+                ```
+            pageItemsToSubmit: [
+                P152_STORECODE
+                P152_ACCOUNTCODE
+                P152_FROMDATE
+                P152_TODATE
+            ]
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000010
+        }
+        advanced {
+            savedReportMappingIdentifier: 11663016838251214
+        }
+
+        column ACCOUNT_ID (
+            type: hidden
+            heading {
+                heading: Account Code
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: B
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column ACCOUNT_NAME (
+            type: plainText
+            heading {
+                heading: Account Name
+                alignment: center
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column CLOSING (
+            type: plainText
+            heading {
+                heading: Closing
+                alignment: end
+            }
+            layout {
+                sequence: 80
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column OPENING (
+            type: plainText
+            heading {
+                heading: Opening
+                alignment: end
+            }
+            layout {
+                sequence: 50
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column PAYMENT (
+            type: plainText
+            heading {
+                heading: Payment
+                alignment: end
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column RECEIPT (
+            type: plainText
+            heading {
+                heading: Receipt
+                alignment: end
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column STORE_ID (
+            type: hidden
+            heading {
+                heading: Store Code
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column TRANS_DATE (
+            type: plainText
+            heading {
+                heading: Date
+                alignment: center
+            }
+            layout {
+                sequence: 40
+                columnAlignment: center
+            }
+            appearance {
+                formatMask: DD-MM-RRRR
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Date wise Balances
+        }
+
+        savedReport 133776 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn ACCOUNT_ID (
+                sequence: 2
+            )
+
+            displayColumn ACCOUNT_NAME (
+                sequence: 3
+            )
+
+            displayColumn CLOSING (
+                sequence: 8
+            )
+
+            displayColumn OPENING (
+                sequence: 5
+            )
+
+            displayColumn PAYMENT (
+                sequence: 7
+            )
+
+            displayColumn RECEIPT (
+                sequence: 6
+            )
+
+            displayColumn STORE_ID (
+                sequence: 1
+            )
+
+            displayColumn TRANS_DATE (
+                sequence: 4
+            )
+
+        )
+
+    )
+
+    region new (
+        name: New
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    pageItem P152_ACCOUNTCODE (
+        type: popupLov
+        label {
+            label: Account Name
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT ACCOUNT_NAME,ACCOUNT_ID
+                FROM RIM_LEDGERS
+                WHERE CLIENT_ID=:SESSION_COMPANY_CODE
+                ORDER BY 1
+                ```
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 20
+            region: @new
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P152_FROMDATE (
+        type: datePicker
+        label {
+            label: From Date
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @new
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: DD-MM-RRRR
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P152_STORECODE (
+        type: selectList
+        label {
+            label: Store
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-stores
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @new
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P152_TODATE (
+        type: datePicker
+        label {
+            label: To Date
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @new
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: DD-MM-RRRR
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button refresh (
+        buttonName: REFRESH
+        label: Refresh
+        layout {
+            sequence: 50
+            region: @new
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction refresh-data (
+        name: REFRESH DATA
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @refresh
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @date-wise-balances
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

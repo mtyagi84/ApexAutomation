@@ -1,0 +1,1504 @@
+page 287 (
+    name: Machine Activity Master
+    alias: MACHINE-ACTIVITY-MASTER2
+    title: Machine Activity Master
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: [
+            #DEFAULT#
+            ui-dialog--stretch
+        ]
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            function selectiondelete(){
+                alert('ok')
+            }
+            
+            function toggleTooltip(icon,event) {
+                event.stopPropagation(); // prevent immediate closing
+            
+                // close all other tooltips
+                document.querySelectorAll('.tooltip').forEach(t => t.style.display = 'none');
+            
+                var tooltip = icon.nextElementSibling;
+                tooltip.style.display = tooltip.style.display === 'block' ? 'none' : 'block';
+            }
+            
+            // click anywhere → close tooltip
+            document.addEventListener('click', function () {
+                document.querySelectorAll('.tooltip').forEach(t => t.style.display = 'none');
+            });
+            
+            
+            ```
+        executeWhenPageLoads:
+            ```javascript-browser
+              
+              // Set form in ADD Mode
+             funENabalDisableToolBar ((apex.item('P287_ACTION').getValue() ? apex.item('P287_ACTION').getValue(): 'A'));
+            // Set button level access
+            funMenuButtonsaccess();
+            
+            
+            
+            
+              //  disable_item('P287_ACTIVITY_ID');
+                disable_lov_item('P287_CREATED_BY');
+                disable_lov_item('P287_MACHINE_ID');
+                disable_lov_item('P287_MODIFIED_BY');
+                disable_date_item('P287_CREATION_DATE');
+                disable_date_item('P287_MODIFICATION_DATE');
+                disable_item('P287_TIMESTAMP');
+            
+            
+            
+            ```
+    }
+    css {
+        inline:
+            ```css
+            /* ══════════════════════════════════════════
+               BDT — Required & Optional Item Styling
+               ══════════════════════════════════════════ */
+            
+            /* 1. Required item — Empty state (Orange) */
+            .bdt-required input,
+            .bdt-required select,
+            .bdt-required textarea,
+            .bdt-required .apex-item-text,
+            .bdt-required .apex-item-select,
+            .bdt-required input:disabled,
+            .bdt-required select:disabled,
+            .bdt-required textarea:disabled,
+            .bdt-required.apex_disabled input,
+            .bdt-required span.display_only,
+            .bdt-required input[readonly],               /* ✅ Target read-only inputs */
+            .bdt-required input:read-only,               /* ✅ Target read-only inputs */
+            .bdt-required .popup-lov,                    /* ✅ Target Popup LOV elements */
+            .bdt-required .popup-lov[readonly] {          /* ✅ Target read-only Popup LOVs */
+                border-color: #f97316 !important;          /* Orange */
+                background-color: #fff7ed !important;       /* Soft orange tint */
+            }
+            
+            /* 2. Settled state (Green) — Applies to BOTH Required and Optional when filled */
+            .bdt-settled input,
+            .bdt-settled select,
+            .bdt-settled textarea,
+            .bdt-settled .apex-item-text,
+            .bdt-settled .apex-item-select,
+            .bdt-settled input:disabled,
+            .bdt-settled select:disabled,
+            .bdt-settled textarea:disabled,
+            .apex_disabled.bdt-settled input,
+            .bdt-settled span.display_only,
+            .bdt-settled input[readonly],                /* ✅ Target read-only inputs */
+            .bdt-settled input:read-only,                /* ✅ Target read-only inputs */
+            .bdt-settled .popup-lov,                     /* ✅ Target Popup LOV elements */
+            .bdt-settled .popup-lov[readonly] {           /* ✅ Target read-only Popup LOVs */
+                border-color: #10b981 !important;           /* Green */
+                background-color: #f0fdf4 !important;       /* Soft green tint */
+                color: #065f46 !important;
+            }
+            
+            /* 3. Optional item — Empty/Default state (Gray) */
+            .bdt-optional:not(.bdt-settled) input,
+            .bdt-optional:not(.bdt-settled) select,
+            .bdt-optional:not(.bdt-settled) textarea,
+            .bdt-optional:not(.bdt-settled) .apex-item-text,
+            .bdt-optional:not(.bdt-settled) .apex-item-select,
+            .bdt-optional:not(.bdt-settled) input:disabled,
+            .bdt-optional:not(.bdt-settled) input[readonly],
+            .bdt-optional:not(.bdt-settled) .popup-lov {
+                border-color: #cbd5e1 !important;           /* Normal gray border */
+                background-color: #ffffff !important;
+                color: #333333 !important;
+            }
+            
+            /* 4. Display-only span styling (Ensures they display borders like inputs) */
+            .bdt-required span.display_only,
+            .bdt-settled span.display_only {
+                display: inline-block;
+                padding: 4px 8px;
+                border: 1px solid;
+                border-radius: 4px;
+                min-height: 32px;
+                min-width: 140px;
+            }
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region activity-wise-machine-part-link (
+        name: Activity Wise Machine Part Link
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select ROWID,
+                       CLIENT_ID,
+                       ACTIVITY_ID,
+                       MACHINE_ID,
+                       PART_ID,
+                       FREQUENCY_TYPE,
+                       FREQUENCY_DAY_DATE,
+                       IS_ACTIVE,
+                       CREATED_BY,
+                       MODIFIED_BY,
+                       CREATION_DATE,
+                       MODIFICATION_DATE,
+                       TIMESTAMP
+                  from RID_ACT_MACH_PART_LINK
+                 where CLIENT_ID    = :session_company_code
+                and    ACTIVITY_ID  = :P287_ACTIVITY_ID
+                and    MACHINE_ID   = :P287_MACHINE_ID
+                ```
+            pageItemsToSubmit: [
+                P287_ACTIVITY_ID
+                P287_MACHINE_ID
+            ]
+        }
+        layout {
+            sequence: 40
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+            addRowIfEmpty: false
+        }
+        toolbar {
+            controls: [
+                searchCol
+                searchField
+                actionsMenu
+                resetButton
+                saveButton
+            ]
+        }
+        download {
+            formats: [
+                csv
+                html
+                excel
+                pdf
+            ]
+        }
+        advanced {
+            savedReportMappingIdentifier: 314922218573231336
+        }
+
+        savedReport 1570154 (
+            visibility: primary
+            view {
+                default: grid
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @ROWID
+                layout {
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @CLIENT_ID
+                layout {
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @ACTIVITY_ID
+                layout {
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @CREATED_BY
+                layout {
+                    show: false
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @MODIFIED_BY
+                layout {
+                    show: false
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @CREATION_DATE
+                layout {
+                    show: false
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @MODIFICATION_DATE
+                layout {
+                    show: false
+                    sequence: 8
+                }
+            )
+
+            displayColumn (
+                column: @TIMESTAMP
+                layout {
+                    show: false
+                    sequence: 9
+                }
+            )
+
+            displayColumn (
+                column: @MACHINE_ID
+                layout {
+                    width: 349.14599999999996
+                    sequence: 10
+                }
+            )
+
+            displayColumn (
+                column: @PART_ID
+                layout {
+                    width: 411.14599999999996
+                    sequence: 11
+                }
+            )
+
+            displayColumn (
+                column: @FREQUENCY_TYPE
+                layout {
+                    width: 108.14599999999999
+                    sequence: 12
+                }
+            )
+
+            displayColumn (
+                column: @FREQUENCY_DAY_DATE
+                layout {
+                    width: 133.14600000000002
+                    sequence: 13
+                }
+            )
+
+            displayColumn (
+                column: @IS_ACTIVE
+                layout {
+                    width: 68.42700000000002
+                    sequence: 14
+                }
+            )
+
+            displayColumn (
+                column: @APEX$ROW_ACTION
+                layout {
+                    frozen: true
+                    sequence: 1
+                }
+            )
+
+        )
+
+        column ACTIVITY_ID (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                databaseColumn: ACTIVITY_ID
+                dataType: number
+            }
+            default {
+                type: expression
+                plsqlExpression: :P287_ACTIVITY_ID
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column APEX$ROW_ACTION (
+            type: actionsMenu
+            layout {
+                sequence: 20
+            }
+        )
+
+        column APEX$ROW_SELECTOR (
+            type: rowSelector
+            layout {
+                sequence: 10
+            }
+        )
+
+        column CLIENT_ID (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                databaseColumn: CLIENT_ID
+                dataType: varchar2
+            }
+            default {
+                type: expression
+                plsqlExpression: :SESSION_COMPANY_CODE
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column CREATED_BY (
+            type: textField
+            heading {
+                heading: Created By
+            }
+            layout {
+                sequence: 110
+            }
+            validation {
+                maxLength: 2
+            }
+            source {
+                databaseColumn: CREATED_BY
+                dataType: varchar2
+            }
+            default {
+                type: expression
+                plsqlExpression: :SESSION_USER_CODE
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column CREATION_DATE (
+            type: datePicker
+            heading {
+                heading: Creation Date
+            }
+            layout {
+                sequence: 130
+            }
+            source {
+                databaseColumn: CREATION_DATE
+                dataType: date
+            }
+            default {
+                type: expression
+                plsqlExpression: Esysdate
+            }
+        )
+
+        column FREQUENCY_DAY_DATE (
+            type: selectList
+            heading {
+                heading: Frequency Day Date
+            }
+            lov {
+                type: functionBody
+                plsqlFunctionBody:
+                    ```plsql
+                    
+                    DECLARE
+                        v_sql VARCHAR2(4000);
+                    BEGIN
+                        -- Base structure: APEX LOVs expect 2 columns: Display (d) and Return (r)
+                        v_sql := '
+                    SELECT display_value, return_value
+                      FROM (
+                        -- 1. Days of the week (Frequency Type = ''W'' / ''WEEKLY'')
+                        SELECT ''Monday'' as display_value, ''MON'' as return_value, ''W'' as freq_type FROM DUAL UNION ALL
+                        SELECT ''Tuesday'', ''TUE'', ''W'' FROM DUAL UNION ALL
+                        SELECT ''Wednesday'', ''WED'', ''W'' FROM DUAL UNION ALL
+                        SELECT ''Thursday'', ''THU'', ''W'' FROM DUAL UNION ALL
+                        SELECT ''Friday'', ''FRI'', ''W'' FROM DUAL UNION ALL
+                        SELECT ''Saturday'', ''SAT'', ''W'' FROM DUAL UNION ALL
+                        SELECT ''Sunday'', ''SUN'', ''W'' FROM DUAL UNION ALL
+                        SELECT ''Monday'', ''MON'', ''WEEKLY'' FROM DUAL UNION ALL
+                        SELECT ''Tuesday'', ''TUE'', ''WEEKLY'' FROM DUAL UNION ALL
+                        SELECT ''Wednesday'', ''WED'', ''WEEKLY'' FROM DUAL UNION ALL
+                        SELECT ''Thursday'', ''THU'', ''WEEKLY'' FROM DUAL UNION ALL
+                        SELECT ''Friday'', ''FRI'', ''WEEKLY'' FROM DUAL UNION ALL
+                        SELECT ''Saturday'', ''SAT'', ''WEEKLY'' FROM DUAL UNION ALL
+                        SELECT ''Sunday'', ''SUN'', ''WEEKLY'' FROM DUAL UNION ALL
+                    
+                        -- 2. Days of the month (Frequency Type = ''M'' / ''MONTHLY'')
+                        -- Generates 1 to 31 dynamically + ''Last Day''
+                        SELECT TO_CHAR(LEVEL), TO_CHAR(LEVEL), ''M'' FROM DUAL CONNECT BY LEVEL <= 31 UNION ALL
+                        SELECT TO_CHAR(LEVEL), TO_CHAR(LEVEL), ''MONTHLY'' FROM DUAL CONNECT BY LEVEL <= 31 UNION ALL
+                        SELECT ''Last Day'', ''LAST'', ''M'' FROM DUAL UNION ALL
+                        SELECT ''Last Day'', ''LAST'', ''MONTHLY'' FROM DUAL UNION ALL
+                    
+                        -- 3. Months of the year (Frequency Type = ''Y'' / ''YEARLY'')
+                        SELECT ''January'', ''JAN'', ''Y'' FROM DUAL UNION ALL
+                        SELECT ''February'', ''FEB'', ''Y'' FROM DUAL UNION ALL
+                        SELECT ''March'', ''MAR'', ''Y'' FROM DUAL UNION ALL
+                        SELECT ''April'', ''APR'', ''Y'' FROM DUAL UNION ALL
+                        SELECT ''May'', ''MAY'', ''Y'' FROM DUAL UNION ALL
+                        SELECT ''June'', ''JUN'', ''Y'' FROM DUAL UNION ALL
+                        SELECT ''July'', ''JUL'', ''Y'' FROM DUAL UNION ALL
+                        SELECT ''August'', ''AUG'', ''Y'' FROM DUAL UNION ALL
+                        SELECT ''September'', ''SEP'', ''Y'' FROM DUAL UNION ALL
+                        SELECT ''October'', ''OCT'', ''Y'' FROM DUAL UNION ALL
+                        SELECT ''November'', ''NOV'', ''Y'' FROM DUAL UNION ALL
+                        SELECT ''December'', ''DEC'', ''Y'' FROM DUAL UNION ALL
+                        SELECT ''January'', ''JAN'', ''YEARLY'' FROM DUAL UNION ALL
+                        SELECT ''February'', ''FEB'', ''YEARLY'' FROM DUAL UNION ALL
+                        SELECT ''March'', ''MAR'', ''YEARLY'' FROM DUAL UNION ALL
+                        SELECT ''April'', ''APR'', ''YEARLY'' FROM DUAL UNION ALL
+                        SELECT ''May'', ''MAY'', ''YEARLY'' FROM DUAL UNION ALL
+                        SELECT ''June'', ''JUN'', ''YEARLY'' FROM DUAL UNION ALL
+                        SELECT ''July'', ''JUL'', ''YEARLY'' FROM DUAL UNION ALL
+                        SELECT ''August'', ''AUG'', ''YEARLY'' FROM DUAL UNION ALL
+                        SELECT ''September'', ''SEP'', ''YEARLY'' FROM DUAL UNION ALL
+                        SELECT ''October'', ''OCT'', ''YEARLY'' FROM DUAL UNION ALL
+                        SELECT ''November'', ''NOV'', ''YEARLY'' FROM DUAL UNION ALL
+                        SELECT ''December'', ''DEC'', ''YEARLY'' FROM DUAL
+                      )
+                     WHERE freq_type = UPPER(:FREQUENCY_TYPE)';
+                    
+                    
+                        -- Return the completed SQL string back to APEX
+                        RETURN v_sql;
+                    END;
+                    
+                    
+                    
+                    ```
+            }
+            cascadingLov {
+                parentColumns: FREQUENCY_TYPE
+                itemsToSubmit: FREQUENCY_TYPE
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                databaseColumn: FREQUENCY_DAY_DATE
+                dataType: varchar2
+            }
+        )
+
+        column FREQUENCY_TYPE (
+            type: selectList
+            heading {
+                heading: Frequency Type
+            }
+            lov {
+                type: staticValues
+                staticValues: STATIC:Daily;D,Weekly;W,Monthly;M,Yearly;Y
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                databaseColumn: FREQUENCY_TYPE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column IS_ACTIVE (
+            type: switch
+            heading {
+                heading: Is Active
+            }
+            layout {
+                sequence: 100
+            }
+            source {
+                databaseColumn: IS_ACTIVE
+                dataType: varchar2
+            }
+            default {
+                type: static
+                staticValue: Y
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column MACHINE_ID (
+            type: selectList
+            heading {
+                heading: Machine Name
+            }
+            lov {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT
+                             machine_id||'-'|| machine_description
+                            ,machine_id
+                                     
+                    FROM   rim_machine
+                    WHERE  client_id   = :session_company_code
+                    and    machine_id  = nvl(:P287_MACHINE_ID,machine_id)
+                    ```
+            }
+            layout {
+                sequence: 60
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: MACHINE_ID
+                dataType: varchar2
+                primaryKey: true
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+            enableUsersTo {
+                sort: false
+            }
+            readOnly {
+                type: itemIsNotNull
+                item: MACHINE_ID
+                execute: forEachRow
+            }
+        )
+
+        column MODIFICATION_DATE (
+            type: datePicker
+            heading {
+                heading: Modification Date
+            }
+            layout {
+                sequence: 140
+            }
+            source {
+                databaseColumn: MODIFICATION_DATE
+                dataType: date
+            }
+            default {
+                type: expression
+                plsqlExpression: Esysdate
+            }
+        )
+
+        column MODIFIED_BY (
+            type: textField
+            heading {
+                heading: Modified By
+            }
+            layout {
+                sequence: 120
+            }
+            validation {
+                maxLength: 2
+            }
+            source {
+                databaseColumn: MODIFIED_BY
+                dataType: varchar2
+            }
+            default {
+                type: expression
+                plsqlExpression: :SESSION_USER_CODE
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column PART_ID (
+            type: selectList
+            heading {
+                heading: Part Code
+            }
+            lov {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT
+                    part_code||'-'||part_name,
+                     part_id
+                    
+                    
+                    FROM  RID_MACHINE_PARTS
+                    WHERE client_id                  = :session_company_code
+                    AND   Machine_id                 = :MACHINE_ID
+                    ```
+            }
+            cascadingLov {
+                parentColumns: MACHINE_ID
+                itemsToSubmit: MACHINE_ID
+            }
+            layout {
+                sequence: 70
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: PART_ID
+                dataType: varchar2
+                primaryKey: true
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+            readOnly {
+                type: itemIsNotNull
+                item: PART_ID
+                execute: forEachRow
+            }
+        )
+
+        column ROWID (
+            type: hidden
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: ROWID
+                dataType: rowid
+                primaryKey: true
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column TIMESTAMP (
+            type: textField
+            heading {
+                heading: Timestamp
+            }
+            layout {
+                sequence: 150
+            }
+            validation {
+                maxLength: 19
+            }
+            source {
+                databaseColumn: TIMESTAMP
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+    )
+
+    region audit-details (
+        name: Audit Details
+        type: staticContent
+        layout {
+            sequence: 70
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            outputAs: text
+        }
+    )
+
+    region gate-list-ir (
+        name: Gate List IR
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT DISTINCT lpad(ACTIVITY_ID,6,'0')   ACTIVITY_ID
+                                ,ACTIVITY_NAME ACTIVITY_NAME
+                                 ,:P287_ACTION vf_action
+                FROM   RIM_MACHINE_ACTIVITY a
+                WHERE  a.CLIENT_ID= :SESSION_COMPANY_CODE
+                order by 2 desc
+                  
+                
+                ```
+        }
+        layout {
+            sequence: 10
+            parentRegion: @gate-no-list
+            slot: subRegions
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        advanced {
+            savedReportMappingIdentifier: 1297799674629995134
+        }
+
+        column ACTIVITY_ID (
+            type: link
+            heading {
+                heading: Activity Id
+            }
+            layout {
+                sequence: 60
+            }
+            link {
+                target: {
+                    page: 284
+                    items: {
+                        P284_ACTIVITY_ID: #ACTIVITY_ID#
+                    }
+                }
+                linkText: #ACTIVITY_ID#
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: R
+            }
+        )
+
+        column ACTIVITY_NAME (
+            type: plainText
+            heading {
+                heading: Activity Name
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: Q
+            }
+        )
+
+        column VF_ACTION (
+            type: plainText
+            heading {
+                heading: Action
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Invoice List IR
+        }
+
+        savedReport 97181 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn ACTIVITY_NAME (
+                sequence: 1
+            )
+
+            sort (
+                column: REQUEST_DATE
+                sort {
+                    direction: desc
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: REQUEST_NO
+                sort {
+                    direction: desc
+                    sequence: 2
+                }
+            )
+
+        )
+
+    )
+
+    region gate-no-list (
+        name: Gate No List
+        type: staticContent
+        layout {
+            sequence: 100
+            slot: contentBody
+        }
+        appearance {
+            template: @/inline-dialog
+            templateOptions: [
+                #DEFAULT#
+                js-dialog-size720x480
+            ]
+        }
+        advanced {
+            htmlDomId: lovRegion
+        }
+    )
+
+    region machine-activity-master (
+        name: Machine Activity Master
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                js-showMaximizeButton
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: GTN
+        }
+    )
+
+    pageItem P287_ACTION (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 90
+            slot: contentBody
+        }
+    )
+
+    pageItem P287_ACTIVITY_ID (
+        type: selectList
+        label {
+            label: ACTIVITY TYPE
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                 SELECT ACTIVITY_NAME, ACTIVITY_ID
+                              FROM "RIM_MACHINE_ACTIVITY"
+                             WHERE CLIENT_ID   = :session_company_code
+                           
+                ```
+        }
+        layout {
+            sequence: 400
+            region: @machine-activity-master
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: FM000000
+            height: 1
+        }
+    )
+
+    pageItem P287_CLIENT_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @machine-activity-master
+            slot: regionBody
+        }
+    )
+
+    pageItem P287_CREATED_BY (
+        type: selectList
+        label {
+            label: Created By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 10
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+    )
+
+    pageItem P287_CREATION_DATE (
+        type: datePicker
+        label {
+            label: Creation Date
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P287_ERROR_MESSAGE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 80
+            slot: contentBody
+        }
+    )
+
+    pageItem P287_MACHINE_ID (
+        type: selectList
+        label {
+            label: Machine
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-machine
+        }
+        layout {
+            sequence: 410
+            region: @machine-activity-master
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+    )
+
+    pageItem P287_MODIFICATION_DATE (
+        type: datePicker
+        label {
+            label: Modification Date
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P287_MODIFIED_BY (
+        type: selectList
+        label {
+            label: "Modified By "
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 30
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+    )
+
+    pageItem P287_SESSIONID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 50
+            slot: contentBody
+        }
+    )
+
+    pageItem P287_TIMESTAMP (
+        type: textField
+        label {
+            label: Timestamp
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    button appychanges (
+        buttonName: AppyChanges
+        label: Appy Changes
+        layout {
+            sequence: 420
+            region: @machine-activity-master
+            slot: copy
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :P287_ACTION In ('A','E')
+        }
+    )
+
+    dynamicAction add-id (
+        name: "Add id "
+        execution {
+            sequence: 50
+        }
+        when {
+            event: region/interactiveGrid/apexbeginrecordedit
+            selectionType: region
+            region: @activity-wise-machine-part-link
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Get the model and record from the event configuration
+                    var model = this.data.model,
+                        rec   = this.data.record,
+                        meta  = model.getRecordMetadata(this.data.recordId);
+                    
+                    // Check if this is a newly inserted row
+                    if (meta.inserted) {
+                        // Set 'MY_COLUMN_NAME' to your desired default value
+                        model.setValue(rec, 'ACTIVITY_ID', apex.item('P287_ACTIVITY_ID').getValue());
+                        model.setValue(rec, 'MACHINE_ID', apex.item('P287_MACHINE_ID').getValue());
+                    }
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction audit-details (
+        name: "Audit details "
+        execution {
+            sequence: 60
+        }
+        when {
+            event: region/interactiveGrid/interactivegridselectionchange
+            selectionType: region
+            region: @activity-wise-machine-part-link
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    (function() {
+                        var config = this.data;
+                        
+                        if (config && config.selectedRecords && config.selectedRecords.length > 0) {
+                            var model = config.model;
+                            var record = config.selectedRecords[0]; // Gets the first selected row
+                    
+                            // 1. Get the values from your Interactive Grid columns
+                            var ticketNo    = model.getValue(record, "CREATED_BY");
+                            var tic_date      = model.getValue(record, "MODIFIED_BY");
+                            var division  = model.getValue(record, "CREATION_DATE");
+                            var subdivision  = model.getValue(record, "MODIFICATION_DATE");
+                            var remark  = model.getValue(record, "TIMESTAMP");
+                    
+                            // 2. Set the APEX page items directly
+                            apex.item("P287_CREATED_BY").setValue(ticketNo);
+                            apex.item("P287_MODIFIED_BY").setValue(tic_date);
+                            apex.item("P287_CREATION_DATE").setValue(division);
+                            apex.item("P287_MODIFICATION_DATE").setValue(subdivision);
+                            apex.item("P287_TIMESTAMP").setValue(remark);
+                            
+                      
+                        } else {
+                            // Optional: Clear the items if no row is selected
+                              apex.item("P287_CREATED_BY").setValue("");
+                            apex.item("P287_MODIFIED_BY").setValue("");
+                            apex.item("P287_CREATION_DATE").setValue("");
+                            apex.item("P287_MODIFICATION_DATE").setValue("");
+                            apex.item("P287_TIMESTAMP").setValue("");
+                            
+                        }
+                    }).call(this);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction edit (
+        name: EDIT
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @/edit
+        }
+
+        action native-open-region (
+            action: openRegion
+            affectedElements {
+                selectionType: region
+                region: @gate-no-list
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @gate-list-ir
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: E
+            }
+            affectedElements {
+                selectionType: items
+                items: P287_ACTION
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh (
+        name: Refresh
+        execution {
+            sequence: 40
+        }
+        when {
+            selectionType: items
+            items: P287_ACTIVITY_ID
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @activity-wise-machine-part-link
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction view (
+        name: VIEW
+        execution {
+            sequence: 30
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @/view
+        }
+
+        action native-open-region (
+            action: openRegion
+            affectedElements {
+                selectionType: region
+                region: @gate-no-list
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @gate-list-ir
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: V
+            }
+            affectedElements {
+                selectionType: items
+                items: P287_ACTION
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    validation validation (
+        name: Validation
+        execution {
+            sequence: 10
+        }
+        validation {
+            editableRegion: @activity-wise-machine-part-link
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                DECLARE
+                  l_error VARCHAR2(4000);
+                BEGIN
+                
+                    IF :ACTIVITY_ID IS NULL THEN
+                      l_error := l_error || 'Activity Name is required. ';
+                      RETURN l_error;
+                    END IF;
+                
+                    IF :MACHINE_ID IS NULL THEN
+                      l_error := l_error || 'Machine is required. ';
+                      RETURN l_error;
+                    END IF;
+                
+                    IF :PART_ID is null THEN
+                      l_error := l_error || 'Machine is required. ';
+                      RETURN l_error;
+                    END IF;
+                
+                
+                    IF :IS_ACTIVE is null THEN
+                      l_error := l_error || 'Active type is required. ';
+                      RETURN l_error;
+                    END IF;
+                    
+                
+                  RETURN l_error;
+                END;
+                ```
+        }
+    )
+
+    computation p287-client-id (
+        itemName: P287_CLIENT_ID
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_COMPANY_CODE
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P287_CLIENT_ID
+        }
+    )
+
+    process activity-wise-machine-part-link-save-interactive-grid-data (
+        name: Activity Wise Machine Part Link - Save Interactive Grid Data
+        type: interactiveGridAutoRowProcessing
+        editableRegion: @activity-wise-machine-part-link
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 157975172893399168
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        execution {
+            sequence: 40
+        }
+        advanced {
+            executionMappingIdentifier: 157378169095975412
+        }
+        serverSideCondition {
+            whenButtonPressed: @appychanges
+        }
+    )
+
+)
+

@@ -1,0 +1,448 @@
+page 42 (
+    name: Print Ledger
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    css {
+        inline:
+            ```css
+            body {
+                    width: 100%;
+                    height: 100%;
+                    margin: 0;
+                    padding: 0;
+                    /*background-color: #FAFAFA;*/
+                    font: 12pt "Tahoma";
+                }
+                * {
+                    box-sizing: border-box;
+                    -moz-box-sizing: border-box;
+                }
+                /*.page {
+                    width: 210mm;
+                    min-height: 297mm;
+                    
+                    width: 297mm;
+                    min-height: 210mm;
+                    padding: 20mm;
+                    margin: 10mm auto;
+                    border: 1px #D3D3D3 solid;
+                    border-radius: 5px;
+                    background: white;
+                    box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
+                }
+            */
+                .subpage {
+                    padding: 1cm;
+                    border: 1px red solid;
+                    /*height: 257mm;*/
+                    outline: 1cm #FFEAEA solid;
+                    counter-increment: page;
+                    
+                    @bottom-right {
+            padding-right:20px;
+                    content: "subpage " counter(page);
+                  }
+                }
+                
+                @page {
+                    size: A4;
+                    margin: 0;
+                }
+                @media print {
+                    html, body {
+                        width: 210mm;
+                        /*height: 297mm;   */     
+                    }
+                    .page {
+                        margin: 0;
+                        border: initial;
+                        border-radius: initial;
+                        width: initial;
+                        min-height: initial;
+                        box-shadow: initial;
+                        background: initial;
+                        page-break-after: always;
+                    }
+                }
+            .complogo{padding: 2px;}
+            .compLogoBundle{display: flex;
+                flex: 2;
+                border: solid .5px;
+                border-radius: 10px;
+                background-color: #f2f2f2;
+            }
+            .compName{flex: 2;}
+            .ledger{display: flex;
+                flex: 1;
+                border: solid .5px;
+                border-radius: 10px;
+                background-color: #f2f2f2;}
+            
+            .voucher tr:nth-child(even) {
+              background-color: #f2f2f2;
+            }
+            
+            ..body tr:nth-child(even) {
+              background-color: #f2f2f2;
+            }
+            ```
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region print-ledger (
+        name: Print Ledger
+        type: plSqlDynamicContent
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                  i  number:=0;
+                  v_openingbalance  number;
+                  v_openingnature   varchar2(2);
+                  v_runningbalance  number;
+                  v_runningnature   varchar2(2);
+                  v_sumdebit        number;
+                  v_sumcredit       number;
+                  v_companyaddress  varchar2(500);
+                 cursor ledger is 
+                 select 
+                  a.vf_companycode,
+                  a.nf_accountcode,
+                  a.vf_accountname,
+                  a.df_transdate,
+                  a.vf_transno,
+                  a.vf_typedescription,
+                  a.vf_referenceno,
+                  a.df_referencedate,
+                  a.vf_invbillno,
+                  a.df_invbilldate,
+                  a.vf_storecode,
+                  a.vf_remarks,
+                  to_date(vf_timestamp,'DD-MM-RRRR:HH24:MI:SS') VF_TIMESTAMP,
+                  nf_partyamountDebit, 
+                  nf_partyamountCredit
+                from vw_financetransactions a
+                where  nf_accountcode=:P51_NF_ACCOUNTCODE
+                 AND    VF_COMPANYCODE=:SESSION_COMPANY_CODE
+                 AND    TO_DATE(DF_TRANSDATE,'DD-MM-RRRR')>=TO_DATE(:P51_DF_FROMDATE,'DD-MM-RRRR')
+                 AND    TO_DATE(DF_TRANSDATE,'DD-MM-RRRR')<=TO_DATE(:P51_DF_TODATE,'DD-MM-RRRR')
+                 ORDER  BY a.vf_companycode,
+                  a.nf_accountcode,
+                  a.vf_accountname,
+                  a.df_transdate,
+                  a.vf_transno,
+                  a.vf_typedescription,
+                  a.vf_referenceno,
+                  a.df_referencedate,
+                  a.vf_invbillno,
+                  a.df_invbilldate,
+                  a.vf_storecode,
+                  a.vf_remarks,
+                  to_date(vf_timestamp,'DD-MM-RRRR:HH24:MI:SS');
+                begin
+                  
+                  Begin
+                    select vf_address
+                    into   v_companyaddress
+                    from   tm_companies
+                    where  vf_companycode=:session_company_code;
+                  exception when others then 
+                     null;
+                  end ;
+                sys.htp.p('<div class="book">
+                    <div class="page">
+                        <div class="subpage">');
+                         
+                  sys.htp.p('<div class="header">');
+                  sys.htp.p('<div class="outer" style="display: flex;">');
+                  sys.htp.p('<div class="compLogoBundle" style="display: flex;">');
+                  sys.htp.p('<div class="complogo">');
+                  sys.htp.p('<img id="TCL" src="r/triopexb/300/files/static/v4/TriopexBS.jpg" style="height: 50px;width: 86px;">');
+                  sys.htp.p('</div>');
+                  
+                  sys.htp.p('<div class="compName">');
+                  sys.htp.p('<strong>'||fun_masternames (:session_company_code,:session_company_code ,'COMPANY')||'</strong>');
+                  sys.htp.p('<br/>');
+                  sys.htp.p('<strong>'||v_companyaddress||'</strong>');
+                  sys.htp.p('</div>');
+                  sys.htp.p('</div>');
+                         sys.htp.p('<div class="ledger">');
+                  for x in (select a.vf_accountname,
+                                   a.vf_address
+                            from   tm_accounts A
+                            where  a.vf_companycode=:session_company_code 
+                            and    a.nf_accountcode=:P51_NF_ACCOUNTCODE) 
+                    loop
+                    sys.htp.p('<table  widht="30%" cellspacing="0" cellpadding="1" border="0">');
+                    sys.htp.p('
+                     <tr>
+                         
+                         <th align="left">'||apex_escape.html(x.vf_accountname)||'</th>
+                
+                     </tr>
+                      <tr>
+                      <th align="left">'||apex_escape.html(x.vf_address) || '</th>
+                      </tr>
+                    
+                              
+                     </table>');
+                              
+                  end loop;
+                sys.htp.p('</div>');
+                  sys.htp.p('</div>');
+                  
+                       
+                
+                  sys.htp.p('</div>');
+                  
+                  
+                 
+                sys.htp.p('<br />');
+                sys.htp.p('<div class="voucher">');
+                htp.p('<strong class="demoTitle">Period From '||:P51_df_fromdate||' To '||:P51_df_todate||' </strong>');
+                sys.htp.p('<table width="100%" cellspacing="0" cellpadding="0" border="1">');
+                
+                
+                proc_accountbalance(:session_company_code, 
+                                     :p51_nf_accountcode,
+                                     to_date(:p51_df_fromdate,'dd-mm-rrrr')-1, 
+                                     '%' ,
+                                     v_openingbalance, 
+                                     v_openingnature);
+                if v_openingnature='Cr' then 
+                   v_openingbalance:=-1*v_openingbalance;
+                end if;
+                
+                v_runningbalance:=nvl(v_openingbalance,0);
+                for l in ledger loop
+                
+                   sys.htp.p('<tr>');
+                            if i=0 then 
+                                 sys.htp.p('
+                                 <th class="left">Voucher No</th>
+                                 <th class="left">Voucher Date</th>
+                                 <th class="left">Voucher Type</th>
+                                 <th class="left">Debit</th>
+                                 <th class="left">Credit</th>
+                                 <th class="left">Running Balance</th>
+                                 <th class="left">Type</th>
+                                 </tr>');
+                   
+                sys.htp.p('<tr>
+                              <td align="center"><strong>OPENING BALANCE</strong></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="right"><strong></strong></td>
+                              <td align="right"><strong></strong></td>
+                              <td align="right"><strong>'||trim(to_char(abs(v_openingbalance),'999G999G990D00'))||'</strong></td>
+                              <td align="center"><strong>'||v_openingnature||'</strong></td>
+                          </tr>');
+                          
+                   end if;
+                   
+                   
+                
+                      
+                          
+                   v_runningbalance:=nvl(v_runningbalance,0)+nvl(l.nf_partyamountdebit,0)-nvl(l.nf_partyamountcredit,0);
+                   if nvl(v_runningbalance,0)>=0 then 
+                      v_runningnature:='Dr';
+                   else 
+                     v_runningnature:='Cr';
+                   end if;
+                   v_sumcredit:=nvl(v_sumcredit,0)+nvl(l.nf_partyamountcredit,0);
+                   v_sumdebit:=nvl(v_sumDEBIT,0)+nvl(l.nf_partyamountdebit,0);
+                   
+                   sys.htp.p('<tr>
+                              <td align="center">'||l.vf_transno||'</td>
+                              <td align="center">'||l.df_transdate||'</td>
+                              <td align="center">'||l.vf_typedescription||'</td>
+                              <td align="right">'||trim(to_char(l.nf_partyamountdebit,'999G999G990D00'))||'</td>
+                              <td align="right">'||trim(to_char(l.nf_partyamountcredit,'999G999G990D00'))||'</td>
+                              <td align="right">'||trim(to_char(abs(v_runningBalance),'999G999G990D00'))||'</td>
+                              <td align="center">'||v_runningnature||'</td>
+                             
+                          </tr>');
+                  
+                  i:=i+1;
+                  end loop;
+                 
+                 
+                sys.htp.p('<tr>
+                              <td align="center"><strong>TOTAL</strong></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="right"><strong>'||trim(to_char(v_sumdebit,'999G999G990D00'))||'</strong></td>
+                              <td align="right"><strong>'||trim(to_char(v_sumcredit,'999G999G990D00'))||'</strong></td>
+                              <td align="right"><strong>'||trim(to_char(abs(v_runningBalance),'999G999G990D00'))||'</strong></td>
+                              <td align="center"><strong>'||v_runningnature||'</strong></td>
+                          </tr>');
+                
+                sys.htp.p('</table>');
+                sys.htp.p('</div>');
+                sys.htp.p('<br />');
+                sys.htp.p('Print Date and Time'||to_CHAR(sysdate,'DD-MM-RRRR:HH24 MI:SS'));
+                end;
+                
+                
+                          
+                          
+                          
+                          
+                          
+                         sys.htp.p('</div>    
+                    </div>
+                  
+                </div>');
+                
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--textContent
+                t-Region--scrollBody
+                t-Form--noPadding
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    button print (
+        buttonName: Print
+        label: Print
+        layout {
+            sequence: 10
+            region: @print-ledger
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+            ]
+            icon: fa-print
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction print (
+        name: Print
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @print
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    //// Collapse Left Navigation Bar If It Was Expanded ////
+                    var navCollapsed = 0;
+                    if ($("body").hasClass("js-navExpanded")) {
+                        $("#t_Button_navControl").click();
+                        navCollapsed = 1;
+                    };
+                    setTimeout(3000);
+                    
+                    
+                    
+                    //////// Hide ////////
+                    
+                    //Hide Navigation Bar List
+                    $("#t_Header").hide();
+                    
+                    //Hide Navigation Menu
+                    $("#t_Body_nav").hide();
+                    
+                    //Hide Breadcrumb
+                    $("#t_Body_title").hide();
+                    
+                    //Hide Content Offset
+                    $("#t_Body_content_offset").hide();
+                    
+                    //Hide Report Column Edit Link
+                    $(".apex-edit-page").hide();
+                    
+                    //Hide Report Download Links
+                    $(".t-Report-links").hide();
+                    
+                    //Hide Buttons
+                    $(".t-Button").hide();
+                    
+                    //Hide Footer
+                    $(".t-Footer").hide();
+                    
+                    
+                    
+                    //////// Browser Print ////////
+                    window.print();
+                    //////// Show ////////
+                    
+                    //Show Navigation Bar List
+                    $("#t_Header").show();
+                    
+                    //Show Navigation Menu
+                    $("#t_Body_nav").show();
+                    
+                    //Show Breadcrumb
+                    $("#t_Body_title").show();
+                    
+                    //Show Content Offset
+                    $("#t_Body_content_offset").show();
+                    
+                    //Show Report Column Edit Link
+                    $(".apex-edit-page").show();
+                    
+                    //Show Report Download Links
+                    $(".t-Report-links").show();
+                    
+                    //Show Buttons
+                    $(".t-Button").show();
+                    
+                    //Show Footer
+                    $(".t-Footer").show();
+                    
+                    
+                    
+                    //// Expand Left Navigation Bar If It Was Colapsed ////
+                    if ( navCollapsed = 1 ) {
+                        $("#t_Button_navControl").click();
+                    }
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

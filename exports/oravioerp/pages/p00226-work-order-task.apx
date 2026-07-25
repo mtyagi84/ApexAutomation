@@ -1,0 +1,353 @@
+page 226 (
+    name: Work Order Task
+    alias: WORK-ORDER-TASK
+    title: Work Order Task
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/drawer
+        templateOptions: [
+            #DEFAULT#
+            js-dialog-class-t-Drawer--pullOutEnd
+        ]
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            outputAs: text
+        }
+    )
+
+    region work-order-task (
+        name: Work Order Task
+        type: form
+        source {
+            location: localDatabase
+            tableName: RID_WORK_ORDER_TASK
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    pageItem P226_ACTUAL_HOURS (
+        type: numberField
+        label {
+            label: Actual Hours
+            alignment: right
+        }
+        layout {
+            sequence: 50
+            region: @work-order-task
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @work-order-task
+            column: ACTUAL_HOURS
+            dataType: number
+        }
+    )
+
+    pageItem P226_SCHEDULED_HOURS (
+        type: numberField
+        label {
+            label: Scheduled Hours
+            alignment: right
+        }
+        layout {
+            sequence: 40
+            region: @work-order-task
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @work-order-task
+            column: SCHEDULED_HOURS
+            dataType: number
+        }
+    )
+
+    pageItem P226_STATUS_ID (
+        type: selectList
+        label {
+            label: Status Code
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:PENDING;PENDING,COMPLETED;COMPLETED,NOT REQUIRED;NOT REQUIRED
+        }
+        layout {
+            sequence: 60
+            region: @work-order-task
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @work-order-task
+            column: STATUS_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P226_TASK_ID (
+        type: selectList
+        label {
+            label: Task Id
+            alignment: right
+        }
+        lov {
+            type: sharedComponent
+            lov: @rim-maintenance-task-task-description
+        }
+        layout {
+            sequence: 30
+            region: @work-order-task
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @work-order-task
+            column: TASK_ID
+            dataType: number
+        }
+    )
+
+    pageItem P226_WOT_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @work-order-task
+            slot: regionBody
+        }
+        source {
+            formRegion: @work-order-task
+            column: WOT_ID
+            dataType: number
+            queryOnly: true
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P226_WO_ID (
+        type: selectList
+        label {
+            label: Wo Id
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @rih-work-order-wo-number
+        }
+        layout {
+            sequence: 20
+            region: @work-order-task
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @work-order-task
+            column: WO_ID
+            dataType: number
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 40
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P226_WOT_ID
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Apply Changes
+        layout {
+            sequence: 30
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P226_WOT_ID
+        }
+    )
+
+    dynamicAction cancel-dialog (
+        name: Cancel Dialog
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancel
+        }
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        execution {
+            sequence: 50
+        }
+        advanced {
+            executionMappingIdentifier: 67966007414708525
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE,DELETE
+        }
+    )
+
+    process initialize-form-work-order-task (
+        name: Initialize form Work Order Task
+        type: formInitialization
+        formRegion: @work-order-task
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 67965292051708524
+        }
+    )
+
+    process process-form-work-order-task (
+        name: Process form Work Order Task
+        type: formAutoRowProcessing
+        formRegion: @work-order-task
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 67965649005708525
+        }
+    )
+
+)
+

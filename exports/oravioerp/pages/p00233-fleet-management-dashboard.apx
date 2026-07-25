@@ -1,0 +1,624 @@
+page 233 (
+    name: Fleet Management Dashboard
+    alias: FLEET-MANAGEMENT-DASHBOARD
+    title: Fleet Management Dashboard
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region badges (
+        name: Badges
+        type: themeTemplateComponent/badge
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 'Total Vehicle' badge_desciption,'fa-truck' BADGE_ICON, count(*)  vehicle_count
+                from   RIM_VEHICLE
+                where  CLIENT_ID = :SESSION_COMPANY_CODE
+                UNION ALL
+                SELECT 'Vehicle in Trip' badge_desciption_2,'fa-truck' BADGE_ICON,COUNT(*)
+                FROM RIH_TRIP A, 
+                     RID_TRIP_VEHICLE B
+                WHERE A.CLIENT_ID= B.CLIENT_ID
+                AND   A.TRIP_NO = B.TRIP_NO
+                AND   A.IS_COMPLETED='N' 
+                AND   A.END_DATE >= TRUNC(SYSDATE)
+                UNION ALL_2
+                SELECT badge_desciption_2,BADGE_ICON, SUM(CNT) CNT
+                FROM (
+                SELECT 'Vehicle in Garrage' badge_desciption_2,'fa-gear' BADGE_ICON,COUNT(*) CNT
+                FROM  RIH_VEHICLE_MAINTENANCE_SCHEDULE A, 
+                      RIM_VEHICLE B
+                WHERE A.VEHICLE_ID = B.VEHICLE_ID
+                AND   TRUNC(A.SCHEDULE_FOR)= TRUNC(SYSDATE)
+                UNION ALL_2 
+                SELECT 'Vehicle in Garrage' badge_desciption_2,'fa-gear' BADGE_ICON,COUNT(*) CNT
+                FROM  RIH_WORK_ORDER A, 
+                      RIM_VEHICLE B
+                WHERE A.VEHICLE_ID = B.VEHICLE_ID
+                AND   NVL(A.ACTUAL_START,A.SCHEDULED_START)<=TRUNC(SYSDATE)
+                AND   NVL(A.ACTUAL_END,A.SCHEDULED_END)>=TRUNC(SYSDATE)
+                 )
+                 GROUP BY badge_desciption_2,BADGE_ICON
+                 UNION ALL_2
+                SELECT 'Total Trip Completed this month' badge_desciption_2,'fa-truck' BADGE_ICON,COUNT(*)
+                FROM RIH_TRIP A, 
+                     RID_TRIP_VEHICLE B
+                WHERE A.CLIENT_ID= B.CLIENT_ID
+                AND   A.TRIP_NO = B.TRIP_NO
+                AND   A.IS_COMPLETED='Y' 
+                AND   TO_CHAR(A.END_DATE,'MMYYYY') = TO_CHAR(SYSDATE,'MMYYYY')
+                
+                 UNION ALL_2
+                SELECT 'Completed Trip Pending for Invoice' badge_desciption_2,'fa-money' BADGE_ICON,COUNT(*)
+                FROM RIH_TRIP A, 
+                     RID_TRIP_VEHICLE B
+                WHERE A.CLIENT_ID= B.CLIENT_ID
+                AND   A.TRIP_NO = B.TRIP_NO
+                AND   A.IS_COMPLETED='Y' 
+                AND   A.IS_INVOICED='N'
+                AND   TO_CHAR(A.END_DATE,'MMYYYY') = TO_CHAR(SYSDATE,'MMYYYY')
+                UNION ALL_2
+                SELECT 'Total Incidents Report this Month' badge_desciption_2,'fa-404' BADGE_ICON,COUNT(*)
+                FROM  RID_INCIDENT A
+                WHERE TO_CHAR(A.INCIDENT_DATETIME,'MMYYYY') = TO_CHAR(SYSDATE,'MMYYYY')
+                
+                
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes-no-grid
+            templateOptions: [
+                #DEFAULT#
+                t-Form--large
+                margin-bottom-md
+            ]
+        }
+        accessibility {
+            landmarkType: region
+        }
+        componentAppearance {
+            display: report
+        }
+        settings {
+            label: &BADGE_DESCIPTION.
+            value: VEHICLE_COUNT
+            icon: &BADGE_ICON.
+            displayLabel: true
+            style: outline
+            shape: circular
+            size: large
+        }
+
+        column BADGE_DESCIPTION (
+            layout {
+                sequence: 20
+            }
+            source {
+                databaseColumn: BADGE_DESCIPTION
+                dataType: varchar2
+            }
+        )
+
+        column BADGE_ICON (
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: BADGE_ICON
+                dataType: varchar2
+            }
+        )
+
+        column VEHICLE_COUNT (
+            layout {
+                sequence: 10
+            }
+            source {
+                databaseColumn: VEHICLE_COUNT
+                dataType: number
+            }
+        )
+
+    )
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region fuel-issued-month-wise (
+        name: Fuel Issued Month wise
+        type: chart
+        layout {
+            sequence: 30
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                js-showMaximizeButton
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+        security {
+            escapeSpecialChars: false
+        }
+        chartLayout {
+            height: 400
+        }
+        legend {
+            show: false
+        }
+
+        series fuel-issue (
+            name: Fuel Issue
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select to_char(FUEL_DATE,'Mon-YYY') month,to_number(to_char(FUEL_DATE,'RRRRMM'))seq, sum(nvl(FUEL_VOLUME,0)*nvl(FUEL_COST,0))TOTAL_COST
+                     from RID_FUEL_ISSUE
+                     group by  to_char(FUEL_DATE,'Mon-YYY') ,to_number(to_char(FUEL_DATE,'RRRRMM'))
+                     order by 2
+                    ```
+            }
+            columnMapping {
+                label: MONTH
+                value: TOTAL_COST
+            }
+            label {
+                show: true
+            }
+            performance {
+                maxRowsToProcess: 20
+            }
+        )
+
+        axis x (
+            name: x
+            minorTicks {
+                show: false
+            }
+        )
+
+        axis y (
+            name: y
+            value {
+                format: decimal
+                decimalPlaces: 0
+                formatScaling: none
+            }
+            minorTicks {
+                show: false
+            }
+        )
+
+    )
+
+    region month-wise-expenses-finance-all (
+        name: Month wise Expenses (Finance-All)
+        type: chart
+        layout {
+            sequence: 50
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                js-showMaximizeButton
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+        security {
+            escapeSpecialChars: false
+        }
+        chart {
+            type: area
+        }
+        legend {
+            show: false
+        }
+
+        series series (
+            name: Series 1
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select to_char(a.TRANS_DATE,'Mon-YYYY') mon, to_number(to_char(TRANS_DATE,'RRRRMM')) seq,sum(decode(a.TRANS_NATURE,'Dr',BASE_AMOUNT,-1*BASE_AMOUNT)) expenses from RID_FINANCE_ENTRY a,
+                                  RIM_LEDGERS b
+                                  where a.CLIENT_ID =b.CLIENT_ID 
+                                  and a.ACCOUNT_ID =b.ACCOUNT_ID 
+                                  and b.GROUP_ID like '4%'
+                                  and a.ACCOUNT_ID !=1079
+                                  group by to_char(a.TRANS_DATE,'Mon-YYYY') , to_number(to_char(TRANS_DATE,'RRRRMM'))
+                    ```
+            }
+            columnMapping {
+                label: MON
+                value: EXPENSES
+            }
+            performance {
+                maxRowsToProcess: 20
+            }
+        )
+
+        axis x (
+            name: x
+            majorTicks {
+                show: auto
+            }
+        )
+
+        axis y (
+            name: y
+            majorTicks {
+                show: auto
+            }
+        )
+
+    )
+
+    region trip-wise-income-and-expenses (
+        name: Trip wise  Income and Expenses
+        type: chart
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                js-showMaximizeButton
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+        security {
+            escapeSpecialChars: false
+        }
+        chartLayout {
+            height: 400
+        }
+        legend {
+            show: false
+        }
+
+        series expense (
+            name: Expense
+            execution {
+                sequence: 20
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select  TRIP_NO , sum(BASE_AMOUNT) BASE_AMOUNT
+                     from   RID_TRIP_EXPENSE
+                     where  CLIENT_ID ='A1'
+                     group by TRIP_NO
+                     order by 2
+                    ```
+            }
+            columnMapping {
+                label: TRIP_NO
+                value: BASE_AMOUNT
+            }
+            appearance {
+                color: #7f0202
+            }
+            performance {
+                maxRowsToProcess: 20
+            }
+        )
+
+        series income (
+            name: Income
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select  TRIP_NO , sum(BASE_AMOUNT) BASE_AMOUNT
+                     from   RID_TRIP_LOAD
+                     where  CLIENT_ID ='A1'
+                     group by TRIP_NO
+                     order by 2
+                    ```
+            }
+            columnMapping {
+                label: TRIP_NO
+                value: BASE_AMOUNT
+            }
+            performance {
+                maxRowsToProcess: 20
+            }
+        )
+
+        axis x (
+            name: x
+            majorTicks {
+                show: auto
+            }
+        )
+
+        axis y (
+            name: y
+            majorTicks {
+                show: auto
+            }
+        )
+
+    )
+
+    region vehicle-wise-fuel-issue-cost (
+        name: Vehicle Wise fuel Issue cost
+        type: chart
+        layout {
+            sequence: 30
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                js-showMaximizeButton
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+        security {
+            escapeSpecialChars: false
+        }
+        legend {
+            show: false
+        }
+
+        series quantity (
+            name: Quantity
+            execution {
+                sequence: 20
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select DESCRIPTION||'('||REGISTRATION_NO||')' vehicle, sum(nvl(FUEL_VOLUME,0))TOTAL_COST
+                     from RID_FUEL_ISSUE a, RIM_VEHICLE b
+                     where a.VEHICLE_ID = b.VEHICLE_ID
+                     group by DESCRIPTION||'('||REGISTRATION_NO||')'
+                     order by 2
+                    ```
+            }
+            columnMapping {
+                label: VEHICLE
+                value: TOTAL_COST
+            }
+            performance {
+                maxRowsToProcess: 20
+            }
+        )
+
+        series value (
+            name: Value
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select DESCRIPTION||'('||REGISTRATION_NO||')' vehicle, sum(nvl(FUEL_VOLUME,0)*nvl(FUEL_COST,0))TOTAL_COST
+                     from RID_FUEL_ISSUE a, RIM_VEHICLE b
+                     where a.VEHICLE_ID = b.VEHICLE_ID
+                     group by DESCRIPTION||'('||REGISTRATION_NO||')'
+                     order by 2
+                    ```
+            }
+            columnMapping {
+                label: VEHICLE
+                value: TOTAL_COST
+            }
+            performance {
+                maxRowsToProcess: 20
+            }
+        )
+
+        axis x (
+            name: x
+            majorTicks {
+                show: auto
+            }
+        )
+
+        axis y (
+            name: y
+            majorTicks {
+                show: auto
+            }
+        )
+
+    )
+
+    region vehicle-wise-maintenance-cost-this-month (
+        name: Vehicle Wise Maintenance Cost (This Month)
+        type: chart
+        layout {
+            sequence: 60
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                js-showMaximizeButton
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+        security {
+            escapeSpecialChars: false
+        }
+        chart {
+            type: pie
+        }
+        legend {
+            show: false
+        }
+
+        series series (
+            name: Series 1
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select REGISTRATION_NO||'-'||DESCRIPTION AS VEHICLE, sum(b.TOTAL_COST) AS TOTAL_COST
+                     from  RID_WORK_ORDER_PART b
+                         , RIH_WORK_ORDER a
+                         , RIM_VEHICLE v
+                     where a.wo_id=b.wo_id
+                     and   a.vehicle_id=v.VEHICLE_ID
+                      and    to_char(a.wo_date,'MMRRRR')=to_char(sysdate,'MMRRRR')
+                     group by  REGISTRATION_NO||'-'||DESCRIPTION
+                     order by 2
+                    ```
+            }
+            columnMapping {
+                label: VEHICLE
+                value: TOTAL_COST
+            }
+            label {
+                show: true
+            }
+            performance {
+                maxRowsToProcess: 20
+            }
+        )
+
+    )
+
+    region workshop-expenses-month-wise (
+        name: Workshop Expenses Month wise
+        type: chart
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                js-showMaximizeButton
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+        security {
+            escapeSpecialChars: false
+        }
+        chartLayout {
+            height: 400
+        }
+        legend {
+            show: false
+        }
+
+        series part-issue (
+            name: Part Issue
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select to_char(a.wo_date,'Mon-YYY') month,to_number(to_char(a.wo_date,'RRRRMM'))seq, sum(b.TOTAL_COST)TOTAL_COST
+                     from  RID_WORK_ORDER_PART b, RIH_WORK_ORDER a
+                     where a.wo_id=b.wo_id
+                     group by  to_char(wo_date,'Mon-YYY') ,to_number(to_char(wo_date,'RRRRMM'))
+                     order by 2
+                    ```
+            }
+            columnMapping {
+                label: MONTH
+                value: TOTAL_COST
+            }
+            appearance {
+                color: #ffbb00
+            }
+            performance {
+                maxRowsToProcess: 20
+            }
+        )
+
+        axis x (
+            name: x
+            majorTicks {
+                show: auto
+            }
+        )
+
+        axis y (
+            name: y
+            majorTicks {
+                show: auto
+            }
+        )
+
+    )
+
+)
+

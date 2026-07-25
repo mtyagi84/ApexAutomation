@@ -1,0 +1,2076 @@
+page 20 (
+    name: Users
+    title: Users
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: [
+            #DEFAULT#
+            ui-dialog--stretch
+        ]
+    }
+    dialog {
+        resizable: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            var htmldb_delete_message='"DELETE_CONFIRM_MSG"';
+            
+            function checkGrid() {
+            
+                var lbAdminFound = false,
+                    recId;
+            
+                var model = apex.region("ig").widget().interactiveGrid("getViews", "grid").model;
+                var typeKey = model.getFieldKey("VF_OPTIONNLABEL");
+            
+                model.forEach(function(r) {
+            
+                    recId = r[model.getFieldKey("option_id")];
+                    isDeleted = model.getRecordMetadata(recId).deleted;
+                    if (typeof(isDeleted) == 'undefined') {
+                        isDeleted = false
+                    };
+                   alert('ok');
+                    if (!(isDeleted)) {
+                     
+                        var getType = r[typeKey].v; // get the return value from the select list object
+                        if (getType == 'Admin') {
+                            lbAdminFound = true;
+                        }
+                    }
+                });
+              
+                if (lbAdminFound == false) {
+                    apex.message.clearErrors();
+                    apex.message.showErrors([{
+                        type: "error",
+                        location: "page",
+                        message: "you need at least one Admin",
+                        unsafe: false
+                    }]);
+            
+                    return false;
+            
+                } else {
+            
+                    return true;
+                }
+            
+            }
+            
+            
+            function Button_Access(id,YN) {
+                var lSpinner$ = apex.util.showSpinner( $( "#ORDER_REPORT" ) );
+                var idAndButton = id.split("-");
+               
+                apex.server.process("Button_Access", {  
+                    f01 : idAndButton[0], 
+                    f02 : YN,
+                    f03 : idAndButton[1],
+                    pageItems: "#P20_VF_ROLEDEPARTMENTOPTION,#P20_VF_ROLECOMPANYCODE,#P20_USER_ID"  
+                }, {
+                    dataType: "text",
+                    success: function(pData) {
+                        
+                        lSpinner$.remove();
+                         console.log('pData');
+                        console.log(pData);
+                         console.log('pData');
+                        
+                        pData = JSON.parse(pData);
+                        
+                        var errorMsg = pData.output[0].lv_error_msg; 
+                        if (pData.output[0].lv_error_code == '0') {
+                            apex.message.clearErrors();
+                          
+                        } else {
+                            
+                            apex.message.clearErrors();
+                            apex.message.showErrors([{
+                                type: "error",
+                                location: ["page"],
+                                message: errorMsg,
+                                unsafe: false
+                            }]);
+                        }
+                    }
+                });
+            }
+            
+            //update transation limit
+            function update_limit(id) {
+                var lSpinner$ = apex.util.showSpinner( $( "#ORDER_REPORT" ) );
+                apex.server.process("Transaction_Limit", {  
+                     f01 : id, 
+                     f02 : document.getElementById(id).value,
+                    pageItems: "#P20_VF_ROLEDEPARTMENTOPTION,#P20_VF_ROLECOMPANYCODE,#P20_USER_ID"  
+                }, {
+                    dataType: "text",
+                    success: function(pData) {
+                        
+                        lSpinner$.remove();
+                        console.log('pData');
+                        console.log(pData);
+                        
+                        pData = JSON.parse(pData);
+                        
+                        var errorMsg = pData.output[0].lv_error_msg; 
+                        if (pData.output[0].lv_error_code == '0') {
+                            apex.message.clearErrors();
+                          
+                        } else {
+                            document.getElementById(id).value ='';
+                            apex.message.clearErrors();
+                            apex.message.showErrors([{
+                                type: "error",
+                                location: ["page"],
+                                message: errorMsg,
+                                unsafe: false
+                            }]);
+                        }
+                    }
+                });
+            }
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+
+    region audit-details (
+        name: Audit Details
+        type: staticContent
+        layout {
+            sequence: 70
+            slot: contentBody
+        }
+        appearance {
+            template: @/content-block
+            templateOptions: [
+                #DEFAULT#
+                t-ContentBlock--h2
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            outputAs: text
+        }
+    )
+
+    region regoin-display-selecter (
+        name: Regoin Display Selecter
+        type: regionDisplaySelector
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+        settings {
+            rememberSelection: false
+        }
+    )
+
+    region role-selection (
+        name: Role Selection
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select a.option_id,
+                       a.option_name,
+                       a.option_label,
+                case when nvl(has_buttons,'N') ='Y' then 
+                APEX_ITEM.CHECKBOX2(
+                    p_idx                     =>1,
+                    p_value                   =>a.option_id,
+                    p_attributes              =>'Class=select',
+                    p_checked_values          => (select a.option_id
+                                                  from  RIC_USER_MENU c
+                                                  where a.department_id=c.department_id
+                                                  and   a.option_id=c.option_id
+                                                  and   c.user_id=:P20_USER_ID
+                                                  and   c.client_id=:P20_VF_ROLECOMPANYCODE
+                                                  and   c.add_allowed='Y'),
+                    p_checked_values_delimiter =>':',
+                    p_item_id                  => a.option_id||'-Add',
+                    p_item_label               =>'')
+                   else
+                   null
+                   end  add_allowed,
+                   
+                   case when nvl(has_buttons,'N') ='Y' then 
+                APEX_ITEM.CHECKBOX2(
+                    p_idx                     =>2,
+                    p_value                   =>a.option_id,
+                    p_attributes              =>'Class=select',
+                    p_checked_values          => (select a.option_id
+                                                  from  RIC_USER_MENU c
+                                                  where a.department_id=c.department_id
+                                                  and   a.option_id=c.option_id
+                                                  and   c.user_id=:P20_USER_ID
+                                                  and   c.client_id=:P20_VF_ROLECOMPANYCODE
+                                                  and   c.edit_allowed='Y'),
+                    p_checked_values_delimiter =>':',
+                    p_item_id                  => a.option_id||'-Edit',
+                    p_item_label               =>'') 
+                    else
+                   null
+                   end edit_allowed,
+                    case when nvl(has_buttons,'N') ='Y' then 
+                    APEX_ITEM.CHECKBOX2(
+                    p_idx                     =>3,
+                    p_value                   =>a.option_id,
+                    p_attributes              =>'Class=select',
+                    p_checked_values          => (select a.option_id
+                                                  from  RIC_USER_MENU c
+                                                  where a.department_id=c.department_id
+                                                  and   a.option_id=c.option_id
+                                                  and   c.user_id=:P20_USER_ID
+                                                  and   c.client_id=:P20_VF_ROLECOMPANYCODE
+                                                  and   c.post_allowed='Y'),
+                    p_checked_values_delimiter =>':',
+                    p_item_id                  => a.option_id||'-Post',
+                    p_item_label               =>'') 
+                    else
+                   null
+                   end post_allowed,
+                    case when nvl(has_buttons,'N') ='Y' then 
+                    APEX_ITEM.CHECKBOX2(
+                    p_idx                     =>4,
+                    p_value                   =>a.option_id,
+                    p_attributes              =>'Class=select',
+                    p_checked_values          => (select a.option_id
+                                                  from  RIC_USER_MENU c
+                                                  where a.department_id=c.department_id
+                                                  and   a.option_id=c.option_id
+                                                  and   c.user_id=:P20_USER_ID
+                                                  and   c.client_id=:P20_VF_ROLECOMPANYCODE
+                                                  and   c.view_allowed='Y'),
+                    p_checked_values_delimiter =>':',
+                    p_item_id                  => a.option_id||'-View',
+                    p_item_label               =>'') 
+                    else
+                   null
+                   end view_allowed,
+                    case when nvl(has_buttons,'N') ='Y' then 
+                    APEX_ITEM.CHECKBOX2(
+                    p_idx                     =>5,
+                    p_value                   =>a.option_id,
+                    p_attributes              =>'Class=select',
+                    p_checked_values          => (select a.option_id
+                                                  from  RIC_USER_MENU c
+                                                  where a.department_id=c.department_id
+                                                  and   a.option_id=c.option_id
+                                                  and   c.user_id=:P20_USER_ID
+                                                  and   c.client_id=:P20_VF_ROLECOMPANYCODE
+                                                  and   c.print_allowed='Y'),
+                    p_checked_values_delimiter =>':',
+                    p_item_id                  => a.option_id||'-Print',
+                    p_item_label               =>'') 
+                    else
+                   null
+                   end print_allowed,
+                    case when nvl(has_buttons,'N') ='Y' then 
+                    APEX_ITEM.TEXT(
+                    p_idx         => 6,
+                    p_value       =>(select amount_limit
+                                                  from  RIC_USER_MENU c
+                                                  where a.department_id=c.department_id
+                                                  and   a.option_id=c.option_id
+                                                  and   c.user_id=:P20_USER_ID
+                                                  and   c.client_id=:P20_VF_ROLECOMPANYCODE
+                                                  and   c.add_allowed='Y'),
+                    p_size        => NULL,
+                    p_maxlength   => NULL,
+                    p_attributes  => 'Class="amount" pattern="[0-9]+"',
+                    p_item_id     =>a.option_id,
+                    p_item_label  =>NULL)
+                    else
+                   null
+                   end amount_limit,
+                   case when nvl(has_buttons,'N') ='R' then 
+                    APEX_ITEM.CHECKBOX2(
+                    p_idx                     =>1,
+                    p_value                   =>a.option_id,
+                    p_attributes              =>'Class=select',
+                    p_checked_values          => (select a.option_id
+                                                  from  RIC_USER_MENU c
+                                                  where a.department_id=c.department_id
+                                                  and   a.option_id=c.option_id
+                                                  and   c.user_id=:P20_USER_ID
+                                                  and   c.client_id=:P20_VF_ROLECOMPANYCODE
+                                                  and   c.print_allowed='Y'),
+                    p_checked_values_delimiter =>':',
+                    p_item_id                  => a.option_id||'-Print',
+                    p_item_label               =>'')
+                    else
+                   null
+                   end VF_REPORTACCESS,
+                   case when nvl(has_buttons,'N') ='N' then 
+                   'makeHeading'
+                   end display_class
+                from   RIC_MASTER_MENU A
+                where  a.department_id=:P20_VF_ROLEDEPARTMENTCODE
+                AND    substr(a.option_id,1,2)=:P20_VF_ROLEDEPARTMENTOPTION
+                AND    nvl(is_active,'N')= 'Y'
+                AND    NVL(A.page_no,0) <>141
+                order by a.option_id;
+                ```
+            pageItemsToSubmit: [
+                P20_VF_ROLEDEPARTMENTOPTION
+                P20_VF_ROLECOMPANYCODE
+                P20_VF_ROLEDEPARTMENTCODE
+                P20_USER_ID
+                P20_SALES_DISCOUNT_LIMIT
+            ]
+        }
+        layout {
+            sequence: 60
+            parentRegion: @roles-and-rights
+            slot: regionBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: ORDER_REPORT
+        }
+        reportLayout {
+            numberOfRows: 1500
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--altRowsDefault
+                t-Report--rowHighlight
+            ]
+        }
+
+        column ADD_ALLOWED (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Add Allowed
+                alignment: center
+            }
+            layout {
+                sequence: 22
+            }
+            sorting {
+                sortable: false
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column AMOUNT_LIMIT (
+            reportColumnQueryId: 9
+            derivedColumn: N
+            heading {
+                heading: Amount Limit
+            }
+            layout {
+                sequence: 142
+            }
+            sorting {
+                sortable: false
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column DISPLAY_CLASS (
+            reportColumnQueryId: 11
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 102
+            }
+        )
+
+        column EDIT_ALLOWED (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: Edit Allowed
+            }
+            layout {
+                sequence: 42
+            }
+            sorting {
+                sortable: false
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column OPTION_ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: Option Id
+            }
+            layout {
+                sequence: 112
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column OPTION_LABEL (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Option Label
+            }
+            layout {
+                sequence: 132
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column OPTION_NAME (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Option Name
+            }
+            layout {
+                sequence: 122
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column POST_ALLOWED (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            heading {
+                heading: Post Allowed
+            }
+            layout {
+                sequence: 52
+            }
+            sorting {
+                sortable: false
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column PRINT_ALLOWED (
+            reportColumnQueryId: 8
+            derivedColumn: N
+            heading {
+                heading: Print Allowed
+            }
+            layout {
+                sequence: 72
+            }
+            sorting {
+                sortable: false
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column VF_REPORTACCESS (
+            reportColumnQueryId: 10
+            derivedColumn: N
+            heading {
+                heading: Report Access
+            }
+            layout {
+                sequence: 82
+            }
+            sorting {
+                sortable: false
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column VIEW_ALLOWED (
+            reportColumnQueryId: 7
+            derivedColumn: N
+            heading {
+                heading: View Allowed
+            }
+            layout {
+                sequence: 62
+            }
+            sorting {
+                sortable: false
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+    )
+
+    region roles (
+        name: Roles
+        type: staticContent
+        layout {
+            sequence: 40
+            parentRegion: @roles-and-rights
+            slot: regionBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region roles-and-rights (
+        name: Roles and Rights
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: contentBody
+        }
+        appearance {
+            template: @/content-block
+            templateOptions: [
+                #DEFAULT#
+                t-ContentBlock--h2
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P20_USER_ID
+        }
+    )
+
+    region users (
+        name: Users
+        type: form
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select CLIENT_ID,
+                       LOCATION_ID,
+                       USER_ID,
+                       USERNAME,
+                       PASSWORD,
+                       IS_ACTIVE,
+                       IS_ADMIN,
+                       EMAIL,
+                       MOBILE_NO,
+                       PHOTO_FILE_PATH,
+                       CREATED_BY,
+                       MODIFIED_BY,
+                       CREATION_DATE,
+                       MODIFICATION_DATE,
+                       TIMESTAMP,
+                       ALERT_TYPE,
+                       IS_POS_USER,
+                       SALES_DISCOUNT_LIMIT,
+                       STOCK_VIEW_ALLOWED,
+                       INVOICE_EDIT_ALLOWED,
+                       IS_ERP_OR_APP_USER,
+                       USER_TYPE,
+                       ADDRESS
+                  from RIM_USER
+                  where client_id = :SESSION_COMPANY_CODE
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: contentBody
+        }
+        appearance {
+            template: @/content-block
+            templateOptions: [
+                #DEFAULT#
+                t-ContentBlock--h2
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    pageItem P20_ADDRESS (
+        type: textField
+        label {
+            label: Address
+            alignment: left
+        }
+        layout {
+            sequence: 120
+            region: @users
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            maxLength: 200
+        }
+        source {
+            formRegion: @users
+            column: ADDRESS
+            dataType: varchar2
+        }
+    )
+
+    pageItem P20_ALERT_TYPE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 140
+            region: @users
+            slot: regionBody
+        }
+        source {
+            formRegion: @users
+            column: ALERT_TYPE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P20_CLIENT_ID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 10
+            region: @users
+            slot: regionBody
+        }
+        source {
+            formRegion: @users
+            column: CLIENT_ID
+            dataType: varchar2
+            primaryKey: true
+        }
+    )
+
+    pageItem P20_CREATED_BY (
+        type: selectList
+        label {
+            label: Created By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-vehicles
+        }
+        layout {
+            sequence: 110
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @users
+            column: CREATED_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P20_CREATION_DATE (
+        type: datePicker
+        label {
+            label: Creation Date
+            alignment: left
+        }
+        layout {
+            sequence: 120
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @users
+            column: CREATION_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P20_EMAIL (
+        type: textField
+        label {
+            label: Email
+            alignment: left
+        }
+        layout {
+            sequence: 100
+            region: @users
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            maxLength: 50
+        }
+        source {
+            formRegion: @users
+            column: EMAIL
+            dataType: varchar2
+        }
+    )
+
+    pageItem P20_INVOICE_EDIT_ALLOWED (
+        type: selectList
+        label {
+            label: Invoice Edit Allowed
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @yes-no
+        }
+        layout {
+            sequence: 180
+            region: @users
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @users
+            column: INVOICE_EDIT_ALLOWED
+            dataType: varchar2
+        }
+    )
+
+    pageItem P20_IS_ACTIVE (
+        type: selectList
+        label {
+            label: Is Active
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @yes-no
+        }
+        layout {
+            sequence: 80
+            region: @users
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @users
+            column: IS_ACTIVE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P20_IS_ADMIN (
+        type: selectList
+        label {
+            label: Is Admin
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @yes-no
+        }
+        layout {
+            sequence: 90
+            region: @users
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @users
+            column: IS_ADMIN
+            dataType: varchar2
+        }
+    )
+
+    pageItem P20_IS_ERP_OR_APP_USER (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 190
+            region: @users
+            slot: regionBody
+        }
+        source {
+            formRegion: @users
+            column: IS_ERP_OR_APP_USER
+            dataType: varchar2
+        }
+    )
+
+    pageItem P20_IS_POS_USER (
+        type: selectList
+        label {
+            label: Is Pos User
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @yes-no
+        }
+        layout {
+            sequence: 150
+            region: @users
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @users
+            column: IS_POS_USER
+            dataType: varchar2
+        }
+    )
+
+    pageItem P20_LOCATION_ID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 20
+            region: @users
+            slot: regionBody
+        }
+        source {
+            formRegion: @users
+            column: LOCATION_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P20_MOBILE_NO (
+        type: textField
+        label {
+            label: Mobile No
+            alignment: left
+        }
+        layout {
+            sequence: 110
+            region: @users
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            maxLength: 20
+        }
+        source {
+            formRegion: @users
+            column: MOBILE_NO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P20_MODIFICATION_DATE (
+        type: datePicker
+        label {
+            label: Modification Date
+            alignment: left
+        }
+        layout {
+            sequence: 150
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @users
+            column: MODIFICATION_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P20_MODIFIED_BY (
+        type: selectList
+        label {
+            label: Modified By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-vehicles
+        }
+        layout {
+            sequence: 130
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @users
+            column: MODIFIED_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P20_PASSWORD (
+        type: password
+        label {
+            label: Password
+            alignment: left
+        }
+        settings {
+            submitWhenEnterPressed: false
+        }
+        layout {
+            sequence: 50
+            region: @users
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            maxLength: 20
+        }
+        source {
+            formRegion: @users
+            column: PASSWORD
+            dataType: varchar2
+        }
+    )
+
+    pageItem P20_PASSWORD_HEDDEN (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 70
+            region: @users
+            slot: regionBody
+        }
+        source {
+            used: always
+        }
+        default {
+            type: sqlQuerySingleValue
+            sqlQuerySingleValue:
+                ```sql
+                select Password from RIM_USER where USER_ID = :P20_USER_ID and client_id=:session_company_code
+                
+                ```
+        }
+        sessionState {
+            storage: request
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P20_USER_ID
+        }
+    )
+
+    pageItem P20_PHOTO_FILE_PATH (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 130
+            region: @users
+            slot: regionBody
+        }
+        source {
+            formRegion: @users
+            column: PHOTO_FILE_PATH
+            dataType: varchar2
+        }
+    )
+
+    pageItem P20_SALES_DISCOUNT_LIMIT (
+        type: numberField
+        label {
+            label: Sales Discount Limit
+            alignment: left
+        }
+        layout {
+            sequence: 160
+            region: @users
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @users
+            column: SALES_DISCOUNT_LIMIT
+            dataType: number
+        }
+    )
+
+    pageItem P20_STOCK_VIEW_ALLOWED (
+        type: selectList
+        label {
+            label: Stock View Allowed
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @yes-no
+        }
+        layout {
+            sequence: 170
+            region: @users
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @users
+            column: STOCK_VIEW_ALLOWED
+            dataType: varchar2
+        }
+    )
+
+    pageItem P20_TIMESTAMP (
+        type: textField
+        label {
+            label: Timestamp
+            alignment: left
+        }
+        layout {
+            sequence: 160
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            maxLength: 19
+        }
+        source {
+            formRegion: @users
+            column: TIMESTAMP
+            dataType: varchar2
+        }
+    )
+
+    pageItem P20_USERNAME (
+        type: textField
+        label {
+            label: Username
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @users
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+            maxLength: 50
+        }
+        source {
+            formRegion: @users
+            column: USERNAME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P20_USER_ID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 30
+            region: @users
+            slot: regionBody
+        }
+        source {
+            formRegion: @users
+            column: USER_ID
+            dataType: varchar2
+            primaryKey: true
+        }
+    )
+
+    pageItem P20_USER_TYPE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 200
+            region: @users
+            slot: regionBody
+        }
+        source {
+            formRegion: @users
+            column: USER_TYPE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P20_VF_ROLECOMPANYCODE (
+        type: selectList
+        label {
+            label: Company
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-companyname
+            displayExtraValues: false
+            nullDisplayValue: Please Select Company
+        }
+        layout {
+            sequence: 10
+            region: @roles
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P20_VF_ROLEDEPARTMENTCODE (
+        type: selectList
+        label {
+            label: Department
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select department_name,department_id
+                from RIC_SYSTEM_MODULE
+                where (is_active ='Y' or department_id ='DS')
+                order by 1
+                
+                ```
+            displayExtraValues: false
+            nullDisplayValue: Please Select Department
+            nullReturnValue: -
+        }
+        layout {
+            sequence: 20
+            region: @roles
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P20_VF_ROLEDEPARTMENTOPTION (
+        type: selectList
+        label {
+            label: Options
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct option_label,option_id
+                from RIC_MASTER_MENU
+                where department_id=:P20_VF_ROLEDEPARTMENTCODE
+                and length(option_id)=2
+                ```
+            displayExtraValues: false
+            nullDisplayValue: Please Select
+            nullReturnValue: -
+        }
+        cascadingLov {
+            parentItems: P20_VF_ROLEDEPARTMENTCODE
+            itemsToSubmit: P20_VF_ROLEDEPARTMENTCODE
+        }
+        layout {
+            sequence: 30
+            region: @roles
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--warning
+            ]
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 40
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P20_USER_ID
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Apply Changes
+        layout {
+            sequence: 30
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P20_USER_ID
+        }
+    )
+
+    dynamicAction cancel-dialog (
+        name: Cancel Dialog
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancel
+        }
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction hide-menu (
+        name: Hide Menu
+        execution {
+            sequence: 50
+        }
+        when {
+            event: ready
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P20_USER_ID
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @roles
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-hide-2 (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @role-selection
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action native-hide-3 (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @audit-details
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+    )
+
+    dynamicAction password (
+        name: Password
+        execution {
+            sequence: 70
+        }
+        when {
+            event: apexbeforepagesubmit
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P20_PASSWORD
+        }
+
+        action native-set-value (
+            action: setValue
+            settings {
+                type: plsqlExpression
+                plsqlExpression: :P20_PASSWORD_HEDDEN
+                itemsToSubmit: P20_PASSWORD_HEDDEN
+            }
+            affectedElements {
+                selectionType: items
+                items: P20_PASSWORD
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction refresh-role-option (
+        name: Refresh Role Option
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: [
+                P20_VF_ROLEDEPARTMENTOPTION
+                P20_VF_ROLECOMPANYCODE
+                P20_VF_ROLEDEPARTMENTCODE
+            ]
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @role-selection
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-de-select (
+        name: Select De Select
+        execution {
+            sequence: 40
+            eventScope: dynamic
+        }
+        when {
+            selectionType: jQuerySelector
+            jquerySelector: .select
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    cb_array = document.getElementsByName('f01');
+                    var val=cb_array[0].value;
+                    var selected_n=0;
+                    for (i=0; i<cb_array.length; i++){
+                      if ( cb_array[i].checked ){
+                             val=cb_array[i].value;    
+                        //alert(val);
+                      }
+                    }
+                    
+                    
+                    ```
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    var optionseleted = event.target.id;
+                    if (document.getElementById(optionseleted).checked == true){
+                        Button_Access(optionseleted,'Y');
+                    }
+                    else {
+                        Button_Access(optionseleted,'N');
+                    }
+                    
+                    
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction update-transaction-limit (
+        name: Update Transaction Limit
+        execution {
+            sequence: 60
+            eventScope: dynamic
+        }
+        when {
+            selectionType: jQuerySelector
+            jquerySelector: .amount
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    update_limit(event.target.id);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    validation validation (
+        name: Validation
+        execution {
+            sequence: 20
+        }
+        validation {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                Declare
+                	 	v_usercode   varchar2(2);
+                        V_count      number(6);
+                begin
+                	 	
+                         IF :P20_USERNAME is not null and :P20_USER_ID is null then
+                					   select count(*)
+                					   into   v_count
+                					   from   RIM_USER
+                					   where  client_id=:SESSION_COMPANY_CODE
+                					   and    upper(trim(username))=upper(trim(:P20_USERNAME));
+                					   
+                					   if nvl(v_count,0)>0 then 
+                					   	  return('Username already exists.');
+                					  End if;
+                                      select nvl(nvl(max(to_number(user_id)),0)+1,0)
+                	    into   v_usercode
+                	    from   RIM_USER
+                	    ;
+                	    if nvl(v_usercode,0)=0 then 
+                           v_usercode:=1;
+                        End if;
+                        
+                	    :P20_USER_ID:=lpad(to_char(v_usercode),2,'0');
+                	  	  END IF;
+                          IF :P20_USERNAME is not null and :P20_USER_ID is not null then
+                					   select count(*)
+                					   into   v_count
+                					   from   RIM_USER
+                					   where  client_id=:SESSION_COMPANY_CODE
+                					   and    upper(trim(username))=upper(trim(:P20_USERNAME))
+                                       and    user_id<>:P20_USER_ID;
+                					   
+                					   if nvl(v_count,0)>0 then 
+                					   	  return('Username and code already exists.');
+                					  End if;
+                	  	  END IF;
+                        
+                        
+                        
+                	    :P20_CLIENT_ID    :=:SESSION_COMPANY_CODE;
+                        :P20_LOCATION_ID   :=:SESSION_COMPANY_CODE;
+                        :P20_CREATED_BY      :=:SESSION_USER_CODE;
+                        :P20_CREATION_DATE   :=sysdate;
+                        :P20_TIMESTAMP      :=to_char(sysdate,'dd-mm-rrrr:hh24:mi:ss');
+                
+                
+                
+                        IF :P20_PASSWORD_HEDDEN IS null and :P20_PASSWORD IS null THEN 
+                        return('Only require a password if there no existing one in the DB');
+                        END IF;
+                
+                     IF :P20_PASSWORD_HEDDEN IS NOT null and :P20_PASSWORD IS null THEN 
+                        return(' Can not remove the password');
+                        END IF;
+                
+                        
+                        return null;
+                Exception when others then 
+                return 'Error while generation user code.';
+                	End;
+                ```
+        }
+    )
+
+    process button-access (
+        name: Button_Access
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                Declare
+                   ln_error_code         Number;
+                   ll_error_msg          varchar2(4000);   
+                   l_optioncode          RIC_MASTER_MENU.option_id%type;
+                   l_optionname          varchar2(200);
+                   l_optionlabel         varchar2(200);
+                   l_optioncif           varchar2(200); 
+                   l_HASBUTTONS          varchar2(2);
+                   l_buttonname          varchar2(10);
+                   vf_selected           varchar2(1);
+                   l_ADDALLOWED          varchar2(1);
+                   l_EDITALLOWED         varchar2(1);
+                   l_POSTALLOWED         varchar2(1);
+                   l_AMOUNTLIMIT         NUMBER;
+                   l_VIEWALLOWED         varchar2(1);
+                   l_PRINTALLOWED        varchar2(1);
+                   l_PAGEICON            VARCHAR2(100);
+                   l_PAGENO              NUMBER;
+                   l_APPNO               NUMBER;
+                   l_page_items	         RIC_MASTER_MENU.page_items%type;
+                   l_page_items_value	 RIC_MASTER_MENU.page_items_value%type; 
+                   l_serial_no           RIC_MASTER_MENU.serial_no%type;
+                  
+                Begin
+                
+                apex_debug.message('ButtonName '||apex_application.g_f03(1));
+                
+                l_optioncode := apex_application.g_f01(1);
+                vf_selected  := apex_application.g_f02(1);
+                l_buttonname := apex_application.g_f03(1);
+                
+                begin  
+                   --l_AMOUNTLIMIT  = NULL MEANS UNLIMITED AMOUNT (NO RESTRICTION)
+                     begin
+                         select    option_name
+                                 , option_label
+                                 , has_buttons
+                                 , page_icon
+                                 , page_no
+                                 , app_no
+                                 , page_items	     
+                                 , page_items_value
+                                 , serial_no       
+                         into      l_optionname 
+                                 , l_optionlabel
+                                 , l_HASBUTTONS
+                                 , l_PAGEICON
+                                 , l_PAGENO
+                                 , l_APPNO
+                                 , l_page_items	     
+                                 , l_page_items_value
+                                 , l_serial_no       
+                         from   RIC_MASTER_MENU
+                         where  department_id = :P20_VF_ROLEDEPARTMENTCODE
+                         and    option_id     = l_optioncode;
+                     Exception when others then 
+                         ln_error_code:=10;
+                         ll_error_msg:=sqlerrm||' Option code '||l_optioncode;
+                     end;
+                
+                     Begin
+                        select add_allowed,
+                               edit_allowed,
+                               post_allowed,
+                               amount_limit,
+                               view_allowed,
+                               print_allowed
+                        into   l_ADDALLOWED,
+                               l_EDITALLOWED,
+                               l_POSTALLOWED,
+                               l_AMOUNTLIMIT,
+                               l_VIEWALLOWED,
+                               l_PRINTALLOWED
+                       from RIC_USER_MENU
+                       where  department_id = :P20_VF_ROLEDEPARTMENTCODE
+                       and    option_id     = l_optioncode
+                       and    user_id       = :P20_USER_ID
+                       and    client_id    = :P20_VF_ROLECOMPANYCODE;
+                     exception when no_data_found  then 
+                               l_ADDALLOWED  :='N' ;
+                               l_EDITALLOWED :='N' ;
+                               l_POSTALLOWED :='N' ;
+                               l_AMOUNTLIMIT := NULL ;
+                               l_VIEWALLOWED :='N' ;
+                               l_PRINTALLOWED:='N' ;
+                     end;
+                     
+                     IF l_buttonname =  'Add' THEN
+                        l_ADDALLOWED := vf_selected;
+                     ELSIF l_buttonname = 'View' THEN
+                        l_VIEWALLOWED   := vf_selected;
+                     ELSIF l_buttonname = 'Edit' THEN
+                        l_EDITALLOWED  := vf_selected;
+                     ELSIF l_buttonname = 'Print' THEN
+                        l_PRINTALLOWED  := vf_selected;
+                     ELSIF l_buttonname = 'Post' THEN
+                        l_POSTALLOWED   := vf_selected;
+                     END IF;
+                
+                
+                		   update  RIC_USER_MENU
+                		   set     add_allowed       = l_ADDALLOWED,
+                		           edit_allowed      = l_EDITALLOWED,
+                			       post_allowed      = l_POSTALLOWED,
+                                   view_allowed      = l_VIEWALLOWED,
+                                   print_allowed     = l_PRINTALLOWED,
+                			       amount_limit      = l_AMOUNTLIMIT,
+                			       modified_by       = :SESSION_USER_CODE,
+                			       modification_date = SYSDATE,
+                			       timestamp         = TO_CHAR(SYSDATE,'DD-MM-RRRR HH24:MI:SS'),
+                                   page_items        = l_page_items	 ,    
+                                   page_items_value  = l_page_items_value,
+                                   serial_no         = l_serial_no       
+                                   
+                			where  client_id     = :P20_VF_ROLECOMPANYCODE
+                			and    department_id = :P20_VF_ROLEDEPARTMENTCODE
+                			and    user_id       = :P20_USER_ID
+                			and    option_id     = l_optioncode;
+                                                                    
+                                        if sql%rowcount <=0 then 
+                                        
+                							 insert into RIC_USER_MENU(client_id,
+                							                                   department_id,
+                							                                   user_id,
+                							                                   option_id,
+                							                                   option_name,
+                							                                   option_label,
+                							                                   has_buttons,
+                							                                   add_allowed,
+                							                                   edit_allowed,
+                							                                   post_allowed,
+                                                                               view_allowed,
+                                                                               print_allowed,
+                							                                   amount_limit,
+                							                                   created_by,
+                							                                   creation_date,
+                							                                   timestamp,
+                                                                               option_parent_id,
+                                                                               page_icon,
+                                                                               page_no,
+                                                                               app_no,
+                                                                               page_items	,     
+                                                                               page_items_value,
+                                                                               serial_no       )
+                							                           values (:P20_VF_ROLECOMPANYCODE,
+                							                                   :P20_VF_ROLEDEPARTMENTCODE,
+                							                                   :P20_USER_ID,
+                							                                   l_optioncode,
+                							                                   l_optionname,
+                							                                   l_optionlabel,
+                							                                   l_HASBUTTONS,
+                							                                   l_ADDALLOWED,
+                							                                   l_EDITALLOWED,
+                							                                   l_POSTALLOWED,
+                                                                               l_VIEWALLOWED,
+                                                                               l_PRINTALLOWED,
+                							                                   l_AMOUNTLIMIT,
+                							                                   :SESSION_USER_CODE,
+                							                                   SYSDATE,
+                							                                   TO_CHAR(SYSDATE,'DD-MM-RRRR HH24:MI:SS'),
+                                                                               SUBSTR(l_OPTIONCODE,1,LENGTH(l_OPTIONCODE)-2),
+                                                                               l_PAGEICON,
+                                                                               l_PAGENO,
+                                                                               l_APPNO,
+                                                                               l_page_items,	     
+                                                                               l_page_items_value,
+                                                                               l_serial_no);
+                						End if;
+                	
+                			delete RIC_USER_MENU
+                			where  client_id   =:P20_VF_ROLECOMPANYCODE
+                			and    department_id=:P20_VF_ROLEDEPARTMENTCODE
+                			and    user_id     = :P20_USER_ID
+                			and    option_id   = l_optioncode
+                            and    add_allowed   = 'N'
+                			AND    edit_allowed  = 'N'
+                			AND    post_allowed  = 'N'
+                            AND    view_allowed  = 'N'
+                			AND    print_allowed = 'N';
+                  
+                  
+                   
+                   
+                   ln_error_code:=0;
+                   ll_error_msg:='';
+                exception when others then 
+                     ln_error_code:=10;
+                     ll_error_msg:=sqlerrm||' User code '||:P20_USER_ID;
+                end ;
+                
+                ---check parent exists 
+                PKG_A300_P20.sel_desel_parent_menu(p_companycode    => :P20_VF_ROLECOMPANYCODE,
+                                                   p_departmentcode => :P20_VF_ROLEDEPARTMENTCODE,
+                                                   p_optioncode     => l_optioncode,
+                                                   p_usercode       => :P20_USER_ID);
+                
+                /* below, the function return a JSON formatted string with the two returned values */
+                  apex_json.open_object;
+                  apex_json.open_array('output');
+                  apex_json.open_object;
+                  apex_json.write('ll_error_code', ln_error_code);
+                  apex_json.write('ll_error_msg', ll_error_msg);
+                  apex_json.close_object; 
+                  apex_json.close_array;
+                  apex_json.close_object;
+                
+                End;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 14407539510230806
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        settings {
+            showSuccessMessages: false
+        }
+        execution {
+            sequence: 40
+        }
+        advanced {
+            executionMappingIdentifier: 14115242483814590
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE,DELETE
+        }
+    )
+
+    process initialize-form-users (
+        name: Initialize form Users
+        type: formInitialization
+        formRegion: @users
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 14114471163814581
+        }
+    )
+
+    process process-form-users (
+        name: Process form Users_1
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                UPDATE RIM_USER
+                SET 
+                    PASSWORD = CASE 
+                                 WHEN :P20_PASSWORD IS NOT NULL 
+                                 THEN :P20_PASSWORD  -- or hash it
+                                 ELSE password      -- keep existing value
+                               END
+                WHERE USER_ID = :P20_USER_ID;
+                ```
+        }
+        execution {
+            sequence: 30
+        }
+        advanced {
+            executionMappingIdentifier: 147612925416648419
+        }
+        serverSideCondition {
+            type: never
+        }
+    )
+
+    process process-form-users-2 (
+        name: Process form Users
+        type: formAutoRowProcessing
+        formRegion: @users
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 14114899373814589
+        }
+    )
+
+    process transaction-limit (
+        name: Transaction_Limit
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                Declare
+                   ln_error_code         Number := null;
+                   lv_error_msg          varchar2(200);   
+                   v_optioncode          RIC_MASTER_MENU.option_id%type;
+                   
+                  
+                   V_AMOUNTLIMIT         NUMBER;
+                  
+                Begin
+                
+                apex_debug.message('Amount entered '||apex_application.g_f02(1));
+                v_optioncode  := apex_application.g_f01(1);
+                
+                begin
+                     V_AMOUNTLIMIT := to_number(apex_application.g_f02(1));
+                exception when others then 
+                     ln_error_code:=10;
+                     lv_error_msg:='Invalid number entered';
+                end;
+                
+                begin  
+                   --V_AMOUNTLIMIT  = NULL MEANS UNLIMITED AMOUNT (NO RESTRICTION)
+                   if ln_error_code is null then 
+                           update  RIC_USER_MENU
+                		   set     amount_limit  = V_AMOUNTLIMIT,
+                			       modified_by   = :SESSION_USER_CODE,
+                			       modification_date= SYSDATE,
+                			       timestamp       =TO_CHAR(SYSDATE,'DD-MM-RRRR HH24:MI:SS')     
+                			where  client_id    = :P20_VF_ROLECOMPANYCODE
+                			and    department_id = :P20_VF_ROLEDEPARTMENTCODE
+                			and    user_id       = :P20_USER_ID
+                			and    option_id     = v_optioncode;
+                
+                            ln_error_code:=0;
+                            lv_error_msg:='Success : Amount = '||V_AMOUNTLIMIT||' ln_error_code '||ln_error_code;
+                    end if;
+                exception when others then 
+                     ln_error_code:=10;
+                     lv_error_msg:=sqlerrm||' User code '||:P20_USER_ID;
+                end ;
+                
+                /* below, the function return a JSON formatted string with the two returned values */
+                  apex_json.open_object;
+                  apex_json.open_array('output');
+                  apex_json.open_object;
+                  apex_json.write('lv_error_code', ln_error_code);
+                  apex_json.write('lv_error_msg', lv_error_msg);
+                  apex_json.close_object; 
+                  apex_json.close_array;
+                  apex_json.close_object;
+                
+                End;
+                ```
+        }
+        execution {
+            sequence: 20
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 15680272248542639
+        }
+    )
+
+)
+

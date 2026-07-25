@@ -1,0 +1,237 @@
+page 151 (
+    name: Balance Sheet Group Details
+    alias: BALANCE-SHEET-GROUP-DETAILS
+    title: Balance Sheet Group Details
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region balance-sheet-group-details (
+        name: Balance Sheet Group Details
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select vf_accountname,sum(nf_baseamountdebit) Debit,sum(nf_baseamountcredit) Credit,
+                sum(nf_baseamountdebit) -sum(nf_baseamountcredit) Closing
+                from  vw_financetransactions
+                where vf_companycode=:SESSION_COMPANY_CODE
+                AND   VF_GROUPCODE=:P151_GROUPCODE
+                AND   VF_STORECODE=:P151_STORECODE
+                AND   TO_DATE(DF_TRANSDATE,'DD-MM-RRRR')<=TO_DATE(:P151_TODATE,'DD-MM-RRRR')
+                /*AND   TO_DATE(DF_TRANSDATE,'DD-MM-RRRR')>=(SELECT TO_DATE(DF_OPENINGDATE,'DD-MM-RRRR')
+                                                           FROM TM_FINANCIALYEARS B
+                                                           WHERE B.VF_COMPANYCODE=:SESSION_COMPANY_CODE
+                                                           AND   TO_DATE(:P151_TODATE,'DD-MM-RRRR') BETWEEN  TO_DATE(DF_OPENINGDATE,'DD-MM-RRRR') AND  TO_DATE(DF_CLOSINGDATE,'DD-MM-RRRR'))
+                                                           */
+                GROUP BY vf_accountname
+                ORDER BY 1
+                ```
+            pageItemsToSubmit: [
+                P151_GROUPCODE
+                P151_STORECODE
+            ]
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        actionsMenu {
+            subscription: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 3127231003872109
+        }
+
+        column CLOSING (
+            type: plainText
+            heading {
+                heading: Closing
+                alignment: end
+            }
+            layout {
+                sequence: 4
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column CREDIT (
+            type: plainText
+            heading {
+                heading: Credit
+                alignment: end
+            }
+            layout {
+                sequence: 3
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column DEBIT (
+            type: plainText
+            heading {
+                heading: Debit
+                alignment: end
+            }
+            layout {
+                sequence: 2
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column VF_ACCOUNTNAME (
+            type: plainText
+            heading {
+                heading: Account Name
+            }
+            layout {
+                sequence: 1
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Balance Sheet Group Details
+        }
+
+        savedReport 31316 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn CLOSING (
+                sequence: 4
+            )
+
+            displayColumn CREDIT (
+                sequence: 3
+            )
+
+            displayColumn DEBIT (
+                sequence: 2
+            )
+
+            displayColumn VF_ACCOUNTNAME (
+                sequence: 1
+            )
+
+            aggregate (
+                column: DEBIT
+            )
+
+            aggregate (
+                column: CREDIT
+            )
+
+            aggregate (
+                column: CLOSING
+            )
+
+        )
+
+    )
+
+    pageItem P151_GROUPCODE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 10
+            region: @balance-sheet-group-details
+            slot: regionBody
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P151_STORECODE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 30
+            region: @balance-sheet-group-details
+            slot: regionBody
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P151_TODATE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 20
+            region: @balance-sheet-group-details
+            slot: regionBody
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+)
+

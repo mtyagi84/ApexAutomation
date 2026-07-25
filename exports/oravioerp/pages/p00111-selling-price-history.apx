@@ -1,0 +1,1198 @@
+page 111 (
+    name: Selling Price History
+    alias: SELLING-PRICE-HISTORY
+    title: Selling Price History
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            function selectDeselectItem(id,YN) {
+               
+                apex.server.process("SELECT_DESELECT_ITEM", { // the ajax callback process name
+                    f01 : id, /* The order id passed from the report link */
+                    f02 : YN,
+                    PAGE_ITEMS: "" // The page item that we want to submit before calling the process.
+                }, {
+                    success: function(pData) {
+                        /* now we can remove the spinner */
+                       
+                        
+                        /* The Ajax process will return lv_error_msg and lv_error_code, if lv_error_code = 0 
+                        show the successful message, if not show the error */ 
+                        var errorMsg = pData.output[0].lv_error_msg; 
+                        if (pData.output[0].lv_error_code == '0') {
+                            apex.message.clearErrors();
+                            //apex.message.alert( 'Order processed successfully' );
+                        } else {
+                            apex.message.clearErrors();
+                            apex.message.showErrors([{
+                                type: "error",
+                                location: ["page"],
+                                message: errorMsg,
+                                unsafe: false
+                            }]);
+                        }
+                    }
+                });
+            }
+            ```
+    }
+    security {
+        authorizationScheme: @page-access-rights
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 50
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region filters (
+        name: Filters
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                is-expanded
+                i-h240
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter1
+            regionDisplaySelector: true
+        }
+    )
+
+    region items (
+        name: Items
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select a.ITEM_ID,
+                       a.BARCODE,
+                       a.ITEM_NAME,
+                       a.UNIT_DESCRIPTION,
+                       b.ITEM_ID vf_selecditem,
+                       apex_item.hidden(01,a.ITEM_ID)||APEX_ITEM.CHECKBOX2(02,a.ITEM_ID,'ID='||a.ITEM_ID||' Class=select '||DECODE(nvl(b.ITEM_ID,'x'),'x',null,'CHECKED')) VF_CHECK
+                from   VW_STOCK_ITEM a,(
+                                                select 
+                                                    c001 ITEM_ID
+                                                  from apex_collections
+                                                  where collection_name = 'ITEMS') b
+                where a.ITEM_ID=b.ITEM_ID(+)
+                and exists (select 1 from RIM_SELLING_PRICE b
+                              where a.CLIENT_ID=b.CLIENT_ID
+                              and   a.ITEM_ID=b.ITEM_ID
+                              and   instr(':'||:P111_STORE_ID||':',':'||b.STORE_ID||':') > 0
+                                   )
+                                   order by 5,3
+                ```
+            pageItemsToSubmit: P111_STORE_ID
+        }
+        layout {
+            sequence: 20
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            htmlDomId: partnersIRR
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToYOfZ
+        }
+        performance {
+            maxRowsToProcess: 1000010
+        }
+        searchBar {
+            rowsPerPageSelector: true
+        }
+        actionsMenu {
+            controlBreak: false
+            highlight: false
+            compute: false
+            aggregate: false
+            chart: false
+            groupBy: false
+            pivot: false
+            flashback: false
+            saveReport: false
+            reset: false
+            help: false
+            download: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 2683821452652737
+        }
+
+        column BARCODE (
+            type: plainText
+            heading {
+                heading: Barcode
+                alignment: center
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column ITEM_ID (
+            type: plainText
+            heading {
+                heading: Item Code
+                alignment: center
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column ITEM_NAME (
+            type: plainText
+            heading {
+                heading: Item Name
+                alignment: center
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column UNIT_DESCRIPTION (
+            type: plainText
+            heading {
+                heading: Unit
+                alignment: center
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column VF_CHECK (
+            type: plainText
+            heading {
+                heading: <input type="checkbox" id="selectUnselectAll" title="Select/Unselect" >
+                alignment: center
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+            enableUsersTo {
+                hide: false
+                sort: false
+                filter: false
+                highlight: false
+                controlBreak: false
+                aggregate: false
+                compute: false
+                chart: false
+                groupBy: false
+                pivot: false
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column VF_SELECDITEM (
+            type: hidden
+            heading {
+                heading: Vf Selecditem
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        savedReport 31429 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 100001
+            }
+
+            displayColumn BARCODE (
+                sequence: 2
+            )
+
+            displayColumn ITEM_ID (
+                sequence: 1
+            )
+
+            displayColumn ITEM_NAME (
+                sequence: 3
+            )
+
+            displayColumn UNIT_DESCRIPTION (
+                sequence: 4
+            )
+
+            displayColumn VF_CHECK (
+                sequence: 5
+            )
+
+            displayColumn VF_SELECDITEM (
+                sequence: 6
+            )
+
+        )
+
+    )
+
+    region selected-item (
+        name: Selected Item
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 
+                    c001
+                  from apex_collections
+                  where collection_name = 'ITEMS'
+                ```
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000010
+        }
+        advanced {
+            savedReportMappingIdentifier: 3149837838050917
+        }
+
+        column C001 (
+            type: plainText
+            heading {
+                heading: Item Code
+                alignment: center
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        page {
+            width: 8.5
+            height: 11
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 31946 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn C001 (
+                sequence: 1
+            )
+
+        )
+
+    )
+
+    region selling-price-history (
+        name: Selling Price History
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select s.STORE_NAME STORE_ID,
+                       a.CURRENCY_ID,
+                       decode(a.PRICE_TYPE,'C','Customer','POS') PRICE_TYPE,
+                (select c.ACCOUNT_NAME
+                 from   RIM_LEDGERS c
+                 where  a.CLIENT_ID=c.CLIENT_ID
+                 and    a.CUSTOMER_ID=c.ACCOUNT_ID) CUSTOMER_NAME,
+                       a.ENTRY_DATE,
+                       a.EFFECTIVE_DATE,
+                       a.ITEM_ID,
+                 i.ITEM_NAME,
+                 a.COST_PRICE,
+                 a.PRICE,
+                 a.MARGIN_PER,
+                 a.CREATED_BY,
+                 a.CREATION_DATE,
+                 a.MODIFIED_BY,
+                 a.MODIFICATION_DATE,
+                 a.TIMESTAMP
+                 from RIM_SELLING_PRICE a,
+                      RIM_STOCK_ITEM i,
+                      RIM_STORE s
+                where a.CLIENT_ID=:SESSION_COMPANY_CODE
+                and   nvl(IS_EFFECTIVE,'N')='Y'
+                and   a.CLIENT_ID=i.CLIENT_ID
+                and   a.ITEM_ID=i.ITEM_ID
+                and   a.CLIENT_ID=s.CLIENT_ID
+                and   a.STORE_ID=s.STORE_ID
+                and  instr(':'||:P111_STORE_ID||':',':'||a.STORE_ID||':') > 0
+                and  a.ITEM_ID in (select 
+                                                    c001 ITEM_ID
+                                                  from apex_collections
+                                                  where collection_name = 'ITEMS')
+                
+                ```
+            pageItemsToSubmit: P111_STORE_ID
+        }
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+        reportLayout {
+            numberOfRows: 100001
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--altRowsDefault
+                t-Report--rowHighlight
+            ]
+            showNullValuesAs: -
+        }
+        breakFormatting {
+            breakColumns: cols1-3
+        }
+        download {
+            csvExportEnabled: true
+            filename: Price History
+        }
+
+        column COST_PRICE (
+            reportColumnQueryId: 9
+            derivedColumn: N
+            heading {
+                heading: Cost Price
+                alignment: end
+            }
+            layout {
+                sequence: 9
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column CREATED_BY (
+            reportColumnQueryId: 12
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Created By
+                alignment: center
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-username
+            }
+            layout {
+                sequence: 12
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column CREATION_DATE (
+            reportColumnQueryId: 13
+            derivedColumn: N
+            heading {
+                heading: Creation Date
+                alignment: center
+            }
+            layout {
+                sequence: 13
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:90px;">#CREATION_DATE#</span>
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column CURRENCY_ID (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Currency
+                alignment: center
+            }
+            layout {
+                sequence: 4
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column CUSTOMER_NAME (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Customer
+                alignment: center
+            }
+            layout {
+                sequence: 6
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column EFFECTIVE_DATE (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            heading {
+                heading: Effective Date
+                alignment: center
+            }
+            layout {
+                sequence: 8
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:90px">#EFFECTIVE_DATE#</span>
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column ENTRY_DATE (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: Entry Date
+                alignment: center
+            }
+            layout {
+                sequence: 7
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:90px;">#ENTRY_DATE#</span>
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column ITEM_ID (
+            reportColumnQueryId: 7
+            derivedColumn: N
+            heading {
+                heading: Item Code
+                alignment: center
+            }
+            layout {
+                sequence: 1
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column ITEM_NAME (
+            reportColumnQueryId: 8
+            derivedColumn: N
+            heading {
+                heading: Item Name
+                alignment: center
+            }
+            layout {
+                sequence: 2
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:250px;">#ITEM_NAME#</span>
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column MARGIN_PER (
+            reportColumnQueryId: 11
+            derivedColumn: N
+            heading {
+                heading: Margin(%)
+                alignment: end
+            }
+            layout {
+                sequence: 11
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column MODIFICATION_DATE (
+            reportColumnQueryId: 15
+            derivedColumn: N
+            heading {
+                heading: Modification Date
+                alignment: center
+            }
+            layout {
+                sequence: 15
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:90px;">#MODIFICATION_DATE#</span>
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column MODIFIED_BY (
+            reportColumnQueryId: 14
+            derivedColumn: N
+            type: plainTextBasedOnLov
+            heading {
+                heading: Modified By
+                alignment: center
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-username
+            }
+            layout {
+                sequence: 14
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column PRICE (
+            reportColumnQueryId: 10
+            derivedColumn: N
+            heading {
+                heading: Price
+                alignment: end
+            }
+            layout {
+                sequence: 10
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column PRICE_TYPE (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Price Type
+                alignment: center
+            }
+            layout {
+                sequence: 5
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column STORE_ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: Store
+                alignment: center
+            }
+            layout {
+                sequence: 3
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:250px;">#STORE_ID#</span>
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column TIMESTAMP (
+            reportColumnQueryId: 16
+            derivedColumn: N
+            heading {
+                heading: Timestamp
+                alignment: center
+            }
+            layout {
+                sequence: 16
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:120px;">#TIMESTAMP#</span>
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+    )
+
+    region stores (
+        name: Stores
+        type: staticContent
+        layout {
+            sequence: 20
+            parentRegion: @filters
+            slot: subRegions
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    pageItem P111_STORE_ID (
+        type: shuttle
+        label {
+            label: Store Name
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct b.STORE_NAME,a.STORE_ID
+                from RIM_SELLING_PRICE a,
+                     VW_USER_STORE_LINK b
+                where a.CLIENT_ID=b.CLIENT_ID
+                and   a.STORE_ID=b.STORE_ID
+                and   a.CLIENT_ID=:SESSION_COMPANY_CODE
+                and   b.USER_ID=:SESSION_USER_CODE
+                order by 1
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 10
+            region: @stores
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 5
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button report (
+        buttonName: Report
+        label: Refresh Report
+        layout {
+            sequence: 10
+            region: @items
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-refresh
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction hide-collection-items (
+        name: Hide Collection Items
+        execution {
+            sequence: 50
+        }
+        when {
+            event: ready
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @selected-item
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction refresh-report (
+        name: Refresh Report
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P111_SCHEME_ID
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @selling-price-history
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refreshreport (
+        name: RefreshReport
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P111_STORE_ID
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    BEGIN
+                    
+                    IF  APEX_COLLECTION.COLLECTION_EXISTS (
+                            p_collection_name => 'ITEMS') THEN 
+                    Begin
+                        APEX_COLLECTION.DELETE_COLLECTION(
+                            p_collection_name => 'ITEMS');
+                    End;
+                    END IF;
+                        APEX_COLLECTION.CREATE_COLLECTION(
+                            p_collection_name => 'ITEMS');
+                    END;
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @selling-price-history
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh-2 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @items
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-all-item (
+        name: Select all Item
+        execution {
+            sequence: 30
+            eventScope: dynamic
+            staticContainer: #partnersIRR
+        }
+        when {
+            selectionType: jQuerySelector
+            jquerySelector: #selectUnselectAll
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    BEGIN
+                    
+                    IF  APEX_COLLECTION.COLLECTION_EXISTS (
+                            p_collection_name => 'ITEMS') THEN 
+                    Begin
+                        APEX_COLLECTION.DELETE_COLLECTION(
+                            p_collection_name => 'ITEMS');
+                    End;
+                    END IF;
+                        APEX_COLLECTION.CREATE_COLLECTION(
+                            p_collection_name => 'ITEMS');
+                    
+                    
+                    for i in 1..apex_application.g_f02.count
+                    loop
+                    APEX_COLLECTION.ADD_MEMBER(
+                            p_collection_name => 'ITEMS',
+                            p_c001            => apex_application.g_f02(I)
+                           );
+                           
+                    end loop;
+                    END;
+                    ```
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    if ($('#selectUnselectAll').is(':checked')){
+                    $('input[type=checkbox][name=f02]').attr('checked',true);
+                    }
+                    else{
+                    $('input[type=checkbox][name=f02]').attr('checked',false);
+                    }
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-deselect-item (
+        name: Select Deselect item
+        execution {
+            sequence: 40
+            eventScope: dynamic
+        }
+        when {
+            selectionType: jQuerySelector
+            jquerySelector: .select
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    var optionseleted = event.target.id;
+                    if (document.getElementById(optionseleted).checked == true){
+                        selectDeselectItem(optionseleted,'Y');
+                    }
+                    else {
+                        selectDeselectItem(optionseleted,'N');
+                    }
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @selected-item
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh-2 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @items
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    process refresh-report (
+        name: Refresh Report
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                BEGIN
+                
+                IF  APEX_COLLECTION.COLLECTION_EXISTS (
+                        p_collection_name => 'ITEMS') THEN 
+                Begin
+                    APEX_COLLECTION.DELETE_COLLECTION(
+                        p_collection_name => 'ITEMS');
+                End;
+                END IF;
+                    APEX_COLLECTION.CREATE_COLLECTION(
+                        p_collection_name => 'ITEMS');
+                
+                
+                for i in 1..apex_application.g_f02.count
+                loop
+                APEX_COLLECTION.ADD_MEMBER(
+                        p_collection_name => 'ITEMS',
+                        p_c001            => apex_application.g_f02(I)
+                       );
+                       
+                end loop;
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        error {
+            errorMessage: ERROR
+        }
+        advanced {
+            executionMappingIdentifier: 3150529473050924
+        }
+    )
+
+    process select-deselect-item (
+        name: SELECT_DESELECT_ITEM
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                Declare
+                   ln_error_code         Number;
+                   lv_error_msg          varchar2(4000);   
+                 
+                Begin
+                FOR i IN 1..apex_application.g_f01.COUNT
+                LOOP
+                begin  
+                 
+                 if nvl(apex_application.g_f02(i),'N')='N' then 
+                
+                 DECLARE
+                 Cursor cur_id is 
+                 SELECT SEQ_ID
+                   FROM APEX_collections
+                 WHERE collection_name = 'ITEMS'
+                 and   c001=apex_application.g_f01(I);
+                begin
+                for X in cur_id
+                loop
+                Begin
+                    APEX_COLLECTION.DELETE_MEMBER(
+                        p_collection_name => 'ITEMS',
+                        p_seq => X.SEQ_ID);
+                End;
+                end loop;
+                end;
+                     
+                     
+                Else 
+                APEX_COLLECTION.ADD_MEMBER(
+                        p_collection_name => 'ITEMS',
+                        p_c001            => apex_application.g_f01(I) );
+                
+                  end if;
+                  
+                   
+                   
+                   ln_error_code:=0;
+                   lv_error_msg:='';
+                exception when others then 
+                     ln_error_code:=10;
+                     lv_error_msg:=sqlerrm||' User code '||:P20_USER_ID;
+                end ;
+                END LOOP;
+                
+                /* below, the function return a JSON formatted string with the two returned values */
+                  apex_json.open_object;
+                  apex_json.open_array('output');
+                  apex_json.open_object;
+                  apex_json.write('lv_error_code', ln_error_code);
+                  apex_json.write('lv_error_msg', lv_error_msg);
+                  apex_json.close_object; 
+                  apex_json.close_array;
+                  apex_json.close_object;
+                
+                End;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 3150851104050927
+        }
+    )
+
+)
+

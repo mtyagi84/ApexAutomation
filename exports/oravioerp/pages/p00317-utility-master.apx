@@ -1,0 +1,355 @@
+page 317 (
+    name: Utility Master
+    alias: UTILITY-MASTER
+    title: Utility Master
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region utility-master (
+        name: Utility Master
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                
+                 select CLIENT_ID,
+                       UTILITY_CODE,
+                       UTILITY_NAME,
+                                GET_LOV_DESCRIPTION(
+                           p_description_id => e.UTILITY_TYPE,
+                           p_type_id        => 68
+                       ) AS UTILITY_TYPE  ,
+                        GET_LOV_DESCRIPTION(
+                           p_description_id => e.UNIT,
+                           p_type_id        => 2
+                       ) AS UNIT,
+                       COST_PER_UNIT,
+                       CREATED_BY,
+                       CREATED_DATE,
+                       MODIFIED_BY,
+                       MODIFICATION_DATE,
+                       TIMESTAMP
+                from "RIM_UTILITY_MASTER"  e
+                 where e.client_id = :SESSION_COMPANY_CODE;
+                
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 323
+                items: {
+                    P323_UTILITY_CODE: #UTILITY_CODE##TANK_ID#\
+                }
+                action: resetPagination
+            }
+            linkIcon: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        advanced {
+            savedReportMappingIdentifier: 348025355641973650
+        }
+
+        column CLIENT_ID (
+            type: plainText
+            heading {
+                heading: Client ID
+            }
+            layout {
+                sequence: 2
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column COST_PER_UNIT (
+            type: plainText
+            heading {
+                heading: Cost Per Unit
+                alignment: end
+            }
+            layout {
+                sequence: 66
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: U
+            }
+        )
+
+        column CREATED_BY (
+            type: plainText
+            heading {
+                heading: Created By
+            }
+            layout {
+                sequence: 76
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: V
+            }
+        )
+
+        column CREATED_DATE (
+            type: plainText
+            heading {
+                heading: Created Date
+            }
+            layout {
+                sequence: 86
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: W
+            }
+        )
+
+        column MODIFICATION_DATE (
+            type: plainText
+            heading {
+                heading: Modification Date
+            }
+            layout {
+                sequence: 106
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: Y
+            }
+        )
+
+        column MODIFIED_BY (
+            type: plainText
+            heading {
+                heading: Modified By
+            }
+            layout {
+                sequence: 96
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: X
+            }
+        )
+
+        column TIMESTAMP (
+            type: plainText
+            heading {
+                heading: Timestamp
+            }
+            layout {
+                sequence: 16
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column UNIT (
+            type: plainText
+            heading {
+                heading: Unit
+            }
+            layout {
+                sequence: 56
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: T
+            }
+        )
+
+        column UTILITY_CODE (
+            type: plainText
+            heading {
+                heading: Utility Code
+            }
+            layout {
+                sequence: 26
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: Q
+            }
+        )
+
+        column UTILITY_NAME (
+            type: plainText
+            heading {
+                heading: Utility Name
+            }
+            layout {
+                sequence: 36
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: R
+            }
+        )
+
+        column UTILITY_TYPE (
+            type: plainText
+            heading {
+                heading: Utility Type
+            }
+            layout {
+                sequence: 46
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: S
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Tank Master
+        }
+
+        savedReport 1735143 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn COST_PER_UNIT (
+                sequence: 5
+            )
+
+            displayColumn TIMESTAMP (
+                sequence: 6
+            )
+
+            displayColumn UNIT (
+                sequence: 4
+            )
+
+            displayColumn UTILITY_CODE (
+                sequence: 1
+            )
+
+            displayColumn UTILITY_NAME (
+                sequence: 2
+            )
+
+            displayColumn UTILITY_TYPE (
+                sequence: 3
+            )
+
+        )
+
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create Utility
+        layout {
+            sequence: 10
+            region: @utility-master
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-clipboard-plus
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 323
+                clearCache: 323
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction edit-report-dialog-closed (
+        name: Edit Report - Dialog Closed
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @utility-master
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @utility-master
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

@@ -1,0 +1,1126 @@
+page 104 (
+    name: Credit Limits
+    alias: CREDIT-LIMITS
+    title: Credit Limits
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    css {
+        inline:
+            ```css
+            .days , .limit{
+               
+            text-align: right;
+            }
+            ```
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region category (
+        name: Category
+        type: staticContent
+        layout {
+            sequence: 20
+            parentRegion: @filters
+            slot: subRegions
+            startNewRow: false
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region customer-lists (
+        name: Customer Lists
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select a.ACCOUNT_ID,
+                       a.STORE_NAME,
+                       a.ACCOUNT_NAME,
+                       a.GROUP_NAME,
+                       a.CATEGORY_NAME,
+                       nvl((select tonumber(c002)
+                           from apex_collections
+                           where collection_name='UPDATE_CREDITLIMIT'
+                           and   c050=:P104_SESSIONID
+                           and   tonumber(c001)=a.ACCOUNT_ID),CREDIT_LIMIT) CREDIT_LIMIT,
+                       nvl((select tonumber(c003)
+                           from apex_collections
+                           where collection_name='UPDATE_CREDITLIMIT'
+                           and   c050=:P104_SESSIONID
+                           and   tonumber(c001)=a.ACCOUNT_ID),CREDIT_DAYS) CREDIT_DAYS
+                from   VW_LEDGER a
+                where  CLIENT_ID=:SESSION_COMPANY_CODE
+                and    a.STORE_ID like nvl(:P104_STORE_ID,'%')
+                and    a.STORE_ID is not null
+                and   instr(':'||:P104_GROUP_ID||':',':'||a.GROUP_ID||':') > 0
+                and   instr(':'||:P104_CATEGORY_ID||':',':'||a.CATEGORY_ID||':') > 0
+                
+                Union  
+                select a.ACCOUNT_ID,
+                a.STORE_NAME,
+                       a.ACCOUNT_NAME,
+                       a.GROUP_NAME,
+                       a.CATEGORY_NAME,
+                nvl((select tonumber(c002)
+                           from apex_collections
+                           where collection_name='UPDATE_CREDITLIMIT'
+                           and   c050=:P104_SESSIONID
+                           and   tonumber(c001)=a.ACCOUNT_ID),CREDIT_LIMIT) CREDIT_LIMIT_2,
+                       nvl((select tonumber(c003)
+                           from apex_collections
+                           where collection_name='UPDATE_CREDITLIMIT'
+                           and   c050=:P104_SESSIONID
+                           and   tonumber(c001)=a.ACCOUNT_ID),CREDIT_DAYS) CREDIT_DAYS_2
+                from   VW_LEDGER a
+                where  CLIENT_ID=:SESSION_COMPANY_CODE
+                and    (a.STORE_ID is null or a.STORE_ID =:P104_STORE_ID or :P104_STORE_ID is null)
+                and    nvl(:P104_ACCOUNT_WITHOUT_STORE,'N')='Y'
+                and    instr(':'||:P104_GROUP_ID||':',':'||a.GROUP_ID||':') > 0
+                and    instr(':'||:P104_CATEGORY_ID||':',':'||a.CATEGORY_ID||':') > 0
+                
+                ```
+            pageItemsToSubmit: [
+                P104_STORE_ID
+                P104_CUSTSUPP
+                P104_GROUP_ID
+                P104_CATEGORY_ID
+                P104_ACCOUNT_WITHOUT_STORE
+            ]
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: gridId
+            regionDisplaySelector: true
+        }
+        edit {
+            enabled: true
+            allowedOperations: update
+        }
+        performance {
+            lazyLoading: true
+        }
+        pagination {
+            type: page
+        }
+        toolbar {
+            controls: [
+                searchField
+                actionsMenu
+            ]
+        }
+        enableUsersTo {
+            flashback: false
+            defineChartView: false
+        }
+        download {
+            formats: [
+                csv
+                excel
+            ]
+            filename: Credit Limit
+        }
+        advanced {
+            savedReportMappingIdentifier: 16118122696106810
+        }
+
+        savedReport 161355 (
+            visibility: primary
+            view {
+                default: grid
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @STORE_NAME
+                layout {
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @ACCOUNT_NAME
+                layout {
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @GROUP_NAME
+                layout {
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @CATEGORY_NAME
+                layout {
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @CREDIT_LIMIT
+                layout {
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @CREDIT_DAYS
+                layout {
+                    sequence: 8
+                }
+            )
+
+            displayColumn (
+                column: @APEX$ROW_ACTION
+                layout {
+                    frozen: true
+                    sequence: 1
+                }
+            )
+
+            displayColumn (
+                column: @ACCOUNT_ID
+                layout {
+                    width: 51.32499999999999
+                    sequence: 3
+                }
+            )
+
+        )
+
+        column ACCOUNT_ID (
+            type: textField
+            heading {
+                heading: Account Code
+            }
+            layout {
+                sequence: 10
+            }
+            appearance {
+                cssClasses: apex_disabled
+            }
+            source {
+                databaseColumn: ACCOUNT_ID
+                dataType: number
+                primaryKey: true
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column ACCOUNT_NAME (
+            type: displayOnly
+            heading {
+                heading: " Account Name"
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                databaseColumn: ACCOUNT_NAME
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column APEX$ROW_ACTION (
+            type: actionsMenu
+            layout {
+                sequence: 40
+            }
+        )
+
+        column APEX$ROW_SELECTOR (
+            type: rowSelector
+            layout {
+                sequence: 20
+            }
+        )
+
+        column CATEGORY_NAME (
+            type: displayOnly
+            heading {
+                heading: Category Name
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                databaseColumn: CATEGORY_NAME
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column CREDIT_DAYS (
+            type: numberField
+            heading {
+                heading: Credit Days
+                alignment: end
+            }
+            layout {
+                sequence: 100
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                databaseColumn: CREDIT_DAYS
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column CREDIT_LIMIT (
+            type: numberField
+            heading {
+                heading: " Credit Limit"
+                alignment: end
+            }
+            layout {
+                sequence: 90
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                databaseColumn: CREDIT_LIMIT
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column GROUP_NAME (
+            type: displayOnly
+            heading {
+                heading: Group Name
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                databaseColumn: GROUP_NAME
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column STORE_NAME (
+            type: displayOnly
+            heading {
+                heading: Store Name
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                databaseColumn: STORE_NAME
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Customer Lists
+        }
+    )
+
+    region filters (
+        name: Filters
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                is-expanded
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter1
+            regionDisplaySelector: true
+        }
+    )
+
+    region groups (
+        name: Groups
+        type: staticContent
+        layout {
+            sequence: 10
+            parentRegion: @filters
+            slot: subRegions
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P104_ACCOUNT_WITHOUT_STORE (
+        type: checkbox
+        label {
+            label: Account Without Store
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @filters
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        default {
+            type: static
+            staticValue: N
+        }
+    )
+
+    pageItem P104_ALLCATEGORY (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:All Categories;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 50
+            region: @category
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P104_ALLGROUPS (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:All Groups;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 40
+            region: @groups
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P104_CATEGORY_ID (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        settings {
+            noOfCols: 4
+        }
+        lov {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                declare 
+                v_query varchar2(4000);
+                Begin
+                 if nvl(:P104_CUSTSUPP,'C')='S' then 
+                 v_query:= 'select distinct CATEGORY_NAME,CATEGORY_ID from VW_LEDGER where GROUP_ID like ''2003002%'' ' ;
+                 else 
+                 v_query:= 'select distinct CATEGORY_NAME,CATEGORY_ID from VW_LEDGER where GROUP_ID like ''1004%'' ' ;
+                 end if;
+                
+                 return v_query;
+                end; 
+                ```
+            displayExtraValues: false
+        }
+        cascadingLov {
+            parentItems: P104_CUSTSUPP
+            itemsToSubmit: P104_CATEGORY_ID
+        }
+        layout {
+            sequence: 70
+            region: @category
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P104_CUSTSUPP (
+        type: radioGroup
+        label {
+            alignment: left
+        }
+        settings {
+            noOfCols: 2
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Customer;C,Supplier;S
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 30
+            region: @filters
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-top-none
+            ]
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P104_GROUP_ID (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        settings {
+            noOfCols: 4
+        }
+        lov {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                declare 
+                v_query varchar2(4000);
+                Begin
+                 if nvl(:P104_CUSTSUPP,'C')='S' then 
+                 v_query:= 'select distinct GROUP_NAME,GROUP_ID from RIM_LEDGER_GROUP where GROUP_ID like ''2003002%'' ' ;
+                 else 
+                 v_query:= 'select distinct GROUP_NAME,GROUP_ID from RIM_LEDGER_GROUP where GROUP_ID like ''1004%'' ' ;
+                 end if;
+                
+                 return v_query;
+                end; 
+                ```
+            displayExtraValues: false
+        }
+        cascadingLov {
+            parentItems: P104_CUSTSUPP
+            itemsToSubmit: P104_CUSTSUPP
+        }
+        layout {
+            sequence: 60
+            region: @groups
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P104_SESSIONID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 80
+            region: @category
+            slot: regionBody
+        }
+    )
+
+    pageItem P104_STORE_ID (
+        type: selectList
+        label {
+            label: Store Name
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct b.STORE_NAME,a.STORE_ID
+                from RIM_LEDGERS a,
+                     RIM_STORE b
+                where a.CLIENT_ID = b.CLIENT_ID
+                and   a.STORE_ID  = b.STORE_ID
+                and   a.CLIENT_ID = :SESSION_COMPANY_CODE
+                and    exists (select 1 from VW_USER_STORE_LINK c
+                              where a.CLIENT_ID = c.CLIENT_ID
+                              and   a.STORE_ID  = c.STORE_ID
+                              and   c.USER_ID   = :SESSION_USER_CODE)
+                order by 1
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 10
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button close (
+        buttonName: CLOSE
+        label: Close
+        layout {
+            sequence: 100
+            region: @filters
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-circle-arrow-out-west
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 1
+                clearCache: 104
+            }
+            warnOnUnsavedChanges: doNotCheck
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Sure you want to Exit?
+            style: information
+        }
+    )
+
+    button refresh (
+        buttonName: REFRESH
+        label: Refresh Report
+        layout {
+            sequence: 80
+            region: @filters
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-refresh
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Save Changes
+        layout {
+            sequence: 90
+            region: @filters
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-save
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: tbs_util.user_button_access(  p_buttons =>'Add:Edit',  p_allany  =>'N') = true
+        }
+    )
+
+    dynamicAction refresh (
+        name: Refresh
+        execution {
+            sequence: 30
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @refresh
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @customer-lists
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-customer-supplier-list (
+        name: Refresh Customer Supplier List
+        execution {
+            sequence: 60
+        }
+        when {
+            selectionType: items
+            items: P104_CUSTSUPP
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @customer-lists
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: N
+            }
+            affectedElements {
+                selectionType: items
+                items: [
+                    P104_ALLGROUPS
+                    P104_ALLCATEGORY
+                ]
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+    )
+
+    dynamicAction refresh-report (
+        name: Refresh Report
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P104_SCHEME_ID
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @customer-lists
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refreshreport (
+        name: RefreshReport
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P104_STORE_ID
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @customer-lists
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-all-category (
+        name: Select all Category
+        execution {
+            sequence: 50
+        }
+        when {
+            selectionType: items
+            items: P104_ALLCATEGORY
+        }
+        clientSideCondition {
+            type: item=value
+            item: P104_ALLCATEGORY
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P104_CATEGORY_ID',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P104_CATEGORY_ID',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-all-groups (
+        name: Select all Groups
+        execution {
+            sequence: 40
+        }
+        when {
+            selectionType: items
+            items: P104_ALLGROUPS
+        }
+        clientSideCondition {
+            type: item=value
+            item: P104_ALLGROUPS
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P104_GROUP_ID',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P104_GROUP_ID',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction update-collections (
+        name: Update Collections
+        execution {
+            sequence: 70
+        }
+        when {
+            selectionType: columns
+            interactiveGrid: @customer-lists
+            columns: [
+                CREDIT_LIMIT
+                CREDIT_DAYS
+            ]
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    V_RESULT VARCHAR2(200);
+                    BEGIN
+                    
+                    IF :ACCOUNT_ID  IS NULL THEN 
+                       RETURN;
+                    END IF;
+                    
+                    PROC_COLLECTION (P_COLLECTIONNAME => 'UPDATE_CREDITLIMIT',
+                                    P_ACTION          => 'AUM',
+                                    P_RESULT          => V_RESULT,
+                                    P_PRIMARYKEY      => :ACCOUNT_ID,
+                                    P_C001            => :ACCOUNT_ID,
+                                    P_C002            => :CREDIT_LIMIT,
+                                    P_C003            => :CREDIT_DAYS,
+                                    P_C050            => :P104_SESSIONID
+                                    );
+                    END;
+                    
+                    ```
+                itemsToSubmit: [
+                    CREDIT_LIMIT
+                    CREDIT_DAYS
+                    ACCOUNT_ID
+                    P104_SESSIONID
+                ]
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: apex.region('gridId').widget().interactiveGrid("getViews", "grid").model.clearChanges();
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    process set-session-id (
+        name: Set Session ID
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                V_RESULT   VARCHAR2(200);
+                BEGIN
+                :P104_SESSIONID :=TO_CHAR(SYSDATE,'DDMMRRRRHH24MISS');
+                PROC_COLLECTION (P_COLLECTIONNAME => 'UPDATE_CREDITLIMIT',
+                                P_ACTION          => 'CC',
+                                P_RESULT          => V_RESULT);
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 16119381884106822
+        }
+    )
+
+    process update-credit-limit (
+        name: Update Credit Limit
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                
+                CURSOR c_accounts IS
+                SELECT tonumber(c001) ACCOUNT_ID,
+                       tonumber(c002) CREDIT_LIMIT,
+                       tonumber(c003) CREDIT_DAYS,
+                       b.CLIENT_ID
+                FROM   apex_collections a,
+                       RIM_LEDGERS b
+                WHERE  tonumber(c001)=b.ACCOUNT_ID
+                AND    b.CLIENT_ID=:SESSION_COMPANY_CODE
+                AND    collection_name='UPDATE_CREDITLIMIT'
+                AND    c050=:P104_SESSIONID;
+                
+                BEGIN
+                FOR r In c_accounts
+                LOOP
+                   UPDATE RIM_LEDGERS 
+                   SET    CREDIT_LIMIT = r.CREDIT_LIMIT,
+                          CREDIT_DAYS  = r.CREDIT_DAYS 
+                   WHERE  CLIENT_ID = r.CLIENT_ID
+                   AND    ACCOUNT_ID = r.ACCOUNT_ID;
+                
+                END LOOP;
+                
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: "Credit Limit updated. "
+        }
+        advanced {
+            executionMappingIdentifier: 16119002705106819
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+    )
+
+)
+

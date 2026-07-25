@@ -1,0 +1,336 @@
+page 145 (
+    name: Change Pasword
+    alias: CHANGE-PASWORD
+    title: Change Pasword
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        resizable: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region password-details (
+        name: Password Details
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    pageItem P145_VF_CONFIRMPASSWORD (
+        type: password
+        label {
+            label: Confirm Password
+            alignment: left
+        }
+        settings {
+            submitWhenEnterPressed: false
+        }
+        layout {
+            sequence: 30
+            region: @password-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P145_VF_NEWPASSWORD (
+        type: password
+        label {
+            label: New Password
+            alignment: left
+        }
+        settings {
+            submitWhenEnterPressed: false
+        }
+        layout {
+            sequence: 20
+            region: @password-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P145_VF_OLDPASSWORD (
+        type: password
+        label {
+            label: Old Password
+            alignment: left
+        }
+        settings {
+            submitWhenEnterPressed: false
+        }
+        layout {
+            sequence: 10
+            region: @password-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 50
+            region: @password-details
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--warning
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-circle-arrow-out-west
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Change Password
+        layout {
+            sequence: 40
+            region: @password-details
+            slot: change
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-save
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction close-dialog (
+        name: Close Dialog
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancel
+        }
+
+        action native-dialog-close (
+            action: closeDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction compare-password (
+        name: Compare Password
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: [
+                P145_VF_NEWPASSWORD
+                P145_VF_CONFIRMPASSWORD
+            ]
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    declare
+                    V_result    vARCHAR2(200);
+                    BEGIN
+                    if :P145_VF_NEWPASSWORD IS NULL THEN 
+                       RETURN;
+                    END IF;
+                    IF :P145_VF_CONFIRMPASSWORD IS NULL THEN 
+                       RETURN;
+                    END IF;
+                    
+                    IF :P145_VF_CONFIRMPASSWORD <> :P145_VF_NEWPASSWORD THEN 
+                        PROC_SHOWERRORS (p_message =>'Password does not match', p_pageitem =>'P145_VF_CONFIRMPASSWORD', p_result =>V_RESULT);
+                    END IF;
+                    END;
+                    ```
+                itemsToSubmit: [
+                    P145_VF_NEWPASSWORD
+                    P145_VF_CONFIRMPASSWORD
+                ]
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    validation check-old-password (
+        name: Check Old Password
+        execution {
+            sequence: 10
+        }
+        validation {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                declare
+                V_result    vARCHAR2(200);
+                v_count     number:=0;
+                haserror    boolean:=false;
+                BEGIN
+                
+                    select count(*)
+                    into   v_count 
+                    from   tm_users
+                    where  vf_companycode=:SESSION_COMPANY_CODE
+                    AND    VF_USERCODE=:SESSION_USER_CODE
+                    AND    VF_PASSWORD=:P145_VF_OLDPASSWORD;
+                
+                    if v_count=0 then 
+                    PROC_SHOWERRORS (p_message =>'Old Password is incorrect.', p_pageitem =>'P145_VF_OLDPASSWORD', p_result =>V_RESULT);
+                    haserror    :=true;
+                    end if;
+                
+                
+                if haserror= false then 
+                   return null;
+                else 
+                  return 'Old Password is incorrect';
+                end if;
+                END;
+                ```
+        }
+    )
+
+    validation compare-password (
+        name: Compare Password
+        execution {
+            sequence: 20
+        }
+        validation {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                declare
+                V_result    vARCHAR2(200);
+                
+                haserror    boolean:=false;
+                BEGIN
+                
+                
+                IF :P145_VF_CONFIRMPASSWORD <> :P145_VF_NEWPASSWORD THEN 
+                    PROC_SHOWERRORS (p_message =>'Password does not match', p_pageitem =>'P145_VF_CONFIRMPASSWORD', p_result =>V_RESULT);
+                    haserror    :=true;
+                END IF;
+                
+                if haserror= false then 
+                   return null;
+                else 
+                  return 'Password does not match';
+                end if;
+                END;
+                ```
+        }
+    )
+
+    process new (
+        name: New
+        type: closeDialog
+        settings {
+            showSuccessMessages: false
+        }
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 13289534415828010
+        }
+    )
+
+    process update-password (
+        name: Update Password
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                UPDATE TM_USERS
+                SET    VF_PASSWORD=:P145_VF_NEWPASSWORD
+                WHERE  VF_COMPANYCODE=:SESSION_COMPANY_CODE
+                AND    VF_USERCODE=:SESSION_USER_CODE;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: Password Changed successfully.
+        }
+        advanced {
+            executionMappingIdentifier: 13289441755828009
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+    )
+
+)
+

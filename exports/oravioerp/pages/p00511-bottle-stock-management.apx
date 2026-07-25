@@ -1,0 +1,636 @@
+page 511 (
+    name: Bottle Stock Management
+    alias: BOTTLE-STOCK-MANAGEMENT
+    title: Bottle Stock Management
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region bottle-stock-management (
+        name: Bottle Stock Management
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select STOCK_ID,
+                       STOCK_DATE,
+                       ITEM_ID,
+                       OPENING_QTY,
+                       PURCHASE_QTY,
+                       CLOSING_QTY,
+                       TO_LUSAKA_QTY,
+                       CREATED_BY,
+                       CREATED_DATE,
+                       BRANCH_ID
+                               from RAVI_DAILY_STOCK
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+            allowedRowOperationsColumn: IS_UPDATABLE
+        }
+        toolbar {
+            controls: [
+                searchCol
+                searchField
+                actionsMenu
+                resetButton
+                saveButton
+            ]
+        }
+        download {
+            formats: [
+                csv
+                html
+                pdf
+                excel
+            ]
+        }
+        advanced {
+            savedReportMappingIdentifier: 134798072873264432
+        }
+
+        savedReport 1347985 (
+            visibility: primary
+            view {
+                default: grid
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @APEX$ROW_ACTION
+                layout {
+                    frozen: true
+                    width: 40
+                    sequence: 1
+                }
+            )
+
+            displayColumn (
+                column: @STOCK_ID
+                layout {
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @STOCK_DATE
+                layout {
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @ITEM_ID
+                layout {
+                    width: 304
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @OPENING_QTY
+                layout {
+                    width: 140
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @PURCHASE_QTY
+                layout {
+                    width: 130
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @CLOSING_QTY
+                layout {
+                    sequence: 8
+                }
+            )
+
+            displayColumn (
+                column: @TO_LUSAKA_QTY
+                layout {
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @CREATED_BY
+                layout {
+                    show: false
+                    sequence: 9
+                }
+            )
+
+            displayColumn (
+                column: @CREATED_DATE
+                layout {
+                    sequence: 10
+                }
+            )
+
+            displayColumn (
+                column: @IS_UPDATABLE
+                layout {
+                    show: false
+                    sequence: 11
+                }
+            )
+
+            displayColumn (
+                column: @BRANCH_ID
+                layout {
+                    sequence: 12
+                }
+            )
+
+            sort (
+                column: @STOCK_DATE
+                sort {
+                    nulls: first
+                    sequence: 1
+                }
+            )
+
+        )
+
+        column APEX$ROW_ACTION (
+            type: actionsMenu
+            layout {
+                sequence: 20
+            }
+        )
+
+        column APEX$ROW_SELECTOR (
+            type: rowSelector
+            layout {
+                sequence: 10
+            }
+        )
+
+        column BRANCH_ID (
+            type: selectList
+            heading {
+                heading: Branch
+                alignment: center
+            }
+            lov {
+                type: staticValues
+                staticValues: STATIC:CHOMA;1,CHIBOMBO;2,KATUBA;3
+            }
+            layout {
+                sequence: 130
+            }
+            source {
+                databaseColumn: BRANCH_ID
+                dataType: number
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column CLOSING_QTY (
+            type: numberField
+            heading {
+                heading: Closing
+                alignment: center
+            }
+            layout {
+                sequence: 80
+                columnAlignment: end
+            }
+            appearance {
+                cssClasses: is-readonly
+            }
+            source {
+                databaseColumn: CLOSING_QTY
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column CREATED_BY (
+            type: textField
+            heading {
+                heading: Created By
+            }
+            layout {
+                sequence: 100
+            }
+            validation {
+                maxLength: 100
+            }
+            source {
+                databaseColumn: CREATED_BY
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column CREATED_DATE (
+            type: datePicker
+            heading {
+                heading: Created Date
+            }
+            layout {
+                sequence: 110
+            }
+            source {
+                databaseColumn: CREATED_DATE
+                dataType: date
+            }
+        )
+
+        column IS_UPDATABLE (
+            type: textField
+            heading {
+                heading: Is Updatable
+            }
+            layout {
+                sequence: 120
+            }
+            validation {
+                maxLength: 2
+            }
+            source {
+                type: sqlExpression
+                sqlExpression: CASE WHEN TODATE(:STOCK_DATE) <TRUNC(SYSDATE) THEN 'U' ELSE 'NA' END
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column ITEM_ID (
+            type: selectList
+            heading {
+                heading: Product Description
+                alignment: center
+            }
+            lov {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT ITEM_NAME, ITEM_ID
+                    FROM RAVI_ITEM_MASTER
+                    WHERE ITEM_ID NOT IN (
+                        SELECT ITEM_ID 
+                        FROM RAVI_DAILY_STOCK
+                        WHERE STOCK_DATE = TODATE(:STOCK_DATE)
+                    )
+                    ```
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                databaseColumn: ITEM_ID
+                dataType: number
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column OPENING_QTY (
+            type: numberField
+            heading {
+                heading: "Opening "
+                alignment: center
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            source {
+                databaseColumn: OPENING_QTY
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column PURCHASE_QTY (
+            type: numberField
+            heading {
+                heading: Purchase
+                alignment: center
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            source {
+                databaseColumn: PURCHASE_QTY
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column STOCK_DATE (
+            type: datePicker
+            heading {
+                heading: Stock Date
+                alignment: center
+            }
+            layout {
+                sequence: 40
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: STOCK_DATE
+                dataType: date
+            }
+        )
+
+        column STOCK_ID (
+            type: hidden
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: STOCK_ID
+                dataType: number
+                queryOnly: true
+                primaryKey: true
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column TO_LUSAKA_QTY (
+            type: numberField
+            heading {
+                heading: To Lusaka
+                alignment: center
+            }
+            layout {
+                sequence: 90
+                columnAlignment: end
+            }
+            source {
+                databaseColumn: TO_LUSAKA_QTY
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Bottle Stock Management
+        }
+    )
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P_ERROR_MSG (
+        type: hidden
+        layout {
+            sequence: 30
+            slot: body
+        }
+    )
+
+    dynamicAction calculate-closing (
+        name: Calculate_closing
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: columns
+            interactiveGrid: @bottle-stock-management
+            columns: [
+                PURCHASE_QTY
+                TO_LUSAKA_QTY
+                OPENING_QTY
+            ]
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode: :CLOSING_QTY:=NVL(:OPENING_QTY,0)+NVL(:PURCHASE_QTY,0)-NVL(:TO_LUSAKA_QTY,0);
+                itemsToSubmit: [
+                    OPENING_QTY
+                    PURCHASE_QTY
+                    TO_LUSAKA_QTY
+                ]
+                itemsToReturn: CLOSING_QTY
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction fetch-value (
+        name: Fetch_Value
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: columns
+            interactiveGrid: @bottle-stock-management
+            columns: ITEM_ID
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                        v_count NUMBER;
+                    BEGIN
+                        SELECT COUNT(*)
+                        INTO v_count
+                        FROM RAVI_DAILY_STOCK
+                        WHERE ITEM_ID = :ITEM_ID
+                          AND STOCK_DATE = :STOCK_DATE;
+                    
+                        IF v_count > 0 THEN
+                            -- pass message to APEX item
+                            :P_ERROR_MSG := 'The item already exists on the selected date';
+                            :OPENING_QTY := NULL;
+                        ELSE
+                            :P_ERROR_MSG := NULL;
+                    
+                            SELECT CLOSING_QTY
+                            INTO :OPENING_QTY
+                            FROM RAVI_DAILY_STOCK
+                            WHERE ITEM_ID = :ITEM_ID
+                              AND STOCK_DATE = (
+                                    SELECT MAX(STOCK_DATE)
+                                    FROM RAVI_DAILY_STOCK
+                                    WHERE ITEM_ID = :ITEM_ID
+                                      AND STOCK_DATE <= :STOCK_DATE
+                              );
+                        END IF;
+                    
+                    EXCEPTION
+                        WHEN NO_DATA_FOUND THEN
+                            :OPENING_QTY := 0;
+                    END;
+                    ```
+                itemsToSubmit: [
+                    ITEM_ID
+                    STOCK_DATE
+                ]
+                itemsToReturn: [
+                    OPENING_QTY
+                    P_ERROR_MSG
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    if ($v('P_ERROR_MSG')) {
+                    
+                        apex.message.showErrors([
+                            {
+                                type: "error",
+                                location: ["page"],
+                                message: $v('P_ERROR_MSG'),
+                                unsafe: false
+                            }
+                        ]);
+                    
+                        var grid = apex.region("Bottle Stock Management").widget().interactiveGrid("getViews", "grid");
+                        var model = grid.model;
+                        var selectedRecords = grid.getSelectedRecords();
+                    
+                        selectedRecords.forEach(function(record) {
+                            model.deleteRecord(record);
+                        });
+                    
+                    } else {
+                        apex.message.clearErrors();
+                    }
+                    ```
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    process bottle-stock-management-save-interactive-grid-data (
+        name: Bottle Stock Management - Save Interactive Grid Data
+        type: interactiveGridAutoRowProcessing
+        editableRegion: @bottle-stock-management
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 134810088893264447
+        }
+    )
+
+)
+

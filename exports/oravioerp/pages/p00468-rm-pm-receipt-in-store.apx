@@ -1,0 +1,2430 @@
+page 468 (
+    name: RM/PM Receipt in Store
+    alias: RM-PM-RECEIPT-IN-STORE
+    title: RM/PM Receipt in Store
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            //function to select and deselect all orders
+            function selectDeselectAll(p_select){ 
+                var hasErrors =false ;
+                apex.item("P468_ERROR_MESSAGE").setValue('');
+            apex.server.process( 'SELECT_DESELECT_ALL', {
+                x01: '',
+                f01: [],
+                PAGE_ITEMS: '#P468_SELECT_ALL,#P468_SESSIONID'
+            },
+            {
+                dataType: "text", // default is json
+                success: function( pdata )  {
+                 // handle success
+                },
+                error: function( jqXHR, textStatus, errorThrown ) {
+                    // handle error
+                }
+            } );
+            }
+            
+            function showwindow1(p_transno,p_transdate){
+                apex.item("P468_TRANSFERNO").setValue(p_transno);
+                apex.item("P468_TRANSFERDATE").setValue(p_transdate)
+            }
+            
+            function showwindow2(p_transno,p_transdate){
+                apex.item("P468_RECEIPTNO").setValue(p_transno);
+                apex.item("P468_RECEIPTDATE").setValue(p_transdate)
+            }
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            //Fetch data and call Print procedure
+            function fetchDataAndPrint(pReceiptNo , pReceiptDate){
+                var rowData = [];
+                
+                apex.item('P468_DOCUMENTNO').setValue(pReceiptNo)
+                apex.item('P468_DOCUMENTDATE').setValue(pReceiptDate)
+            
+                apex.server.process( "PRINT", {
+                x01: '',
+                f01: '',
+                PAGE_ITEMS: "#P468_DOCUMENTNO,#P468_DOCUMENTDATE"
+                },
+                {
+                dataType: "text", // default is json
+                success: function( pdata )  {
+                console.log('Got pdata')  
+                console.log(pdata)
+                pdata = JSON.parse(pdata);
+                if ( pdata.hasOwnProperty('Success') )
+                    {
+                        
+                        if (pdata.Success.length != 0 ) {
+                           pdata.Success.forEach((data) => {
+                           rowData.push(data);
+                                                })
+                        }
+                    }
+                    },
+            
+                error: function( jqXHR, textStatus, errorThrown ) {
+                console.log('Error in Json');
+                console.log(errorThrown);
+                
+            
+                }
+            } 
+            ).then( function() {
+               
+                 generatePDF(rowData)
+             }
+            );
+            }
+            
+            //print function 
+            function generatePDF(rowData) {
+            
+                //console.log('pirnting');
+                //console.log(rowData[0])
+            
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({
+                  orientation: 'p',
+                  unit: 'in',
+                  format: 'a4',
+                  putOnlyUsedFonts:true,
+                  floatPrecision: 16 // or "smart", default is 16
+                 });
+                 
+                 var lpagewidth     = doc.internal.pageSize.getWidth() ;
+                 var lpagehight     = doc.internal.pageSize.getHeight(); 
+                 var startx         = .5;
+                 var reportHeadingY ;
+            
+                 //Prin Heading on First page and return Heading height
+                 reportHeadingY = reportPageHeader(doc,rowData[0]);
+                
+                 //drawing first table ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+                 var startPositionY =reportHeadingY+.2;
+                 doc.setFontSize(10);
+                 var lineheight =10/72;
+                 var col1, col2,col3,col4,col5,col6,col7;
+            
+                 
+            
+                      // Draw column-- save columns Y positing for future use
+                      col1 = startPositionY;
+                      col2 = startPositionY;
+                      col3 = startPositionY;
+                      col4 = startPositionY;
+                      col5 = startPositionY;
+                      col6 = startPositionY;
+                      col7 = startPositionY;
+                    
+                      doc.text('Sr'         , .75    , startPositionY,{align:"center"});
+                      doc.text('Item Code'  , 1.50   , startPositionY,{align:"center"});
+                      doc.text('Bar Code'   , 2.2    , startPositionY,{align:"left"});
+                      doc.text('Item Name'  , 3.4    , startPositionY,{align:"left"});
+                      doc.text('Packing'    , 6      , startPositionY,{align:"right"}); 
+                      doc.text('Unit'       , 6.5    , startPositionY,{align:"right"});
+                      doc.text('Qty'        , 7.5    , startPositionY,{align:"right"});
+            
+                      
+                      startPositionY = startPositionY+ lineheight;
+            
+                      // Draw Line under column
+                      doc.setLineWidth(.005);
+                      doc.line(startx, startPositionY+.06,  (lpagewidth - (startx - .04)), startPositionY+.06);
+                      startPositionY +=.25;
+            
+                 
+                    //loop through rawData
+                 for (let i = 0; i < rowData.length; i++)
+                 {
+                
+                  col1 = startPositionY;
+                  col2 = startPositionY;
+                  col3 = startPositionY;
+                  col4 = startPositionY;
+                  col5 = startPositionY;
+                  col6 = startPositionY;
+                  col7 = startPositionY;
+            
+                  
+            
+                  if (startPositionY > lpagehight-(startx * 1.1)) {
+                     doc.addPage('a4','p');
+            
+                           startPositionY =reportHeadingY+.2;
+                          // Draw Line under column
+                          doc.setLineWidth(.005);
+                          console.log('startx'+startx+'startPositionY'+startPositionY+'lpagewidth'+lpagewidth)
+                          doc.line(startx, startPositionY+.1 ,  (lpagewidth - startx), startPositionY+.1);
+                          startPositionY = startPositionY;
+            
+                          // Draw column
+                          doc.text('Sr'         , .75   , startPositionY,{align:"center"});
+                          doc.text('Item Code'  , 1.50  , startPositionY,{align:"center"});
+                          doc.text('Bar Code'   , 2.2   , startPositionY,{align:"left"});
+                          doc.text('Item Name'  , 3.4   , startPositionY,{align:"left"});
+                          doc.text('Packing'    , 6     , startPositionY,{align:"right"}); 
+                          doc.text('Unit'       , 6.5   , startPositionY,{align:"right"});
+                          doc.text('Qty'        , 7.5   , startPositionY,{align:"right"});
+                          
+                          startPositionY = startPositionY+ lineheight;
+            
+                          startPositionY = reportHeadingY+.5;
+                          col1 = startPositionY;
+                          col2 = startPositionY;
+                          col3 = startPositionY;
+                          col4 = startPositionY;
+                          col5 = startPositionY;
+                          col6 = startPositionY;
+                          col7 = startPositionY;
+                        
+                          
+                          doc.setFontSize(10);
+                          lineheight =10/72;
+                 }
+            
+                     //Item Name --- draw longest column first so that we can check whether it will exceed page length or not 
+                     textlines = doc.splitTextToSize(rowData[i].ITEM_NAME, 2.3);
+                     if (( (textlines.length)*(lineheight))+ startPositionY > (lpagehight-(startx * 1.1)) )
+                     {
+                      doc.addPage('a4','p');
+            
+                      startPositionY =reportHeadingY+.2;
+                      // Draw Line under column
+                      doc.setLineWidth(.005);
+                      console.log('startx'+startx+'startPositionY'+startPositionY+'lpagewidth'+lpagewidth)
+                      doc.line(startx, startPositionY+.1 ,  (lpagewidth - startx), startPositionY+.1);
+                      startPositionY = startPositionY;
+            
+                      // Draw column
+                      doc.text('Sr',.8,startPositionY,{align:"right"});
+                      doc.text('Item Code', 1.50,startPositionY,{align:"center"});
+                      doc.text('Bar Code', 2.2,startPositionY,{align:"left"});
+                      doc.text('Item Name', 3.4,startPositionY,{align:"left"});
+                      doc.text('Packing',6,startPositionY,{align:"right"}); 
+                      doc.text('Unit', 6.5,startPositionY,{align:"right"});
+                      doc.text('Qty', 7.5,startPositionY,{align:"right"});
+                      startPositionY = startPositionY+ lineheight;
+            
+                      startPositionY = reportHeadingY+.5;
+                      col1 = startPositionY;
+                      col2 = startPositionY;
+                      col3 = startPositionY;
+                      col4 = startPositionY;
+                      col5 = startPositionY;
+                      col6 = startPositionY;
+                      col7 = startPositionY;
+                    
+                      doc.setFontSize(10);
+                      lineheight =10/72;
+                     }
+            
+                    // drawing longest column - Item Name
+                     doc.text(textlines,3.02,col7,{align:"left"});
+                     col7 += (textlines.length)*(lineheight);
+                     //
+            
+                     // Draw perpendicular lines
+                     doc.line(0.5, col2-.2 ,  .5, col2 + (textlines.length)*(lineheight)); 
+                     doc.line(1, col2-.2 ,  1, col2 + (textlines.length)*(lineheight)); 
+                     doc.line(2, col2-.2 ,  2, col2 + (textlines.length)*(lineheight)); 
+                     doc.line(3, col2-.2 ,  3, col2 + (textlines.length)*(lineheight)); 
+                     doc.line(5.5, col2-.2 ,  5.5, col2 + (textlines.length)*(lineheight)); 
+                     doc.line(6, col2-.2 ,  6, col2 + (textlines.length)*(lineheight)); 
+                     doc.line(7, col2-.2 ,  7, col2 + (textlines.length)*(lineheight)); 
+                     doc.line(7.8, col2-.2 ,  7.8, col2 + (textlines.length)*(lineheight)); 
+                    
+                     
+            
+                    // serial Number
+                    textlines = doc.splitTextToSize(i+1, .5);
+                    doc.text(textlines, .8,col1,{align:"right"});
+                    col1 += (textlines.length)*(lineheight);
+            
+                    //Product code
+                    textlines = doc.splitTextToSize(rowData[i].ITEM_ID, 1);
+                    doc.text(textlines,1.1,col2,{align:"left"});
+                    col2 += (textlines.length)*(lineheight);
+            
+            
+                    //Bar Code 
+                     textlines = doc.splitTextToSize(rowData[i].BARCODE, 1);
+                     doc.text(textlines,2.1,col3,{align:"left"});
+                     col3 += (textlines.length)*(lineheight);
+            
+            
+                     //Packing
+                     textlines = doc.splitTextToSize(rowData[i].PACKING, .5);
+                     doc.text(textlines,5.8,col4,{align:"center"});
+                     col4 += (textlines.length)*(lineheight);
+            
+                     
+                     //Unit
+                     textlines = doc.splitTextToSize(rowData[i].DESCRIPTION, 1);
+                     doc.text(textlines,6.1,col5,{align:"left"});
+                     col5 += (textlines.length)*(lineheight);
+            
+                     //Qty
+                     textlines = doc.splitTextToSize(rowData[i].TRANS_PACK_QTY, 1);
+                     doc.text(textlines,7.7,col6,{align:"right"});
+                     col6 += (textlines.length)*(lineheight);
+            
+                    
+                     startPositionY = Math.max(col1, col2,col3,col4, col7) ;
+                     //add line after record
+                     doc.line(startx, startPositionY ,  (lpagewidth - startx), startPositionY); 
+            
+                     //
+                     startPositionY += lineheight;
+                 }
+            
+                 setPageNo(doc,rowData[0]); // Passng only one row of data
+                 var repName = rowData[0].RECEIPT_NO+'.pdf';
+                 doc.save(repName);                
+            };  
+            
+            
+            
+            
+            
+            
+            
+            
+            function reportPageHeader(doc,rowData){
+                 var lpagewidth = doc.internal.pageSize.getWidth() ;
+                 var lpagehight = doc.internal.pageSize.getHeight(); 
+                 var startx = .5;
+                 var starty = .5;
+                 var companyInfoY ;
+                 var reportInfoY ;
+                 var clientInfoY ;
+                 var logoimghight = 0;
+                 var logoimgwidth = 0;
+                 var marginforline =.01;
+                 var headingFontSize = 18; //This unit is not Inch --(Divide by 72 to convert in inch)
+                 var CompanyName           = rowData.COMPANY_NAME;
+                 var CompanyAddress        = rowData.ADDRESS;
+                 var reportName            = 'Receipt To Store';
+                 var subreportName1        = 'Receipt No: '+ rowData.RECEIPT_NO;  
+                 var subreportName2        = 'Receipt Date: '+ rowData.RECEIPT_DATE;  
+                 var DeptartmentName       = '';
+            
+                 var transferNo             = 'Transfer No: ' + rowData.TRANSFER_NO;  
+                 var transferDate           = 'Transfer Date: '+ rowData.TRANSFER_DATE; 
+                var fromPlant             = 'From Plant: ' + rowData.PLANT_NAME;
+                var toStore               = 'To Store: '  + rowData.STORE_NAME;
+            
+                 var consumptionArea       = '';
+                 var storeName             = ''
+                 var Remark                = 'Remarks: '+ rowData.REMARKS;  
+                 
+                 var rect1StartX ;
+                 var rect1EndX    ;
+                 var rect1StartY ;
+                 var rect1EndY   ;
+                 var rect1Height ;
+                 var rect1Width  ;
+            
+            
+                //setFont(fontName, fontStyle, fontWeight)
+                
+               
+                //Lines at the Top and bottom of the page 
+                doc.setLineWidth(.005);
+                doc.line(startx, starty ,  (lpagewidth - startx), starty);
+                doc.line(startx, lpagehight-starty ,  (lpagewidth - startx), lpagehight-starty); 
+            
+                /*//report Logo 
+                var logo = new Image();
+                console.log(rowData.LOGO_PATH);
+                logo.src ='#APP_FILES#Login_4.jpg';// rowData.LOGO_PATH; 
+                doc.addImage(logo,  startx , starty, logoimgwidth, logoimghight);
+                */
+                //Company name
+                textlines = doc.setFontSize(headingFontSize).splitTextToSize(CompanyName, 3);
+                doc.text(textlines,startx+logoimgwidth+.002,starty+(headingFontSize/72),{align:"left"});
+                starty += (textlines.length)*(headingFontSize/72);
+            
+                //company Address
+                textlines = doc.setFontSize(headingFontSize).splitTextToSize(CompanyAddress, 3);
+                doc.text(textlines,startx+logoimgwidth+.002,starty+(headingFontSize/72),{align:"left"});
+                starty += (textlines.length)*(headingFontSize/72);
+            
+            
+                starty = Math.max(starty,logoimghight+.5) ;
+                headingFontSize = 12;
+                starty += headingFontSize/72;
+            
+            
+                starty += .10;
+            
+               
+                doc.setFillColor('gray');
+                //company info ends here 
+                 companyInfoY = starty;
+                //company info ends here 
+            
+            
+                //report Name
+                starty = .5;
+                headingFontSize = 24;
+                 textlines = doc.setFontSize(headingFontSize).splitTextToSize(reportName, 3);
+                doc.text(textlines,lpagewidth-.5,starty+(headingFontSize/72),{align:"right"});
+                starty += ((textlines.length)*(headingFontSize/72)) * 1.15;
+            
+                //Sub report Name 1
+                headingFontSize =14;
+                 textlines = doc.setFontSize(headingFontSize).splitTextToSize(subreportName1, 3);
+                doc.text(textlines,lpagewidth-.5,starty+(headingFontSize/72),{align:"right"});
+                starty += ((textlines.length)*(headingFontSize/72)) * 1.15;
+            
+                 //Sub report Name 2
+                  textlines = doc.setFontSize(headingFontSize).splitTextToSize(subreportName2, 3);
+                 doc.text(textlines,lpagewidth-.5,starty+(headingFontSize/72),{align:"right"});
+                 starty += ((textlines.length)*(headingFontSize/72)) * 1.15;
+            
+            
+                 starty = Math.max( starty , companyInfoY,logoimghight+.5) ;
+            
+                 reportInfoY = starty;
+                 /////////////////
+            
+                 var rectStartY = starty;
+                 starty += (headingFontSize/72)
+                //From Plant
+                var textlines = doc.setFontSize(headingFontSize).splitTextToSize(fromPlant, 3.5);
+                doc.text(textlines,startx,starty,{align:"left"});
+                var custaddressY = starty;
+                starty += (textlines.length)*(headingFontSize/72);
+                 starty += (headingFontSize/72)
+            
+                //Transfer No
+                var textlines = doc.setFontSize(headingFontSize).splitTextToSize(transferNo, 3.5);
+                doc.text(textlines,startx,starty,{align:"left"});
+                var custaddressY = starty;
+                starty += (textlines.length)*(headingFontSize/72);
+            
+                
+            
+                // Deptartment Name
+                starty +=.05;
+                var textlines = doc.setFontSize(headingFontSize).splitTextToSize(DeptartmentName, 3.5);
+                doc.text(textlines,startx,starty,{align:"left"});
+                starty += (textlines.length)*(headingFontSize/72);
+            
+                // Store Name
+                //starty +=.05;
+                //var textlines = doc.setFontSize(headingFontSize).splitTextToSize(storeName,5);
+               // doc.text(textlines,startx,starty,{align:"left"});
+               // starty += (textlines.length)*(headingFontSize/72);
+            
+                // client Remakrs
+                starty +=.05;
+                var textlines = doc.setFontSize(headingFontSize).splitTextToSize(Remark,7);
+                doc.text(textlines,startx,starty,{align:"left"});
+                starty += (textlines.length)*(headingFontSize/72);
+                
+               var rectEndY = starty + .10; 
+            
+                rect1StartX = (startx - .10);
+                rect1StartY = rectStartY;
+                rect1Width  = lpagewidth-.8;
+                rect1Height = rectEndY - rectStartY ;
+            
+                 rectStartY = custaddressY -((headingFontSize/72)+.01);
+            
+            
+                 headingFontSize = 12;
+                 // To store
+                 textlines = doc.setFontSize(headingFontSize).splitTextToSize(toStore, 3.5);
+                 doc.text(textlines,4.33,custaddressY,{align:"left"});
+                 custaddressY += (textlines.length)*(headingFontSize/72);
+                 headingFontSize = 12;
+            
+                 // Transfer date
+                 textlines = doc.setFontSize(headingFontSize).splitTextToSize(transferDate, 3.5);
+                 doc.text(textlines,4.33,custaddressY,{align:"left"});
+                 custaddressY += (textlines.length)*(headingFontSize/72);
+                 headingFontSize = 12;
+            
+                 custaddressY += .05;
+            
+                 // client Consumption Area
+                 //textlines = doc.setFontSize(headingFontSize).splitTextToSize(consumptionArea, 3.5);
+                // doc.text(textlines,4.33,custaddressY,{align:"left"});
+                // custaddressY += (textlines.length)*(headingFontSize/72);
+            
+            
+                 custaddressY += (textlines.length)*(headingFontSize/72);
+                 
+                 rectEndY = custaddressY;
+            
+                 var rectstartx = lpagewidth-.5;
+                 
+                 doc.setFillColor('gray');
+            
+                 rect1Height = Math.max(rect1Height, (rectEndY-rectStartY) ) ;
+                 
+                 doc.roundedRect(rect1StartX, rect1StartY , rect1Width, rect1Height, .10, .10);
+            
+                 //doc.roundedRect(rectstartx + .10, rect1StartY  , (lpagewidth/2)-  .5 ,rect1Height, .10, .10 );
+            
+                
+                 //report info ends here 
+                  reportInfoY = starty;
+                 //report info ends here 
+            
+                 starty = Math.max(custaddressY, reportInfoY, companyInfoY,logoimghight+.5) ;
+            
+            
+                // clintInfo ends here
+                clientInfoY = reportInfoY + starty;
+            
+                // client end 
+            
+            
+            
+                //insert a line after company and report info
+                doc.setLineWidth(.005*5);
+                doc.line(startx, starty+marginforline*15,  (lpagewidth - startx ), starty+marginforline*15);
+            
+                return starty+marginforline*15;
+            
+            
+            }
+            
+            function setPageNo(doc,rowData){
+              // SET PAGE NUMBER AND DATE
+              var pageallCount     = doc.internal.getNumberOfPages(); 
+              var currentDate      = new Date().toLocaleDateString();
+              var currentTime      = new Date().toLocaleTimeString();
+              var lpagewidth       = doc.internal.pageSize.getWidth() ;
+              var lpagehight       = doc.internal.pageSize.getHeight(); 
+              var startx           = .5;
+              var starty           = .5;
+              var CREATED_BY        = rowData.CREATED_BY;  
+              var approvedBy       = rowData.AUTH_BY;  
+              var CREATED_ON        = rowData.CREATION_DATE;  
+              var approvedOn       = rowData.AUTH_DATE;  
+              var textToDisplay    = 'Created By : ' + CREATED_BY + '  Created On : ' + CREATED_ON + '  Approved By : ' + approvedBy + '  Approved On : ' + approvedOn; 
+              
+                doc.setFontSize(10);
+            
+               for (var i = 1; i <= pageallCount; i++) {
+                   doc.setPage(i);
+                   if (i > 1){
+                    var reportHeadingY = reportPageHeader(doc);
+                   }
+            
+                   doc.text(textToDisplay, startx, lpagehight-(starty*1.1), { align: "left" });
+                   doc.text('Printed on ' + (currentDate + '  ' + currentTime) , lpagewidth-startx, lpagehight-starty + .25,{align:"right"});
+                   doc.text("Page " + i+' of '+pageallCount , startx, lpagehight-starty + .25);
+                   
+               }
+            }
+            
+            
+            ```
+    }
+    css {
+        inline:
+            ```css
+            .ui-dialog{
+                width:80% !Important;
+            }
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region pending-rm-rm-to-be-received-in-store (
+        name: Pending RM/RM (To be Received in Store)
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region pending-transfers-ir (
+        name: Pending Transfers IR
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT 
+                  a.TRANSFER_NO
+                , a.TRANSFER_DATE
+                , b.STORE_NAME
+                , a.AUTH_BY
+                , APEX_ITEM.CHECKBOX2(
+                    p_idx                      => 1,
+                    p_value                    => (SELECT MAX('Y') 
+                                                   FROM   apex_collections 
+                                                   WHERE  COLLECTION_NAME ='APPROVE' 
+                                                   AND    A.TRANSFER_NO = C001 
+                                                   AND    TODATE(a.TRANSFER_DATE) = TODATE(C002) ),
+                    p_attributes               => 'class="selected"',
+                    p_checked_values           => 'Y',
+                    p_checked_values_delimiter => ':',
+                    p_item_id                  => a.TRANSFER_NO||'/'||to_char(a.TRANSFER_DATE,'DD-MM-RRRR'),
+                    p_item_label               => NULL) check_box
+                 FROM RIH_PLANT_TRANSFER a,
+                      RIM_STORE b
+                 WHERE a.CLIENT_ID = b.CLIENT_ID
+                 AND   a.TO_STORE = b.STORE_ID
+                 AND   NVL(a.AUTH_FLAG,'N')='Y'
+                 AND   a.CLIENT_ID = :SESSION_COMPANY_CODE
+                 AND   NOT EXISTS (SELECT 1 
+                                   FROM   RIH_PLANT_STOCK_RECEIPT c
+                                   WHERE a.CLIENT_ID = c.CLIENT_ID
+                                   AND   a.TRANSFER_NO     = c.TRANSFER_NO
+                                   AND   a.TRANSFER_DATE   = c.TRANSFER_DATE)
+                ```
+        }
+        layout {
+            sequence: 30
+            parentRegion: @pending-rm-rm-to-be-received-in-store
+            slot: regionBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        advanced {
+            savedReportMappingIdentifier: 56198933234333586
+        }
+
+        column AUTH_BY (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Approved By
+            }
+            lov {
+                lov: @lov-username
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column CHECK_BOX (
+            type: plainText
+            heading {
+                heading: Select
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+            enableUsersTo {
+                hide: false
+                sort: false
+                filter: false
+                highlight: false
+                controlBreak: false
+                aggregate: false
+                compute: false
+                chart: false
+                groupBy: false
+                pivot: false
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column STORE_NAME (
+            type: plainText
+            heading {
+                heading: Store Name
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column TRANSFER_DATE (
+            type: plainText
+            heading {
+                heading: Transfer Date
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column TRANSFER_NO (
+            type: link
+            heading {
+                heading: Transfer No
+            }
+            layout {
+                sequence: 80
+            }
+            link {
+                target: {
+                    type: url
+                    url: javascript:showwindow1("#TRANSFER_NO#","#TRANSFER_DATE#")
+                }
+                linkText: #TRANSFER_NO#
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Pending Transfers IR
+        }
+
+        savedReport 134328 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn AUTH_BY (
+                sequence: 4
+            )
+
+            displayColumn CHECK_BOX (
+                sequence: 1
+            )
+
+            displayColumn STORE_NAME (
+                sequence: 5
+            )
+
+            displayColumn TRANSFER_DATE (
+                sequence: 3
+            )
+
+            displayColumn TRANSFER_NO (
+                sequence: 2
+            )
+
+            sort (
+                column: TRANSFER_DATE
+                sort {
+                    direction: desc
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: TRANSFER_NO
+                sort {
+                    direction: desc
+                    sequence: 2
+                }
+            )
+
+        )
+
+    )
+
+    region products-details (
+        name: Products Details
+        type: staticContent
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/inline-dialog
+            templateOptions: [
+                #DEFAULT#
+                js-dialog-size720x480
+            ]
+        }
+        advanced {
+            htmlDomId: productDetails
+        }
+    )
+
+    region received-transfers-ir (
+        name: Received Transfers IR
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT 
+                 a.RECEIPT_NO
+                ,a.RECEIPT_DATE
+                ,a.TRANSFER_NO
+                ,a.TRANSFER_DATE
+                ,a.REMARKS
+                ,a.STORE_ID
+                ,a.AUTH_BY
+                , '<button type="button" class="t-Button t-Button--hot Print-Button" onClick = "fetchDataAndPrint('||''''||a.RECEIPT_NO ||'''' || ',' || '''' ||a.RECEIPT_DATE ||'''' ||')">Print</button>' as Print_Button
+                FROM  RIH_PLANT_STOCK_RECEIPT a
+                WHERE a.CLIENT_ID =:SESSION_COMPANY_CODE
+                ```
+        }
+        layout {
+            sequence: 10
+            parentRegion: @rm-pm-received-in-store
+            slot: regionBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        advanced {
+            savedReportMappingIdentifier: 28639500180832929
+        }
+
+        column AUTH_BY (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Approved By
+            }
+            lov {
+                lov: @lov-username
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column PRINT_BUTTON (
+            type: plainText
+            heading {
+                heading: Print Button
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: I
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column RECEIPT_DATE (
+            type: plainText
+            heading {
+                heading: Receipt Date
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column RECEIPT_NO (
+            type: link
+            heading {
+                heading: Receipt No
+            }
+            layout {
+                sequence: 10
+            }
+            link {
+                target: {
+                    type: url
+                    url: javascript:showwindow2("#RECEIPT_NO#","#RECEIPT_DATE#","R")
+                }
+                linkText: #RECEIPT_NO#
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column REMARKS (
+            type: plainText
+            heading {
+                heading: Remarks
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column STORE_ID (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Store
+            }
+            lov {
+                lov: @lov-stores
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column TRANSFER_DATE (
+            type: plainText
+            heading {
+                heading: Transfer Date
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column TRANSFER_NO (
+            type: plainText
+            heading {
+                heading: Transfer No
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Received Transfers IR
+        }
+
+        savedReport 139518 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn AUTH_BY (
+                sequence: 7
+            )
+
+            displayColumn RECEIPT_DATE (
+                sequence: 3
+            )
+
+            displayColumn RECEIPT_NO (
+                sequence: 2
+            )
+
+            displayColumn REMARKS (
+                sequence: 6
+            )
+
+            displayColumn STORE_ID (
+                sequence: 1
+            )
+
+            displayColumn TRANSFER_DATE (
+                sequence: 5
+            )
+
+            displayColumn TRANSFER_NO (
+                sequence: 4
+            )
+
+            sort (
+                column: RECEIPT_DATE
+                sort {
+                    direction: desc
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: RECEIPT_NO
+                sort {
+                    direction: desc
+                    sequence: 2
+                }
+            )
+
+        )
+
+    )
+
+    region rm-pm-received-in-store (
+        name: "RM/PM Received in Store "
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region rm-pm-received-ir (
+        name: RM/PM Received IR
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                Select
+                  a.RECEIPT_NO
+                , a.RECEIPT_DATE
+                , a.SERIAL_NO
+                , a.ITEM_ID PRODUCT_ID
+                , a.BARCODE
+                , a.TRANS_PACK_QTY
+                , a.RECEIPT_PACK_QTY
+                , a.PACK_UNIT
+                , a.PACKING
+                , a.COST_PRICE
+                , B.ITEM_NAME from  
+                RID_PLANT_STOCK_RECEIPT a
+                ,RIM_STOCK_ITEM b
+                Where a.CLIENT_ID= :SESSION_COMPANY_CODE
+                AND a.RECEIPT_NO   = :P468_RECEIPTNO
+                AND todate(a.RECEIPT_DATE) = todate(:P468_RECEIPTDATE)
+                AND a.CLIENT_ID = b.CLIENT_ID
+                AND a.ITEM_ID    = b.ITEM_ID;
+                ```
+            pageItemsToSubmit: [
+                P468_RECEIPTNO
+                P468_RECEIPTDATE
+            ]
+        }
+        layout {
+            sequence: 30
+            parentRegion: @products-details
+            slot: regionBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        advanced {
+            savedReportMappingIdentifier: 29241305667062317
+        }
+
+        column BARCODE (
+            type: plainText
+            heading {
+                heading: Barcode
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column COST_PRICE (
+            type: plainText
+            heading {
+                heading: Cost Price
+                alignment: end
+            }
+            layout {
+                sequence: 100
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column ITEM_NAME (
+            type: plainText
+            heading {
+                heading: Item Name
+            }
+            layout {
+                sequence: 110
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column PACKING (
+            type: plainText
+            heading {
+                heading: Packing
+                alignment: end
+            }
+            layout {
+                sequence: 90
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column PACK_UNIT (
+            type: plainTextBasedOnLov
+            heading {
+                heading: " Unit"
+            }
+            lov {
+                lov: @lov-unit
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column PRODUCT_ID (
+            type: plainText
+            heading {
+                heading: Item Code
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column RECEIPT_DATE (
+            type: plainText
+            heading {
+                heading: Receipt Date
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column RECEIPT_NO (
+            type: plainText
+            heading {
+                heading: Receipt No
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column RECEIPT_PACK_QTY (
+            type: plainText
+            heading {
+                heading: Rreceipt qty
+                alignment: end
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column SERIAL_NO (
+            type: plainText
+            heading {
+                heading: S.No
+                alignment: end
+            }
+            layout {
+                sequence: 30
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column TRANS_PACK_QTY (
+            type: plainText
+            heading {
+                heading: Tranfer Qty
+                alignment: end
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: RM/PM Received IR
+        }
+
+        savedReport 140150 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn BARCODE (
+                sequence: 5
+            )
+
+            displayColumn COST_PRICE (
+                sequence: 11
+            )
+
+            displayColumn ITEM_NAME (
+                sequence: 6
+            )
+
+            displayColumn PACKING (
+                sequence: 8
+            )
+
+            displayColumn PACK_UNIT (
+                sequence: 7
+            )
+
+            displayColumn PRODUCT_ID (
+                sequence: 4
+            )
+
+            displayColumn RECEIPT_DATE (
+                sequence: 2
+            )
+
+            displayColumn RECEIPT_NO (
+                sequence: 1
+            )
+
+            displayColumn RECEIPT_PACK_QTY (
+                sequence: 10
+            )
+
+            displayColumn SERIAL_NO (
+                sequence: 3
+            )
+
+            displayColumn TRANS_PACK_QTY (
+                sequence: 9
+            )
+
+        )
+
+    )
+
+    region rm-pm-transfer-ir (
+        name: RM/PM Transfer IR
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                Select 
+                  a.TRANSFER_NO
+                , a.TRANSFER_DATE
+                , a.SERIAL_NO
+                , a.ITEM_ID PRODUCT_ID
+                , a.BARCODE
+                , a.PACK_UNIT
+                , a.PACKING
+                , a.TRANS_PACK_QTY
+                , a.COST_PRICE
+                , round(nvl(a.COST_PRICE,0)*nvl(a.TRANS_PACK_QTY,0),2) Value
+                , B.ITEM_NAME from  
+                RID_PLANT_TRANSFER a
+                ,RIM_STOCK_ITEM b
+                Where a.CLIENT_ID= :SESSION_COMPANY_CODE
+                AND a.TRANSFER_NO   = :P468_TRANSFERNO
+                AND todate(a.TRANSFER_DATE) = todate(:P468_TRANSFERDATE)
+                AND a.CLIENT_ID = b.CLIENT_ID
+                AND a.ITEM_ID  = b.ITEM_ID
+                ```
+            pageItemsToSubmit: [
+                P468_TRANSFERDATE
+                P468_TRANSFERNO
+            ]
+        }
+        layout {
+            sequence: 10
+            parentRegion: @products-details
+            slot: regionBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        advanced {
+            savedReportMappingIdentifier: 29214337913956545
+        }
+
+        column BARCODE (
+            type: plainText
+            heading {
+                heading: Barcode
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column COST_PRICE (
+            type: plainText
+            heading {
+                heading: Cost Price
+                alignment: end
+            }
+            layout {
+                sequence: 90
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column ITEM_NAME (
+            type: plainText
+            heading {
+                heading: Product Name
+            }
+            layout {
+                sequence: 110
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column PACKING (
+            type: plainText
+            heading {
+                heading: Packing
+                alignment: end
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column PACK_UNIT (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Unit
+            }
+            lov {
+                lov: @lov-unit
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column PRODUCT_ID (
+            type: plainText
+            heading {
+                heading: Product Code
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column SERIAL_NO (
+            type: plainText
+            heading {
+                heading: Sr No
+                alignment: end
+            }
+            layout {
+                sequence: 30
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column TRANSFER_DATE (
+            type: plainText
+            heading {
+                heading: Transfer Date
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column TRANSFER_NO (
+            type: plainText
+            heading {
+                heading: Transfer No
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column TRANS_PACK_QTY (
+            type: plainText
+            heading {
+                heading: Transfer Pack Qty
+                alignment: end
+            }
+            layout {
+                sequence: 80
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column VALUE (
+            type: plainText
+            heading {
+                heading: Value
+                alignment: end
+            }
+            layout {
+                sequence: 100
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: RM/PM Transfer IR
+        }
+
+        savedReport 146479 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn BARCODE (
+                sequence: 5
+            )
+
+            displayColumn COST_PRICE (
+                sequence: 10
+            )
+
+            displayColumn ITEM_NAME (
+                sequence: 6
+            )
+
+            displayColumn PACKING (
+                sequence: 8
+            )
+
+            displayColumn PACK_UNIT (
+                sequence: 7
+            )
+
+            displayColumn PRODUCT_ID (
+                sequence: 4
+            )
+
+            displayColumn SERIAL_NO (
+                sequence: 3
+            )
+
+            displayColumn TRANSFER_DATE (
+                sequence: 2
+            )
+
+            displayColumn TRANSFER_NO (
+                sequence: 1
+            )
+
+            displayColumn TRANS_PACK_QTY (
+                sequence: 9
+            )
+
+            displayColumn VALUE (
+                sequence: 11
+            )
+
+        )
+
+    )
+
+    pageItem P468_CHECKED_HEADING (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 60
+            region: @pending-rm-rm-to-be-received-in-store
+            slot: regionBody
+        }
+    )
+
+    pageItem P468_DOCUMENTDATE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 20
+            region: @pending-transfers-ir
+            slot: regionBody
+        }
+    )
+
+    pageItem P468_DOCUMENTNO (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 10
+            region: @pending-transfers-ir
+            slot: regionBody
+        }
+    )
+
+    pageItem P468_ERROR_MESSAGE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 50
+            region: @pending-rm-rm-to-be-received-in-store
+            slot: regionBody
+        }
+    )
+
+    pageItem P468_RECEIPTDATE (
+        type: hidden
+        layout {
+            sequence: 120
+            region: @pending-rm-rm-to-be-received-in-store
+            slot: regionBody
+        }
+    )
+
+    pageItem P468_RECEIPTNO (
+        type: hidden
+        layout {
+            sequence: 130
+            region: @pending-rm-rm-to-be-received-in-store
+            slot: regionBody
+        }
+    )
+
+    pageItem P468_SELECTED_ISSUE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 80
+            region: @pending-rm-rm-to-be-received-in-store
+            slot: regionBody
+        }
+    )
+
+    pageItem P468_SELECT_ALL (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 40
+            region: @pending-rm-rm-to-be-received-in-store
+            slot: regionBody
+        }
+    )
+
+    pageItem P468_SESSIONID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 70
+            region: @pending-rm-rm-to-be-received-in-store
+            slot: regionBody
+        }
+    )
+
+    pageItem P468_TRANSFERDATE (
+        type: hidden
+        layout {
+            sequence: 110
+            region: @pending-rm-rm-to-be-received-in-store
+            slot: regionBody
+        }
+    )
+
+    pageItem P468_TRANSFERNO (
+        type: hidden
+        layout {
+            sequence: 140
+            region: @pending-rm-rm-to-be-received-in-store
+            slot: regionBody
+        }
+    )
+
+    button confirm-receipt (
+        buttonName: CONFIRM_RECEIPT
+        label: Confirm Receipt
+        layout {
+            sequence: 10
+            region: @pending-transfers-ir
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-thumbs-up
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction select-all (
+        name: Select All
+        execution {
+            sequence: 30
+            eventScope: dynamic
+        }
+        when {
+            event: click
+            selectionType: jQuerySelector
+            jquerySelector: #selectAll
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode: :P468_CHECKED_HEADING := 'checked="checked"';
+                itemsToSubmit: [
+                    P468_CHECKED_HEADING
+                    P468_SELECT_ALL
+                ]
+                itemsToReturn: P468_CHECKED_HEADING
+                showProcessing: true
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    if ($('#selectAll').is(":checked")) {
+                    apex.item("P468_SELECT_ALL").setValue('Y');
+                    apex.item("P468_CHECKED_HEADING").setValue('checked="checked"');
+                    selectDeselectAll('Y');
+                    
+                    } else {
+                        apex.item("P468_SELECT_ALL").setValue('N');
+                        apex.item("P468_CHECKED_HEADING").setValue('un-checked');
+                        selectDeselectAll('N');
+                    }
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @pending-transfers-ir
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-order (
+        name: Select Order
+        execution {
+            sequence: 40
+            eventScope: dynamic
+        }
+        when {
+            event: click
+            selectionType: jQuerySelector
+            jquerySelector: .selected
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    l_orderno     RIH_PURCHASE_ORDER.ORDER_NO%TYPE;
+                    l_orderdate   RIH_PURCHASE_ORDER.ORDER_DATE%TYPE;
+                    l_count       NUMBER;
+                    l_result      VARCHAR2(250);
+                    BEGIN
+                    IF :P468_SELECTED_ISSUE IS NULL THEN 
+                       :P468_ERROR_MESSAGE :='Please select Order No.';
+                       RETURN;
+                    END IF;
+                        BEGIN
+                             SELECT SUBSTR(:P468_SELECTED_ISSUE,1,(INSTR(:P468_SELECTED_ISSUE,'/')-1)),
+                                    SUBSTR(:P468_SELECTED_ISSUE,(INSTR(:P468_SELECTED_ISSUE,'/'))+1)
+                             INTO    l_orderno
+                                   , l_orderdate
+                             FROM DUAL;
+                        EXCEPTION WHEN OTHERS THEN 
+                        :P468_ERROR_MESSAGE :='Error While spliting Order No and Date';
+                        RETURN;
+                        END;
+                    
+                    BEGIN
+                    SELECT SEQ_ID
+                    INTO   l_count  
+                    FROM   apex_collections
+                    WHERE  collection_name = 'APPROVE'
+                    AND    c050            = :P468_SESSIONID
+                    AND    c001            = l_orderno
+                    AND    TODATE(c002)    = TODATE(l_orderdate);
+                    EXCEPTION WHEN NO_DATA_FOUND THEN 
+                    l_count := 0;
+                    END ;
+                    
+                    IF l_count >0 THEN 
+                        PROC_COLLECTION (P_COLLECTIONNAME => 'APPROVE',
+                                      P_ACTION          => 'DM',
+                                      P_SEQID           => l_count,
+                                      P_RESULT          => l_result);
+                    ELSE
+                      PROC_COLLECTION ( P_COLLECTIONNAME =>  'APPROVE'
+                                         , P_ACTION          =>  'AM'
+                                         , P_RESULT          =>  l_result
+                                         , P_PRIMARYKEY      =>  :P468_SELECTED_ISSUE
+                                         , p_c050            =>  :P468_SESSIONID
+                                         , p_c001            =>  l_orderno
+                                         , p_c002             =>  l_orderdate
+                      );
+                    END IF;
+                    
+                    IF NVL(l_result ,'OK') <>'OK' THEN 
+                       :P468_ERROR_MESSAGE :='Unexpected error occured while selecting order.';
+                       RETURN;
+                    END IF;
+                    
+                    :P468_ERROR_MESSAGE  := NULL;
+                    
+                    END;
+                    ```
+                itemsToSubmit: [
+                    P468_SELECTED_ISSUE
+                    P468_SESSIONID
+                ]
+                itemsToReturn: P468_ERROR_MESSAGE
+                showProcessing: true
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                type: jsExpression
+                jsExpression: this.triggeringElement.id
+            }
+            affectedElements {
+                selectionType: items
+                items: P468_SELECTED_ISSUE
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction set-select-all-to-n (
+        name: Set Select All to N
+        execution {
+            sequence: 20
+        }
+        when {
+            event: ready
+        }
+
+        action create-collections (
+            name: Create Collections
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                     DECLARE
+                     v_result    VARCHAR2(250);
+                     BEGIN
+                     PROC_COLLECTION (P_COLLECTIONNAME => 'APPROVE',P_ACTION => 'CC',P_RESULT          => v_result);
+                     END ;
+                    ```
+            }
+            execution {
+                sequence: 40
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: N
+            }
+            affectedElements {
+                selectionType: items
+                items: P468_SELECT_ALL
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-set-value-2 (
+            action: setValue
+            settings {
+                value: un-checked
+            }
+            affectedElements {
+                selectionType: items
+                items: P468_CHECKED_HEADING
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action native-set-value-3 (
+            action: setValue
+            settings {
+                type: plsqlExpression
+                plsqlExpression: :SESSION_COMPANY_CODE||:SESSION_USER_CODE||TO_CHAR(SYSDATE,'DDMMRRRRHH24MISS')
+            }
+            affectedElements {
+                selectionType: items
+                items: P468_SESSIONID
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+    )
+
+    dynamicAction show-error (
+        name: Show Error
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P468_ERROR_MESSAGE
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P468_ERROR_MESSAGE
+        }
+
+        action plugin-be-ctb-alertify (
+            action: plugin/alertify
+            settings {
+                messageType: notification
+                notificationType: error
+                message: &P468_ERROR_MESSAGE.
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction show-pending-products (
+        name: Show Pending Products
+        execution {
+            sequence: 50
+        }
+        when {
+            selectionType: items
+            items: P468_TRANSFERNO
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode: null;
+                itemsToSubmit: [
+                    P468_TRANSFERDATE
+                    P468_TRANSFERNO
+                ]
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @rm-pm-received-ir
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-open-region (
+            action: openRegion
+            affectedElements {
+                selectionType: region
+                region: @products-details
+            }
+            execution {
+                sequence: 50
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @rm-pm-transfer-ir
+            }
+            execution {
+                sequence: 60
+                fireOnInit: false
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @rm-pm-transfer-ir
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction show-receipts-fg (
+        name: Show Receipts FG
+        execution {
+            sequence: 60
+        }
+        when {
+            selectionType: items
+            items: P468_RECEIPTNO
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode: null;
+                itemsToSubmit: [
+                    P468_RECEIPTNO
+                    P468_RECEIPTDATE
+                ]
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @rm-pm-transfer-ir
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-open-region (
+            action: openRegion
+            affectedElements {
+                selectionType: region
+                region: @products-details
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @rm-pm-received-ir
+            }
+            execution {
+                sequence: 50
+                fireOnInit: false
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @rm-pm-received-ir
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    validation check-selected-po (
+        name: Check Selected PO
+        execution {
+            sequence: 10
+        }
+        validation {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                DECLARE
+                l_count     NUMBER :=0;
+                BEGIN
+                
+                SELECT  COUNT(*)
+                INTO    l_count
+                from    apex_collections
+                WHERE   collection_name = 'APPROVE'
+                AND     c050            = :P468_SESSIONID;
+                
+                IF l_count =0 THEN 
+                   RETURN 'Please select at least one Transfer from Plant to Confirm.';
+                END IF;
+                END;
+                ```
+        }
+    )
+
+    process approve-stock-issue (
+        name: Approve Stock Issue
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                
+                CURSOR cur_issues IS 
+                select  c001         vf_transfero
+                      , TODATE(c002) TRANSFER_DATE
+                from  apex_collections
+                WHERE collection_name = 'APPROVE'
+                AND   c050            = :P468_SESSIONID;
+                
+                l_count      NUMBER;
+                
+                BEGIN
+                FOR r IN cur_issues
+                LOOP
+                    l_count:= 0;
+                    SELECT COUNT(*)
+                    INTO   l_count  
+                    FROM   RIH_PLANT_STOCK_RECEIPT
+                    WHERE  CLIENT_ID          = :SESSION_COMPANY_CODE
+                    AND    TRANSFER_NO           = r.vf_transfero
+                    AND    TODATE(TRANSFER_DATE) = r.TRANSFER_DATE ;
+                
+                    IF l_count <= 0 THEN 
+                       PKG_A300_P468.data_save(p_entrymode =>'A'
+                                   ,p_approve   => 'Y'
+                                   ,p_transferno   =>r.vf_transfero
+                                   ,p_transferdate =>r.TRANSFER_DATE);
+                    END IF;
+                    
+                END LOOP;
+                END;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        successMessage {
+            successMessage: Select Issue No(s) Approved Successfully.
+        }
+        advanced {
+            executionMappingIdentifier: 15272818028689079
+        }
+        serverSideCondition {
+            whenButtonPressed: @confirm-receipt
+        }
+    )
+
+    process delete-collection (
+        name: Delete Collection
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                l_result    VARCHAR2(250);
+                BEGIN
+                PROC_COLLECTION ( P_COLLECTIONNAME =>  'APPROVE' , P_ACTION          =>  'DC' , P_RESULT   =>  l_result );
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 15272009064689079
+        }
+    )
+
+    process print (
+        name: PRINT
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                l_response      VARCHAR2(250);
+                BEGIN
+                pkg_a300_p468.print ( p_companycode   => :SESSION_COMPANY_CODE
+                                      ,p_documentno    => 'PSR0000001'
+                                      ,p_documentdate  => '27-Apr-2024'
+                                      ,p_response      => l_response);
+                END; 
+                ```
+        }
+        execution {
+            sequence: 20
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 18822197280521528
+        }
+    )
+
+    process select-deselect-all (
+        name: SELECT_DESELECT_ALL
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                l_result    VARCHAR2(250);
+                
+                CURSOR cur_orders IS 
+                SELECT 
+                  a.TRANSFER_NO
+                , a. TRANSFER_DATE
+                FROM RIH_PLANT_TRANSFER a,
+                      RIM_STORE b
+                 WHERE a.CLIENT_ID = b.CLIENT_ID
+                 AND   a.TO_STORE = b.STORE_ID
+                 AND   NVL(a.AUTH_FLAG,'N')='Y'
+                 AND   a.CLIENT_ID = :SESSION_COMPANY_CODE
+                 AND   NOT EXISTS (SELECT 1 
+                                   FROM   RIH_PLANT_STOCK_RECEIPT c
+                                   WHERE a.CLIENT_ID = c.CLIENT_ID
+                                   AND   a.TRANSFER_NO     = c.TRANSFER_NO
+                                   AND   a.TRANSFER_DATE   = c.TRANSFER_DATE);
+                
+                BEGIN
+                IF :P468_SELECT_ALL ='Y' THEN 
+                   PROC_COLLECTION ( P_COLLECTIONNAME =>  'APPROVE', P_ACTION          =>  'DC' , P_RESULT          =>  l_result );
+                   FOR r in cur_orders
+                   LOOP
+                       PROC_COLLECTION ( P_COLLECTIONNAME =>  'APPROVE'
+                                     , P_ACTION          =>  'AM'
+                                     , P_RESULT          =>  l_result
+                                     , P_PRIMARYKEY      => r.TRANSFER_NO||'/'||TODATE(r.TRANSFER_DATE)
+                                     , P_C001            => r.TRANSFER_NO
+                                     , P_C002            => r.TRANSFER_DATE
+                                     , P_C050            => :P468_SESSIONID
+                    );
+                   END LOOP;
+                ELSE
+                    PROC_COLLECTION ( P_COLLECTIONNAME =>  'APPROVE'
+                                     , P_ACTION          =>  'DC'
+                                     , P_RESULT          =>  l_result
+                    );
+                
+                END IF;
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 15272439568689079
+        }
+    )
+
+)
+

@@ -1,0 +1,1721 @@
+page 225 (
+    name: Create Work Order
+    alias: CREATE-WORK-ORDER
+    title: Create Work Order
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region audit (
+        name: Audit
+        type: staticContent
+        layout {
+            sequence: 60
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region create-work-order (
+        name: Create Work Order
+        type: form
+        source {
+            location: localDatabase
+            tableName: RIH_WORK_ORDER
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    region work-order-manpower (
+        name: Work Order Manpower
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select LABOR_ID,
+                       WO_ID,
+                       TECHNICIAN_ID,
+                       START_TIME,
+                       END_TIME,
+                       HOURS_LOGGED,
+                       COST_PER_HOUR,
+                       TOTAL_LABOR_COST
+                  from RID_WORK_ORDER_LABOR
+                  where WO_ID = :P225_WO_ID
+                ```
+            pageItemsToSubmit: P225_WO_ID
+        }
+        layout {
+            sequence: 40
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 227
+                items: {
+                    P227_LABOR_ID: #LABOR_ID#
+                }
+            }
+            linkIcon: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        advanced {
+            savedReportMappingIdentifier: 67948344514697307
+        }
+
+        column COST_PER_HOUR (
+            type: plainText
+            heading {
+                heading: Cost Per Hour
+                alignment: end
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column END_TIME (
+            type: plainText
+            heading {
+                heading: End Time
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column HOURS_LOGGED (
+            type: plainText
+            heading {
+                heading: Hours Logged
+                alignment: end
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column LABOR_ID (
+            type: hidden
+            heading {
+                heading: Labor Id
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                primaryKey: true
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column START_TIME (
+            type: plainText
+            heading {
+                heading: Start Time
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column TECHNICIAN_ID (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Technician
+                alignment: end
+            }
+            lov {
+                lov: @lov-technician
+            }
+            layout {
+                sequence: 30
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column TOTAL_LABOR_COST (
+            type: plainText
+            heading {
+                heading: Total Labor Cost
+                alignment: end
+            }
+            layout {
+                sequence: 80
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column WO_ID (
+            type: hidden
+            heading {
+                heading: Wo Id
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport 679867 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn COST_PER_HOUR (
+                sequence: 7
+            )
+
+            displayColumn END_TIME (
+                sequence: 5
+            )
+
+            displayColumn HOURS_LOGGED (
+                sequence: 6
+            )
+
+            displayColumn LABOR_ID (
+                sequence: 1
+            )
+
+            displayColumn START_TIME (
+                sequence: 4
+            )
+
+            displayColumn TECHNICIAN_ID (
+                sequence: 3
+            )
+
+            displayColumn TOTAL_LABOR_COST (
+                sequence: 8
+            )
+
+            displayColumn WO_ID (
+                sequence: 2
+            )
+
+        )
+
+    )
+
+    region work-order-parts (
+        name: Work Order Parts
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select WOP_ID,
+                       WO_ID,
+                       STORE_ID,
+                       PART_ID,
+                       QUANTITY_USED,
+                       UNIT,
+                       UNIT_COST,
+                       TOTAL_COST,
+                       CREATED_BY,
+                       CREATED_ON,
+                       UPDATED_BY,
+                       UPDATED_ON
+                  from RID_WORK_ORDER_PART
+                  where WO_ID = :P225_WO_ID
+                ```
+            pageItemsToSubmit: P225_WO_ID
+        }
+        layout {
+            sequence: 50
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 228
+                items: {
+                    P228_WOP_ID: #WOP_ID#
+                }
+            }
+            linkIcon: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        advanced {
+            savedReportMappingIdentifier: 67949656553697320
+        }
+
+        column CREATED_BY (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Created By
+            }
+            lov {
+                lov: @lov-username
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column CREATED_ON (
+            type: plainText
+            heading {
+                heading: Created On
+            }
+            layout {
+                sequence: 100
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column PART_ID (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Part No
+            }
+            lov {
+                lov: @lov-all-items
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column QUANTITY_USED (
+            type: plainText
+            heading {
+                heading: Quantity Used
+                alignment: end
+            }
+            layout {
+                sequence: 50
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column STORE_ID (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Store
+            }
+            lov {
+                lov: @lov-stores
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column TOTAL_COST (
+            type: plainText
+            heading {
+                heading: Total Cost
+                alignment: end
+            }
+            layout {
+                sequence: 80
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column UNIT (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Unit
+            }
+            lov {
+                lov: @lov-unit
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column UNIT_COST (
+            type: plainText
+            heading {
+                heading: Unit Cost
+                alignment: end
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column UPDATED_BY (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Updated By
+            }
+            lov {
+                lov: @lov-username
+            }
+            layout {
+                sequence: 110
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column UPDATED_ON (
+            type: plainText
+            heading {
+                heading: Updated On
+            }
+            layout {
+                sequence: 120
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column WOP_ID (
+            type: hidden
+            heading {
+                heading: Wop Id
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                primaryKey: true
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column WO_ID (
+            type: hidden
+            heading {
+                heading: Wo Id
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport 680167 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn CREATED_BY (
+                sequence: 9
+            )
+
+            displayColumn CREATED_ON (
+                sequence: 10
+            )
+
+            displayColumn PART_ID (
+                sequence: 4
+            )
+
+            displayColumn QUANTITY_USED (
+                sequence: 5
+            )
+
+            displayColumn STORE_ID (
+                sequence: 3
+            )
+
+            displayColumn TOTAL_COST (
+                sequence: 8
+            )
+
+            displayColumn UNIT (
+                sequence: 6
+            )
+
+            displayColumn UNIT_COST (
+                sequence: 7
+            )
+
+            displayColumn UPDATED_BY (
+                sequence: 11
+            )
+
+            displayColumn UPDATED_ON (
+                sequence: 12
+            )
+
+            displayColumn WOP_ID (
+                sequence: 1
+            )
+
+            displayColumn WO_ID (
+                sequence: 2
+            )
+
+        )
+
+    )
+
+    region work-order-tasks (
+        name: Work Order Tasks
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select WOT_ID,
+                       WO_ID,
+                       TASK_ID,
+                       SCHEDULED_HOURS,
+                       ACTUAL_HOURS,
+                       STATUS_ID
+                  from RID_WORK_ORDER_TASK
+                  where WO_ID = :P225_WO_ID
+                ```
+            pageItemsToSubmit: P225_WO_ID
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 226
+                items: {
+                    P226_WOT_ID: #WOT_ID#
+                }
+            }
+            linkIcon: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        advanced {
+            savedReportMappingIdentifier: 67485077830800246
+        }
+
+        column ACTUAL_HOURS (
+            type: plainText
+            heading {
+                heading: Actual Hours
+                alignment: end
+            }
+            layout {
+                sequence: 50
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column SCHEDULED_HOURS (
+            type: plainText
+            heading {
+                heading: Scheduled Hours
+                alignment: end
+            }
+            layout {
+                sequence: 40
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column STATUS_ID (
+            type: plainText
+            heading {
+                heading: Status
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column TASK_ID (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Task Id
+                alignment: end
+            }
+            lov {
+                lov: @rim-maintenance-task-task-description
+            }
+            layout {
+                sequence: 30
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column WOT_ID (
+            type: hidden
+            heading {
+                heading: Wot Id
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                primaryKey: true
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column WO_ID (
+            type: hidden
+            heading {
+                heading: Wo Id
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport 679685 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn ACTUAL_HOURS (
+                sequence: 5
+            )
+
+            displayColumn SCHEDULED_HOURS (
+                sequence: 4
+            )
+
+            displayColumn STATUS_ID (
+                sequence: 6
+            )
+
+            displayColumn TASK_ID (
+                sequence: 3
+            )
+
+            displayColumn WOT_ID (
+                sequence: 1
+            )
+
+            displayColumn WO_ID (
+                sequence: 2
+            )
+
+        )
+
+    )
+
+    pageItem P225_ACTUAL_END (
+        type: datePicker
+        label {
+            label: Actual End
+            alignment: left
+        }
+        layout {
+            sequence: 110
+            region: @create-work-order
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @create-work-order
+            column: ACTUAL_END
+            dataType: date
+        }
+    )
+
+    pageItem P225_ACTUAL_START (
+        type: datePicker
+        label {
+            label: Actual Start
+            alignment: left
+        }
+        layout {
+            sequence: 100
+            region: @create-work-order
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @create-work-order
+            column: ACTUAL_START
+            dataType: date
+        }
+    )
+
+    pageItem P225_CREATED_BY (
+        type: selectList
+        label {
+            label: Created By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 150
+            region: @audit
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @create-work-order
+            column: CREATED_BY
+            dataType: varchar2
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P225_CREATED_ON (
+        type: datePicker
+        label {
+            label: Created On
+            alignment: left
+        }
+        layout {
+            sequence: 160
+            region: @audit
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @create-work-order
+            column: CREATED_ON
+            dataType: date
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P225_DESCRIPTION (
+        type: textarea
+        label {
+            label: Description
+            alignment: left
+        }
+        layout {
+            sequence: 140
+            region: @create-work-order
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 60
+            height: 4
+        }
+        validation {
+            maxLength: 4000
+        }
+        source {
+            formRegion: @create-work-order
+            column: DESCRIPTION
+            dataType: varchar2
+        }
+    )
+
+    pageItem P225_PRIORITY_ID (
+        type: selectList
+        label {
+            label: Priority Code
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:HIGH;HIGH,NORMAL;NORMAL,LOW;LOW
+        }
+        layout {
+            sequence: 130
+            region: @create-work-order
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @create-work-order
+            column: PRIORITY_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P225_REQUESTED_BY (
+        type: textField
+        label {
+            label: Requested By
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @create-work-order
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 8
+        }
+        source {
+            formRegion: @create-work-order
+            column: REQUESTED_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P225_REQUESTED_ON (
+        type: datePicker
+        label {
+            label: Requested On
+            alignment: left
+        }
+        layout {
+            sequence: 70
+            region: @create-work-order
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @create-work-order
+            column: REQUESTED_ON
+            dataType: date
+        }
+    )
+
+    pageItem P225_SCHEDULED_END (
+        type: datePicker
+        label {
+            label: Scheduled End
+            alignment: left
+        }
+        layout {
+            sequence: 90
+            region: @create-work-order
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @create-work-order
+            column: SCHEDULED_END
+            dataType: date
+        }
+    )
+
+    pageItem P225_SCHEDULED_START (
+        type: datePicker
+        label {
+            label: Scheduled Start
+            alignment: left
+        }
+        layout {
+            sequence: 80
+            region: @create-work-order
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @create-work-order
+            column: SCHEDULED_START
+            dataType: date
+        }
+    )
+
+    pageItem P225_STATUS_ID (
+        type: selectList
+        label {
+            label: Status Code
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:OPEN;OPEN,ASSIGNED;ASSIGNED,IN PROGRESS;IN PROGRESS,COMPLETED;COMPLETED,CANCELLED;CANCELLED
+        }
+        layout {
+            sequence: 120
+            region: @create-work-order
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @create-work-order
+            column: STATUS_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P225_TOTAL_COST (
+        type: numberField
+        label {
+            label: Total Cost
+            alignment: left
+        }
+        layout {
+            sequence: 150
+            region: @create-work-order
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @create-work-order
+            column: TOTAL_COST
+            dataType: number
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P225_UPDATED_BY (
+        type: selectList
+        label {
+            label: Updated By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 170
+            region: @audit
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @create-work-order
+            column: UPDATED_BY
+            dataType: varchar2
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P225_UPDATED_ON (
+        type: datePicker
+        label {
+            label: Updated On
+            alignment: left
+        }
+        layout {
+            sequence: 180
+            region: @audit
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @create-work-order
+            column: UPDATED_ON
+            dataType: date
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P225_VEHICLE_DESCRIPTION (
+        type: textField
+        label {
+            label: Vehicle Description
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @create-work-order
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+    )
+
+    pageItem P225_VEHICLE_ID (
+        type: popupLov
+        label {
+            label: Vehicle
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-vehicles
+        }
+        layout {
+            sequence: 40
+            region: @create-work-order
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @create-work-order
+            column: VEHICLE_ID
+            dataType: number
+        }
+    )
+
+    pageItem P225_WO_DATE (
+        type: datePicker
+        label {
+            label: Wo Date
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @create-work-order
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @create-work-order
+            column: WO_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P225_WO_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @create-work-order
+            slot: regionBody
+        }
+        source {
+            formRegion: @create-work-order
+            column: WO_ID
+            dataType: number
+            queryOnly: true
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P225_WO_NUMBER (
+        type: textField
+        label {
+            label: Wo Number
+            alignment: right
+        }
+        layout {
+            sequence: 20
+            region: @create-work-order
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 50
+        }
+        source {
+            formRegion: @create-work-order
+            column: WO_NUMBER
+            dataType: varchar2
+        }
+    )
+
+    button add-manpower (
+        buttonName: ADD_MANPOWER
+        label: Add Manpower
+        layout {
+            sequence: 10
+            region: @work-order-manpower
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 227
+                items: {
+                    P227_WO_ID: &P225_WO_ID.
+                }
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button add-part (
+        buttonName: ADD_PART
+        label: Add Part
+        layout {
+            sequence: 10
+            region: @work-order-parts
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 228
+                items: {
+                    P228_WO_ID: &P225_WO_ID.
+                }
+                clearCache: 228
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button add-task (
+        buttonName: ADD_TASK
+        label: Add Task
+        layout {
+            sequence: 10
+            region: @work-order-tasks
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 226
+                items: {
+                    P226_WO_ID: &P225_WO_ID.
+                }
+                clearCache: 226
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @breadcrumb
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 224
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 40
+            region: @breadcrumb
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P225_WO_ID
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Apply Changes
+        layout {
+            sequence: 30
+            region: @breadcrumb
+            slot: change
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P225_WO_ID
+        }
+    )
+
+    dynamicAction fetch-vehicle-details (
+        name: Fetch Vehicle details
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P225_VEHICLE_ID
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    begin
+                    select 'Reg. No: '||REGISTRATION_NO||chr(10)||'Description'||DESCRIPTION||chr(10)||'Chasis No: '||CHASSIS_NO||' Engine No: '||ENGINE_NO||' Year: '||MAKE_YEAR||' Model: '||MODEL 
+                    into   :P225_VEHICLE_DESCRIPTION
+                    from   RIM_VEHICLE
+                    where  VEHICLE_ID = :P225_VEHICLE_ID;
+                    exception when others then 
+                    null;
+                    end ;
+                    ```
+                itemsToSubmit: P225_VEHICLE_ID
+                itemsToReturn: P225_VEHICLE_DESCRIPTION
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-wo-parts (
+        name: Refresh WO Parts
+        execution {
+            sequence: 30
+        }
+        when {
+            event: apexafterclosecanceldialog
+            selectionType: button
+            button: @add-part
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @work-order-parts
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-wo-tasks (
+        name: Refresh WO Tasks
+        execution {
+            sequence: 20
+        }
+        when {
+            event: apexafterclosecanceldialog
+            selectionType: button
+            button: @add-task
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @work-order-tasks
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    computation p225-created-by (
+        itemName: P225_CREATED_BY
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_USER_CODE
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P225_WO_ID
+        }
+    )
+
+    computation p225-created-on (
+        itemName: P225_CREATED_ON
+        execution {
+            sequence: 30
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: SYSDATE
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P225_WO_ID
+        }
+    )
+
+    computation p225-updated-by (
+        itemName: P225_UPDATED_BY
+        execution {
+            sequence: 20
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_USER_CODE
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P225_WO_ID
+        }
+    )
+
+    computation p225-updated-on (
+        itemName: P225_UPDATED_ON
+        execution {
+            sequence: 40
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: SYSDATE
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P225_WO_ID
+        }
+    )
+
+    process initialize-form-create-work-order (
+        name: Initialize form Create Work Order
+        type: formInitialization
+        formRegion: @create-work-order
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 67920635429282608
+        }
+    )
+
+    process process-form-create-work-order (
+        name: Process form Create Work Order
+        type: formAutoRowProcessing
+        formRegion: @create-work-order
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 67921048527282608
+        }
+    )
+
+    branch (
+        name: Go To Page 224
+        execution {
+            sequence: 1
+        }
+        behavior {
+            target: {
+                page: 224
+            }
+        }
+        serverSideCondition {
+            whenButtonPressed: @cancel
+        }
+    )
+
+)
+

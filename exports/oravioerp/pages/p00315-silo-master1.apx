@@ -1,0 +1,450 @@
+page 315 (
+    name: SILO Master
+    alias: SILO-MASTER1
+    title: SILO Master
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 30
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region silo-master (
+        name: SILO Master
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select CLIENT_ID,
+                       PLANT_ID,
+                       SILO_ID,
+                       SILO_CODE,
+                       SILO_NAME,
+                       	    GET_LOV_DESCRIPTION(
+                           p_description_id => e.MATERIAL_TYPE,
+                           p_type_id        => 69
+                       ) AS  MATERIAL_TYPE,
+                       CAPACITY,
+                          GET_LOV_DESCRIPTION(
+                           p_description_id => e.CAPACITY_UNIT_ID,
+                           p_type_id        => 2
+                       ) AS CAPACITY_UNIT_ID, 
+                       MOISTURE_CONTROL,
+                       IS_ACTIVE,
+                       CREATED_BY,
+                       MODIFIED_BY,
+                       CREATION_DATE,
+                       MODIFICATION_DATE,
+                       TIMESTAMP
+                  from RIM_SILO e
+                 where client_id=:SESSION_COMPANY_CODE
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 316
+                items: {
+                    P316_SILO_ID: #SILO_ID#
+                }
+                action: resetPagination
+            }
+            linkIcon: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        advanced {
+            savedReportMappingIdentifier: 173588277992504025
+        }
+
+        column CAPACITY (
+            type: plainText
+            heading {
+                heading: Capacity
+                alignment: end
+            }
+            layout {
+                sequence: 7
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column CAPACITY_UNIT_ID (
+            type: plainText
+            heading {
+                heading: Capacity Unit
+            }
+            layout {
+                sequence: 8
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column CLIENT_ID (
+            type: hidden
+            heading {
+                heading: Client ID
+            }
+            layout {
+                sequence: 1
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column CREATED_BY (
+            type: plainText
+            heading {
+                heading: Created By
+            }
+            layout {
+                sequence: 11
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column CREATION_DATE (
+            type: plainText
+            heading {
+                heading: Creation Date
+            }
+            layout {
+                sequence: 13
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column IS_ACTIVE (
+            type: plainText
+            heading {
+                heading: Is Active
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column MATERIAL_TYPE (
+            type: plainText
+            heading {
+                heading: Material Type
+            }
+            layout {
+                sequence: 6
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column MODIFICATION_DATE (
+            type: plainText
+            heading {
+                heading: Modification Date
+            }
+            layout {
+                sequence: 14
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column MODIFIED_BY (
+            type: plainText
+            heading {
+                heading: Modified By
+            }
+            layout {
+                sequence: 12
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column MOISTURE_CONTROL (
+            type: plainText
+            heading {
+                heading: Moisture Control
+            }
+            layout {
+                sequence: 9
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column PLANT_ID (
+            type: hidden
+            heading {
+                heading: Plant ID
+            }
+            layout {
+                sequence: 0
+            }
+            source {
+                primaryKey: true
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column SILO_CODE (
+            type: plainText
+            heading {
+                heading: Silo Code
+            }
+            layout {
+                sequence: 4
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column SILO_ID (
+            type: plainText
+            heading {
+                heading: Silo ID
+                alignment: end
+            }
+            layout {
+                sequence: 3
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column SILO_NAME (
+            type: plainText
+            heading {
+                heading: Silo Name
+            }
+            layout {
+                sequence: 5
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column TIMESTAMP (
+            type: plainText
+            heading {
+                heading: Timestamp
+            }
+            layout {
+                sequence: 15
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: O
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: SILO Master
+        }
+
+        savedReport 1735966 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn CAPACITY (
+                sequence: 4
+            )
+
+            displayColumn CAPACITY_UNIT_ID (
+                sequence: 5
+            )
+
+            displayColumn IS_ACTIVE (
+                sequence: 7
+            )
+
+            displayColumn MATERIAL_TYPE (
+                sequence: 3
+            )
+
+            displayColumn MOISTURE_CONTROL (
+                sequence: 6
+            )
+
+            displayColumn SILO_CODE (
+                sequence: 1
+            )
+
+            displayColumn SILO_NAME (
+                sequence: 2
+            )
+
+            displayColumn TIMESTAMP (
+                sequence: 8
+            )
+
+        )
+
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 10
+            region: @silo-master
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 316
+                clearCache: 316
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction edit-report-dialog-closed (
+        name: Edit Report - Dialog Closed
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @silo-master
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @silo-master
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

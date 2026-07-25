@@ -1,0 +1,1272 @@
+page 57 (
+    name: Bank Cash Book
+    title: Bank Cash Book
+    appearance {
+        pageTemplate: @apib-standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            function checkboxSetAll (item,checked) {
+             $("#"+item+" input[type=checkbox]").attr('checked',checked);
+             $("#"+item).trigger("change");
+            }
+            
+            
+            function checkCheckBox(pCheckboxFieldName) {
+                    var arr = document.getElementsByName(pCheckboxFieldName);
+                    var tot = 0;
+                    var count= 0 ;
+                //console.log(arr);
+                for (var i = 0; i<arr.length; i++) {  
+                    //apex.message.alert('loop');
+                    if ($('#'+pCheckboxFieldName+'_'+i).prop('checked') == true) {    
+                        //apex.message.alert(' inside loop');
+                        count = count + 1 ;
+                        tot += parseInt(arr[i].value);
+                     }
+                         
+                  }
+                if (count <=0){
+                    apex.message.alert('Please tick at least one check box.');
+                    apex.da.cancelEvent.call(this);
+                }
+                } 
+            
+            // Function to check-un check check boxes 
+            function check_uncheck_checkbox(pFieldname,isChecked) {
+            	if(isChecked) {
+            		$('input[name="'+pFieldname+'"]').each(function() { 
+            			this.checked = true; 
+            		});
+            	} else {
+            		$('input[name="'+pFieldname+'"]').each(function() {
+            			this.checked = false;
+            		});
+            	}
+            }
+            
+            
+            ```
+    }
+    css {
+        fileUrls: #APP_IMAGES#TriopexBS.css
+        inline:
+            ```css
+            .t-Form-checkboxLabel, .t-Form-inputContainer .checkbox_group label, .t-Form-inputContainer .radio_group label, .t-Form-label, .t-Form-radioLabel {
+                color: #262626;
+                color: blue;
+                font-weight: bolder;
+            }
+            ```
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region bank-cash-book-general (
+        name: Bank/Cash Book (General)
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 
+                														C001 nf_serialno,
+                														C002 vf_transno,
+                														C003 df_transdate,
+                														C004 vf_accountname ,
+                														C005 vf_chequeno,
+                														C006 df_chequedate,
+                														C007 nf_debit,
+                														C008 nf_credit,
+                														C009 nf_runningbalance,
+                														C010 vf_transnature
+                                                                        from apex_collections
+                where collection_name ='CL_BANKCASHBOOK';
+                ```
+            pageItemsToSubmit: [
+                P57_NF_ACCOUNTCODE
+                P57_VF_BANKORCASH
+                P57_VF_AUTHFLAG
+                P57_DF_FROMDATE
+                P57_DF_TODATE
+            ]
+        }
+        layout {
+            sequence: 20
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            htmlDomId: MYIR1
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000010
+        }
+        advanced {
+            savedReportMappingIdentifier: 5527288152466165
+        }
+
+        column DF_CHEQUEDATE (
+            type: plainText
+            heading {
+                heading: Cheque Date
+                alignment: center
+            }
+            layout {
+                sequence: 390
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AR
+            }
+        )
+
+        column DF_TRANSDATE (
+            type: plainText
+            heading {
+                heading: Voucher Date
+                alignment: center
+            }
+            layout {
+                sequence: 380
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AQ
+            }
+        )
+
+        column NF_CREDIT (
+            type: plainText
+            heading {
+                heading: Credit
+                alignment: center
+            }
+            layout {
+                sequence: 410
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AT
+            }
+        )
+
+        column NF_DEBIT (
+            type: plainText
+            heading {
+                heading: Debit
+                alignment: center
+            }
+            layout {
+                sequence: 400
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AS
+            }
+        )
+
+        column NF_RUNNINGBALANCE (
+            type: plainText
+            heading {
+                heading: Running Balance
+                alignment: end
+            }
+            layout {
+                sequence: 420
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AU
+            }
+        )
+
+        column NF_SERIALNO (
+            type: hidden
+            heading {
+                heading: Serial No
+            }
+            layout {
+                sequence: 370
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AP
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column VF_ACCOUNTNAME (
+            type: plainText
+            heading {
+                heading: Account Name
+            }
+            layout {
+                sequence: 140
+            }
+            columnFormatting {
+                htmlExpression:
+                    ```html
+                    
+                    <span style="display:block; width:200px">#VF_ACCOUNTNAME#</span>
+                    ```
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column VF_CHEQUENO (
+            type: plainText
+            heading {
+                heading: Cheque No
+            }
+            layout {
+                sequence: 310
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AE
+            }
+        )
+
+        column VF_TRANSNATURE (
+            type: plainText
+            heading {
+                heading: Dr/Cr
+                alignment: center
+            }
+            layout {
+                sequence: 360
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AJ
+            }
+        )
+
+        column VF_TRANSNO (
+            type: plainText
+            heading {
+                heading: Voucher No
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        page {
+            width: 8.5
+            height: 11
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 28606 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn DF_CHEQUEDATE (
+                sequence: 6
+            )
+
+            displayColumn DF_TRANSDATE (
+                sequence: 3
+            )
+
+            displayColumn NF_CREDIT (
+                sequence: 7
+            )
+
+            displayColumn NF_DEBIT (
+                sequence: 8
+            )
+
+            displayColumn NF_RUNNINGBALANCE (
+                sequence: 9
+            )
+
+            displayColumn NF_SERIALNO (
+                sequence: 1
+            )
+
+            displayColumn VF_ACCOUNTNAME (
+                sequence: 4
+            )
+
+            displayColumn VF_CHEQUENO (
+                sequence: 5
+            )
+
+            displayColumn VF_TRANSNATURE (
+                sequence: 10
+            )
+
+            displayColumn VF_TRANSNO (
+                sequence: 2
+            )
+
+        )
+
+    )
+
+    region dates-and-buttons (
+        name: Dates and Buttons
+        type: staticContent
+        layout {
+            sequence: 10
+            parentRegion: @filters
+            slot: subRegions
+            startNewRow: false
+            columnSpan: 4
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noBorder
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter3
+        }
+    )
+
+    region filters (
+        name: Filters
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                i-h240
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter1
+            regionDisplaySelector: true
+        }
+    )
+
+    region page-header (
+        name: Page Header
+        type: plSqlDynamicContent
+        source {
+            plsqlCode:
+                ```plsql
+                Declare
+                v_companyaddress  varchar2(250):='jbhshcbcvgfnbvzxchbvv';
+                begin
+                 select vf_address
+                 into   v_companyaddress
+                 from   tm_companies
+                 where  vf_companycode=:session_company_code;
+                htp.p('<strong>&SESSION_COMPANY_NAME.</strong>');
+                htp.p('<p>'||v_companyaddress||'</p>');
+                htp.p('<p>Day Book (General)</p>');
+                htp.p('Period : '||to_char(to_date(:P57_DF_FROMDATE,'dd-mm-rrrr'),'dd-Mon-rrrr')||' To '||to_char(to_date(:P57_DF_toDATE,'dd-mm-rrrr'),'dd-Mon-rrrr'));
+                end ;
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noBorder
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    region voucher-and-currencies (
+        name: Voucher and Currencies
+        type: staticContent
+        layout {
+            sequence: 20
+            parentRegion: @filters
+            slot: subRegions
+            startNewRow: false
+            columnSpan: 6
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                i-h240
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noBorder
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter2
+        }
+    )
+
+    pageItem P57_DF_FROMDATE (
+        type: datePickerJquery
+        label {
+            label: From Date
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @dates-and-buttons
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: DD-MM-RRRR
+            width: 10
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P57_DF_TODATE (
+        type: datePickerJquery
+        label {
+            label: To Date
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @dates-and-buttons
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: DD-MM-RRRR
+            width: 10
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P57_NF_ACCOUNTCODE (
+        type: selectList
+        label {
+            label: Bank/Cash Account
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select vf_accountname,nf_accountcode
+                from   tm_accounts 
+                where  vf_companycode=:session_company_code
+                and    vf_groupcode like decode(nvl(:P57_VF_BANKORCASH,'B'),'C','1002004%','1002005%')
+                order by 1
+                ```
+        }
+        cascadingLov {
+            parentItems: P57_VF_BANKORCASH
+        }
+        layout {
+            sequence: 30
+            region: @voucher-and-currencies
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P57_VF_AUTHFLAG (
+        type: radioGroup
+        label {
+            alignment: left
+        }
+        settings {
+            noOfCols: 3
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:All;A,Authorized;Y,Unauthorized;N
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 20
+            region: @voucher-and-currencies
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P57_VF_BANKORCASH (
+        type: radioGroup
+        label {
+            alignment: left
+        }
+        settings {
+            noOfCols: 2
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:Bank Book;B,Cash Book;C
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @voucher-and-currencies
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button tpb-pdf (
+        buttonName: TPB_PDF
+        label: Pdf
+        layout {
+            sequence: 50
+            region: @dates-and-buttons
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+            ]
+            icon: fa-file-pdf-o
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button tpd-refresh (
+        buttonName: TPD_REFRESH
+        label: Refresh Data
+        layout {
+            sequence: 40
+            region: @dates-and-buttons
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction check-from-date (
+        name: Check from Date
+        execution {
+            sequence: 40
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpd-refresh
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P57_DF_FROMDATE
+        }
+
+        action native-alert (
+            action: alert
+            settings {
+                message: Please enter from date.
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-from-date-pdf (
+        name: Check from Date_pdf
+        execution {
+            sequence: 50
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-pdf
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P57_DF_FROMDATE
+        }
+
+        action native-alert (
+            action: alert
+            settings {
+                message: Please enter from date.
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: apex.da.cancelEvent.call(this);
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-to-date (
+        name: Check To Date
+        execution {
+            sequence: 60
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpd-refresh
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P57_DF_TODATE
+        }
+
+        action native-alert (
+            action: alert
+            settings {
+                message: Please enter To date.
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-to-date-pdf (
+        name: Check To Date_pdf
+        execution {
+            sequence: 70
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-pdf
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P57_DF_TODATE
+        }
+
+        action native-alert (
+            action: alert
+            settings {
+                message: Please enter To date.
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: apex.da.cancelEvent.call(this);
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-to-date-vs-system-date (
+        name: Check To Date vs System Date
+        execution {
+            sequence: 80
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpd-refresh
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    var todayDate = new Date();
+                    
+                    todayDate=todayDate.setHours(0,0,0,0);
+                    
+                    
+                    var enteredDate=apex.item('P57_DF_TODATE').getValue();
+                    
+                    enteredDate=enteredDate.substr(3,2)+'/'+enteredDate.substr(0,2)+'/'+enteredDate.substr(6,4);
+                    
+                    enteredDate = new Date(enteredDate);
+                    
+                    
+                    if (Date.parse(enteredDate) >(todayDate) ){
+                    	apex.message.alert ("To Date cannot be greateer than Todays Date");
+                    	return false;
+                    	}
+                    	
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-to-date-vs-system-date-pdf (
+        name: Check To Date vs System Date_pdf
+        execution {
+            sequence: 90
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-pdf
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    var todayDate = new Date();
+                    
+                    todayDate=todayDate.setHours(0,0,0,0);
+                    
+                    
+                    var enteredDate=apex.item('P57_DF_TODATE').getValue();
+                    
+                    enteredDate=enteredDate.substr(3,2)+'/'+enteredDate.substr(0,2)+'/'+enteredDate.substr(6,4);
+                    
+                    enteredDate = new Date(enteredDate);
+                    
+                    
+                    if (Date.parse(enteredDate) >(todayDate) ){
+                    	apex.message.alert ("To Date cannot be greateer than Todays Date");
+                    	return false;
+                    	}
+                    	
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction hide-region-pdf (
+        name: "Hide Region Pdf "
+        execution {
+            sequence: 140
+        }
+        when {
+            event: ready
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @page-header
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            affectedElements {
+                selectionType: items
+                items: [
+                    P57_DF_FROMDATE
+                    P57_DF_TODATE
+                ]
+            }
+            execution {
+                sequence: 40
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @bank-cash-book-general
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+    )
+
+    dynamicAction print-report-in-pdf (
+        name: Print Report in Pdf
+        execution {
+            sequence: 130
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-pdf
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @bank-cash-book-general
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-hide-2 (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @page-header
+            }
+            execution {
+                sequence: 90
+                fireOnInit: false
+            }
+        )
+
+        action native-hide-3 (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @filters
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    //// Collapse Left Navigation Bar If It Was Expanded ////
+                    var navCollapsed = 0;
+                    if ($("body").hasClass("js-navExpanded")) {
+                        $("#t_Button_navControl").click();
+                        navCollapsed = 1;
+                    };
+                    setTimeout(3000);
+                    
+                    
+                    
+                    //////// Hide ////////
+                    
+                    //Hide Navigation Bar List
+                    $("#t_Header").hide();
+                    
+                    //Hide Navigation Menu
+                    $("#t_Body_nav").hide();
+                    
+                    //Hide Breadcrumb
+                    $("#t_Body_title").hide();
+                    
+                    //Hide Content Offset
+                    $("#t_Body_content_offset").hide();
+                    
+                    //Hide Interactive Report Search Bar
+                    $(".a-IRR-toolbar").hide();
+                    
+                    //Hide Report Link Column Header
+                    $("#LINK").hide();
+                    
+                    //Hide Report Link Column Elements
+                    $('td[headers="LINK"]').hide();
+                    
+                    //Hide Buttons
+                    $(".t-Button").hide();
+                    
+                    //Hide Footer
+                    $(".t-Footer").hide();
+                    
+                    
+                    
+                    //////// Browser Print ////////
+                    window.print();
+                    
+                    
+                    
+                    //////// Show ////////
+                    
+                    //Show Navigation Bar List
+                    $("#t_Header").show();
+                    
+                    //Show Navigation Menu
+                    $("#t_Body_nav").show();
+                    
+                    //Show Breadcrumb
+                    $("#t_Body_title").show();
+                    
+                    //Show Content Offset
+                    $("#t_Body_content_offset").show();
+                    
+                    //Show Interactive Report Search Bar
+                    $(".a-IRR-toolbar").show();
+                    
+                    //Show Report Link Column Header
+                    $("#LINK").show();
+                    
+                    //Show Report Link Column Elements
+                    $('td[headers="LINK"]').show();
+                    
+                    //Show Buttons
+                    $(".t-Button").show();
+                    
+                    //Show Footer
+                    $(".t-Footer").show();
+                    
+                    
+                    
+                    //// Expand Left Navigation Bar If It Was Colapsed ////
+                    if ( navCollapsed == 1 ) {
+                        $("#t_Button_navControl").click();
+                    }
+                    ```
+            }
+            execution {
+                sequence: 50
+                fireOnInit: false
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @bank-cash-book-general
+            }
+            execution {
+                sequence: 70
+                fireOnInit: false
+            }
+        )
+
+        action native-show-2 (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @page-header
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+        action native-show-3 (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @filters
+            }
+            execution {
+                sequence: 60
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-data (
+        name: Refresh Data
+        execution {
+            sequence: 110
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpd-refresh
+        }
+        clientSideCondition {
+            type: jsExpression
+            javaScriptExpression: !((apex.item('P57_DF_FROMDATE')).isEmpty() &&   (apex.item('P57_DF_TODATE')).isEmpty())
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    proc_bankcashbook (:session_company_code,to_number(:P57_NF_ACCOUNTCODE),TO_DATE(:P57_DF_FROMDATE,'DD-MM-RRRR'),TO_DATE(:P57_DF_TODATE,'DD-MM-RRRR') ,nvl(:P57_VF_AUTHFLAG ,'A'));
+                    
+                    
+                    ```
+                itemsToSubmit: [
+                    P57_NF_ACCOUNTCODE
+                    P57_VF_AUTHFLAG
+                    P57_DF_FROMDATE
+                    P57_DF_TODATE
+                ]
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @bank-cash-book-general
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-un-select-curencies (
+        name: Select un Select Curencies
+        execution {
+            sequence: 30
+        }
+        when {
+            selectionType: items
+            items: P57_SELECTCURRENCIES
+        }
+        clientSideCondition {
+            type: item=value
+            item: P57_SELECTCURRENCIES
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    //checkboxSetAll("P57_VF_CURRENCYCODE", true); //select all
+                    //checkboxSetAll("P1_ITEM", false); //select none
+                    check_uncheck_checkbox('P57_VF_CURRENCYCODE',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    //checkboxSetAll("P57_VF_TRANSTYPE", true); //select all
+                    //checkboxSetAll("P57_VF_CURRENCYCODE", false); //select none
+                    check_uncheck_checkbox('P57_VF_CURRENCYCODE',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-un-select-voucher-type (
+        name: Select un Select Voucher Type
+        execution {
+            sequence: 10
+            eventScope: dynamic
+        }
+        when {
+            selectionType: items
+            items: P57_SELECTVOUCHERS
+        }
+        clientSideCondition {
+            type: item=value
+            item: P57_SELECTVOUCHERS
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    //checkboxSetAll("P57_VF_TRANSTYPE", false); //select none
+                    //checkboxSetAll("P57_VF_TRANSTYPE", true); //select all
+                    check_uncheck_checkbox('P57_VF_TRANSTYPE',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    //checkboxSetAll("P57_VF_TRANSTYPE", true); //select all
+                    //checkboxSetAll("P57_VF_TRANSTYPE", false); //select none
+                    check_uncheck_checkbox('P57_VF_TRANSTYPE',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

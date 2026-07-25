@@ -1,0 +1,1535 @@
+page 467 (
+    name: Plant StockLedger
+    alias: PLANT-STOCKLEDGER
+    title: Plant StockLedger
+    appearance {
+        pageTemplate: @/left-side-column
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            function fetchDataAndPrint(){
+               
+                var hasError = false;
+                
+                if(apex.item("P467_FROMDATE").getValue() == ''){
+                    apex.message.alert('Please Select From Date');
+                    return
+                }
+               
+                if(apex.item("P467_TODATE").getValue() == ''){
+                    apex.message.alert('Please Select To Date');
+                    return
+                }
+               
+                if(apex.item("P467_PLANT_ID").getValue() == ''){
+                    apex.message.alert('Please Select Atleast One Plant');
+                    return
+                }
+               
+                if(apex.item("P467_ITEM_ID").getValue() == ''){
+                    apex.message.alert('Please Select Atleast One Item Name');
+                    return
+                }
+               
+            
+              //  timelineBusySpinner = apex.util.showSpinner( $( '' ) );
+                
+                var rowData = [];
+                apex.server.process( "PRINT", {
+                x01: '',
+                f01: '',
+                PAGE_ITEMS: "#P467_FROMDATE,#P467_TODATE,#P467_PLANT_ID,#P467_ITEM_ID"
+                }, 
+                {
+                dataType: "text", // default is json
+                success: function( pdata )  {
+            
+              //  timelineBusySpinner.remove();
+                
+                console.log(pdata);
+                
+                pdata = JSON.parse(pdata);
+                if ( pdata.hasOwnProperty('Success') )
+                    {
+                        
+                        if (pdata.Success.length != 0 ) {
+                           pdata.Success.forEach((data) => {
+                           rowData.push(data);
+                                                })
+                        }
+                        else {
+                            hasError = true;
+                            apex.message.alert('Data is not Available to Print.')
+                        }
+                    }
+                    },
+            
+                error: function( jqXHR, textStatus, errorThrown ) {
+                console.log('Error in Json');
+                console.log(errorThrown);
+                
+            
+                }
+            } 
+            ).then( function() {
+            
+            if (!hasError){
+               generatePDF(rowData)
+            }
+              
+             }
+            );
+            }
+            
+            //print function 
+            function generatePDF(rowData) {
+            
+            console.log(rowData, 'A');
+                
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({
+                  orientation: 'l',
+                  unit: 'in',
+                  format: 'a4',
+                  putOnlyUsedFonts:true,
+                  floatPrecision: 16 // or "smart", default is 16
+                 });
+                 
+                 var lpagewidth     = doc.internal.pageSize.getWidth() ;
+                 var lpagehight     = doc.internal.pageSize.getHeight(); 
+                 var startx         = .25;
+                 var starty         = .5;
+                 var reportHeadingY ;
+                 var pLine          = 0;
+                 var currentValue         = 0;
+                 var numberFormat   = 'en-IN' ;
+            
+                 //Prin Heading on First page and return Heading height
+            
+                 reportHeadingY = reportPageHeader(doc,rowData[0]);
+                
+                 //drawing first table ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+                 var startPositionY =reportHeadingY+.2;
+                 doc.setFontSize(10);
+                 var lineheight =10/72;
+                 var col1, col2,col3,col4,col5,col6,col7,col8,col9;
+            
+                  
+            
+                      // Draw column-- save columns Y positing for future use
+            
+                      col1 = startPositionY;
+                      col2 = startPositionY;
+                      col3 = startPositionY;
+                      col4 = startPositionY;
+                      col5 = startPositionY;
+                      col6 = startPositionY;
+                      col7 = startPositionY;
+                      col8 = startPositionY;
+                      col9 = startPositionY;
+                    
+                      
+                     
+                      
+                       doc.text('Date'             , 0.75       , startPositionY,{align:"center"});
+                       doc.text('Trans No'         , 1.87       , startPositionY,{align:"center"});
+                       doc.text('Trans Type'       , 2.50       , startPositionY,{align:"left"});
+                       doc.text('In Qty'           , 4.60       , startPositionY,{align:"right"});
+                       doc.text('Out Qty'          , 5.60       , startPositionY,{align:"right"});
+                       doc.text('Running Qty'      , 6.60       , startPositionY,{align:"right"});
+                       doc.text('Price'            , 7.77       , startPositionY,{align:"right"});
+                       doc.text('Value'            , 8.94       , startPositionY,{align:"right"});
+                       doc.text('Description'      , 8.96       , startPositionY,{align:"left"});
+                      
+                       
+                     
+                      
+                      startPositionY = startPositionY+ lineheight;
+            
+                      // Draw Line under column
+                      doc.setLineWidth(.005);
+                      doc.line(startx, startPositionY+.06,  (lpagewidth - (startx - .04)), startPositionY+.06);
+                      startPositionY +=.25;
+            
+                 
+                    //loop through rawData
+            
+                 console.log(rowData.length, 'C');
+            
+                 for (let i = 0; i < rowData.length; i++)
+                 {
+            
+                 console.log(rowData.length, 'B');
+            
+                      col1 = startPositionY;
+                      col2 = startPositionY;
+                      col3 = startPositionY;
+                      col4 = startPositionY;
+                      col5 = startPositionY;
+                      col6 = startPositionY;
+                      col7 = startPositionY;
+                      col8 = startPositionY;
+                      col9 = startPositionY;
+                    
+                      
+                      
+            
+                  
+            
+                  if (startPositionY > lpagehight-(starty * 1.1)) {
+                     doc.addPage('a4','l');
+            
+                           startPositionY =reportHeadingY+.2;
+                          // Draw Line under column
+                          doc.setLineWidth(.005);
+                         
+                          doc.line(startx, startPositionY+.1 ,  (lpagewidth - startx), startPositionY+.1);
+                          startPositionY = startPositionY;
+            
+            
+                          // Draw column
+                     
+                       doc.text('Date'             , 0.75       , startPositionY,{align:"center"});
+                       doc.text('Trans No'         , 1.87       , startPositionY,{align:"center"});
+                       doc.text('Trans Type'       , 2.50       , startPositionY,{align:"left"});
+                       doc.text('In Qty'           , 4.60       , startPositionY,{align:"right"});
+                       doc.text('Out Qty'          , 5.60       , startPositionY,{align:"right"});
+                       doc.text('Running Qty'      , 6.60       , startPositionY,{align:"right"});
+                       doc.text('Price'            , 7.77       , startPositionY,{align:"right"});
+                       doc.text('Value'            , 8.94       , startPositionY,{align:"right"});
+                       doc.text('Description'      , 8.96       , startPositionY,{align:"left"});
+            
+                          
+                          startPositionY = startPositionY+ lineheight;
+            
+                          startPositionY = reportHeadingY+.5;
+                        
+                      col1 = startPositionY;
+                      col2 = startPositionY;
+                      col3 = startPositionY;
+                      col4 = startPositionY;
+                      col5 = startPositionY;
+                      col6 = startPositionY;
+                      col7 = startPositionY;
+                      col8 = startPositionY;
+                      col9 = startPositionY;
+                     
+                      
+                          
+                        
+                          
+                          doc.setFontSize(10);
+                          lineheight =10/72;
+                 }
+            
+                     // Article Name --- draw longest column first so that we can check whether it will exceed page length or not 
+                     textlines = doc.splitTextToSize(rowData[i].TRANS_DESCRIPTION, 2.48);
+                     if (( (textlines.length)*(lineheight))+ startPositionY > (lpagehight-(startx * 1.1)) )
+                     {
+                      doc.addPage('a4','l');
+             
+                      startPositionY =reportHeadingY+.2;
+                      // Draw Line under column
+                      doc.setLineWidth(.005);
+                      
+                      doc.line(startx, startPositionY+.1 ,  (lpagewidth - startx), startPositionY+.1);
+                      startPositionY = startPositionY;
+            
+                      // Draw column
+                      
+                       doc.text('Date'             , 0.75       , startPositionY,{align:"center"});
+                       doc.text('Trans No'         , 1.87       , startPositionY,{align:"center"});
+                       doc.text('Trans Type'       , 2.50       , startPositionY,{align:"left"});
+                       doc.text('In Qty'           , 4.60       , startPositionY,{align:"right"});
+                       doc.text('Out Qty'          , 5.60       , startPositionY,{align:"right"});
+                       doc.text('Running Qty'      , 6.60       , startPositionY,{align:"right"});
+                       doc.text('Price'            , 7.77       , startPositionY,{align:"right"});
+                       doc.text('Value'            , 8.94       , startPositionY,{align:"right"});
+                       doc.text('Description'      , 8.96       , startPositionY,{align:"left"});
+            
+            
+                      startPositionY = reportHeadingY+.5; 
+                      col1 = startPositionY;
+                      col2 = startPositionY;
+                      col3 = startPositionY;
+                      col4 = startPositionY;
+                      col5 = startPositionY;
+                      col6 = startPositionY;
+                      col7 = startPositionY;
+                      col8 = startPositionY;
+                      col9 = startPositionY;
+                      
+                      
+                     
+                    
+                      doc.setFontSize(10);
+                      lineheight =10/72;
+                     }
+            
+                    // drawing longest column - Item Name
+                     doc.text(textlines,8.96,col9,{align:"left"});
+                     col9 += (textlines.length)*(lineheight);
+                     
+            
+                    
+                   
+                     
+             /*           
+                    // serial Number
+                    textlines = doc.splitTextToSize(i+1, .5);
+                    doc.text(textlines, .75,col1,{align:"center"});
+                    col1 += (textlines.length)*(lineheight);
+            */
+            
+                 
+            
+            
+                    //Date
+                     textlines = doc.splitTextToSize(rowData[i].TRANS_DATE, 1);
+                     doc.text(textlines,0.75,col1,{align:"center"});
+                     col1 += (textlines.length)*(lineheight);
+            
+            
+                     //Trans No 
+                     if(rowData[i].TRANS_NO != 0){
+                     textlines = doc.splitTextToSize(rowData[i].TRANS_NO, 1.25);
+                     doc.text(textlines,1.87,col2,{align:"center"});
+                     col2 += (textlines.length)*(lineheight);
+                     }
+            
+            
+            
+                     
+                     //In Qty 
+                     if(rowData[i].IN_QTY != 0){
+                     textlines = new Intl.NumberFormat(numberFormat).format(rowData[i].IN_QTY);
+                     textlines = doc.splitTextToSize(textlines, 1)
+                     doc.text(textlines,4.58,col3,{align:"right"});
+                     col3 += (textlines.length)*(lineheight);
+            
+                     }
+            
+            
+                    //out qty
+                     if(rowData[i].OUT_QTY != 0){
+                     textlines = new Intl.NumberFormat(numberFormat).format(rowData[i].OUT_QTY);
+                     textlines = doc.splitTextToSize(textlines, 1);
+                     doc.text(textlines,5.58,col4,{align:"right"});
+                     col4 += (textlines.length)*(lineheight);
+            
+                     }
+            
+              
+            
+                    //Running qty
+                     if(rowData[i].RUNNING_QTY != 0){
+                     textlines = new Intl.NumberFormat(numberFormat).format(rowData[i].RUNNING_QTY);
+                     textlines = doc.splitTextToSize(textlines, 1)
+                     doc.text(textlines,6.58,col5,{align:"right"});
+                     col5 += (textlines.length)*(lineheight);
+            
+                     }
+            
+                     //Price
+                     if(rowData[i].TRANS_COST != 0){
+                     textlines = new Intl.NumberFormat(numberFormat).format(rowData[i].TRANS_COST);
+                     textlines = doc.splitTextToSize(textlines, 1)
+                     doc.text(textlines,7.75,col6,{align:"right"});
+                     col6 += (textlines.length)*(lineheight);
+            
+                     }
+            
+            
+            
+                     //Value
+                     if(rowData[i].TRANS_VAL != 0){
+                     textlines = new Intl.NumberFormat(numberFormat).format(rowData[i].TRANS_VAL);
+                     textlines = doc.splitTextToSize(textlines, 1)
+                     doc.text(textlines,8.92,col7,{align:"right"});
+                     col7 += (textlines.length)*(lineheight);
+            
+                     }
+            
+                     //Trans Type
+                     if(rowData[i].TRANS_TYPE != '-'){
+                     textlines = doc.splitTextToSize(rowData[i].TRANS_TYPE, 1.25);
+                     doc.text(textlines,2.52,col8,{align:"left"});
+                     col8 += (textlines.length)*(lineheight);
+            
+                     }
+            
+            
+            
+            
+                    
+                    pLine  = Math.max(col1, col2,col3,col4,col5,col6,col7,col8,col9) ;
+            
+                           
+                     // Draw perpendicular lines
+                     doc.line(0.25,  col1 -(textlines.length)*(2*lineheight) ,  .25,     pLine ); 
+                     doc.line(1.25,  col1 -(textlines.length)*(2*lineheight) ,  1.25,    pLine ); 
+                     doc.line(2.50,  col1 -(textlines.length)*(2*lineheight) ,  2.50,    pLine );  
+                     doc.line(3.60,  col1 -(textlines.length)*(2*lineheight) ,  3.60,    pLine ); 
+                     doc.line(4.60,  col1 -(textlines.length)*(2*lineheight) ,  4.60,    pLine ); 
+                     doc.line(5.60,  col1 -(textlines.length)*(2*lineheight) ,  5.60,    pLine ); 
+                     doc.line(6.60,  col1 -(textlines.length)*(2*lineheight) ,  6.60,    pLine ); 
+                     doc.line(7.77,  col1 -(textlines.length)*(2*lineheight) ,  7.77,    pLine ); 
+                     doc.line(8.94,  col1 -(textlines.length)*(2*lineheight) ,  8.94,    pLine ); 
+                     doc.line(11.45, col1 -(textlines.length)*(2*lineheight) ,  11.45,   pLine ); 
+            
+            
+            
+            
+            
+            
+                  //   currentValue  += Number(rowData[i].TRANS_VAL);
+            
+            
+                    
+                     startPositionY = Math.max(col1, col2,col3,col4,col5,col6,col7,col8,col9) ;
+                     //add line after record
+                     doc.line(startx, startPositionY ,  (lpagewidth - startx), startPositionY); 
+            
+                     //
+                     startPositionY += lineheight;
+                 }
+            
+            /*
+                  var tableStartY = startPositionY - .1;
+                  
+              //    doc.setFontSize(13);
+                 
+                currentValue= new Intl.NumberFormat(numberFormat).format(currentValue)
+                  //doc.text('Total : ' , lpagewidth/2+1, startPositionY + .5, { align: "right" });
+                  doc.text(currentValue.toString(), 11.45, startPositionY + .1, { align: "right" });
+            
+            
+                var height = startPositionY +1.3;
+                var rectStartX = (lpagewidth/2+2.93)-.1;
+               
+                var rectStartY = tableStartY ;
+                var rectWidth = (lpagewidth -.5)- rectStartX+.3;
+                var rectHeight = height - tableStartY-1.1 ;
+                doc.roundedRect(rectStartX, rectStartY, rectWidth, rectHeight, 0, 0);
+            
+            */
+            
+                 setPageNo(doc,rowData[0]); // Passing only one row of data
+                 var repName = 'Plant_Stock.pdf';
+               //  doc.save(repName);             
+                 doc.output('dataurlnewwindow');      
+            };  
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            
+            function reportPageHeader(doc,rowData){
+                 console.log('inside header')
+                 data = rowData;
+                console.log(data);
+                 var lpagewidth = doc.internal.pageSize.getWidth() ;
+                 var lpagehight = doc.internal.pageSize.getHeight(); 
+                 var startx = .25;
+                 var starty = .5;
+                 var companyInfoY ;
+                 var reportInfoY ;
+                 var clientInfoY ;
+                 var logoimghight = 0;
+                 var logoimgwidth = 0;
+                 var marginforline =.01;
+                 var headingFontSize = 18; //This unit is not Inch --(Divide by 72 to convert in inch)
+                 var CompanyName           = rowData.COMPANY_NAME;
+                 var CompanyAddress        =   rowData.ADDRESS;
+                 var reportName            = 'Plant Stock Ledger';
+                 var subreportName1        =  'Period From ' + apex.item('P467_FROMDATE').getValue()+ ' To ' + apex.item('P467_TODATE').getValue() ;   
+                 var subreportName2        =   'Plant Name:'  + rowData.PLANT_NAME;  
+                 var DeptartmentName       = '';
+                 
+             
+                 var itemCode             = 'Item Code: ' + rowData.ITEM_ID;
+                 var itemName             = 'Item Name: ' + rowData.ITEM_NAME;
+                 var unit                = 'Unit: ' + rowData.UNIT_NAME;
+             //    var gstNo                = 'GST No: ' + rowData.GST_NO;
+             //    var currency             = 'Currency: ' + rowData.CURRENCY_ID;
+                 
+                 var rect1StartX ;
+                 var rect1EndX    ;
+                 var rect1StartY ;
+                 var rect1EndY   ;
+                 var rect1Height ;
+                 var rect1Width  ;
+            
+            
+                //setFont(fontName, fontStyle, fontWeight)
+                
+               
+                //Lines at the Top and bottom of the page 
+                doc.setLineWidth(.005);
+                doc.line(startx, starty ,  (lpagewidth - startx), starty);
+                doc.line(startx, lpagehight-starty ,  (lpagewidth - startx), lpagehight-starty); 
+            
+                /*//report Logo 
+                var logo = new Image();
+                
+                logo.src ='#APP_FILES#Login_4.jpg';// rowData.LOGO_PATH; 
+                doc.addImage(logo,  startx , starty, logoimgwidth, logoimghight);
+                */
+                //Company name
+            
+                textlines = doc.setFontSize(headingFontSize).splitTextToSize(CompanyName, 3);
+                doc.text(textlines,startx+logoimgwidth+.002,starty+(headingFontSize/72),{align:"left"});
+                starty += (textlines.length)*(headingFontSize/72);
+            
+                headingFontSize = 14;
+                //company Address
+                textlines = doc.setFontSize(headingFontSize).splitTextToSize(CompanyAddress, 3);
+                doc.text(textlines,startx+logoimgwidth+.002,starty+(headingFontSize/72),{align:"left"});
+                starty += (textlines.length)*(headingFontSize/72);
+            
+            
+                starty = Math.max(starty,logoimghight+.5) ;
+                headingFontSize = 12;
+                starty += headingFontSize/72;
+            
+            
+                starty += .10;
+            
+               
+                doc.setFillColor('gray');
+                //company info ends here 
+                 companyInfoY = starty;
+                //company info ends here 
+            
+            
+                //report Name
+                starty = .5;
+                headingFontSize = 24;
+                textlines = doc.setFontSize(headingFontSize).splitTextToSize(reportName, 5);
+                doc.text(textlines,lpagewidth-.5,starty+(headingFontSize/72),{align:"right"});
+                starty += ((textlines.length)*(headingFontSize/72)) * 1.15;
+            
+                //Sub report Name 1
+                headingFontSize =14;
+                 textlines = doc.setFontSize(headingFontSize).splitTextToSize(subreportName1, 5);
+                doc.text(textlines,lpagewidth-.5,starty+(headingFontSize/72),{align:"right"});
+                starty += ((textlines.length)*(headingFontSize/72)) * 1.15;
+            
+                 //Sub report Name 2
+                  textlines = doc.setFontSize(headingFontSize).splitTextToSize(subreportName2, 5);
+                 doc.text(textlines,lpagewidth-.5,starty+(headingFontSize/72),{align:"right"});
+                 starty += ((textlines.length)*(headingFontSize/72)) * 1.15;
+            
+            
+                 starty = Math.max( starty , companyInfoY,logoimghight+.5) ;
+            
+                 reportInfoY = starty;
+                 /////////////////
+                 var rectStartY = starty;
+                 starty += (headingFontSize/72)
+            
+                 //Item Code
+                var textlines = doc.setFontSize(headingFontSize).splitTextToSize(itemCode, 5);
+                doc.text(textlines,startx,starty,{align:"left"});
+                var custaddressY = starty;
+                starty += (textlines.length)*(headingFontSize/72);
+            
+                 custaddressY += .05; 
+                 
+                 // Item Name
+                starty +=.05;
+                var textlines = doc.setFontSize(headingFontSize).splitTextToSize(itemName,3.5);
+                doc.text(textlines,startx,starty,{align:"left"});
+                starty += (textlines.length)*(headingFontSize/72);
+            
+                
+            
+               /* 
+                 // GST 
+                starty +=.05;
+                var textlines = doc.setFontSize(headingFontSize).splitTextToSize(gstNo,3.5);
+                doc.text(textlines,startx,starty,{align:"left"});
+                starty += (textlines.length)*(headingFontSize/72);
+            
+            */
+            
+            
+            
+               var rectEndY = starty + .10; 
+            
+                rect1StartX = (startx - .10);
+                rect1StartY = rectStartY;
+                rect1Width  = lpagewidth - .30;
+                rect1Height = rectEndY - rectStartY ;
+            
+              //  var custaddressY = 0;
+                var rectStartY = custaddressY -((headingFontSize/72)+.01);
+            
+                 // Unit
+                 
+                 textlines = doc.setFontSize(headingFontSize).splitTextToSize(unit, 5);
+                 doc.text(textlines,6.00,custaddressY,{align:"left"});
+                 custaddressY += (textlines.length)*(headingFontSize/72);
+                 headingFontSize = 15;
+            
+            /*
+                 // currency
+                 starty +=.05;
+                 textlines = doc.setFontSize(headingFontSize).splitTextToSize(currency, 5);
+                 doc.text(textlines,6.00,custaddressY,{align:"left"});
+                 custaddressY += (textlines.length)*(headingFontSize/72);
+                 headingFontSize = 15;
+            */
+            
+                 custaddressY += (textlines.length)*(headingFontSize/72);
+                 
+                 rectEndY = custaddressY;
+            
+                 var rectstartx = lpagewidth-.25;
+                 
+                 doc.setFillColor('gray');
+            
+                rect1Height = Math.max(rect1Height, (rectEndY-rectStartY) ) ;
+                 
+                 doc.roundedRect(rect1StartX, rect1StartY , rect1Width, rect1Height, .10, .10);
+            
+                 //doc.roundedRect(rectstartx + .10, rect1StartY  , (lpagewidth/2)-  .5 ,rect1Height, .10, .10 );
+            
+                
+                 //report info ends here 
+                  reportInfoY = starty;
+                 //report info ends here 
+            
+                 starty = Math.max(custaddressY, reportInfoY, companyInfoY,logoimghight+.5) ;
+            
+            
+                // clintInfo ends here
+                clientInfoY = reportInfoY + starty;
+            
+                // client end 
+            
+            
+                //insert a line after company and report info
+                doc.setLineWidth(.005*5);
+                doc.line(startx, starty+marginforline*15,  (lpagewidth - startx ), starty+marginforline*15);
+            
+              
+                return starty+marginforline*15;
+            
+            
+            }
+            
+            
+            
+            function setPageNo(doc,rowData){
+              // SET PAGE NUMBER AND DATE
+              var pageallCount     = doc.internal.getNumberOfPages(); 
+              var currentDate      = new Date().toLocaleDateString();
+              var currentTime      = new Date().toLocaleTimeString();
+              var lpagewidth       = doc.internal.pageSize.getWidth() ;
+              var lpagehight       = doc.internal.pageSize.getHeight(); 
+              var startx           = .25;
+              var starty           = .5;
+              var CREATED_BY        = 'rowData.CREATED_BY';  
+              var approvedBy       = 'rowData.AUTH_BY';  
+              var CREATED_ON        = 'rowData.CREATION_DATE';  
+              var approvedOn       = 'rowData.AUTH_DATE';  
+            //  var textToDisplay    = 'Created By : ' + CREATED_BY + '  Created On : ' + CREATED_ON + '  Approved By : ' + approvedBy + '  Approved On : ' + approvedOn; 
+              
+               
+            
+               for (var i = 1; i <= pageallCount; i++) {
+                   doc.setPage(i);
+                   if (i > 1){
+                    var reportHeadingY = reportPageHeader(doc,rowData);
+                   }
+            
+                 //  doc.text(textToDisplay, startx, lpagehight-(starty*1.1), { align: "left" });
+                  doc.setFontSize(12);
+                   doc.text('Printed on ' + (currentDate + '  ' + currentTime) , lpagewidth-startx, lpagehight-starty + .25,{align:"right"});
+                   doc.text("Page " + i+' of '+pageallCount , startx, lpagehight-starty + .25);
+                   
+               }
+            }
+            
+            
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 40
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region filters (
+        name: Filters
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: leftColumn
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region stock-summary (
+        name: Stock Summary
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT  
+                  SERIAL_NO
+                , COMPANY_NAME
+                , PLANT_NAME
+                , ITEM_ID
+                , BARCODE
+                , UNIT
+                , TRANS_NO
+                , TRANS_DATE
+                , TRANS_DESCRIPTION
+                , IN_QTY
+                , OUT_QTY
+                , RUNNING_QTY
+                , TRANS_COST
+                , NVL(TRANS_COST,0)*NVL(RUNNING_QTY ,0) TRANS_VAL
+                , TRANS_TYPE
+                , REMARKS
+                FROM RIT_PLANT_STOCK_LEDGER
+                WHERE ITEM_ID = :P467_ITEM_ID
+                ```
+            pageItemsToSubmit: P467_SESSIONID
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        advanced {
+            savedReportMappingIdentifier: 29515854842775606
+        }
+
+        column BARCODE (
+            type: plainText
+            heading {
+                heading: Barcode
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column COMPANY_NAME (
+            type: plainText
+            heading {
+                heading: Company
+            }
+            layout {
+                sequence: 130
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column IN_QTY (
+            type: plainText
+            heading {
+                heading: In Qty
+                alignment: end
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column ITEM_ID (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Item Name
+            }
+            lov {
+                lov: @lov-all-items
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column OUT_QTY (
+            type: plainText
+            heading {
+                heading: Out Qty
+                alignment: end
+            }
+            layout {
+                sequence: 80
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column PLANT_NAME (
+            type: plainText
+            heading {
+                heading: Plant
+            }
+            layout {
+                sequence: 140
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column REMARKS (
+            type: plainText
+            heading {
+                heading: Remarks
+            }
+            layout {
+                sequence: 200
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: S
+            }
+        )
+
+        column RUNNING_QTY (
+            type: plainText
+            heading {
+                heading: Running Qty
+                alignment: end
+            }
+            layout {
+                sequence: 180
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: Q
+            }
+        )
+
+        column SERIAL_NO (
+            type: plainText
+            heading {
+                heading: Sr No
+                alignment: end
+            }
+            layout {
+                sequence: 120
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column TRANS_COST (
+            type: plainText
+            heading {
+                heading: Cost Price
+                alignment: end
+            }
+            layout {
+                sequence: 100
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column TRANS_DATE (
+            type: plainText
+            heading {
+                heading: Date
+            }
+            layout {
+                sequence: 160
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: O
+            }
+        )
+
+        column TRANS_DESCRIPTION (
+            type: plainText
+            heading {
+                heading: Trans Description
+            }
+            layout {
+                sequence: 170
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column TRANS_NO (
+            type: plainText
+            heading {
+                heading: Transaction No
+            }
+            layout {
+                sequence: 150
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column TRANS_TYPE (
+            type: plainText
+            heading {
+                heading: Trans Type
+            }
+            layout {
+                sequence: 190
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: R
+            }
+        )
+
+        column TRANS_VAL (
+            type: plainText
+            heading {
+                heading: Closing Value
+                alignment: end
+            }
+            layout {
+                sequence: 110
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column UNIT (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Unit
+            }
+            lov {
+                lov: @lov-unit
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Stock Summary
+        }
+
+        savedReport 148154 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn BARCODE (
+                sequence: 2
+            )
+
+            displayColumn IN_QTY (
+                sequence: 8
+            )
+
+            displayColumn ITEM_ID (
+                sequence: 3
+            )
+
+            displayColumn OUT_QTY (
+                sequence: 9
+            )
+
+            displayColumn PLANT_NAME (
+                sequence: 7
+            )
+
+            displayColumn REMARKS (
+                sequence: 15
+            )
+
+            displayColumn RUNNING_QTY (
+                sequence: 10
+            )
+
+            displayColumn SERIAL_NO (
+                sequence: 1
+            )
+
+            displayColumn TRANS_COST (
+                sequence: 11
+            )
+
+            displayColumn TRANS_DATE (
+                sequence: 5
+            )
+
+            displayColumn TRANS_DESCRIPTION (
+                sequence: 14
+            )
+
+            displayColumn TRANS_NO (
+                sequence: 6
+            )
+
+            displayColumn TRANS_TYPE (
+                sequence: 13
+            )
+
+            displayColumn TRANS_VAL (
+                sequence: 12
+            )
+
+            displayColumn UNIT (
+                sequence: 4
+            )
+
+            sort (
+                column: SERIAL_NO
+                sort {
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: TRANS_DATE
+                sort {
+                    sequence: 2
+                }
+            )
+
+            aggregate (
+                column: IN_QTY
+            )
+
+            aggregate (
+                column: OUT_QTY
+            )
+
+            highlight ir-condition (
+                condition {
+                    column: TRANS_DESCRIPTION
+                    operator: in
+                    value: Closing,Opening
+                }
+                colors {
+                    background: #b9e5a9
+                    text: #000000
+                }
+                execution {
+                    sequence: 10
+                }
+            )
+
+        )
+
+    )
+
+    pageItem P467_FROMDATE (
+        type: datePicker
+        label {
+            label: From Date
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        default {
+            type: expression
+            plsqlExpression: TRUNC(SYSDATE)
+        }
+    )
+
+    pageItem P467_ITEM_ID (
+        type: popupLov
+        label {
+            label: Item/Product Name
+            alignment: left
+        }
+        settings {
+            displayAs: modalDialog
+            fetchOnSearch: true
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-all-items
+        }
+        layout {
+            sequence: 40
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P467_PLANT_ID (
+        type: popupLov
+        label {
+            label: Plant
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-plants
+        }
+        layout {
+            sequence: 10
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        default {
+            type: expression
+            plsqlExpression: :SESSION_PLANT_CODE
+        }
+    )
+
+    pageItem P467_SESSIONID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 60
+            region: @filters
+            slot: regionBody
+        }
+    )
+
+    pageItem P467_TODATE (
+        type: datePicker
+        label {
+            label: To Date
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        default {
+            type: expression
+            plsqlExpression: TRUNC(SYSDATE)
+        }
+    )
+
+    button print (
+        buttonName: PRINT
+        label: Print
+        layout {
+            sequence: 70
+            region: @filters
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-file-pdf-o
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button refresh (
+        buttonName: REFRESH
+        label: Refresh
+        layout {
+            sequence: 50
+            region: @filters
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-refresh
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction print (
+        name: PRINT
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @print
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: fetchDataAndPrint();
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    validation date-validation (
+        name: date validation
+        execution {
+            sequence: 10
+        }
+        validation {
+            plsqlExpression: todate(:P467_FROMDATE) <= todate(:P467_TODATE)
+        }
+        error {
+            errorMessage: From date cannot be higher than to date
+            associatedItem: @P467_TODATE
+        }
+    )
+
+    computation p467-sessionid (
+        itemName: P467_SESSIONID
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        computation {
+            type: expression
+            plsqlExpression: TO_CHAR(SYSDATE,'HH24MISS')
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P467_SESSIONID
+        }
+    )
+
+    process create-data (
+        name: Create data
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                delete RIT_PLANT_STOCK_LEDGER;
+                proc_stockledger( p_companycode => :SESSION_COMPANY_CODE
+                                          , p_plantcode   => :P467_PLANT_ID
+                                          , p_itemcode    => :P467_ITEM_ID
+                                          , p_fromdate    => TODATE(:P467_FROMDATE)
+                                          , p_todate      => TODATE(:P467_TODATE)
+                                           );
+                
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 14865018540354125
+        }
+    )
+
+    process print (
+        name: PRINT
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE 
+                
+                l_companyAddress    varchar2(250);
+                l_companyName       varchar2(100);
+                l_itemName          varchar2(150);
+                
+                CURSOR cur_data is 
+                
+                
+                SELECT  
+                  SERIAL_NO
+                , COMPANY_NAME
+                , PLANT_NAME
+                , ITEM_ID
+                , BARCODE
+                , UNIT
+                , TRANS_NO
+                , TO_CHAR(TRANS_DATE, 'DD-MM-YYYY') TRANS_DATE
+                , TRANS_DESCRIPTION
+                , IN_QTY
+                , OUT_QTY
+                , RUNNING_QTY
+                , TRANS_COST
+                , NVL(TRANS_COST,0)*NVL(RUNNING_QTY ,0) TRANS_VAL
+                , TRANS_TYPE
+                , REMARKS
+                , b.DESCRIPTION as UNIT_NAME
+                
+                FROM RIT_PLANT_STOCK_LEDGER a ,
+                RIM_COMMON_LOV  b
+                WHERE ITEM_ID = :P467_ITEM_ID
+                AND a.UNIT = b.DESCRIPTION_ID;
+                
+                
+                
+                
+                BEGIN
+                
+                
+                --delete RIT_PLANT_STOCK_LEDGER;
+                proc_stockledger( p_companycode => :SESSION_COMPANY_CODE
+                                          , p_plantcode   => :P467_PLANT_ID
+                                          , p_itemcode    => :P467_ITEM_ID
+                                          , p_fromdate    => TODATE(:P467_FROMDATE)
+                                          , p_todate      => TODATE(:P467_TODATE)
+                                           );
+                
+                
+                    BEGIN 
+                        select ADDRESS , COMPANY_NAME
+                        into l_companyAddress , l_companyName
+                        from RIM_CLIENT_SETUP
+                        where CLIENT_ID=:session_company_code;
+                    END;
+                
+                
+                
+                
+                apex_json.open_object;
+                apex_json.open_array( 'Success' );
+                 for r in cur_data
+                 loop
+                
+                    BEGIN 
+                        select ITEM_NAME 
+                        into l_itemName 
+                        from RIM_STOCK_ITEM
+                        where ITEM_ID = r.ITEM_ID;
+                    END;
+                
+                  apex_json.open_object;
+                  apex_json.write( 'COMPANY_NAME'                       , l_companyName );	
+                  apex_json.write( 'ADDRESS'                           , l_companyAddress );	
+                  apex_json.write( 'ITEM_NAME'                          , l_itemName );	
+                
+                  apex_json.write( 'PLANT_NAME'                         , NVL(r.PLANT_NAME, '-') );	
+                  apex_json.write( 'ITEM_ID'                          , r.ITEM_ID );	
+                  apex_json.write( 'UNIT_NAME'                           , NVL(r.UNIT_NAME, '-') );	
+                  apex_json.write( 'TRANS_NO'                           , NVL(r.TRANS_NO, 0) );	        
+                  apex_json.write( 'TRANS_DATE'                         , r.TRANS_DATE ); 
+                  apex_json.write( 'TRANS_DESCRIPTION'                  , NVL(r.TRANS_DESCRIPTION, '-') );	
+                  apex_json.write( 'IN_QTY'                             , NVL(r.IN_QTY, 0) );	
+                  apex_json.write( 'OUT_QTY'                            , NVL(r.OUT_QTY, 0) );
+                  apex_json.write( 'RUNNING_QTY'                        , NVL(r.RUNNING_QTY, 0) );	
+                  apex_json.write( 'TRANS_COST'                         , NVL(r.TRANS_COST, 0) );	
+                  apex_json.write( 'TRANS_VAL'                          , NVL(r.TRANS_VAL, 0) );	
+                  apex_json.write( 'TRANS_TYPE'                         , NVL(r.TRANS_TYPE, '-') );	
+                  apex_json.write( 'REMARKS'                           , NVL(r.REMARKS, '-') );	
+                
+                  apex_json.close_object;
+                 end loop;
+                 apex_json.close_array;
+                 apex_json.close_all;
+                
+                
+                EXCEPTION WHEN OTHERS THEN 
+                apex_json.open_object;
+                apex_json.open_array( 'Error' );
+                apex_json.open_object;
+                apex_json.write( 'error'              , 'error' );
+                apex_json.close_object;
+                apex_json.close_array;
+                apex_json.close_all;
+                
+                
+                END ;
+                
+                
+                ```
+        }
+        execution {
+            sequence: 10
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 2547970709317834
+        }
+    )
+
+)
+

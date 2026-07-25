@@ -1,0 +1,1256 @@
+page 599 (
+    name: Advance Adjustments(Bill By Bill)
+    alias: ADVANCE-ADJUSTMENTS-BILL-BY-BILL
+    title: Advance Adjustments(Bill By Bill)
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        executeWhenPageLoads:
+            ```javascript-browser
+            disable_item('P614_VF_ADV_VOUCHERDATE')
+            disable_item('P614_NF_PENDING_AMOUNT')
+            disable_item('P614_NF_ADJUSTED_NOW')
+            
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region pending-advance (
+        name: Pending Advance
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region pending-bills (
+        name: Pending Bills
+        type: staticContent
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region pending-bills-ig (
+        name: Pending Bills IG
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select
+                       CURRENCY_ID,
+                       TRANS_NO,
+                       TRANS_DATE,
+                       INV_BILL_NO,
+                       INV_BILL_DATE,
+                       PARTY_AMOUNT,
+                       PAID_AMOUNT,
+                       NVL(PARTY_AMOUNT,0)- NVL(PAID_AMOUNT,0) NF_BALANCE_AMOUNT,
+                       (   SELECT SUM(TONUMBER(c003))  
+                           FROM   apex_collections
+                           WHERE  collection_name = 'ADJ_BILLS' 
+                           AND    C001 = INV_BILL_NO
+                           AND    TODATE(C002) = INV_BILL_DATE) NF_PAIDNOW_AMOUNT,
+                       STORE_NAME,
+                       NVL((SELECT 'Y' 
+                           FROM   apex_collections
+                           WHERE  collection_name = 'ADJ_BILLS' 
+                           AND    C001            = INV_BILL_NO
+                           AND    TODATE(C002)    = INV_BILL_DATE),'N') VF_CHECKBOX 
+                  from  VW_OUTSTANDING_BILL
+                  where ACCOUNT_ID = TONUMBER(:P599_ACCOUNT_ID) 
+                  and   CLIENT_ID = :SESSION_COMPANY_CODE
+                ```
+            pageItemsToSubmit: P599_ACCOUNT_ID
+        }
+        layout {
+            sequence: 10
+            parentRegion: @pending-bills
+            slot: subRegions
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            htmlDomId: Bill_IG
+        }
+        edit {
+            enabled: true
+            allowedOperations: update
+        }
+        toolbar {
+            show: false
+        }
+        download {
+            formats: [
+                csv
+                html
+                excel
+                pdf
+            ]
+        }
+        advanced {
+            savedReportMappingIdentifier: 72920976901501541
+        }
+
+        savedReport 126728 (
+            visibility: primary
+            view {
+                default: grid
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @CURRENCY_ID
+                layout {
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @TRANS_NO
+                layout {
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @TRANS_DATE
+                layout {
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @INV_BILL_NO
+                layout {
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @INV_BILL_DATE
+                layout {
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @PARTY_AMOUNT
+                layout {
+                    sequence: 8
+                }
+            )
+
+            displayColumn (
+                column: @PAID_AMOUNT
+                layout {
+                    sequence: 9
+                }
+            )
+
+            displayColumn (
+                column: @NF_BALANCE_AMOUNT
+                layout {
+                    sequence: 10
+                }
+            )
+
+            displayColumn (
+                column: @NF_PAIDNOW_AMOUNT
+                layout {
+                    sequence: 11
+                }
+            )
+
+            displayColumn (
+                column: @STORE_NAME
+                layout {
+                    width: 188
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @APEX$ROW_ACTION
+                layout {
+                    frozen: true
+                    width: 55
+                    sequence: 1
+                }
+            )
+
+            displayColumn (
+                column: @VF_CHECKBOX
+                layout {
+                    width: 54
+                    sequence: 12
+                }
+            )
+
+            sort (
+                column: @TRANS_NO
+                sort {
+                    direction: desc
+                    nulls: last
+                    sequence: 2
+                }
+            )
+
+            sort (
+                column: @TRANS_DATE
+                sort {
+                    direction: desc
+                    nulls: last
+                    sequence: 1
+                }
+            )
+
+        )
+
+        column APEX$ROW_ACTION (
+            type: actionsMenu
+            layout {
+                sequence: 20
+            }
+        )
+
+        column APEX$ROW_SELECTOR (
+            type: rowSelector
+            layout {
+                sequence: 10
+            }
+        )
+
+        column CURRENCY_ID (
+            type: displayOnly
+            heading {
+                heading: Currency
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                databaseColumn: CURRENCY_ID
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column INV_BILL_DATE (
+            type: displayOnly
+            heading {
+                heading: Inv/Bill Date
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                databaseColumn: INV_BILL_DATE
+                dataType: date
+                primaryKey: true
+            }
+        )
+
+        column INV_BILL_NO (
+            type: displayOnly
+            heading {
+                heading: Invoice/Bill No
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                databaseColumn: INV_BILL_NO
+                dataType: varchar2
+                primaryKey: true
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column NF_BALANCE_AMOUNT (
+            type: displayOnly
+            heading {
+                heading: Balance Amount
+                alignment: end
+            }
+            layout {
+                sequence: 110
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                databaseColumn: NF_BALANCE_AMOUNT
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column NF_PAIDNOW_AMOUNT (
+            type: numberField
+            heading {
+                heading: Adjust Now
+                alignment: end
+            }
+            layout {
+                sequence: 120
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D0000
+            }
+            source {
+                databaseColumn: NF_PAIDNOW_AMOUNT
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column PAID_AMOUNT (
+            type: displayOnly
+            heading {
+                heading: Paid Amount
+                alignment: end
+            }
+            layout {
+                sequence: 100
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                databaseColumn: PAID_AMOUNT
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column PARTY_AMOUNT (
+            type: displayOnly
+            heading {
+                heading: Bill Amount
+                alignment: end
+            }
+            layout {
+                sequence: 90
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                databaseColumn: PARTY_AMOUNT
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column STORE_NAME (
+            type: displayOnly
+            heading {
+                heading: Store Name
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: STORE_NAME
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column TRANS_DATE (
+            type: displayOnly
+            heading {
+                heading: Voucher Date
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                databaseColumn: TRANS_DATE
+                dataType: date
+            }
+        )
+
+        column TRANS_NO (
+            type: displayOnly
+            heading {
+                heading: Voucher No
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                databaseColumn: TRANS_NO
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column VF_CHECKBOX (
+            type: checkbox
+            layout {
+                sequence: 130
+            }
+            source {
+                databaseColumn: VF_CHECKBOX
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Pending Bills IG
+        }
+    )
+
+    pageItem P599_ACCOUNT_ID (
+        type: popupLov
+        label {
+            label: Account Name
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-customers
+        }
+        layout {
+            sequence: 10
+            region: @pending-advance
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P599_ERROR_MESSAGE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 80
+            region: @pending-advance
+            slot: regionBody
+        }
+    )
+
+    pageItem P599_GROUP_ID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 90
+            region: @pending-advance
+            slot: regionBody
+        }
+    )
+
+    pageItem P599_NF_ADJUSTED_NOW (
+        type: numberField
+        label {
+            label: Adjusted Now
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @pending-advance
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            formatMask: 999G999G999G999G990D0000
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P599_NF_PENDING_AMOUNT (
+        type: numberField
+        label {
+            label: Pending Amount
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @pending-advance
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G999G990D0000
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P599_VF_ADV_VOUCHERDATE (
+        type: textField
+        label {
+            label: Voucher Date
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @pending-advance
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P599_VF_ADV_VOUCHERNO (
+        type: popupLov
+        label {
+            label: Voucher No
+            alignment: left
+        }
+        settings {
+            displayAs: modalDialog
+            additionalOutputs: TRANS_DATE:P599_VF_ADV_VOUCHERDATE,BALANCE_AMOUNT:P599_NF_PENDING_AMOUNT
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-unadjusted-advances
+        }
+        cascadingLov {
+            parentItems: P599_ACCOUNT_ID
+            itemsToSubmit: P599_ACCOUNT_ID
+        }
+        layout {
+            sequence: 20
+            region: @pending-advance
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    button save-and-continue (
+        buttonName: SAVE_AND_CONTINUE
+        label: Save And Continue
+        layout {
+            sequence: 70
+            region: @pending-advance
+            slot: regionBody
+            startNewRow: false
+            columnSpan: 3
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--success
+                t-Button--iconLeft
+                t-Button--stretch
+                t-Button--gapTop
+            ]
+            icon: fa-save
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button save-and-exit (
+        buttonName: SAVE_AND_EXIT
+        label: Save And Exit
+        layout {
+            sequence: 60
+            region: @pending-advance
+            slot: regionBody
+            startNewRow: false
+            columnSpan: 3
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--warning
+                t-Button--iconLeft
+                t-Button--stretch
+                t-Button--gapTop
+            ]
+            icon: fa-save
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction make-grid-editable (
+        name: Make Grid Editable
+        execution {
+            sequence: 40
+        }
+        when {
+            event: ready
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                        apex.region("Bill_IG").call("getActions").set("edit", true);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction refresh-bills (
+        name: Refresh Bills
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P599_ACCOUNT_ID
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: apex.region("Bill_IG").call("getActions").set("edit", true);
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @pending-bills-ig
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            affectedElements {
+                selectionType: items
+                items: [
+                    P599_VF_ADV_VOUCHERNO
+                    P599_VF_ADV_VOUCHERDATE
+                    P599_NF_PENDING_AMOUNT
+                    P599_NF_ADJUSTED_NOW
+                ]
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+    )
+
+    dynamicAction settle-bill (
+        name: Settle Bill
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: columns
+            interactiveGrid: @pending-bills-ig
+            columns: VF_CHECKBOX
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    l_allocatedamount   NUMBER;
+                    l_totalamount       NUMBER := TONUMBER(:P599_NF_PENDING_AMOUNT);
+                    l_pendingamount     NUMBER;
+                    l_response          VARCHAR2(250);
+                    l_seqid             NUMBER;
+                    BEGIN
+                    
+                     IF :P599_VF_ADV_VOUCHERNO IS NULL THEN 
+                        :P599_ERROR_MESSAGE := 'Please select advance voucher no.';
+                        RETURN;
+                    END IF;
+                     IF :P599_VF_ADV_VOUCHERDATE IS NULL THEN 
+                        :P599_ERROR_MESSAGE := 'Please select advance voucher date.';
+                        RETURN;
+                    END IF;
+                    
+                    
+                    IF :INV_BILL_NO IS NOT NULL THEN 
+                    
+                         BEGIN
+                         SELECT seq_id
+                         INTO   l_seqid
+                         FROM   apex_collections
+                         WHERE  collection_name = 'ADJ_BILLS'
+                         AND    C001            = :INV_BILL_NO
+                         AND    TODATE(C002)    = TODATE(:INV_BILL_DATE);
+                         EXCEPTION WHEN NO_DATA_FOUND THEN
+                         l_seqid := NULL;
+                         END;
+                    
+                            
+                            
+                            
+                        IF NVL(:VF_CHECKBOX,'N') ='Y' THEN 
+                    
+                              
+                               
+                                   SELECT SUM(TONUMBER(c003))  NF_TRANSPAIDNOW
+                                   INTO   l_allocatedamount
+                                   FROM   apex_collections
+                                   WHERE  collection_name = 'ADJ_BILLS';
+                                   
+                                   l_pendingamount := NVL(l_totalamount,0) - NVL(l_allocatedamount ,0);
+                                   
+                                   IF TONUMBER(:NF_BALANCE_AMOUNT) > NVL(l_pendingamount,0) THEN 
+                                     :NF_PAIDNOW_AMOUNT := l_pendingamount;
+                                   ELSE
+                                     :NF_PAIDNOW_AMOUNT := TONUMBER(:NF_BALANCE_AMOUNT);
+                                   END IF;
+                    
+                                   IF l_seqid IS NULL THEN 
+                                       PROC_COLLECTION ( P_COLLECTIONNAME  => 'ADJ_BILLS'
+                                                            , P_ACTION       =>  'AM'
+                                                            , P_RESULT       =>  l_response
+                                                            , p_c001         =>  :INV_BILL_NO
+                                                            , p_c002         =>  :INV_BILL_DATE
+                                                            , p_c003         =>  TONUMBER(:NF_PAIDNOW_AMOUNT)
+                                                            , p_c004         =>  TONUMBER(:NF_BALANCE_AMOUNT)
+                                                            );
+                                   ELSE
+                                       PROC_COLLECTION ( P_COLLECTIONNAME  => 'ADJ_BILLS'
+                                                            , P_ACTION       =>  'UM'
+                                                            , P_RESULT       =>  l_response
+                                                            , P_SEQID        =>  l_seqid
+                                                            , p_c001         =>  :INV_BILL_NO
+                                                            , p_c002         =>  :INV_BILL_DATE
+                                                            , p_c003         =>  TONUMBER(:NF_PAIDNOW_AMOUNT)
+                                                            , p_c004         =>  TONUMBER(:NF_BALANCE_AMOUNT)
+                                                            );
+                                   END IF;
+                           
+                    
+                        ELSE 
+                    
+                              :NF_PAIDNOW_AMOUNT := 0;
+                              PROC_COLLECTION ( P_COLLECTIONNAME  => 'ADJ_BILLS'
+                                                    , P_ACTION       =>  'UM'
+                                                    , P_RESULT       =>  l_response
+                                                    , P_SEQID        =>  l_seqid
+                                                    , p_c003         =>  0  
+                                                    , p_c004         =>  0
+                                                    );
+                    
+                              
+                        END IF;
+                    
+                    END IF;
+                    
+                    
+                               SELECT SUM(TONUMBER(c003))  NF_TRANSPAIDNOW
+                               INTO   :P599_NF_ADJUSTED_NOW
+                               FROM   apex_collections
+                               WHERE  collection_name = 'ADJ_BILLS';
+                               
+                               :P599_ERROR_MESSAGE := NULL;
+                    
+                    END;
+                    ```
+                itemsToSubmit: [
+                    P599_VF_ADV_VOUCHERNO
+                    P599_VF_ADV_VOUCHERDATE
+                    P599_NF_PENDING_AMOUNT
+                    NF_BALANCE_AMOUNT
+                    INV_BILL_NO
+                    INV_BILL_DATE
+                    VF_CHECKBOX
+                ]
+                itemsToReturn: [
+                    NF_PAIDNOW_AMOUNT
+                    P599_NF_ADJUSTED_NOW
+                    P599_ERROR_MESSAGE
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction show-error (
+        name: Show Error
+        execution {
+            sequence: 50
+        }
+        when {
+            selectionType: items
+            items: P599_ERROR_MESSAGE
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P599_ERROR_MESSAGE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    if (apex.item('P599_ERROR_MESSAGE').getValue()){
+                        apex.message.alert(apex.item('P599_ERROR_MESSAGE').getValue())
+                        apex.item('P599_ERROR_MESSAGE').setValue('')
+                        apex.region('Bill_IG').widget().interactiveGrid("getViews", "grid").model.clearChanges();
+                        apex.region('Bill_IG').refresh();
+                    }
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction update-amount-in-collection (
+        name: Update Amount in collection
+        execution {
+            sequence: 60
+        }
+        when {
+            selectionType: columns
+            interactiveGrid: @pending-bills-ig
+            columns: NF_PAIDNOW_AMOUNT
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    l_allocatedamount   NUMBER;
+                    l_totalamount       NUMBER := TONUMBER(:P599_NF_PENDING_AMOUNT);
+                    l_pendingamount     NUMBER;
+                    l_response          VARCHAR2(250);
+                    l_seqid             NUMBER;
+                    BEGIN
+                    
+                     IF :P599_VF_ADV_VOUCHERNO IS NULL THEN 
+                        :P599_ERROR_MESSAGE := 'Please select advance voucher no.';
+                        RETURN;
+                    END IF;
+                     IF :P599_VF_ADV_VOUCHERDATE IS NULL THEN 
+                        :P599_ERROR_MESSAGE := 'Please select advance voucher date.';
+                        RETURN;
+                    END IF;
+                    
+                    IF NVL(TONUMBER(:NF_PAIDNOW_AMOUNT),0) > 0  AND NVL(TONUMBER(:NF_PAIDNOW_AMOUNT),0) > TONUMBER(:NF_BALANCE_AMOUNT)  THEN
+                        :NF_PAIDNOW_AMOUNT := NULL;
+                        :P599_ERROR_MESSAGE := 'Entered amount is more than pending Invoice Amount.';
+                        RETURN;
+                    END IF;
+                    
+                    IF NVL(TONUMBER(:NF_PAIDNOW_AMOUNT),0) < 0  THEN
+                        :P599_ERROR_MESSAGE := 'Entered amount is less than zero.';
+                        RETURN;
+                    END IF;
+                    
+                    
+                    
+                    
+                    
+                    IF :INV_BILL_NO IS NOT NULL THEN 
+                    
+                         BEGIN
+                         SELECT seq_id
+                         INTO   l_seqid
+                         FROM   apex_collections
+                         WHERE  collection_name = 'ADJ_BILLS'
+                         AND    C001            = :INV_BILL_NO
+                         AND    TODATE(C002)    = TODATE(:INV_BILL_DATE);
+                         EXCEPTION WHEN NO_DATA_FOUND THEN
+                         l_seqid := NULL;
+                         END;
+                    
+                            
+                            
+                            
+                        IF NVL(TONUMBER(:NF_PAIDNOW_AMOUNT),0) > 0 THEN
+                    
+                              
+                               
+                                   SELECT SUM(TONUMBER(c003))  NF_TRANSPAIDNOW
+                                   INTO   l_allocatedamount
+                                   FROM   apex_collections
+                                   WHERE  collection_name  = 'ADJ_BILLS'
+                                   AND    C001            != :INV_BILL_NO ;
+                                   
+                                   l_pendingamount := NVL(l_totalamount,0) - NVL(l_allocatedamount ,0);
+                                   
+                                   IF TONUMBER(:NF_PAIDNOW_AMOUNT) > NVL(l_pendingamount,0) THEN 
+                                       :P599_ERROR_MESSAGE := 'Entered amount is more than pending remaining Amount.';
+                                       RETURN;
+                                   END IF;
+                    
+                                   IF l_seqid IS NULL THEN 
+                                       PROC_COLLECTION ( P_COLLECTIONNAME  => 'ADJ_BILLS'
+                                                            , P_ACTION       =>  'AM'
+                                                            , P_RESULT       =>  l_response
+                                                            , p_c001         =>  :INV_BILL_NO
+                                                            , p_c002         =>  :INV_BILL_DATE
+                                                            , p_c003         =>  TONUMBER(:NF_PAIDNOW_AMOUNT)
+                                                            , p_c004         =>  TONUMBER(:NF_BALANCE_AMOUNT)
+                                                            );
+                                   ELSE
+                                       PROC_COLLECTION ( P_COLLECTIONNAME  => 'ADJ_BILLS'
+                                                            , P_ACTION       =>  'UM'
+                                                            , P_RESULT       =>  l_response
+                                                            , P_SEQID        =>  l_seqid
+                                                            , p_c001         =>  :INV_BILL_NO
+                                                            , p_c002         =>  :INV_BILL_DATE
+                                                            , p_c003         =>  TONUMBER(:NF_PAIDNOW_AMOUNT)
+                                                            , p_c004         =>  TONUMBER(:NF_BALANCE_AMOUNT)
+                                                            );
+                                   END IF;
+                           
+                    
+                        ELSE 
+                    
+                              :NF_PAIDNOW_AMOUNT := 0;
+                              PROC_COLLECTION ( P_COLLECTIONNAME  => 'ADJ_BILLS'
+                                                    , P_ACTION       =>  'UM'
+                                                    , P_RESULT       =>  l_response
+                                                    , P_SEQID        =>  l_seqid
+                                                    , p_c003         =>  0  
+                                                    , p_c004         =>  0
+                                                    );
+                    
+                              
+                        END IF;
+                    
+                    END IF;
+                    
+                    
+                               SELECT SUM(TONUMBER(c003))  NF_TRANSPAIDNOW
+                               INTO   :P599_NF_ADJUSTED_NOW
+                               FROM   apex_collections
+                               WHERE  collection_name = 'ADJ_BILLS';
+                               
+                               :P599_ERROR_MESSAGE := NULL;
+                    
+                    END;
+                    ```
+                itemsToSubmit: [
+                    NF_PAIDNOW_AMOUNT
+                    P599_VF_ADV_VOUCHERNO
+                    P599_VF_ADV_VOUCHERDATE
+                    P599_NF_PENDING_AMOUNT
+                    INV_BILL_NO
+                    INV_BILL_DATE
+                    NF_BALANCE_AMOUNT
+                ]
+                itemsToReturn: [
+                    P599_ERROR_MESSAGE
+                    P599_NF_ADJUSTED_NOW
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    validation check-invoices (
+        name: Check Invoices
+        execution {
+            sequence: 10
+        }
+        validation {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                DECLARE
+                l_count     NUMBER;
+                BEGIN
+                SELECT COUNT(*)
+                INTO   l_count
+                FROM    apex_collections 
+                WHERE   collection_name  = 'ADJ_BILLS'
+                AND     TONUMBER(C004)   != 0;
+                
+                IF l_count = 0 THEN 
+                   RETURN 'Please adjust at least one invoice before saving.';
+                END IF;
+                END ;
+                ```
+        }
+    )
+
+    process delete-collection (
+        name: Delete Collection
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                V_RESULT     VARCHAR2(300);
+                BEGIN
+                PROC_COLLECTION (P_COLLECTIONNAME => 'ADJ_BILLS'  , P_ACTION          => 'DC' , P_RESULT          => V_RESULT);
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 20123868375589250
+        }
+    )
+
+    process save-settlements (
+        name: SAVE_SETTLEMENTS
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                 	CURSOR  cur_settlements is 
+                 	SELECT  C001    INV_BILL_NO
+                            ,TODATE(C002)  INV_BILL_DATE
+                            ,TONUMBER(C003) nf_adjustamount
+                            ,TONUMBER(C004) WAS_BALANCE
+                    FROM    apex_collections 
+                 	WHERE   collection_name   = 'ADJ_BILLS'
+                    AND     TONUMBER(C004)   != 0;
+                
+                v_serialno   NUMBER;
+                l_transtype  VARCHAR2(6);
+                
+                begin
+                	
+                    SELECT TRANS_TYPE
+                    INTO   l_transtype
+                    FROM   RID_FINANCE_ENTRY 
+                    where  CLIENT_ID = :SESSION_COMPANY_CODE
+                    AND    TRANS_NO     = :P599_VF_ADV_VOUCHERNO
+                    AND    TRANS_DATE   = TODATE(:P599_VF_ADV_VOUCHERDATE)
+                    AND    SERIAL_NO    = 1;
+                    
+                    
+                    for r in cur_settlements
+                					  		 loop 
+                					  		 select nvl(max(SERIAL_NO),0)+1
+                					 	  	 into   v_serialno
+                					 	  	 from   RID_INVOICE_BILL_SETTLEMENT
+                					 	  	 where  CLIENT_ID  = :SESSION_COMPANY_CODE
+                					 	  	 and    ACCOUNT_ID  = :P599_ACCOUNT_ID
+                					 	  	 and    INV_BILL_NO    = r.INV_BILL_NO
+                					 	  	 and    INV_BILL_DATE  = r.INV_BILL_DATE;
+                	 	  	 
+                	 	  	 insert into RID_INVOICE_BILL_SETTLEMENT(CLIENT_ID,
+                                                          LOCATION_ID ,
+                                                          TRANS_NO ,
+                                                          TRANS_DATE ,
+                                                          TRANS_TYPE ,
+                                                          ACCOUNT_ID ,
+                                                          INV_BILL_NO ,
+                                                          INV_BILL_DATE,
+                                                          SERIAL_NO  ,
+                                                          WAS_BALANCE ,
+                                                          PAID_AMOUNT ,
+                                                          CREATED_BY  ,
+                                                          CREATION_DATE ,
+                                                          MODIFIED_BY ,
+                                                          MODIFICATION_DATE ,
+                                                          TIMESTAMP) 
+                                                  VALUES (:SESSION_COMPANY_CODE,
+                                                          :SESSION_LOCATION_CODE ,
+                                                          :P599_VF_ADV_VOUCHERNO ,
+                                                          TODATE(:P599_VF_ADV_VOUCHERDATE) ,
+                                                          l_transtype ,
+                                                          :P599_ACCOUNT_ID ,
+                                                          r.INV_BILL_NO ,
+                                                          r.INV_BILL_DATE,
+                                                          v_serialno  ,
+                                                          r.WAS_BALANCE ,
+                                                          r.nf_adjustamount ,
+                                                          :SESSION_USER_CODE  ,
+                                                          SYSDATE ,
+                                                          NULL ,
+                                                          NULL ,
+                                                          TO_CHAR(SYSDATE,'DD-MM-RRRR HH24:MI:SS')) ;                  
+                					      end loop;
+                			  		 end;		
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 20124236675589250
+        }
+    )
+
+    branch (
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: 1
+            }
+        }
+        serverSideCondition {
+            whenButtonPressed: @save-and-exit
+        }
+    )
+
+)
+

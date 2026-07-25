@@ -1,0 +1,223 @@
+page 158 (
+    name: Print Document
+    alias: PRINT-DOCUMENT
+    title: Print Document
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: [
+            #DEFAULT#
+            ui-dialog--stretch
+        ]
+    }
+    dialog {
+        resizable: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    css {
+        inline:
+            ```css
+            .invoice-head td {
+              padding: 0 8px;
+            }
+            .container {
+              padding-top:30px;
+            }
+            .invoice-body{
+              background-color:transparent;
+            }
+            .invoice-thank{
+              margin-top: 60px;
+              padding: 5px;
+            }
+            address{
+              margin-top:15px;
+            }
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region body (
+        name: Body
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <div class="container">
+                 
+                    	<div class="row">
+                    		<div class="span8">
+                    			<h2>Invoice</h2>
+                    		</div>
+                    	</div>
+                    	<div class="row">
+                		  	<div class="span8 well invoice-body">
+                		  		<table class="table table-bordered">
+                					<thead>
+                						<tr>
+                                          <th>Product</th>
+                							<th>Description</th>
+                                          <th>Month/Quantity</th>
+                							<th>Amount</th>
+                						</tr>
+                					</thead>
+                					<tbody>
+                					<tr>
+                						<td>SEO Bronze</td>
+                						<td>www.swaransoft.com</td>
+                						<td>8 Months</td>
+                                      <td>$1000</td>
+                						</tr>
+                            <tr><td colspan="4"></td></tr>
+                <tr>
+                							<td colspan="2">&nbsp;</td>
+                							<td><strong>Total</strong></td>
+                							<td><strong>$1000.00</strong></td>
+                						</tr>
+                					</tbody>
+                				</table>
+                		  	</div>
+                  		</div>
+                  		<div class="row">
+                  			<div class="span8 well invoice-thank">
+                  				<h5 style="text-align:center;">Thank You!</h5>
+                  			</div>
+                  		</div>
+                  		<div class="row">
+                  	    	<div class="span3">
+                  		        <strong>Phone:</strong>+91-124-111111
+                  	    	</div>
+                  	    	<div class="span3">
+                  		        <strong>Email:</strong> <a href="web@webivorous.com">web@webivorous.com</a>
+                  	    	</div>
+                  	    	<div class="span3">
+                  		        <strong>Website:</strong> <a href="http://webivorous.com">http://webivorous.com</a>
+                  	    	</div>
+                  		</div>
+                    </div>
+                ```
+        }
+        layout {
+            sequence: 40
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+            cssClasses: pdf-Body
+        }
+    )
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: contentBody
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: [
+                #DEFAULT#
+                t-ButtonRegion--noPadding
+                t-ButtonRegion--noUI
+                margin-top-none
+                margin-bottom-none
+            ]
+        }
+    )
+
+    region footer (
+        name: Footer
+        type: staticContent
+        source {
+            htmlCode: nnnn
+        }
+        layout {
+            sequence: 50
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+            cssClasses: pdf-Footer
+        }
+    )
+
+    region header (
+        name: Header
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <div>
+                    uhjfhgf
+                </div>
+                ```
+        }
+        layout {
+            sequence: 30
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+            cssClasses: pdf-Header
+        }
+    )
+
+    button download-pdf (
+        buttonName: DOWNLOAD_PDF
+        label: Download Pdf
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-file-pdf-o
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction download-pdf (
+        name: Download PDF
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @download-pdf
+        }
+
+        action plugin-at-rammelhof-client-side-pdf (
+            action: plugin/apexClientSidePdf
+            settings {
+                pdfHeaderJquerySelector: .pdf-Header
+                pdfFooterJquerySelector: .pdf-Footer
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

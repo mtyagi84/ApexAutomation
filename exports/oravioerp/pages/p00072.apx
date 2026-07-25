@@ -1,0 +1,1011 @@
+page 72 (
+    name: Excel Upload
+    title: Excel Upload
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            /* function inactivate()
+              {
+                var i, records, model, record,
+                  view = apex.region("ig_emp").widget().interactiveGrid("getCurrentView");
+            
+                if (view.supports.edit)
+                {
+                  model = view.model;
+                  records = view.getSelectedRecords();
+                  if (records.length > 0)
+                  {
+                    for (i = 0; i < records.length; i++)
+                    {
+                      record = records[i];
+                      //Set the value for the checked rows to I (Inactivate)
+                      model.setValue(record, "ITEM_STAMP", 'I');
+                    }
+                    //Save the changes
+                    //apex.region("ig_emp").widget().interactiveGrid("getActions").invoke("save");
+                  }
+                }
+            
+              }
+            */
+            //---------------------------------
+            function inactivate()
+              {
+             //"myGrid1" should be the static id of the IG region
+            var widget      = apex.region('IG1').widget();
+            var grid        = widget.interactiveGrid('getViews','grid');  
+            var model       = grid.model; 
+            var results     = [];
+            
+            model.forEach(function(r) {
+                var record = r;
+            
+                //the name of the columns should be ID1 and ID2, if not
+                //make the necessary changes using "_" to represent "space"
+                //var value1 = model.getValue(record,'ID1');
+                //var value2 = model.getValue(record,'ID2');
+                model.setValue(record, "ITEM_STAMP", 'I');
+               // if(value1 == 1 && value2 == 7) {
+              //    results.push(record);
+             //   }
+            
+            })
+              }
+            ```
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region excel-upload (
+        name: Excel Upload
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter1
+            regionDisplaySelector: true
+        }
+    )
+
+    region uploaded-file-data (
+        name: Uploaded File Data
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select  seq_id seq,
+                        C001 SERIAL_NO,
+                C002 ITEM_ID,
+                C003 BARCODE,
+                C004 ITEM_NAME,
+                C005 COST_PRICE,
+                C006 PRICE,
+                C007 DISCOUNT,
+                C008 PACK_QTY,
+                C009 LOOSE_QTY,
+                C010 ITEM_STAMP
+                from apex_collections
+                where collection_name = 'COL_EXCELFILES'
+                
+                
+                
+                
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            htmlDomId: IG1
+            regionDisplaySelector: true
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                update
+                delete
+            ]
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        toolbar {
+            controls: [
+                searchCol
+                searchField
+                actionsMenu
+                resetButton
+                saveButton
+            ]
+        }
+        enableUsersTo {
+            flashback: false
+            defineChartView: false
+        }
+        download {
+            formats: csv
+            sendAsEmail: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 5542176864327950
+        }
+
+        savedReport 16122 (
+            visibility: primary
+            view {
+                default: grid
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @SEQ
+                layout {
+                    sequence: 1
+                }
+            )
+
+            displayColumn (
+                column: @SERIAL_NO
+                layout {
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @ITEM_ID
+                layout {
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @BARCODE
+                layout {
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @ITEM_NAME
+                layout {
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @COST_PRICE
+                layout {
+                    sequence: 8
+                }
+            )
+
+            displayColumn (
+                column: @PRICE
+                layout {
+                    sequence: 9
+                }
+            )
+
+            displayColumn (
+                column: @DISCOUNT
+                layout {
+                    sequence: 10
+                }
+            )
+
+            displayColumn (
+                column: @PACK_QTY
+                layout {
+                    sequence: 11
+                }
+            )
+
+            displayColumn (
+                column: @LOOSE_QTY
+                layout {
+                    sequence: 12
+                }
+            )
+
+            displayColumn (
+                column: @ITEM_STAMP
+                layout {
+                    sequence: 13
+                }
+            )
+
+            displayColumn (
+                column: @APEX$ROW_ACTION
+                layout {
+                    sequence: 0
+                }
+            )
+
+        )
+
+        column APEX$ROW_ACTION (
+            type: actionsMenu
+            layout {
+                sequence: 20
+            }
+        )
+
+        column APEX$ROW_SELECTOR (
+            type: rowSelector
+            layout {
+                sequence: 10
+            }
+        )
+
+        column BARCODE (
+            type: textField
+            heading {
+                heading: Barcode
+            }
+            layout {
+                sequence: 60
+            }
+            validation {
+                maxLength: 4000
+            }
+            source {
+                databaseColumn: BARCODE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column COST_PRICE (
+            type: textField
+            heading {
+                heading: Cost Price
+                alignment: end
+            }
+            layout {
+                sequence: 80
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            validation {
+                maxLength: 4000
+            }
+            source {
+                databaseColumn: COST_PRICE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column DISCOUNT (
+            type: textField
+            heading {
+                heading: Discount
+                alignment: end
+            }
+            layout {
+                sequence: 100
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            validation {
+                maxLength: 4000
+            }
+            source {
+                databaseColumn: DISCOUNT
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column ITEM_ID (
+            type: textField
+            heading {
+                heading: Item Code
+            }
+            layout {
+                sequence: 50
+            }
+            validation {
+                maxLength: 4000
+            }
+            source {
+                databaseColumn: ITEM_ID
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column ITEM_NAME (
+            type: textField
+            heading {
+                heading: Item Name
+            }
+            layout {
+                sequence: 70
+            }
+            validation {
+                maxLength: 4000
+            }
+            source {
+                databaseColumn: ITEM_NAME
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column ITEM_STAMP (
+            type: textField
+            heading {
+                heading: Timestamp
+            }
+            layout {
+                sequence: 130
+            }
+            validation {
+                maxLength: 4000
+            }
+            source {
+                databaseColumn: ITEM_STAMP
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column LOOSE_QTY (
+            type: textField
+            heading {
+                heading: Loose Qty
+                alignment: end
+            }
+            layout {
+                sequence: 120
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            validation {
+                maxLength: 4000
+            }
+            source {
+                databaseColumn: LOOSE_QTY
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column PACK_QTY (
+            type: textField
+            heading {
+                heading: Pack Qty
+                alignment: end
+            }
+            layout {
+                sequence: 110
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            validation {
+                maxLength: 4000
+            }
+            source {
+                databaseColumn: PACK_QTY
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column PRICE (
+            type: textField
+            heading {
+                heading: Selling Price
+                alignment: end
+            }
+            layout {
+                sequence: 90
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            validation {
+                maxLength: 4000
+            }
+            source {
+                databaseColumn: PRICE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column SEQ (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: SEQ
+                dataType: number
+                primaryKey: true
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column SERIAL_NO (
+            type: textField
+            heading {
+                heading: Serial No
+            }
+            layout {
+                sequence: 40
+            }
+            validation {
+                maxLength: 4000
+            }
+            source {
+                databaseColumn: SERIAL_NO
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+    )
+
+    pageItem P72_BROWSE (
+        type: fileUpload
+        label {
+            alignment: left
+        }
+        display {
+            displayAs: inlineDropzone
+        }
+        storage {
+            type: appTempFiles
+        }
+        layout {
+            sequence: 30
+            region: @excel-upload
+            slot: regionBody
+            alignment: left
+            columnSpan: 8
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P72_FILE_REFERENCE (
+        type: textField
+        label {
+            label: File Reference
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @excel-upload
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P72_UPLOADED_FOR (
+        type: selectList
+        label {
+            label: Uploaded For
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 'Stock Adjustment' dis,'000001' ret from dual
+                union
+                select 'Price Change' dis,'000002' ret from dual
+                
+                
+                ```
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @excel-upload
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button pb-save (
+        buttonName: PB_SAVE
+        label: Save
+        layout {
+            sequence: 50
+            region: @excel-upload
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--gapTop
+            ]
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+        advanced {
+            htmlDomId: btn2
+        }
+    )
+
+    button pb-upload (
+        buttonName: PB_Upload
+        label: Upload Excel
+        layout {
+            sequence: 40
+            region: @excel-upload
+            slot: regionBody
+            startNewRow: false
+            column: 9
+            columnSpan: 2
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--gapTop
+            ]
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+        advanced {
+            htmlDomId: btn1
+        }
+    )
+
+    dynamicAction new (
+        name: New
+        execution {
+            sequence: 40
+        }
+        when {
+            event: apexafterrefresh
+            selectionType: region
+            region: @uploaded-file-data
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    inactivate();
+                    alert('ok');
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction process-and-save (
+        name: Process and Save
+        execution {
+            sequence: 50
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @pb-save
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    inactivate();
+                    apex.region( "IG1" ).widget().interactiveGrid( "getActions" ).invoke( "save" );
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction submit-page (
+        name: Submit Page
+        execution {
+            sequence: 30
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @pb-upload
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    Begin
+                      IF APEX_COLLECTION.COLLECTION_EXISTS (p_collection_name => 'COL_EXCELFILES') THEN
+                        APEX_COLLECTION.DELETE_COLLECTION(
+                            p_collection_name => 'COL_EXCELFILES');
+                      END IF;
+                      
+                      DELETE   RID_EXCEL_FILE
+                      WHERE    UPPER(UPLOADED_FOR)=UPPER(:P72_UPLOADED_FOR)
+                      AND      UPPER(FILE_REFERENCE)=UPPER(TRIM(:P72_FILE_REFERENCE));
+                    End;
+                    ```
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: inactivate();
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode: inactivate();
+            }
+            execution {
+                sequence: 50
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @uploaded-file-data
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-submit-page (
+            action: submitPage
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    validation validation (
+        name: Validation
+        execution {
+            sequence: 10
+        }
+        validation {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                Declare 
+                
+                begin
+                
+                
+                IF :P72_UPLOADED_FOR IS NULL THEN 
+                   return 'Please select Uploaded For';
+                END IF;
+                
+                IF :P72_FILE_REFERENCE IS NULL THEN 
+                   return 'Please enter file reference';
+                END IF;
+                return null;
+                end ;
+                ```
+            alwaysExecute: true
+        }
+        error {
+            associatedItem: @P72_FILE_REFERENCE
+        }
+    )
+
+    process excel2collection (
+        name: Excel2Collection
+        type: plugin/excel2collection
+        settings {
+            browseItem: P72_BROWSE
+            collectionName: COL_EXCELFILES
+            csvSeparator: ;
+            csvEnclosedBy: "
+        }
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: Excel File uploaded successfully
+        }
+        error {
+            errorMessage: <span style="color:red;">Error : Please check your Excel file</span>
+        }
+        advanced {
+            executionMappingIdentifier: 5541703436327946
+        }
+    )
+
+    process uploaded-file-data-save-interactive-grid-data (
+        name: Uploaded File Data - Save Interactive Grid Data
+        type: executeCode
+        editableRegion: @uploaded-file-data
+        source {
+            plsqlCode:
+                ```plsql
+                Declare
+                statecode     varchar2(6);
+                citycode      varchar2(6);
+                chk_duplicate number;
+                begin
+                
+                
+                
+                if :APEX$ROW_STATUS='C' then
+                   
+                
+                   INSERT INTO RID_EXCEL_FILE(
+                   CLIENT_ID,
+                UPLOADED_BY,
+                UPLOADED_FOR,
+                UPLOAD_DATE,
+                FILE_REFERENCE,
+                SERIAL_NO,
+                ITEM_ID,
+                BARCODE,
+                ITEM_NAME,
+                COST_PRICE,
+                PRICE,
+                DISCOUNT,
+                ITEM_STAMP,
+                PACK_QTY,
+                LOOSE_QTY)
+                VALUES(:SESSION_COMPANY_CODE,
+                      :SESSION_USER_CODE,
+                      :P72_UPLOADED_FOR,
+                      TO_DATE(SYSDATE,'DD-MM-RRRR'),
+                      UPPER(TRIM(:P72_FILE_REFERENCE)),
+                      :SERIAL_NO,
+                      :ITEM_ID,
+                      :BARCODE,
+                      :ITEM_NAME,
+                      :COST_PRICE,
+                      :PRICE,
+                      :DISCOUNT,
+                      TO_CHAR(SYSDATE,'DD-MM-RRRR:HH24:MI:SS'),
+                      :PACK_QTY,
+                      :LOOSE_QTY
+                      )returning rowid into :ROWID;
+                  
+                Elsif :APEX$ROW_STATUS='U' then
+                    UPDATE RID_EXCEL_FILE
+                    SET CLIENT_ID=:SESSION_COMPANY_CODE,
+                        UPLOADED_BY=:SESSION_USER_CODE,
+                        UPLOADED_FOR=:P72_UPLOADED_FOR,
+                        UPLOAD_DATE=TO_DATE(SYSDATE,'DD-MM-RRRR'),
+                        FILE_REFERENCE=:P72_FILE_REFERENCE,
+                        SERIAL_NO=:SERIAL_NO,
+                        ITEM_ID=:ITEM_ID,
+                        BARCODE=:BARCODE,
+                        ITEM_NAME=:ITEM_NAME,
+                        COST_PRICE=:COST_PRICE,
+                        PRICE=:PRICE,
+                        DISCOUNT=:DISCOUNT,
+                        ITEM_STAMP=TO_CHAR(SYSDATE,'DD-MM-RRRR:HH24:MI:SS'),
+                        PACK_QTY=:PACK_QTY,
+                        LOOSE_QTY=:LOOSE_QTY
+                        
+                        WHERE SERIAL_NO=:SEQ
+                        AND   CLIENT_ID=:SESSION_COMPANY_CODE
+                        AND   UPPER(UPLOADED_FOR)=UPPER(:P72_UPLOADED_FOR)
+                        AND   UPPER(FILE_REFERENCE)=UPPER(TRIM(:P72_FILE_REFERENCE));
+                IF SQL%ROWCOUNT<=0 THEN 
+                INSERT INTO RID_EXCEL_FILE(
+                   CLIENT_ID,
+                UPLOADED_BY,
+                UPLOADED_FOR,
+                UPLOAD_DATE,
+                FILE_REFERENCE,
+                SERIAL_NO,
+                ITEM_ID,
+                BARCODE,
+                ITEM_NAME,
+                COST_PRICE,
+                PRICE,
+                DISCOUNT,
+                ITEM_STAMP,
+                PACK_QTY,
+                LOOSE_QTY)
+                VALUES(:SESSION_COMPANY_CODE,
+                      :SESSION_USER_CODE,
+                      :P72_UPLOADED_FOR,
+                      TO_DATE(SYSDATE,'DD-MM-RRRR'),
+                      UPPER(TRIM(:P72_FILE_REFERENCE)),
+                      :SERIAL_NO,
+                      :ITEM_ID,
+                      :BARCODE,
+                      :ITEM_NAME,
+                      :COST_PRICE,
+                      :PRICE,
+                      :DISCOUNT,
+                      TO_CHAR(SYSDATE,'DD-MM-RRRR:HH24:MI:SS'),
+                      :PACK_QTY,
+                      :LOOSE_QTY
+                      );
+                END IF;
+                End if;
+                
+                
+                exception when others then 
+                apex_application.g_print_success_message := '<span style="color: red;">Error: Custom error 1 occurred.'||SQLERRM||'</span>';  
+                end ;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 5604159036208417
+        }
+    )
+
+)
+

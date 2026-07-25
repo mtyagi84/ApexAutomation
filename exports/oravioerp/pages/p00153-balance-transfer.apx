@@ -1,0 +1,339 @@
+page 153 (
+    name: Balance Transfer
+    alias: BALANCE-TRANSFER
+    title: Balance Transfer
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region balance-transfer (
+        name: Balance Transfer
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    region breadcrump (
+        name: Breadcrump
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 20
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        accessibility {
+            landmarkType: region
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P153_CLOSINGDATE (
+        type: datePicker
+        label {
+            label: Closing Date
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @balance-transfer
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            width: 30
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P153_FINYEAR (
+        type: selectList
+        label {
+            label: Financial Year
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT TO_DATE(OPENING_DATE,'DD-MM-RRRR') DIS,TO_DATE(OPENING_DATE,'DD-MM-RRRR')RET
+                FROM RIM_FINANCIAL_YEAR
+                ORDER BY 1 DESC
+                ```
+        }
+        layout {
+            sequence: 10
+            region: @balance-transfer
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P153_OPENINGDATE (
+        type: datePicker
+        label {
+            label: Opening Date
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @balance-transfer
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            width: 30
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button close (
+        buttonName: CLOSE
+        label: Close
+        layout {
+            sequence: 50
+            region: @breadcrump
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--warning
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-circle-arrow-out-west
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 1
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button transfer (
+        buttonName: TRANSFER
+        label: Transfer
+        layout {
+            sequence: 40
+            region: @breadcrump
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-truck
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction call-procedure (
+        name: Call Procedure
+        execution {
+            sequence: 30
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @transfer
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    begin
+                    PROC_CLOSING(:SESSION_COMPANY_CODE,TO_DATE(:P153_OPENINGDATE,'DD-MM-RRRR'),TO_DATE(:P153_CLOSINGDATE,'DD-MM-RRRR'),:SESSION_USER_CODE) ;
+                    end;
+                    
+                    
+                    ```
+                itemsToSubmit: [
+                    P153_FINYEAR
+                    P153_OPENINGDATE
+                    P153_CLOSINGDATE
+                ]
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: apex.message.alert('Data Transfered Successfully.')
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-end-date (
+        name: Check End Date
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @transfer
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P153_CLOSINGDATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please enter financial year end date.');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-start-date (
+        name: Check Start Date
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @transfer
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P153_OPENINGDATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please enter financial year start date.');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction fetch-dates (
+        name: Fetch Dates
+        execution {
+            sequence: 40
+        }
+        when {
+            selectionType: items
+            items: P153_FINYEAR
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    SELECT TO_DATE(OPENING_DATE,'DD-MM-RRRR') DIS,TO_DATE(CLOSING_DATE,'DD-MM-RRRR')RET
+                    INTO :P153_OPENINGDATE,:P153_CLOSINGDATE
+                    FROM RIM_FINANCIAL_YEAR
+                    WHERE CLIENT_ID=:SESSION_COMPANY_CODE
+                    AND  TO_DATE(OPENING_DATE,'DD-MM-RRRR')=TO_DATE(:P153_FINYEAR,'DD-MM-RRRR');
+                    ```
+                itemsToSubmit: P153_FINYEAR
+                itemsToReturn: [
+                    P153_OPENINGDATE
+                    P153_CLOSINGDATE
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

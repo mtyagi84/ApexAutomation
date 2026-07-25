@@ -1,0 +1,704 @@
+page 131 (
+    name: User Finance Account Access
+    alias: USER-FINANCE-ACCOUNT-ACCESS
+    title: User Finance Account Access
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region account-list (
+        name: Account List
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select A.ACCOUNT_ID,A.ACCOUNT_NAME,A.GROUP_ID,B.GROUP_NAME,
+                decode(nvl(a.IS_ACTIVE,'Y'),'Y','Active','In-active') IS_ACTIVE,
+                 APEX_ITEM.CHECKBOX(p_idx=>1,
+                                    p_value=>ACCOUNT_ID,
+                                    p_attributes=>'id='||a.ACCOUNT_ID||' Class=selectedAccount',
+                                    p_checked_values=>
+                                                     (SELECT C.ACCOUNT_ID
+                                                             FROM  RIM_USER_LEDGER_ACCESS C
+                                                             WHERE A.CLIENT_ID=C.CLIENT_ID
+                                                             AND   A.ACCOUNT_ID=C.ACCOUNT_ID
+                                                             AND   C.USER_ID=:P131_USER_ID)
+                                    ) vf_Selected
+                from RIM_LEDGERS a,
+                     RIM_LEDGER_GROUP B
+                where a.CLIENT_ID=b.CLIENT_ID
+                and   a.GROUP_ID=b.GROUP_ID
+                and   a.CLIENT_ID=:SESSION_COMPANY_CODE; 
+                ```
+            pageItemsToSubmit: P131_USER_ID
+        }
+        layout {
+            sequence: 20
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000010
+        }
+        advanced {
+            savedReportMappingIdentifier: 14636071149109649
+        }
+
+        column ACCOUNT_ID (
+            type: hidden
+            heading {
+                heading: Account Code
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column ACCOUNT_NAME (
+            type: plainText
+            heading {
+                heading: Account Name
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column GROUP_ID (
+            type: plainText
+            heading {
+                heading: Group Code
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column GROUP_NAME (
+            type: plainText
+            heading {
+                heading: Group Name
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column IS_ACTIVE (
+            type: plainText
+            heading {
+                heading: Active ?
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column VF_SELECTED (
+            type: plainText
+            heading {
+                heading: Has Access
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Account List
+        }
+
+        savedReport 109037 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn ACCOUNT_NAME (
+                sequence: 3
+            )
+
+            displayColumn GROUP_ID (
+                sequence: 1
+            )
+
+            displayColumn GROUP_NAME (
+                sequence: 2
+            )
+
+            displayColumn IS_ACTIVE (
+                sequence: 4
+            )
+
+            displayColumn VF_SELECTED (
+                sequence: 5
+            )
+
+            sort (
+                column: GROUP_ID
+                sort {
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: GROUP_NAME
+                sort {
+                    sequence: 2
+                }
+            )
+
+            sort (
+                column: ACCOUNT_NAME
+                sort {
+                    sequence: 3
+                }
+            )
+
+        )
+
+    )
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region user-list (
+        name: User List
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select USERNAME,USER_ID,
+                APEX_ITEM.RADIOGROUP (p_idx=>1,
+                                     p_value=>USER_ID,
+                                     p_attributes=>'id='||USER_ID||' Class=selectedUser') vf_selected
+                from RIM_USER
+                where CLIENT_ID=:SESSION_COMPANY_CODE
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+            columnSpan: 4
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000010
+        }
+        advanced {
+            savedReportMappingIdentifier: 14635562328109644
+        }
+
+        column USERNAME (
+            type: plainText
+            heading {
+                heading: User Name
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column USER_ID (
+            type: hidden
+            heading {
+                heading: User Code
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column VF_SELECTED (
+            type: plainText
+            heading {
+                heading: Select
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: User List
+        }
+
+        savedReport 108941 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn USERNAME (
+                sequence: 1
+            )
+
+            displayColumn USER_ID (
+                sequence: 2
+            )
+
+            displayColumn VF_SELECTED (
+                sequence: 3
+            )
+
+            sort (
+                column: USERNAME
+                sort {
+                    sequence: 1
+                }
+            )
+
+        )
+
+    )
+
+    pageItem P131_ACCOUNT_ID (
+        type: selectList
+        label {
+            label: Account Code
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-accounts
+        }
+        layout {
+            sequence: 40
+            slot: body
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            height: 1
+        }
+    )
+
+    pageItem P131_SELECT_DESELECT_ALL (
+        type: selectList
+        label {
+            label: Select Deselect All
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:Select All;Y,De-Select All;N
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 50
+            region: @account-list
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+    )
+
+    pageItem P131_USER_ID (
+        type: selectList
+        label {
+            label: User Name
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 30
+            slot: body
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            height: 1
+        }
+    )
+
+    dynamicAction get-selected-account (
+        name: Get Selected Account
+        execution {
+            sequence: 20
+            eventScope: dynamic
+        }
+        when {
+            event: click
+            selectionType: jQuerySelector
+            jquerySelector: .selectedAccount
+        }
+
+        action insert-or-delete-from-acces-table (
+            name: Insert or Delete from Acces Table
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    V_ACCOUNTNAME    RIM_LEDGERS.ACCOUNT_NAME%TYPE;
+                    V_COUNT          NUMBER;
+                    BEGIN
+                        
+                        IF :P131_USER_ID IS NULL THEN 
+                           RETURN;
+                        END IF;
+                        IF :P131_ACCOUNT_ID IS NULL THEN 
+                           RETURN;
+                        END IF;
+                    
+                        SELECT COUNT(*)
+                        INTO   V_COUNT
+                        FROM   RIM_USER_LEDGER_ACCESS 
+                        WHERE  CLIENT_ID=:SESSION_COMPANY_CODE
+                        AND    USER_ID=:P131_USER_ID
+                        AND    ACCOUNT_ID=:P131_ACCOUNT_ID;
+                    
+                    
+                        IF V_COUNT<=0 THEN 
+                    	INSERT INTO RIM_USER_LEDGER_ACCESS 
+                       (CLIENT_ID, 
+                    	USER_ID,
+                    	ACCOUNT_ID, 
+                    	ACCOUNT_NAME,
+                    	IS_ACCESS_ALLOWED,
+                    	CREATED_BY,
+                    	MODIFIED_BY,
+                    	CREATION_DATE , 
+                    	MODIFICATION_DATE, 
+                    	TIMESTAMP )VALUES( :SESSION_COMPANY_CODE,
+                                           :P131_USER_ID,
+                                           :P131_ACCOUNT_ID,
+                                           UPPER(TRIM(V_ACCOUNTNAME)),
+                                           'N',
+                                           :SESSION_USER_CODE,
+                                           NULL,
+                                           TRUNC(SYSDATE),
+                                           NULL,
+                                          TO_CHAR (SYSDATE, 'DD-MM-RRRR:HH24:MI:SS') 
+                                          );
+                        ELSE
+                           DELETE RIM_USER_LEDGER_ACCESS
+                           WHERE  CLIENT_ID=:SESSION_COMPANY_CODE
+                           AND    USER_ID=:P131_USER_ID
+                           AND    ACCOUNT_ID=:P131_ACCOUNT_ID;
+                        END IF;
+                    END;
+                    ```
+                itemsToSubmit: [
+                    P131_USER_ID
+                    P131_ACCOUNT_ID
+                ]
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action set-account-code-page-item (
+            name: Set Account code page item
+            action: setValue
+            settings {
+                type: jsExpression
+                jsExpression: this.triggeringElement.id
+            }
+            affectedElements {
+                selectionType: items
+                items: P131_ACCOUNT_ID
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction get-selected-user (
+        name: Get Selected User
+        execution {
+            sequence: 10
+            eventScope: dynamic
+        }
+        when {
+            event: click
+            selectionType: jQuerySelector
+            jquerySelector: .selectedUser
+        }
+
+        action refresh-account-region (
+            name: Refresh Account Region
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @account-list
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action set-user-code-page-item (
+            name: Set User code page item
+            action: setValue
+            settings {
+                type: jsExpression
+                jsExpression: this.triggeringElement.id
+            }
+            affectedElements {
+                selectionType: items
+                items: P131_USER_ID
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction select-de-select-all (
+        name: Select De-Select All
+        execution {
+            sequence: 30
+        }
+        when {
+            selectionType: items
+            items: P131_SELECT_DESELECT_ALL
+        }
+
+        action native-alert (
+            action: alert
+            settings {
+                message: Please select user name first.
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+            clientSideCondition {
+                type: itemIsNull
+                item: P131_USER_ID
+            }
+        )
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    V_ACCOUNTNAME    RIM_LEDGERS.ACCOUNT_NAME%TYPE;
+                    V_COUNT          NUMBER;
+                    CURSOR CUR_ACCOUNTS IS 
+                    SELECT ACCOUNT_NAME,ACCOUNT_ID
+                    FROM   RIM_LEDGERS
+                    WHERE  CLIENT_ID=:SESSION_COMPANY_CODE
+                    AND    NVL(IS_ACTIVE,'Y')='Y';
+                    
+                    BEGIN
+                        
+                        IF :P131_USER_ID IS NULL THEN 
+                           RETURN;
+                        END IF;
+                       
+                       
+                       -- IF SELECT ALL 
+                       IF :P131_SELECT_DESELECT_ALL='Y' THEN 
+                    
+                       FOR R IN CUR_ACCOUNTS
+                       LOOP
+                        
+                        SELECT COUNT(*)
+                        INTO   V_COUNT
+                        FROM   RIM_USER_LEDGER_ACCESS 
+                        WHERE  CLIENT_ID=:SESSION_COMPANY_CODE
+                        AND    USER_ID=:P131_USER_ID
+                        AND    ACCOUNT_ID=R.ACCOUNT_ID;
+                    
+                    
+                        IF V_COUNT<=0 THEN 
+                    	INSERT INTO RIM_USER_LEDGER_ACCESS 
+                                   (CLIENT_ID, 
+                                	USER_ID,
+                                	ACCOUNT_ID, 
+                                	ACCOUNT_NAME,
+                                	IS_ACCESS_ALLOWED,
+                                	CREATED_BY,
+                                	MODIFIED_BY,
+                                	CREATION_DATE , 
+                                	MODIFICATION_DATE, 
+                                	TIMESTAMP )
+                            VALUES( :SESSION_COMPANY_CODE,
+                                           :P131_USER_ID,
+                                           R.ACCOUNT_ID,
+                                           UPPER(TRIM(R.ACCOUNT_NAME)),
+                                           'N',
+                                           :SESSION_USER_CODE,
+                                           NULL,
+                                           TRUNC(SYSDATE),
+                                           NULL,
+                                          TO_CHAR (SYSDATE, 'DD-MM-RRRR:HH24:MI:SS') 
+                                          );
+                        END IF;
+                        END LOOP;
+                       ELSIF :P131_SELECT_DESELECT_ALL='N' THEN 
+                           DELETE RIM_USER_LEDGER_ACCESS
+                           WHERE  CLIENT_ID=:SESSION_COMPANY_CODE
+                           AND    USER_ID=:P131_USER_ID;
+                       END IF;
+                    END;
+                    ```
+                itemsToSubmit: [
+                    P131_USER_ID
+                    P131_ACCOUNT_ID
+                    P131_SELECT_DESELECT_ALL
+                ]
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+            clientSideCondition {
+                type: itemIsNotNull
+                item: P131_USER_ID
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @account-list
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

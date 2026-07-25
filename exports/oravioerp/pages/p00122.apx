@@ -1,0 +1,1085 @@
+page 122 (
+    name: Current Stock Vs Minimum Stock
+    title: Current Stock Vs Minimum Stock
+    appearance {
+        pageTemplate: @apib-standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    css {
+        fileUrls: #APP_IMAGES#TriopexBS.css
+        inline:
+            ```css
+            .t-Form-checkboxLabel, .t-Form-inputContainer .checkbox_group label, .t-Form-inputContainer .radio_group label, .t-Form-label, .t-Form-radioLabel {
+                color: #262626;
+                color: blue;
+                font-weight: bolder;
+            }
+            
+            
+            .t-Form-label{
+                font-weight: bolder;
+                color: red;
+            }
+            
+            #P71_VF_STORECODE_LABEL, #P71_VF_LEVELZERO_LABEL, #P71_VF_LEVELONE_LABEL{
+                 color: red;
+            }
+            
+             .a-IRR-header--group {
+                color: red;
+                border: solid 1px;
+            }
+            
+            #btn1{margin-bottom: 4px;
+                width: inherit;
+            }
+            
+            #btn2{margin-bottom: 4px;
+                width: inherit;
+            }
+            
+            
+            
+            #P71_VF_CHECKALLSTORE_CONTAINER, #P71_VF_CHECKALLSTORE,#P71_VF_CHECKALLLEVELZERO,#P71_VF_CHECKALLLEVELZERO_CONTAINER{
+            padding:0px;
+                padding-left:5px;
+            }
+            
+            #filter5{background-color: blue;
+                background-image: linear-gradient(180deg, white, PowderBlue);
+            }
+            
+            ```
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region current-stock-qty (
+        name: Current Stock Qty
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 
+                       decode(nvl(:P122_VF_GROUPON,'G'),'G',VF_LEVELONEDESCRIPTION, VF_MAINSUPPLIERNAME) VF_GROUPON,
+                       VF_ITEMCODE,
+                       VF_BARCODE,
+                       VF_ITEMNAME,
+                       VF_UNITDESCRIPTION,
+                       NF_CURRENTQTY,
+                      NF_MINIMUMQTY
+                  from VW_CURRENTSTOCK a
+                  where VF_COMPANYCODE=:SESSION_COMPANY_CODE
+                  and    nvl(nf_currentqty,0) < nvl(NF_MINIMUMQTY,0)
+                  and instr(':'||:P122_VF_STORECODE||':',':'||a.vf_storecode||':') > 0
+                  and instr(':'||:P122_VF_LEVELONE||':',':'||a.vf_levelone||':') > 0
+                  and instr(':'||:P122_VF_MAINSUPPLIERCODE||':',':'||a.vf_mainsuppliercode||':') > 0
+                   and (:P122_WITHZERO = (CASE  WHEN   nvl(NF_CURRENTQTY,0) >0 THEN 
+                      'P'
+                        WHEN   nvl(NF_CURRENTQTY,0) <0 THEN 
+                       'N'
+                        WHEN  nvl(NF_CURRENTQTY,0)=0 then 
+                      '0'
+                           END)  or :P122_WITHZERO='A')
+                           
+                ```
+            pageItemsToSubmit: [
+                P122_VF_STORECODE
+                P122_VF_LEVELONE
+                P122_VF_MAINSUPPLIERCODE
+                P122_WITHZERO
+                P122_VF_GROUPON
+            ]
+        }
+        layout {
+            sequence: 60
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: customAlternatingRow
+        }
+        advanced {
+            htmlDomId: MYIR1
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+            displayPosition: topAndBottomRight
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        actionsMenu {
+            subscription: false
+        }
+        download {
+            formats: [
+                csv
+                html
+                excel
+            ]
+            sendAsEmail: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 15350924234666297
+        }
+
+        column NF_CURRENTQTY (
+            type: plainText
+            heading {
+                heading: Qty
+                alignment: end
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column NF_MINIMUMQTY (
+            type: plainText
+            heading {
+                heading: Minimum Qty
+                alignment: center
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: S
+            }
+        )
+
+        column VF_BARCODE (
+            type: plainText
+            heading {
+                heading: Barcode
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column VF_GROUPON (
+            type: plainText
+            heading {
+                heading: Description
+                alignment: center
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: R
+            }
+        )
+
+        column VF_ITEMCODE (
+            type: plainText
+            heading {
+                heading: Item Code
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column VF_ITEMNAME (
+            type: plainText
+            heading {
+                heading: Item Name
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column VF_UNITDESCRIPTION (
+            type: plainText
+            heading {
+                heading: Unit
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: O
+            }
+        )
+
+        page {
+            width: 8.5
+            height: 11
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 60764 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn NF_CURRENTQTY (
+                sequence: 6
+            )
+
+            displayColumn NF_MINIMUMQTY (
+                sequence: 7
+            )
+
+            displayColumn VF_BARCODE (
+                sequence: 3
+            )
+
+            displayColumn VF_GROUPON (
+                sequence: 1
+            )
+
+            displayColumn VF_ITEMCODE (
+                sequence: 2
+            )
+
+            displayColumn VF_ITEMNAME (
+                sequence: 4
+            )
+
+            displayColumn VF_UNITDESCRIPTION (
+                sequence: 5
+            )
+
+            aggregate (
+                column: NF_CURRENTQTY
+            )
+
+            aggregate (
+                column: NF_VALUE
+            )
+
+        )
+
+    )
+
+    region filters (
+        name: Filters
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                is-expanded
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter1
+            regionDisplaySelector: true
+        }
+    )
+
+    region level-one-selection (
+        name: Level One Selection
+        type: staticContent
+        layout {
+            sequence: 30
+            parentRegion: @filters
+            slot: subRegions
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter3
+        }
+    )
+
+    region lever-zero-selection (
+        name: Lever Zero Selection
+        type: staticContent
+        layout {
+            sequence: 20
+            parentRegion: @filters
+            slot: subRegions
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter2
+        }
+    )
+
+    region report-choice (
+        name: Report Choice
+        type: staticContent
+        layout {
+            sequence: 40
+            parentRegion: @filters
+            slot: subRegions
+            startNewRow: false
+            column: 11
+            columnSpan: 2
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter4
+        }
+    )
+
+    region store-selection (
+        name: Store Selection
+        type: staticContent
+        layout {
+            sequence: 10
+            parentRegion: @filters
+            slot: subRegions
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter5
+        }
+    )
+
+    pageItem P122_VF_CHECKALLLEVELONE (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:All;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 80
+            region: @lever-zero-selection
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P122_VF_CHECKALLLSUPPLIER (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:All;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 90
+            region: @level-one-selection
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P122_VF_CHECKALLSTORE (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:All;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 70
+            region: @store-selection
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P122_VF_GROUPON (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:Group on Supplier;P
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 170
+            region: @store-selection
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        default {
+            type: static
+            staticValue: P
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P122_VF_LEVELONE (
+        type: checkboxGroup
+        label {
+            label: Level One
+            alignment: left
+        }
+        settings {
+            noOfCols: 2
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct  vf_levelonedescription  dis, vf_levelone ret
+                from   vw_currentstock a
+                where  a.vf_companycode=:session_company_code
+                order by 1
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 120
+            region: @lever-zero-selection
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P122_VF_MAINSUPPLIERCODE (
+        type: checkboxGroup
+        label {
+            label: Supplier
+            alignment: left
+        }
+        settings {
+            noOfCols: 2
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct  vf_mainsuppliername  dis, vf_mainsuppliercode ret
+                from   vw_currentstock a
+                where  a.vf_companycode=:session_company_code
+                order by 1
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 130
+            region: @level-one-selection
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P122_VF_STORECODE (
+        type: checkboxGroup
+        label {
+            label: Store
+            alignment: left
+        }
+        settings {
+            noOfCols: 2
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct  vf_storename  dis, vf_storecode ret
+                from   vw_usersstores a
+                where  a.vf_companycode=:session_company_code
+                and    vf_usercode=:session_user_code
+                order by 1
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 110
+            region: @store-selection
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P122_WITHZERO (
+        type: radioGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:All;A,Positive Stock;P,Negative Stock;N,Zero Stock Item;0
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 140
+            region: @report-choice
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 6
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button tpb-excel (
+        buttonName: TPB_EXCEL
+        label: Run
+        layout {
+            sequence: 150
+            region: @store-selection
+            slot: regionBody
+            column: 1
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+            ]
+            icon: fa fa-file-excel-o
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button tpb-pdf (
+        buttonName: TPB_pdf
+        label: Run Pdf
+        layout {
+            sequence: 160
+            region: @store-selection
+            slot: regionBody
+            startNewRow: false
+            column: 1
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+            ]
+            icon: fa-file-pdf-o
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction call-rdf (
+        name: Call Rdf
+        execution {
+            sequence: 90
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-pdf
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    var v_storecode=apex.item( "P122_VF_STORECODE" ).getValue();
+                    var v_levelone=apex.item( "P122_VF_LEVELONE" ).getValue();
+                    var v_mainsuppliercode=apex.item( "P122_VF_MAINSUPPLIERCODE" ).getValue();
+                    var v_withzero=apex.item( "P122_WITHZERO" ).getValue();
+                    var v_groupon=apex.item( "P122_VF_GROUPON" ).getValue();
+                                                                  
+                    javascript:window.open('HTTP://&SESSION_HOST_NAME.:9002/reports/rwservlet?report=&SESSION_SOURCEDIR.:/litelink/litelinkB/rpt/th_minimumstockqty.rdf&destype=cache&desformat=pdf&userid=apib/apiB@orcl p_groupon='+v_groupon+' p_withzero='+v_withzero+' p_levelone='+v_levelone+' p_mainsuppliercode='+v_mainsuppliercode+' p_storecode='+v_storecode+' P_COMPANYCODE=&SESSION_COMPANY_CODE. P_LOCATIONCODE=01','_blank');
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-level-one (
+        name: Check Level One
+        execution {
+            sequence: 70
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-pdf
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P122_VF_LEVELONE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please Select at least one Group name/Level One');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-level-one-selection (
+        name: Check level one selection
+        execution {
+            sequence: 30
+        }
+        when {
+            selectionType: items
+            items: P122_VF_CHECKALLLSUPPLIER
+        }
+        clientSideCondition {
+            type: item=value
+            item: P122_VF_CHECKALLLSUPPLIER
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P122_VF_MAINSUPPLIERCODE',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P122_VF_MAINSUPPLIERCODE',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-level-zero-selection (
+        name: Check Level Zero selection
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P122_VF_CHECKALLLEVELONE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P122_VF_CHECKALLLEVELONE
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P122_VF_LEVELONE',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P122_VF_LEVELONE',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-store-code (
+        name: Check Store Code
+        execution {
+            sequence: 60
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-pdf
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P122_VF_STORECODE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please Select at least one store name');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-store-selection (
+        name: Check Store selection
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P122_VF_CHECKALLSTORE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P122_VF_CHECKALLSTORE
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P122_VF_STORECODE',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P122_VF_STORECODE',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-supplier (
+        name: Check Supplier
+        execution {
+            sequence: 80
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-pdf
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P122_VF_MAINSUPPLIERCODE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please Select at least one Supplier');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-stock (
+        name: Refresh Stock
+        execution {
+            sequence: 40
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @current-stock-qty
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction set-initial-values (
+        name: Set Initial Values
+        execution {
+            sequence: 50
+        }
+        when {
+            event: ready
+        }
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: Y
+            }
+            affectedElements {
+                selectionType: items
+                items: [
+                    P122_VF_CHECKALLSTORE
+                    P122_VF_CHECKALLLEVELONE
+                    P122_VF_CHECKALLLSUPPLIER
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-set-value-2 (
+            action: setValue
+            settings {
+                value: A
+            }
+            affectedElements {
+                selectionType: items
+                items: P122_WITHZERO
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+    )
+
+)
+

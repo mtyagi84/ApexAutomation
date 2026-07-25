@@ -1,0 +1,2290 @@
+page 52 (
+    name: Invoice Due Report and Ageing
+    title: Invoice Due Report and Ageing
+    appearance {
+        pageTemplate: @apib-standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    css {
+        fileUrls: #APP_IMAGES#TriopexBS.css
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region ageing-filters (
+        name: Ageing Filters
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: contentBody
+            startNewRow: false
+            newColumn: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter3
+            regionDisplaySelector: true
+        }
+    )
+
+    region ageing-report (
+        name: Ageing Report
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select vf_accountname,
+                vf_currencycode,
+                sum((case when ( trunc(sysdate)-trunc(df_invbilldate)  )  <=to_number(:P52_NF_SLAB1)
+                then nf_balanceamount end ) )
+                Vf_bracket1,
+                sum((case when ( trunc(sysdate)-trunc(df_invbilldate)  ) between to_number(:P52_NF_SLAB2_1) and to_number(:P52_NF_SLAB2_2)
+                then nf_balanceamount end ) ) Vf_bracket2,
+                sum((case when ( trunc(sysdate)-trunc(df_invbilldate)  ) between to_number(:P52_NF_SLAB3_1) and to_number(:P52_NF_SLAB3_2)
+                then nf_balanceamount end ) ) Vf_bracket3,
+                sum((case when ( trunc(sysdate)-trunc(df_invbilldate)  ) between  to_number(:P52_NF_SLAB4_1) and to_number(:P52_NF_SLAB4_2)
+                then nf_balanceamount end ) ) Vf_bracket4,
+                sum((case when ( trunc(sysdate)-trunc(df_invbilldate)  )  >=to_number(:P52_NF_SLAB5)
+                then nf_balanceamount end ) ) Vf_bracket5,
+                sum(nf_balanceamount)Vf_total
+                from  vw_ageing a
+                where vf_companycode=:session_company_code
+                and   a.vf_currencycode like nvl(:P52_VF_CURRENCYCODE,'%')
+                and   a.vf_groupcode like nvl(:P52_VF_GROUPCODE,'%')
+                and   a.vf_categorycode like nvl(:P52_VF_CATEGORYCODE,'%')
+                group by vf_currencycode,vf_accountname;
+                ```
+            pageItemsToSubmit: [
+                P52_NF_SLAB1
+                P52_NF_SLAB2_1
+                P52_NF_SLAB2_2
+                P52_NF_SLAB3_1
+                P52_NF_SLAB3_2
+                P52_NF_SLAB4_1
+                P52_NF_SLAB4_2
+                P52_NF_SLAB5
+                P52_VF_CURRENCYCODE
+                P52_VF_GROUPCODE
+                P52_VF_CATEGORYCODE
+            ]
+        }
+        layout {
+            sequence: 60
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            htmlDomId: MYIR2
+            regionDisplaySelector: true
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000010
+        }
+        advanced {
+            savedReportMappingIdentifier: 2405276782084249
+        }
+
+        column VF_ACCOUNTNAME (
+            type: plainText
+            heading {
+                heading: Account Name
+                alignment: center
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column VF_BRACKET1 (
+            type: plainText
+            heading {
+                heading: Bracket 1
+                alignment: end
+            }
+            layout {
+                sequence: 30
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column VF_BRACKET2 (
+            type: plainText
+            heading {
+                heading: Bracket 2
+                alignment: end
+            }
+            layout {
+                sequence: 40
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column VF_BRACKET3 (
+            type: plainText
+            heading {
+                heading: Bracket 3
+                alignment: end
+            }
+            layout {
+                sequence: 50
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column VF_BRACKET4 (
+            type: plainText
+            heading {
+                heading: Bracket 4
+                alignment: center
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column VF_BRACKET5 (
+            type: plainText
+            heading {
+                heading: Bracket 5
+                alignment: center
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column VF_CURRENCYCODE (
+            type: plainText
+            heading {
+                heading: Currency
+                alignment: center
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column VF_TOTAL (
+            type: plainText
+            heading {
+                heading: Total
+                alignment: center
+            }
+            layout {
+                sequence: 80
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        page {
+            width: 8.5
+            height: 11
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 25079 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn VF_ACCOUNTNAME (
+                sequence: 1
+            )
+
+            displayColumn VF_BRACKET1 (
+                sequence: 2
+            )
+
+            displayColumn VF_BRACKET2 (
+                sequence: 3
+            )
+
+            displayColumn VF_BRACKET3 (
+                sequence: 4
+            )
+
+            displayColumn VF_BRACKET4 (
+                sequence: 5
+            )
+
+            displayColumn VF_BRACKET5 (
+                sequence: 6
+            )
+
+            displayColumn VF_CURRENCYCODE (
+                sequence: 8
+            )
+
+            displayColumn VF_TOTAL (
+                sequence: 7
+            )
+
+            aggregate (
+                column: VF_BRACKET1
+            )
+
+            aggregate (
+                column: VF_BRACKET2
+            )
+
+            aggregate (
+                column: VF_BRACKET3
+            )
+
+            aggregate (
+                column: VF_BRACKET4
+            )
+
+            aggregate (
+                column: VF_BRACKET5
+            )
+
+            aggregate (
+                column: VF_TOTAL
+            )
+
+            controlBreak (
+                column: VF_CURRENCYCODE
+                layout {
+                    sequence: 1
+                }
+            )
+
+        )
+
+    )
+
+    region invoice-due-filters (
+        name: Invoice Due filters
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: contentBody
+            startNewRow: false
+            columnSpan: 8
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter2
+            regionDisplaySelector: true
+        }
+    )
+
+    region invoice-due-report (
+        name: Invoice Due Report
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select a.vf_companycode,
+                       a.nf_Accountcode,
+                       a.vf_accountname,
+                       a.vf_groupcode,
+                       a.vf_groupname,
+                       a.vf_categorycode,
+                       a.vf_description,
+                       a.vf_currencycode,
+                       a.vf_invbillno,
+                       a.df_invbilldate,
+                       a.nf_partyamount,
+                       a.nf_paidamount,
+                       a.nf_balanceamount,
+                       a.nf_days
+                from  vw_ageing a
+                where a.vf_companycode=:session_company_code
+                and   a.vf_currencycode like nvl(:P52_VF_CURRENCYCODE,'%')
+                and   a.vf_groupcode like nvl(:P52_VF_GROUPCODE,'%')
+                and   a.vf_categorycode like nvl(:P52_VF_CATEGORYCODE,'%')
+                and   nf_days <=nvl(:P52_NF_DAYS,99999999999)
+                order by 7,4,6,9;
+                
+                
+                ```
+            pageItemsToSubmit: [
+                P52_VF_CURRENCYCODE
+                P52_VF_GROUPCODE
+                P52_VF_CATEGORYCODE
+                P52_NF_DAYS
+            ]
+        }
+        layout {
+            sequence: 50
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            htmlDomId: MYIR1
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        actionsMenu {
+            subscription: false
+        }
+        download {
+            formats: pdf
+            sendAsEmail: false
+        }
+        heading {
+            fixedTo: none
+        }
+        advanced {
+            savedReportMappingIdentifier: 6728285728902639
+        }
+
+        column DF_INVBILLDATE (
+            type: plainText
+            heading {
+                heading: Invoice/Bill DAte
+                alignment: center
+            }
+            layout {
+                sequence: 54
+                columnAlignment: center
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: O
+            }
+        )
+
+        column NF_ACCOUNTCODE (
+            type: hidden
+            heading {
+                heading: Account Code
+            }
+            layout {
+                sequence: 3
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: C
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column NF_BALANCEAMOUNT (
+            type: plainText
+            heading {
+                heading: Balance Amount
+                alignment: center
+            }
+            layout {
+                sequence: 84
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: R
+            }
+        )
+
+        column NF_DAYS (
+            type: plainText
+            heading {
+                heading: Days
+                alignment: center
+            }
+            layout {
+                sequence: 94
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: S
+            }
+        )
+
+        column NF_PAIDAMOUNT (
+            type: plainText
+            heading {
+                heading: Paid Amount
+                alignment: end
+            }
+            layout {
+                sequence: 74
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: Q
+            }
+        )
+
+        column NF_PARTYAMOUNT (
+            type: plainText
+            heading {
+                heading: Document Amount
+                alignment: end
+            }
+            layout {
+                sequence: 64
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column VF_ACCOUNTNAME (
+            type: plainText
+            heading {
+                heading: Account Name
+            }
+            layout {
+                sequence: 4
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column VF_CATEGORYCODE (
+            type: hidden
+            heading {
+                heading: Category Code
+            }
+            layout {
+                sequence: 14
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: K
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column VF_COMPANYCODE (
+            type: hidden
+            heading {
+                heading: Company Code
+            }
+            layout {
+                sequence: 104
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: T
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column VF_CURRENCYCODE (
+            type: plainText
+            heading {
+                heading: Currency
+                alignment: center
+            }
+            layout {
+                sequence: 34
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column VF_DESCRIPTION (
+            type: plainText
+            heading {
+                heading: Category
+                alignment: center
+            }
+            layout {
+                sequence: 24
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column VF_GROUPCODE (
+            type: hidden
+            heading {
+                heading: Group Code
+            }
+            layout {
+                sequence: 1
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column VF_GROUPNAME (
+            type: plainText
+            heading {
+                heading: Group Name
+            }
+            layout {
+                sequence: 2
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column VF_INVBILLNO (
+            type: plainText
+            heading {
+                heading: Invoice/Bill No
+                alignment: center
+            }
+            layout {
+                sequence: 44
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        output {
+            viewFileAs: inline
+        }
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 24621 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 100001
+            }
+
+            displayColumn DF_INVBILLDATE (
+                sequence: 6
+            )
+
+            displayColumn NF_BALANCEAMOUNT (
+                sequence: 9
+            )
+
+            displayColumn NF_DAYS (
+                sequence: 10
+            )
+
+            displayColumn NF_PAIDAMOUNT (
+                sequence: 8
+            )
+
+            displayColumn NF_PARTYAMOUNT (
+                sequence: 7
+            )
+
+            displayColumn VF_ACCOUNTNAME (
+                sequence: 4
+            )
+
+            displayColumn VF_COMPANYCODE (
+                sequence: 11
+            )
+
+            displayColumn VF_CURRENCYCODE (
+                sequence: 1
+            )
+
+            displayColumn VF_DESCRIPTION (
+                sequence: 3
+            )
+
+            displayColumn VF_GROUPNAME (
+                sequence: 2
+            )
+
+            displayColumn VF_INVBILLNO (
+                sequence: 5
+            )
+
+            sort (
+                column: VF_GROUPCODE
+                sort {
+                    nulls: last
+                    sequence: 1
+                }
+            )
+
+            aggregate (
+                column: NF_OPENINGBALANCE
+            )
+
+            aggregate (
+                column: NF_BASEAMOUNTDEBIT
+            )
+
+            aggregate (
+                column: NF_BASEAMOUNTCREDIT
+            )
+
+            aggregate (
+                column: NF_PARTYAMOUNT
+            )
+
+            aggregate (
+                column: NF_PAIDAMOUNT
+            )
+
+            aggregate (
+                column: NF_BALANCEAMOUNT
+            )
+
+            controlBreak (
+                column: VF_CURRENCYCODE
+                layout {
+                    sequence: 1
+                }
+            )
+
+            controlBreak (
+                column: VF_GROUPNAME
+                layout {
+                    sequence: 2
+                }
+            )
+
+            controlBreak (
+                column: VF_DESCRIPTION
+                layout {
+                    sequence: 3
+                }
+            )
+
+        )
+
+    )
+
+    region page-header (
+        name: Page Header
+        type: plSqlDynamicContent
+        source {
+            plsqlCode:
+                ```plsql
+                Declare
+                v_companyaddress  varchar2(250):='jbhshcbcvgfnbvzxchbvv';
+                begin
+                 select vf_address
+                 into   v_companyaddress
+                 from   tm_companies
+                 where  vf_companycode=:session_company_code;
+                htp.p('<strong>&SESSION_COMPANY_NAME.</strong>');
+                htp.p('<p>'||v_companyaddress||'</p>');
+                htp.p('<p>Ageing Report Currency: '||:P52_VF_CURRENCYCODE||' Group: '||:P52_VF_GROUPNAME||' Category: '||:P52_VF_CATEGORYNAME||'</p>');
+                end ;
+                
+                
+                ```
+        }
+        layout {
+            sequence: 40
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noBorder
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    region report-type (
+        name: Report Type
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+            columnSpan: 2
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter1
+        }
+    )
+
+    pageItem P52_NF_DAYS (
+        type: numberField
+        label {
+            label: Days
+            alignment: left
+        }
+        settings {
+            numberAlignment: end
+            virtualKeyboard: text
+        }
+        layout {
+            sequence: 120
+            region: @invoice-due-filters
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P52_NF_SLAB1 (
+        type: numberField
+        label {
+            label: Days Less than
+            alignment: left
+        }
+        settings {
+            numberAlignment: end
+            virtualKeyboard: text
+        }
+        layout {
+            sequence: 130
+            region: @ageing-filters
+            slot: regionBody
+            alignment: left
+            columnSpan: 2
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+            valuePlaceholder: 30
+        }
+        default {
+            type: static
+            staticValue: 30
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P52_NF_SLAB2_1 (
+        type: numberField
+        label {
+            label: Days between
+            alignment: left
+        }
+        settings {
+            numberAlignment: end
+            virtualKeyboard: text
+        }
+        layout {
+            sequence: 140
+            region: @ageing-filters
+            slot: regionBody
+            alignment: left
+            columnSpan: 2
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+            valuePlaceholder: 31
+        }
+        default {
+            type: static
+            staticValue: 31
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P52_NF_SLAB2_2 (
+        type: numberField
+        label {
+            label: and
+            alignment: left
+        }
+        settings {
+            numberAlignment: end
+            virtualKeyboard: text
+        }
+        layout {
+            sequence: 150
+            region: @ageing-filters
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 2
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+            valuePlaceholder: 60
+        }
+        default {
+            type: static
+            staticValue: 60
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P52_NF_SLAB3_1 (
+        type: numberField
+        label {
+            label: Days between
+            alignment: left
+        }
+        settings {
+            numberAlignment: end
+            virtualKeyboard: text
+        }
+        layout {
+            sequence: 160
+            region: @ageing-filters
+            slot: regionBody
+            alignment: left
+            columnSpan: 2
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+            valuePlaceholder: 61
+        }
+        default {
+            type: static
+            staticValue: 60
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P52_NF_SLAB3_2 (
+        type: numberField
+        label {
+            label: and
+            alignment: left
+        }
+        settings {
+            numberAlignment: end
+            virtualKeyboard: text
+        }
+        layout {
+            sequence: 170
+            region: @ageing-filters
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 2
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+            valuePlaceholder: 90
+        }
+        default {
+            type: static
+            staticValue: 90
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P52_NF_SLAB4_1 (
+        type: numberField
+        label {
+            label: Days between
+            alignment: left
+        }
+        settings {
+            numberAlignment: end
+            virtualKeyboard: text
+        }
+        layout {
+            sequence: 180
+            region: @ageing-filters
+            slot: regionBody
+            alignment: left
+            columnSpan: 2
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+            valuePlaceholder: 91
+        }
+        default {
+            type: static
+            staticValue: 91
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P52_NF_SLAB4_2 (
+        type: numberField
+        label {
+            label: and
+            alignment: left
+        }
+        settings {
+            numberAlignment: end
+            virtualKeyboard: text
+        }
+        layout {
+            sequence: 190
+            region: @ageing-filters
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 2
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+            valuePlaceholder: 120
+        }
+        default {
+            type: static
+            staticValue: 120
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P52_NF_SLAB5 (
+        type: numberField
+        label {
+            label: Days greater than
+            alignment: left
+        }
+        settings {
+            numberAlignment: end
+            virtualKeyboard: text
+        }
+        layout {
+            sequence: 200
+            region: @ageing-filters
+            slot: regionBody
+            alignment: left
+            columnSpan: 2
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+            valuePlaceholder: 120
+        }
+        default {
+            type: static
+            staticValue: 120
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P52_REPORTTYPE (
+        type: radioGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Invoice Due Report;I,Ageing Report;A
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @report-type
+            slot: regionBody
+            alignment: left
+            columnSpan: 12
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P52_VF_CATEGORYCODE (
+        type: selectList
+        label {
+            label: Category
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select vf_description ,vf_categorycode
+                from vw_ageing a
+                where a.vf_companycode=:session_company_code
+                union
+                select 'All','%' from dual
+                order by 1
+                ```
+        }
+        layout {
+            sequence: 100
+            region: @invoice-due-filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P52_VF_CATEGORYNAME (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 110
+            region: @invoice-due-filters
+            slot: regionBody
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P52_VF_CURRENCYCODE (
+        type: selectList
+        label {
+            label: Currency
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select a.vf_currencyname,a.vf_currencycode
+                from   tm_currencies a
+                where  a.vf_companycode=:session_company_code
+                and   a.vf_isactive='Y'
+                and exists (select 1 from vw_ageing b
+                            where a.vf_companycode=b.vf_companycode
+                            and   a.vf_currencycode=b.vf_currencycode)
+                union
+                select 'All','%' from dual
+                order by 1
+                ```
+        }
+        layout {
+            sequence: 70
+            region: @invoice-due-filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P52_VF_GROUPCODE (
+        type: selectList
+        label {
+            label: "Group "
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select a.vf_groupname,a.vf_groupcode
+                from  vw_ageing a
+                where a.vf_companycode=:session_company_code
+                union
+                select 'All','%' from dual
+                order by 1
+                
+                ```
+        }
+        layout {
+            sequence: 80
+            region: @invoice-due-filters
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P52_VF_GROUPNAME (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 90
+            region: @invoice-due-filters
+            slot: regionBody
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button tpb-ageing-excel (
+        buttonName: TPB_Ageing_excel
+        label: Excel
+        layout {
+            sequence: 210
+            region: @ageing-filters
+            slot: regionBody
+            columnSpan: 2
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+            ]
+            icon: fa fa-file-excel-o
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button tpb-ageing-pdf (
+        buttonName: TPB_Ageing_Pdf
+        label: Pdf
+        layout {
+            sequence: 220
+            region: @ageing-filters
+            slot: regionBody
+            startNewRow: false
+            columnSpan: 2
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+            ]
+            icon: fa fa-file-pdf-o
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+        serverSideCondition {
+            type: never
+        }
+    )
+
+    button tpb-inv-due-excel (
+        buttonName: TPB_inv_due_excel
+        label: Excel
+        layout {
+            sequence: 210
+            region: @invoice-due-filters
+            slot: regionBody
+            columnSpan: 2
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+            ]
+            icon: fa fa-file-excel-o
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+        advanced {
+            htmlDomId: tpb
+        }
+    )
+
+    button tpb-inv-due-pdf (
+        buttonName: TPB_inv_due_Pdf
+        label: Pdf
+        layout {
+            sequence: 220
+            region: @invoice-due-filters
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+            ]
+            icon: fa-print
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+        serverSideCondition {
+            type: never
+        }
+    )
+
+    dynamicAction hide-all-region (
+        name: Hide all region
+        execution {
+            sequence: 30
+        }
+        when {
+            event: ready
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @page-header
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-hide-2 (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @ageing-filters
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action native-hide-3 (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @ageing-report
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: I
+            }
+            affectedElements {
+                selectionType: items
+                items: P52_REPORTTYPE
+            }
+            execution {
+                sequence: 40
+            }
+        )
+
+    )
+
+    dynamicAction hide-and-show-ageing (
+        name: Hide and Show Ageing
+        execution {
+            sequence: 100
+        }
+        when {
+            selectionType: items
+            items: P52_REPORTTYPE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P52_REPORTTYPE
+            value: I
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @ageing-filters
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+        action native-hide-2 (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @ageing-report
+            }
+            execution {
+                sequence: 40
+            }
+        )
+
+        action native-hide-3 (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @invoice-due-filters
+            }
+            execution {
+                sequence: 40
+                fireWhenEventResultIs: false
+            }
+        )
+
+        action native-hide-4 (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @invoice-due-report
+            }
+            execution {
+                sequence: 30
+                fireWhenEventResultIs: false
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @invoice-due-filters
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-show-2 (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @invoice-due-report
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action native-show-3 (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @ageing-filters
+            }
+            execution {
+                sequence: 20
+                fireWhenEventResultIs: false
+            }
+        )
+
+        action native-show-4 (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @ageing-report
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+            }
+        )
+
+    )
+
+    dynamicAction print-invoice-ageing-in-pdf (
+        name: Print Invoice Ageing in Pdf
+        execution {
+            sequence: 60
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-ageing-pdf
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @invoice-due-filters
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action native-hide-2 (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @invoice-due-filters
+            }
+            execution {
+                sequence: 70
+            }
+        )
+
+        action native-hide-3 (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @invoice-due-report
+            }
+            execution {
+                sequence: 80
+            }
+        )
+
+        action native-hide-4 (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @ageing-filters
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+        action native-hide-5 (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @report-type
+            }
+            execution {
+                sequence: 40
+            }
+        )
+
+        action native-hide-6 (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @page-header
+            }
+            execution {
+                sequence: 90
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    
+                    
+                    
+                    
+                    
+                    
+                    //// Collapse Left Navigation Bar If It Was Expanded ////
+                    var navCollapsed = 0;
+                    if ($("body").hasClass("js-navExpanded")) {
+                        $("#t_Button_navControl").click();
+                        navCollapsed = 1;
+                    };
+                    setTimeout(3000);
+                    
+                    
+                    
+                    //////// Hide ////////
+                    
+                    //Hide Navigation Bar List
+                    $("#t_Header").hide();
+                    
+                    //Hide Navigation Menu
+                    $("#t_Body_nav").hide();
+                    
+                    //Hide Breadcrumb
+                    $("#t_Body_title").hide();
+                    
+                    //Hide Content Offset
+                    $("#t_Body_content_offset").hide();
+                    
+                    //Hide Interactive Report Search Bar
+                    $(".a-IRR-toolbar").hide();
+                    
+                    //Hide Report Link Column Header
+                    $("#LINK").hide();
+                    
+                    //Hide Report Link Column Elements
+                    $('td[headers="LINK"]').hide();
+                    
+                    //Hide Buttons
+                    $(".t-Button").hide();
+                    
+                    //Hide Footer
+                    $(".t-Footer").hide();
+                    
+                    
+                    
+                    //////// Browser Print ////////
+                    window.print();
+                    
+                    
+                    
+                    //////// Show ////////
+                    
+                    //Show Navigation Bar List
+                    $("#t_Header").show();
+                    
+                    //Show Navigation Menu
+                    $("#t_Body_nav").show();
+                    
+                    //Show Breadcrumb
+                    $("#t_Body_title").show();
+                    
+                    //Show Content Offset
+                    $("#t_Body_content_offset").show();
+                    
+                    //Show Interactive Report Search Bar
+                    $(".a-IRR-toolbar").show();
+                    
+                    //Show Report Link Column Header
+                    $("#LINK").show();
+                    
+                    //Show Report Link Column Elements
+                    $('td[headers="LINK"]').show();
+                    
+                    //Show Buttons
+                    $(".t-Button").show();
+                    
+                    //Show Footer
+                    $(".t-Footer").show();
+                    
+                    
+                    
+                    //// Expand Left Navigation Bar If It Was Colapsed ////
+                    if ( navCollapsed == 1 ) {
+                        $("#t_Button_navControl").click();
+                    }
+                    ```
+            }
+            execution {
+                sequence: 60
+                fireOnInit: false
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @page-header
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-show-2 (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @page-header
+            }
+            execution {
+                sequence: 50
+            }
+        )
+
+        action native-show-3 (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @report-type
+            }
+            execution {
+                sequence: 100
+            }
+        )
+
+        action native-show-4 (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @ageing-report
+            }
+            execution {
+                sequence: 110
+            }
+        )
+
+    )
+
+    dynamicAction print-invoice-due-in-pdf (
+        name: Print Invoice Due in Pdf
+        execution {
+            sequence: 50
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-inv-due-pdf
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @invoice-due-filters
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-hide-2 (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @page-header
+            }
+            execution {
+                sequence: 90
+            }
+        )
+
+        action native-hide-3 (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @ageing-filters
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action native-hide-4 (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @ageing-report
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+        action native-hide-5 (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @report-type
+            }
+            execution {
+                sequence: 40
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    
+                    
+                    
+                    
+                    
+                    
+                    //// Collapse Left Navigation Bar If It Was Expanded ////
+                    var navCollapsed = 0;
+                    if ($("body").hasClass("js-navExpanded")) {
+                        $("#t_Button_navControl").click();
+                        navCollapsed = 1;
+                    };
+                    setTimeout(3000);
+                    
+                    
+                    
+                    //////// Hide ////////
+                    
+                    //Hide Navigation Bar List
+                    $("#t_Header").hide();
+                    
+                    //Hide Navigation Menu
+                    $("#t_Body_nav").hide();
+                    
+                    //Hide Breadcrumb
+                    $("#t_Body_title").hide();
+                    
+                    //Hide Content Offset
+                    $("#t_Body_content_offset").hide();
+                    
+                    //Hide Interactive Report Search Bar
+                    $(".a-IRR-toolbar").hide();
+                    
+                    //Hide Report Link Column Header
+                    $("#LINK").hide();
+                    
+                    //Hide Report Link Column Elements
+                    $('td[headers="LINK"]').hide();
+                    
+                    //Hide Buttons
+                    $(".t-Button").hide();
+                    
+                    //Hide Footer
+                    $(".t-Footer").hide();
+                    
+                    
+                    
+                    //////// Browser Print ////////
+                    window.print();
+                    
+                    
+                    
+                    //////// Show ////////
+                    
+                    //Show Navigation Bar List
+                    $("#t_Header").show();
+                    
+                    //Show Navigation Menu
+                    $("#t_Body_nav").show();
+                    
+                    //Show Breadcrumb
+                    $("#t_Body_title").show();
+                    
+                    //Show Content Offset
+                    $("#t_Body_content_offset").show();
+                    
+                    //Show Interactive Report Search Bar
+                    $(".a-IRR-toolbar").show();
+                    
+                    //Show Report Link Column Header
+                    $("#LINK").show();
+                    
+                    //Show Report Link Column Elements
+                    $('td[headers="LINK"]').show();
+                    
+                    //Show Buttons
+                    $(".t-Button").show();
+                    
+                    //Show Footer
+                    $(".t-Footer").show();
+                    
+                    
+                    
+                    //// Expand Left Navigation Bar If It Was Colapsed ////
+                    if ( navCollapsed == 1 ) {
+                        $("#t_Button_navControl").click();
+                    }
+                    ```
+            }
+            execution {
+                sequence: 60
+                fireOnInit: false
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @invoice-due-filters
+            }
+            execution {
+                sequence: 70
+            }
+        )
+
+        action native-show-2 (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @page-header
+            }
+            execution {
+                sequence: 50
+                fireOnInit: false
+            }
+        )
+
+        action native-show-3 (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @report-type
+            }
+            execution {
+                sequence: 80
+            }
+        )
+
+    )
+
+    dynamicAction refresh-ageing (
+        name: Refresh Ageing
+        execution {
+            sequence: 70
+        }
+        when {
+            selectionType: items
+            items: P52_VF_GROUPCODE
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @invoice-due-report
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh-2 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @ageing-report
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-ageing-by-ctegory (
+        name: Refresh Ageing by Ctegory
+        execution {
+            sequence: 80
+        }
+        when {
+            selectionType: items
+            items: P52_VF_CATEGORYCODE
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @ageing-report
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh-2 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @invoice-due-report
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-ageing-by-filters (
+        name: Refresh Ageing by Filters
+        execution {
+            sequence: 90
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-ageing-excel
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @ageing-report
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-invoice-due-report (
+        name: Refresh Invoice Due Report
+        execution {
+            sequence: 40
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-inv-due-excel
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @invoice-due-report
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction set-column-heading (
+        name: "Set Column Heading "
+        execution {
+            sequence: 110
+        }
+        when {
+            event: apexafterrefresh
+            selectionType: region
+            region: @ageing-report
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    var Heading1=$x("P52_NF_SLAB1").value;
+                    var Heading2='Days between '+$x("P52_NF_SLAB2_1").value+' and '+$x("P52_NF_SLAB2_2").value;
+                    var Heading3='Days between '+$x("P52_NF_SLAB3_1").value+' and '+$x("P52_NF_SLAB3_2").value;
+                    var Heading4='Days between '+$x("P52_NF_SLAB4_1").value+' and '+$x("P52_NF_SLAB4_2").value;
+                    var Heading5='Days more than '+$x("P52_NF_SLAB4_2").value;
+                    document.getElementById('C2500593945103602').firstChild.text=Heading1+' Days';
+                    
+                    document.getElementById('C2500694357103603').firstChild.text=Heading2;
+                    document.getElementById('C2500790491103604').firstChild.text=Heading3;
+                    document.getElementById('C2500847398103605').firstChild.text=Heading4;
+                    document.getElementById('C2500930332103606').firstChild.text=Heading5;
+                    
+                    
+                    var v_objects =document.getElementsByClassName("a-IRR-headerLabel");
+                    
+                    for (var i = 0; i < v_objects.length; i++) {
+                       if (v_objects[i].innerText==="Bracket 1")
+                       {
+                          
+                           v_objects[i].innerText=Heading1+' Days';
+                       }
+                        if (v_objects[i].innerText==="Bracket 2")
+                       {
+                          
+                           v_objects[i].innerText=Heading2;
+                       }
+                         if (v_objects[i].innerText==="Bracket 3")
+                       {
+                          
+                           v_objects[i].innerText=Heading3;
+                       }
+                         if (v_objects[i].innerText==="Bracket 4")
+                       {
+                          
+                           v_objects[i].innerText=Heading4;
+                       }
+                         if (v_objects[i].innerText==="Bracket 5")
+                       {
+                          
+                           v_objects[i].innerText=Heading5;
+                       }
+                    }
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction show-hide-region (
+        name: Show Hide Region
+        execution {
+            sequence: 40
+        }
+        when {
+            selectionType: items
+            items: P52_VF_EXLPDF
+        }
+        clientSideCondition {
+            type: item=value
+            item: P52_VF_EXLPDF
+            value: E
+        }
+    )
+
+    dynamicAction submit-page-items (
+        name: Submit Page Items
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-inv-due-excel
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: apex.submit();
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

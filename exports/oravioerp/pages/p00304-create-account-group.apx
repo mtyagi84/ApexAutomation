@@ -1,0 +1,231 @@
+page 304 (
+    name: Create Account Group
+    alias: CREATE-ACCOUNT-GROUP
+    title: Create Account Group
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region group (
+        name: Group
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P304_GROUP_NAME (
+        type: textField
+        label {
+            label: Group Name
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @group
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P304_PARENT_GROUP_ID (
+        type: textField
+        label {
+            label: Parent Group
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @group
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P304_PARENT_GROUP_NAME (
+        type: textField
+        label {
+            label: Parent Group Name
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @group
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    button close (
+        buttonName: CLOSE
+        label: Close
+        layout {
+            sequence: 50
+            region: @group
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--warning
+                t-Button--iconLeft
+            ]
+            icon: fa-window-close-o
+        }
+        behavior {
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button create-group (
+        buttonName: CREATE_GROUP
+        label: Create Group
+        layout {
+            sequence: 40
+            region: @group
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-save
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 164907131628682136
+        }
+    )
+
+    process create-group (
+        name: CREATE_GROUP
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                L_GROUP_ID   VARCHAR2(200);
+                FUNCTION get_next_group_id
+                (
+                    p_client_id IN VARCHAR2,
+                    p_parent_group_id IN VARCHAR2
+                )
+                RETURN VARCHAR2
+                IS
+                    l_next_group_id VARCHAR2(100);
+                BEGIN
+                
+                    SELECT NVL(MAX(group_id), p_parent_group_id * 1000) + 1
+                    INTO l_next_group_id
+                    FROM rim_ledger_group
+                    WHERE client_id = p_client_id
+                      AND parent_group_id = p_parent_group_id;
+                
+                    RETURN l_next_group_id;
+                
+                END;
+                
+                BEGIN
+                
+                L_GROUP_ID := get_next_group_id
+                (
+                    p_client_id => :SESSION_COMPANY_CODE,
+                    p_parent_group_id => :P304_PARENT_GROUP_ID
+                );
+                INSERT INTO RIM_LEDGER_GROUP(
+                    CLIENT_ID
+                ,GROUP_ID
+                ,GROUP_NAME
+                ,PARENT_GROUP_ID
+                ,IS_ACTIVE
+                ,CREATED_BY
+                ,CREATION_DATE
+                ,TIMESTAMP
+                ) 
+                VALUES (
+                 :SESSION_COMPANY_CODE
+                ,L_GROUP_ID
+                ,:P304_GROUP_NAME
+                ,:P304_PARENT_GROUP_ID
+                ,'Y'
+                ,:SESSION_USER_CODE
+                ,SYSDATE
+                ,TO_CHAR(ESYSDATE,'DD-MM-RRRR')
+                );
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 164907077951682135
+        }
+        serverSideCondition {
+            whenButtonPressed: @create-group
+        }
+    )
+
+)
+

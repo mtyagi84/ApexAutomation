@@ -1,0 +1,936 @@
+page 64 (
+    name: Balance Sheet
+    alias: BALANCESHEET
+    title: Balance Sheet
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region assets (
+        name: Assets
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select vf_groupname,to_number(nf_balanceamount) nf_balanceamount
+                from  (
+                select 
+                							 
+                							 C007 vf_groupname,
+                							 C010 nf_balanceamount
+                from apex_collections
+                where collection_name ='CL_BALANCESHEET'
+                and   C004='A'
+                and   C007 not in ('Profit','Loss','Total')
+                order by C005)
+                ```
+        }
+        layout {
+            sequence: 50
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            htmlDomId: MYIR1
+        }
+        serverSideCondition {
+            type: never
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        actionsMenu {
+            subscription: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 3515575459233826
+        }
+
+        column NF_BALANCEAMOUNT (
+            type: plainText
+            heading {
+                heading: Balance
+                alignment: end
+            }
+            layout {
+                sequence: 80
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: CN
+            }
+        )
+
+        column VF_GROUPNAME (
+            type: plainText
+            heading {
+                heading: Assets
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: CF
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport 35268 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn NF_BALANCEAMOUNT (
+                sequence: 2
+            )
+
+            displayColumn VF_GROUPNAME (
+                sequence: 1
+            )
+
+        )
+
+    )
+
+    region balance-sheet (
+        name: Balance Sheet
+        type: plSqlDynamicContent
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                  i  number:=0;
+                  v_sumassets      number:=0;
+                  v_liability      number:=0;
+                  v_profitLoss     number:=0;
+                  v_profit         number:=0;
+                  v_loss           number:=0;
+                  v_companyaddress  varchar2(500);
+                
+                cursor cur_all is 
+                select to_number(c014)nf_seq, 
+                	   C005 vf_assetgroupname,
+                	   to_number(C008) nf_assetbalanceamount,
+                       C010 vf_liabilitygroupname,
+                       to_number(C013) nf_liabilitybalanceamount,
+                       c004 vf_agroupcode,
+                       c009 vf_lgroupcode
+                from   apex_collections
+                where  collection_name ='CL_BALANCESHEET'
+                --AND    c005 not in ('Profit','Total')
+                --and    c010 not in ('Profit','Total')
+                order by 1;
+                
+                
+                
+                
+                begin
+                  
+                  Begin
+                    select vf_address
+                    into   v_companyaddress
+                    from   tm_companies
+                    where  vf_companycode=:session_company_code;
+                  exception when others then 
+                     null;
+                  end ;
+                sys.htp.p('<div id="book" class="book">
+                          <div class="page">
+                          <div class="subpage">');
+                        
+                        
+                         
+                  sys.htp.p('<div class="header">');
+                  
+                  sys.htp.p('<div class="outer" style="display: flex;">');
+                  
+                  
+                  sys.htp.p('<div class="compLogoBundle" style="display: flex;">');
+                 
+                  sys.htp.p('<div class="complogo">');
+                  sys.htp.p('<img id="TCL" src="r/triopexb/300/files/static/v4/Login_4.jpg" style="height: 50px;width: 86px;">');
+                  sys.htp.p('</div>');
+                  
+                  sys.htp.p('<div class="compName" style="width:25%;">');
+                  sys.htp.p('<strong>'||fun_masternames (:session_company_code,:session_company_code ,'COMPANY')||'</strong>');
+                  sys.htp.p('<br/>');
+                  sys.htp.p('<strong>'||v_companyaddress||'</strong>');
+                  sys.htp.p('</div>');
+                  
+                  /*closing div compLogoBundle*/
+                  sys.htp.p('</div>');
+                  /*closing div outer*/
+                  sys.htp.p('</div>');   
+                  /*closing Header Div*/
+                  sys.htp.p('</div>');
+                  
+                
+                                 
+                
+                sys.htp.p('<table  widht="100%" cellspacing="0" cellpadding="1" border="0">');
+                sys.htp.p('<tr>
+                                 <th align="left" style="width:35%">Assets</th>
+                                 <th align="right"  style="width:12%">Amount</th>
+                                 <th align="left" style="width:35%">Liability</th>
+                                 <th align="right"  style="width:12%">Amount</th>
+                                 </tr>');
+                for a in cur_all loop   
+                   sys.htp.p('<tr>
+                              <td align="left" data-id="'||a.vf_agroupcode||'" class="assets">'||a.vf_assetgroupname||'</td>
+                              <td align="right">'||trim(to_char((a.nf_assetbalanceamount),'999G999G990D00'))||'</td>
+                             
+                              <td align="left" data-id="'||a.vf_lgroupcode||'" class="assets">'||a.vf_liabilitygroupname||'</td>
+                              <td align="right">'||trim(to_char((a.nf_liabilitybalanceamount),'999G999G990D00'))||'</td>
+                             </tr>');
+                             
+                         
+                 
+                  v_sumassets:=nvl(v_sumassets,0)+nvl(a.nf_assetbalanceamount,0);
+                   v_liability:=nvl(v_liability,0)+nvl(a.nf_liabilitybalanceamount,0);
+                  i:=i+1;
+                  end loop;
+                  v_profitloss:=nvl(v_sumassets,0)-nvl(v_liability,0);
+                  
+                  if nvl(v_profitloss,0)>0 then 
+                    v_profit:=v_profitloss;
+                    v_loss:=null;
+                  else 
+                  v_loss:=abs(v_profitloss);
+                    v_profit:=null;
+                  end if;
+                        
+                        
+                        sys.htp.p('<tr >
+                              <td align="right" style="width:35%"><strong>Loss (Amount)</strong></td>
+                              <td align="right"  style="width:12%"><strong>'||trim(to_char(v_loss,'999G999G990D00'))||'</strong></td>
+                              <td align="right" style="width:35%"><strong>Profit (Amount)</strong></td>
+                              <td align="right"  style="width:12%"><strong>'||trim(to_char(v_profit,'999G999G990D00'))||'</strong></td>
+                           </tr> ');    
+                   sys.htp.p('<tr >
+                              <td align="right" style="width:55%"><strong>Total Assets Amount (A) </strong></td>
+                              <td align="right"  style="width:12%"><strong>'||trim(to_char(v_sumassets+nvl(v_loss,0),'999G999G990D00'))||'</strong></td>
+                             <td align="right" style="width:55%"><strong>Total Liability Amount (B) </strong></td>
+                              <td align="right"  style="width:12%"><strong>'||trim(to_char(v_liability+nvl(v_profit,0),'999G999G990D00'))||'</strong></td>
+                           </tr> ');
+                
+                        
+                
+                sys.htp.p('</table>');
+                
+                end;
+                
+                /*closing dive Book Page and Subpage*/
+                
+                
+                sys.htp.p('</div>');   
+                        sys.htp.p('<br>');
+                sys.htp.p('Print Date and Time'||to_CHAR(sysdate,'DD-MM-RRRR:HH24 MI:SS'));
+                
+                sys.htp.p('          </div>
+                          </div>');
+                
+                ```
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter2
+            regionDisplaySelector: true
+        }
+    )
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 80
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region filters (
+        name: Filters
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    region liability (
+        name: Liability
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select vf_groupname,to_number(nf_balanceamount) nf_balanceamount
+                from  (
+                select 
+                							 
+                							 C007 vf_groupname,
+                							 C010 nf_balanceamount
+                from apex_collections
+                where collection_name ='CL_BALANCESHEET'
+                and   C004='L'
+                and   C007 not in ('Profit','Loss','Total')
+                order by C005)
+                ```
+        }
+        layout {
+            sequence: 60
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            htmlDomId: MYIR2
+        }
+        serverSideCondition {
+            type: never
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        actionsMenu {
+            subscription: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 3457593581106218
+        }
+
+        column NF_BALANCEAMOUNT (
+            type: plainText
+            heading {
+                heading: Balance
+                alignment: end
+            }
+            layout {
+                sequence: 20
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column VF_GROUPNAME (
+            type: plainText
+            heading {
+                heading: Liability
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 35274 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn VF_GROUPNAME (
+                sequence: 1
+            )
+
+        )
+
+    )
+
+    region total (
+        name: Total
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select A_heading,
+                       to_number(A_total) A_total,
+                       l_heading,
+                       to_number(L_total) L_total,
+                       seq
+                from (
+                select 'Loss' A_heading ,
+                       (select C010
+                        from  apex_collections
+                        where collection_name ='CL_BALANCESHEET'
+                        and   C004='A'
+                        and   C007  in ('Profit','Loss'))A_total,
+                        'Profit' l_heading ,
+                       (select C010
+                        from  apex_collections
+                        where collection_name ='CL_BALANCESHEET'
+                        and   C004='L'
+                        and   C007  in ('Profit','Loss'))L_total,
+                        1 seq from Dual
+                Union
+                select 'Total Assets' A_heading ,
+                       (select C010
+                        from  apex_collections
+                        where collection_name ='CL_BALANCESHEET'
+                        and   C004='A'
+                        and   C007  in ('Total'))A_total,
+                        'Total Liabilities' l_heading ,
+                       (select C010
+                        from  apex_collections
+                        where collection_name ='CL_BALANCESHEET'
+                        and   C004='A'
+                        and   C007  in ('Total'))L_total,
+                       2 seq
+                    from Dual
+                        )
+                        order by 5;
+                ```
+        }
+        layout {
+            sequence: 70
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            htmlDomId: MYIR3
+            regionDisplaySelector: true
+        }
+        serverSideCondition {
+            type: never
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        performance {
+            maxRowsToProcess: 1000010
+        }
+        searchBar {
+            includeSearchBar: false
+        }
+        heading {
+            fixedTo: none
+        }
+        advanced {
+            savedReportMappingIdentifier: 3590423773389523
+        }
+
+        column A_HEADING (
+            type: plainText
+            heading {
+                heading: .
+                alignment: center
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column A_TOTAL (
+            type: plainText
+            heading {
+                heading: .
+                alignment: end
+            }
+            layout {
+                sequence: 40
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column L_HEADING (
+            type: plainText
+            heading {
+                heading: .
+                alignment: center
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column L_TOTAL (
+            type: plainText
+            heading {
+                heading: .
+                alignment: end
+            }
+            layout {
+                sequence: 50
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column SEQ (
+            type: hidden
+            heading {
+                heading: .
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: G
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        savedReport 36695 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn A_HEADING (
+                sequence: 1
+            )
+
+            displayColumn A_TOTAL (
+                sequence: 2
+            )
+
+            displayColumn L_HEADING (
+                sequence: 3
+            )
+
+            displayColumn L_TOTAL (
+                sequence: 4
+            )
+
+        )
+
+    )
+
+    pageItem P64_DF_ASONDATE (
+        type: datePicker
+        label {
+            label: As on Date
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @filters
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 3
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: DD-MM-RRRR
+            width: 30
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P64_GROUPCODE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 30
+            region: @filters
+            slot: regionBody
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P64_STORECODE (
+        type: selectList
+        label {
+            label: Storecode
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-stores
+        }
+        layout {
+            sequence: 10
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button download (
+        buttonName: DOWNLOAD
+        label: Download
+        layout {
+            sequence: 40
+            region: @filters
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--gapTop
+            ]
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button print (
+        buttonName: PRINT
+        label: Print
+        layout {
+            sequence: 50
+            region: @filters
+            slot: regionBody
+            startNewRow: false
+            newColumn: false
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+                t-Button--gapTop
+            ]
+            icon: fa-file-pdf-o
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+        serverSideCondition {
+            type: never
+        }
+    )
+
+    dynamicAction assets-group-details (
+        name: Assets Group Details
+        execution {
+            sequence: 40
+        }
+        when {
+            event: click
+            selectionType: jQuerySelector
+            jquerySelector: .assets
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    var gcode =apex.item("P64_GROUPCODE").getValue();
+                    var scode =apex.item("P64_STORECODE").getValue();        
+                    
+                    window.open('f?p=&APP_ID.:151:&APP_SESSION.::NO:RP:P151_GROUPCODE,P151_TODATE,P151_STORECODE:'+gcode+',&P64_DF_ASONDATE.,'+scode,'_blank');
+                    ```
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                type: jsExpression
+                jsExpression: $(this.triggeringElement).data('id')
+            }
+            affectedElements {
+                selectionType: items
+                items: P64_GROUPCODE
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction download-balance-sheet (
+        name: Download Balance Sheet
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @download
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    window.open('data:application/vnd.ms-excel,' + encodeURIComponent($('div[id=book]').html()));
+                                //e.preventDefault();
+                    ```
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction print-balance-sheet (
+        name: Print Balance Sheet
+        execution {
+            sequence: 30
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @print
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    var v_asondate=apex.item( "P64_DF_ASONDATE" ).getValue();                                          
+                    javascript:window.open('HTTP://&SESSION_HOST_NAME.:9002/reports/rwservlet?report=&SESSION_SOURCEDIR.:/litelink/litelinkB/rpt/balancesheet.rdf&destype=cache&desformat=pdf&userid=apib/apiB@orcl P_ASONDATE='+v_asondate+' P_COMPANYCODE=&SESSION_COMPANY_CODE. P_LOCATIONCODE=L1','_blank');
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh (
+        name: Refresh
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P64_DF_ASONDATE
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode: " proc_balancesheet(:session_company_code,'%',:P64_STORECODE,to_date(:P64_DF_ASONDATE,'DD-MM-RRRR'),'A');"
+                itemsToSubmit: [
+                    P64_DF_ASONDATE
+                    P64_STORECODE
+                ]
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @assets
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh-2 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @liability
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh-3 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @total
+            }
+            execution {
+                sequence: 50
+                fireOnInit: false
+            }
+        )
+
+        action native-submit-page (
+            action: submitPage
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

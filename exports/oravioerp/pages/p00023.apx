@@ -1,0 +1,1189 @@
+page 23 (
+    name: SKU List
+    title: SKU List
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    css {
+        fileUrls: #APP_IMAGES#TriopexBS.css
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+    advanced {
+        reloadOnSubmit: always
+    }
+
+    region filters (
+        name: Filters
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                is-expanded
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter1
+            regionDisplaySelector: true
+        }
+    )
+
+    region sku-list (
+        name: SKU List
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select CLIENT_ID,
+                					 	                                   ITEM_ID,
+                					 	                                   ITEM_NAME,
+                					 	                                   LONG_DESCRIPTION,
+                					 	                                   SUPPLIER_ITEM_ID,
+                					 	                                   BARCODE,
+                					 	                                   LEVEL_ZERO,
+                					 	                                   LEVEL_ONE,
+                					 	                                   LEVEL_TWO,
+                					 	                                   LEVEL_THREE,
+                					 	                                   UNIT_ID,
+                					 	                                   BRAND_ID,
+                					 	                                   ITEM_TYPE,
+                					 	                                   ITEM_SIZE,
+                					 	                                   MAIN_SUPPLIER_ID,
+                					 	                                   AVERAGE_COST,
+                					 	                                   WEIGHT,
+                					 	                                   VOLUME,
+                					 	                                   IS_ACTIVE,
+                					 	                                   IS_TAXABLE,
+                					 	                                   IS_DISCOUNTED,
+                					 	                                   IS_SCALABLE,
+                					 	                                   IS_NEGATIVE,
+                					 	                                   IS_BATCH_REQUIRED,
+                					 	                                   CREATED_BY,
+                					 	                                   CREATION_DATE,
+                                                                           MODIFIED_BY,
+                                                                           MODIFICATION_DATE,
+                					 	                                   TIMESTAMP
+                                                                           from RIM_STOCK_ITEM 
+                                                                           where CLIENT_ID=:SESSION_COMPany_CODE
+                                                                           and   instr(':'||:P23_LEVELONE||':',':'||LEVEL_ONE||':') > 0
+                                                                           and   instr(':'||:P23_PRINCIPAL||':',':'||MAIN_SUPPLIER_ID||':') > 0
+                
+                ```
+            pageItemsToSubmit: [
+                P23_ALLLEVELS
+                P23_ALLPRINCIPALS
+                P23_LEVELONE
+                P23_PRINCIPAL
+            ]
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            htmlDomId: MYIR1
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        actionsMenu {
+            subscription: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 14701149917699242
+        }
+
+        column AVERAGE_COST (
+            type: plainText
+            heading {
+                heading: Average Cost
+                alignment: end
+            }
+            layout {
+                sequence: 140
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column BARCODE (
+            type: plainText
+            heading {
+                heading: Barcode
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column BRAND_ID (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Brand
+            }
+            lov {
+                lov: @lov-brand
+            }
+            layout {
+                sequence: 100
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:250px">#BRAND_ID#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column CLIENT_ID (
+            type: hidden
+            heading {
+                heading: Vf Companycode
+            }
+            layout {
+                sequence: 0
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column CREATED_BY (
+            type: plainTextBasedOnLov
+            heading {
+                heading: CREATED_BY
+            }
+            lov {
+                lov: @lov-username
+            }
+            layout {
+                sequence: 230
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: Y
+            }
+        )
+
+        column CREATION_DATE (
+            type: plainText
+            heading {
+                heading: Created on
+                alignment: center
+            }
+            layout {
+                sequence: 240
+                columnAlignment: center
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: Z
+            }
+        )
+
+        column IS_ACTIVE (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Active
+            }
+            lov {
+                lov: @yes-no
+            }
+            layout {
+                sequence: 170
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: S
+            }
+        )
+
+        column IS_BATCH_REQUIRED (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Batch Required
+            }
+            lov {
+                lov: @yes-no
+            }
+            layout {
+                sequence: 220
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: X
+            }
+        )
+
+        column IS_DISCOUNTED (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Discounted
+            }
+            lov {
+                lov: @yes-no
+            }
+            layout {
+                sequence: 190
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: U
+            }
+        )
+
+        column IS_NEGATIVE (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Negative transaction
+            }
+            lov {
+                lov: @yes-no
+            }
+            layout {
+                sequence: 210
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: W
+            }
+        )
+
+        column IS_SCALABLE (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Scableble
+            }
+            lov {
+                lov: @yes-no
+            }
+            layout {
+                sequence: 200
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: V
+            }
+        )
+
+        column IS_TAXABLE (
+            type: plainTextBasedOnLov
+            heading {
+                heading: "Taxable "
+            }
+            lov {
+                lov: @yes-no
+            }
+            layout {
+                sequence: 180
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: T
+            }
+        )
+
+        column ITEM_ID (
+            type: plainText
+            heading {
+                heading: SKU Code
+                alignment: center
+            }
+            layout {
+                sequence: 0
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column ITEM_NAME (
+            type: plainText
+            heading {
+                heading: SKU Description
+            }
+            layout {
+                sequence: 30
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:250px">#ITEM_NAME#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column ITEM_SIZE (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Size
+            }
+            lov {
+                lov: @lov-size
+            }
+            layout {
+                sequence: 120
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:250px">#ITEM_SIZE#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column ITEM_TYPE (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Item Type
+            }
+            lov {
+                lov: @lov-type
+            }
+            layout {
+                sequence: 110
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:250px">#ITEM_TYPE#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column LEVEL_ONE (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Level one
+            }
+            lov {
+                lov: @lov-levelone
+            }
+            layout {
+                sequence: 70
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:250px">#LEVEL_ONE#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column LEVEL_THREE (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Level Three
+            }
+            lov {
+                lov: @lov-levelthree
+            }
+            layout {
+                sequence: 90
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:250px">#LEVEL_THREE#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column LEVEL_TWO (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Level Two
+            }
+            lov {
+                lov: @lov-leveltwo
+            }
+            layout {
+                sequence: 80
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:250px">#LEVEL_TWO#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column LEVEL_ZERO (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Level Zero
+            }
+            lov {
+                lov: @lov-levelzero
+            }
+            layout {
+                sequence: 60
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:250px">#LEVEL_ZERO#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column LONG_DESCRIPTION (
+            type: plainText
+            heading {
+                heading: Long Description
+            }
+            layout {
+                sequence: 50
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:250px">#LONG_DESCRIPTION#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column MAIN_SUPPLIER_ID (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Principal
+            }
+            lov {
+                lov: @lov-princ
+            }
+            layout {
+                sequence: 130
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:250px">#MAIN_SUPPLIER_ID#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: O
+            }
+        )
+
+        column MODIFICATION_DATE (
+            type: plainText
+            heading {
+                heading: Modified on
+                alignment: center
+            }
+            layout {
+                sequence: 260
+                columnAlignment: center
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: AC
+            }
+        )
+
+        column MODIFIED_BY (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Modified By
+                alignment: center
+            }
+            lov {
+                lov: @lov-username
+            }
+            layout {
+                sequence: 250
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AB
+            }
+        )
+
+        column SUPPLIER_ITEM_ID (
+            type: plainText
+            heading {
+                heading: Supplier Code
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column TIMESTAMP (
+            type: plainText
+            heading {
+                heading: Timestamp
+            }
+            layout {
+                sequence: 270
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:250px">#TIMESTAMP#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AA
+            }
+        )
+
+        column UNIT_ID (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Unit
+            }
+            lov {
+                lov: @lov-unit
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column VOLUME (
+            type: plainText
+            heading {
+                heading: Volume
+                alignment: end
+            }
+            layout {
+                sequence: 160
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: R
+            }
+        )
+
+        column WEIGHT (
+            type: plainText
+            heading {
+                heading: Weight
+                alignment: end
+            }
+            layout {
+                sequence: 150
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: Q
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport 147137 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn AVERAGE_COST (
+                sequence: 15
+            )
+
+            displayColumn BARCODE (
+                sequence: 2
+            )
+
+            displayColumn BRAND_ID (
+                sequence: 11
+            )
+
+            displayColumn CREATED_BY (
+                sequence: 24
+            )
+
+            displayColumn CREATION_DATE (
+                sequence: 25
+            )
+
+            displayColumn IS_ACTIVE (
+                sequence: 18
+            )
+
+            displayColumn IS_BATCH_REQUIRED (
+                sequence: 23
+            )
+
+            displayColumn IS_DISCOUNTED (
+                sequence: 20
+            )
+
+            displayColumn IS_NEGATIVE (
+                sequence: 22
+            )
+
+            displayColumn IS_SCALABLE (
+                sequence: 21
+            )
+
+            displayColumn ITEM_ID (
+                sequence: 1
+            )
+
+            displayColumn ITEM_NAME (
+                sequence: 4
+            )
+
+            displayColumn ITEM_SIZE (
+                sequence: 13
+            )
+
+            displayColumn ITEM_TYPE (
+                sequence: 12
+            )
+
+            displayColumn LEVEL_ONE (
+                sequence: 8
+            )
+
+            displayColumn LEVEL_THREE (
+                sequence: 10
+            )
+
+            displayColumn LEVEL_TWO (
+                sequence: 9
+            )
+
+            displayColumn LEVEL_ZERO (
+                sequence: 7
+            )
+
+            displayColumn LONG_DESCRIPTION (
+                sequence: 6
+            )
+
+            displayColumn MAIN_SUPPLIER_ID (
+                sequence: 14
+            )
+
+            displayColumn MODIFICATION_DATE (
+                sequence: 27
+            )
+
+            displayColumn MODIFIED_BY (
+                sequence: 26
+            )
+
+            displayColumn SUPPLIER_ITEM_ID (
+                sequence: 3
+            )
+
+            displayColumn TIMESTAMP (
+                sequence: 28
+            )
+
+            displayColumn UNIT_ID (
+                sequence: 5
+            )
+
+            displayColumn VF_ISTAXABLE (
+                sequence: 19
+            )
+
+            displayColumn VOLUME (
+                sequence: 17
+            )
+
+            displayColumn WEIGHT (
+                sequence: 16
+            )
+
+        )
+
+    )
+
+    pageItem P23_ALLLEVELS (
+        type: checkboxGroup
+        label {
+            label: All Levels
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:Yes;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 10
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P23_ALLPRINCIPALS (
+        type: checkboxGroup
+        label {
+            label: All Principals
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:Yes;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 20
+            region: @filters
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P23_LEVELONE (
+        type: checkboxGroup
+        label {
+            label: Levelone
+            alignment: left
+        }
+        settings {
+            noOfCols: 4
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select LEVEL_DESCRIPTION,LEVEL_ID
+                from RIM_ITEM_LEVEL_ONE
+                where CLIENT_ID=:SESSION_COMPANY_CODE
+                AND NVL(IS_ACTIVE,'N') = 'Y'
+                order by 1
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 30
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P23_PRINCIPAL (
+        type: checkboxGroup
+        label {
+            label: Principals
+            alignment: left
+        }
+        settings {
+            noOfCols: 4
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select DESCRIPTION,DESCRIPTION_ID
+                from RIM_COMMON_LOV
+                where CLIENT_ID=:SESSION_COMPANY_CODE
+                and   TYPE_ID=13
+                AND NVL(IS_ACTIVE,'N') = 'Y'
+                order by 1
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 40
+            region: @filters
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P23_URL (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 50
+            region: @filters
+            slot: regionBody
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button print (
+        buttonName: Print
+        label: Print Pdf
+        layout {
+            sequence: 70
+            region: @filters
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectUrl
+            targetUrl: javascript:window.open('HTTP://&SESSION_HOST_NAME.:9002/reports/rwservlet?report=&SESSION_SOURCEDIR.:/litelink/litelinkB/rpt/th_stockitems.rdf&destype=cache&desformat=pdf&USER_ID=triopexb/triopexb@orcl P_LEVELONE=&P23_LEVELONE. P_PRINCIPAL=&P23_PRINCIPAL. P_COMPANYCODE=&SESSION_COMPANY_CODE.','_blank');
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button run (
+        buttonName: Run
+        label: Run
+        layout {
+            sequence: 60
+            region: @filters
+            slot: regionBody
+            columnSpan: 6
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction edit-report-dialog-closed (
+        name: Edit Report - Dialog Closed
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @sku-list
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @sku-list
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-report (
+        name: Refresh Report
+        execution {
+            sequence: 50
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @run
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @sku-list
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-all-levels (
+        name: Select All Levels
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P23_ALLLEVELS
+        }
+        clientSideCondition {
+            type: item=value
+            item: P23_ALLLEVELS
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P23_LEVELONE',true);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P23_LEVELONE',false);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-all-principals (
+        name: Select All Principals
+        execution {
+            sequence: 30
+        }
+        when {
+            selectionType: items
+            items: P23_ALLPRINCIPALS
+        }
+        clientSideCondition {
+            type: item=value
+            item: P23_ALLPRINCIPALS
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P23_PRINCIPAL',true);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P23_PRINCIPAL',false);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction submit-all-values (
+        name: Submit All Values
+        execution {
+            sequence: 60
+        }
+        when {
+            selectionType: items
+            items: [
+                P23_LEVELONE
+                P23_ALLLEVELS
+                P23_ALLPRINCIPALS
+                P23_PRINCIPAL
+            ]
+        }
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: javascript:window.open('HTTP://&SESSION_HOST_NAME.:9002/reports/rwservlet?report=&SESSION_SOURCEDIR.:/litelink/litelinkB/rpt/th_stockitems.rdf&destype=cache&desformat=pdf&USER_ID=triopexb/triopexb@orcl P_LEVELONE=&P23_LEVELONE. P_PRINCIPAL=&P23_PRINCIPAL. P_COMPANYCODE=&SESSION_COMPANY_CODE.','_blank');
+            }
+            affectedElements {
+                selectionType: items
+                items: P23_URL
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action native-submit-page (
+            action: submitPage
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

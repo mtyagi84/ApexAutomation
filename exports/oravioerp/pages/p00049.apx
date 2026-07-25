@@ -1,0 +1,4209 @@
+page 49 (
+    name: Import Costing List
+    title: Import Costing List
+    appearance {
+        pageTemplate: @apib-standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            function functionvCallPage(p1) {
+                var url;
+                apex.submit();
+                //var scode =':'+apex.item( "P46_NF_SUPPLIERCODE" ).getValue()+':'
+                //var storecode =':'+apex.item( "P46_NF_STORECODE" ).getValue()+':'
+                url='f?p=&APP_ID.:47:&APP_SESSION.::NO:';   //RP:P47_DF_FROMDATE,P47_DF_TODATE,P47_NF_SUPPLIERCODE,P47_VF_STORECODE:'+
+                javascript:window.open(url,'_blank');
+            }
+            ```
+    }
+    css {
+        fileUrls: #APP_IMAGES#TriopexBS.css
+        inline:
+            ```css
+            .t-Form-label{
+                font-weight: bolder;
+                color: red;
+            }
+            
+            #P44_REPORTCHOICE_LABEL, #P44_ISSUMMARY_LABEL{
+                 color: red;
+            }
+            
+             .a-IRR-header--group {
+                color: red;
+                border: solid 1px;
+            }
+            
+            #btn1{margin-bottom: 4px;
+                width: inherit;
+                border-radius: 14px;
+            }
+            
+            #btn2{margin-bottom: 4px;
+                width: inherit;
+                border-radius: 14px;
+            }
+            
+            #btn3{margin-bottom: 4px;
+                width: inherit;
+                border-radius: 14px;
+               background-color:chocolate;
+            }
+            
+            
+            
+            
+            ```
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region cancelled-costing (
+        name: Cancelled Costing
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 
+                   vf_storename,
+                   vf_suppliername,
+                   vf_receiptno,
+                   df_receiptdate,
+                   vf_supplierbillno,
+                   df_supplierbilldate,
+                   vf_billoflandingno, 
+                   df_billoflandingdate, 
+                   vf_importno, 
+                   vf_portentryno, 
+                   df_portentrydate, 
+                   vf_fileno, 
+                   vf_transportationmode, 
+                   vf_itemcode,
+                   vf_barcode,
+                   vf_itemname,
+                   vf_unitdescription,
+                
+                   decode(nvl(:P49_CURRENCY,'C'),'C',vf_currencycode,'Base Currency')vf_currencycode,
+                   decode(nvl(:P49_CURRENCY,'C'),'C',nf_transrate,1) nf_transrate,
+                   sum(decode(nvl(:P49_CURRENCY,'C'),'C',nf_purchaseamount,nf_purchaseamountbase)) nf_purchaseamount,
+                  sum(decode(nvl(:P49_CURRENCY,'C'),'C',nf_discountamount,nf_discountamountbase)) nf_discountamount,
+                  sum(decode(nvl(:P49_CURRENCY,'C'),'C',nf_afterdiscountamount,nf_afterdiscountamountbase)) nf_afterdiscountamount,
+                  sum(decode(nvl(:P49_CURRENCY,'C'),'C',nf_vatamount,nf_vatamountbase)) nf_vatamount,
+                  sum(decode(nvl(:P49_CURRENCY,'C'),'C',nf_prevatcharges,nf_prevatchargesbase)) nf_prevatcharges,
+                  sum(decode(nvl(:P49_CURRENCY,'C'),'C',nf_postvatcharges,nf_postvatchargesbase)) nf_postvatcharges,
+                  sum(decode(nvl(:P49_CURRENCY,'C'),'C',nf_vatoncharges,nf_vatonchargesbase)) nf_vatoncharges,
+                  sum(decode(nvl(:P49_CURRENCY,'C'),'C',nf_costingcharges,nf_costingchargesbase)) nf_costingcharges,
+                  sum(decode(nvl(:P49_CURRENCY,'C'),'C',nf_itemfinalreceiptamount,nf_itemfinalreceiptamountbase)) nf_finalreceiptamount
+                from vw_goodsreceiptnotes a
+                where vf_companycode=:session_company_code
+                and   nvl(vf_islocal,'Y')='N'
+                and   nvl(vf_iscostingdone,'N')='Y'
+                and   nvl(vf_iscostingcancel,'N')='Y'
+                and   to_date(df_transdate,'dd-mm-rrrr') >=to_date(:P49_DF_FROMDATE,'dd-mm-rrrr')
+                and   to_date(df_transdate,'dd-mm-rrrr') <=to_date(:P49_DF_TODATE,'dd-mm-rrrr')
+                and   instr(':'||:P49_VF_STORECODE||':',':'||a.vf_storecode||':') > 0
+                and   instr(':'||:P49_NF_SUPPLIERCODE||':',':'||a.nf_suppliercode||':') > 0
+                and   (:P49_REPORTCHOICE like 'A'
+                     or vf_costingauthflag like nvl(:P49_REPORTCHOICE,'A'))
+                group by 
+                  vf_storename,
+                   vf_suppliername,
+                   vf_receiptno,
+                   df_receiptdate,
+                   vf_supplierbillno,
+                   df_supplierbilldate,
+                   vf_billoflandingno, 
+                   df_billoflandingdate, 
+                   vf_importno, 
+                   vf_portentryno, 
+                   df_portentrydate, 
+                   vf_fileno, 
+                   vf_transportationmode, 
+                   vf_itemcode,
+                   vf_barcode,
+                   vf_itemname,
+                   vf_unitdescription,
+                   decode(nvl(:P49_CURRENCY,'C'),'C',vf_currencycode,'Base Currency'),
+                   decode(nvl(:P49_CURRENCY,'C'),'C',nf_transrate,1)
+                  
+                       order by 1,3,2,4
+                       
+                       
+                       
+                      
+                ```
+            pageItemsToSubmit: [
+                P49_DF_FROMDATE
+                P49_REPORTCHOICE
+                P49_NF_SUPPLIERCODE
+                P49_DF_TODATE
+                P49_CURRENCY
+                P49_VF_CHECKALLFROMSTORE
+                P49_VF_STORECODE
+            ]
+        }
+        layout {
+            sequence: 80
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            htmlDomId: MYIR3
+            regionDisplaySelector: true
+        }
+        headerAndFooter {
+            headerText:
+                ```html
+                
+                
+                <span style="color:green;font-weight: bolder;">Cancelled Costings</span>
+                ```
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToYOfZ
+            displayPosition: topAndBottomRight
+        }
+        performance {
+            maxRowsToProcess: 1000010
+        }
+        messages {
+            whenNoDataFound: <span style="color:red;width:50px;">No Record Found In Database. Please Check data filters</span>
+        }
+        download {
+            formats: [
+                html
+                csv
+                excel
+            ]
+            sendAsEmail: false
+        }
+        componentAdvanced {
+            maxRowsPerPageInSelector: 100001000
+        }
+        advanced {
+            savedReportMappingIdentifier: 5394343245759045
+        }
+
+        column DF_BILLOFLANDINGDATE (
+            type: plainText
+            heading {
+                heading: BL Date
+                alignment: center
+            }
+            layout {
+                sequence: 270
+                columnAlignment: center
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:80px;">#DF_BILLOFLANDINGDATE#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: AA
+            }
+        )
+
+        column DF_PORTENTRYDATE (
+            type: plainText
+            heading {
+                heading: Port Entry Date
+                alignment: center
+            }
+            layout {
+                sequence: 230
+                columnAlignment: center
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:80px;">#DF_PORTENTRYDATE#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: W
+            }
+        )
+
+        column DF_RECEIPTDATE (
+            type: plainText
+            heading {
+                heading: Date
+                alignment: center
+            }
+            layout {
+                sequence: 40
+                columnAlignment: center
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:80px;">#DF_RECEIPTDATE#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column DF_SUPPLIERBILLDATE (
+            type: plainText
+            heading {
+                heading: Bill Date
+                alignment: center
+            }
+            layout {
+                sequence: 60
+                columnAlignment: center
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:80px;">#DF_SUPPLIERBILLDATE#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column NF_AFTERDISCOUNTAMOUNT (
+            type: plainText
+            heading {
+                heading: After Discount
+                alignment: end
+            }
+            layout {
+                sequence: 150
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: O
+            }
+        )
+
+        column NF_COSTINGCHARGES (
+            type: plainText
+            heading {
+                heading: Import Expenses
+                alignment: end
+            }
+            layout {
+                sequence: 280
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AB
+            }
+        )
+
+        column NF_DISCOUNTAMOUNT (
+            type: plainText
+            heading {
+                heading: Discount
+                alignment: end
+            }
+            layout {
+                sequence: 140
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column NF_FINALRECEIPTAMOUNT (
+            type: plainText
+            heading {
+                heading: Net Amount
+                alignment: end
+            }
+            layout {
+                sequence: 200
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: T
+            }
+        )
+
+        column NF_POSTVATCHARGES (
+            type: plainText
+            heading {
+                heading: Charges (Non Vatable)
+                alignment: end
+            }
+            layout {
+                sequence: 180
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: R
+            }
+        )
+
+        column NF_PREVATCHARGES (
+            type: plainText
+            heading {
+                heading: Charges(Vatable)
+                alignment: end
+            }
+            layout {
+                sequence: 170
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: Q
+            }
+        )
+
+        column NF_PURCHASEAMOUNT (
+            type: plainText
+            heading {
+                heading: Amount
+                alignment: end
+            }
+            layout {
+                sequence: 130
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column NF_TRANSRATE (
+            type: plainText
+            heading {
+                heading: Rate
+                alignment: end
+            }
+            layout {
+                sequence: 120
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column NF_VATAMOUNT (
+            type: plainText
+            heading {
+                heading: VAT
+                alignment: end
+            }
+            layout {
+                sequence: 160
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column NF_VATONCHARGES (
+            type: plainText
+            heading {
+                heading: Vat (on Charges)
+                alignment: end
+            }
+            layout {
+                sequence: 190
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: S
+            }
+        )
+
+        column VF_BARCODE (
+            type: plainText
+            heading {
+                heading: Barcode
+                alignment: center
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column VF_BILLOFLANDINGNO (
+            type: plainText
+            heading {
+                heading: BL No
+                alignment: center
+            }
+            layout {
+                sequence: 260
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: Z
+            }
+        )
+
+        column VF_CURRENCYCODE (
+            type: plainText
+            heading {
+                heading: Currency
+                alignment: center
+            }
+            layout {
+                sequence: 110
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column VF_FILENO (
+            type: plainText
+            heading {
+                heading: File No
+                alignment: center
+            }
+            layout {
+                sequence: 240
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: X
+            }
+        )
+
+        column VF_IMPORTNO (
+            type: plainText
+            heading {
+                heading: Import No
+                alignment: center
+            }
+            layout {
+                sequence: 210
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: U
+            }
+        )
+
+        column VF_ITEMCODE (
+            type: plainText
+            heading {
+                heading: Item Code
+                alignment: center
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column VF_ITEMNAME (
+            type: plainText
+            heading {
+                heading: Item Name
+                alignment: center
+            }
+            layout {
+                sequence: 90
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:200px;">#VF_ITEMNAME#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column VF_PORTENTRYNO (
+            type: plainText
+            heading {
+                heading: Port Entry No
+                alignment: center
+            }
+            layout {
+                sequence: 220
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: V
+            }
+        )
+
+        column VF_RECEIPTNO (
+            type: link
+            heading {
+                heading: Receipt No
+                alignment: center
+            }
+            layout {
+                sequence: 30
+            }
+            link {
+                target: {
+                    type: url
+                    url: javascript:window.open('f?p=&APP_ID.:73:&APP_SESSION.::NO:RP:P73_VF_RECEIPTNO,P73_DF_RECEIPTDATE:#VF_RECEIPTNO#,#DF_RECEIPTDATE#','_blank');
+                }
+                linkText: #VF_RECEIPTNO#
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column VF_STORENAME (
+            type: plainText
+            heading {
+                heading: Store
+                alignment: center
+            }
+            layout {
+                sequence: 10
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:150px;">#VF_STORENAME#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column VF_SUPPLIERBILLNO (
+            type: plainText
+            heading {
+                heading: Bill No
+                alignment: center
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column VF_SUPPLIERNAME (
+            type: plainText
+            heading {
+                heading: Supplier
+                alignment: center
+            }
+            layout {
+                sequence: 20
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:150px;">#VF_SUPPLIERNAME#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column VF_TRANSPORTATIONMODE (
+            type: plainText
+            heading {
+                heading: Transport Mode
+                alignment: center
+            }
+            layout {
+                sequence: 250
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: Y
+            }
+        )
+
+        column VF_UNITDESCRIPTION (
+            type: plainText
+            heading {
+                heading: Unit
+                alignment: center
+            }
+            layout {
+                sequence: 100
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        page {
+            width: 8.5
+            height: 11
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 55567 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn DF_BILLOFLANDINGDATE (
+                sequence: 27
+            )
+
+            displayColumn DF_PORTENTRYDATE (
+                sequence: 23
+            )
+
+            displayColumn DF_RECEIPTDATE (
+                sequence: 4
+            )
+
+            displayColumn DF_SUPPLIERBILLDATE (
+                sequence: 6
+            )
+
+            displayColumn NF_AFTERDISCOUNTAMOUNT (
+                sequence: 15
+            )
+
+            displayColumn NF_COSTINGCHARGES (
+                sequence: 28
+            )
+
+            displayColumn NF_DISCOUNTAMOUNT (
+                sequence: 14
+            )
+
+            displayColumn NF_FINALRECEIPTAMOUNT (
+                sequence: 20
+            )
+
+            displayColumn NF_POSTVATCHARGES (
+                sequence: 18
+            )
+
+            displayColumn NF_PREVATCHARGES (
+                sequence: 17
+            )
+
+            displayColumn NF_PURCHASEAMOUNT (
+                sequence: 13
+            )
+
+            displayColumn NF_TRANSRATE (
+                sequence: 12
+            )
+
+            displayColumn NF_VATAMOUNT (
+                sequence: 16
+            )
+
+            displayColumn NF_VATONCHARGES (
+                sequence: 19
+            )
+
+            displayColumn VF_BARCODE (
+                sequence: 8
+            )
+
+            displayColumn VF_BILLOFLANDINGNO (
+                sequence: 26
+            )
+
+            displayColumn VF_CURRENCYCODE (
+                sequence: 11
+            )
+
+            displayColumn VF_FILENO (
+                sequence: 24
+            )
+
+            displayColumn VF_IMPORTNO (
+                sequence: 21
+            )
+
+            displayColumn VF_ITEMCODE (
+                sequence: 7
+            )
+
+            displayColumn VF_ITEMNAME (
+                sequence: 9
+            )
+
+            displayColumn VF_PORTENTRYNO (
+                sequence: 22
+            )
+
+            displayColumn VF_RECEIPTNO (
+                sequence: 3
+            )
+
+            displayColumn VF_STORENAME (
+                sequence: 1
+            )
+
+            displayColumn VF_SUPPLIERBILLNO (
+                sequence: 5
+            )
+
+            displayColumn VF_SUPPLIERNAME (
+                sequence: 2
+            )
+
+            displayColumn VF_TRANSPORTATIONMODE (
+                sequence: 25
+            )
+
+            displayColumn VF_UNITDESCRIPTION (
+                sequence: 10
+            )
+
+        )
+
+    )
+
+    region costing-item-wise (
+        name: Costing Item Wise
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 
+                   vf_storename,
+                   vf_suppliername,
+                   vf_receiptno,
+                   df_receiptdate,
+                   vf_supplierbillno,
+                   df_supplierbilldate,
+                   vf_billoflandingno, 
+                   df_billoflandingdate, 
+                   vf_importno, 
+                   vf_portentryno, 
+                   df_portentrydate, 
+                   vf_fileno, 
+                   vf_transportationmode, 
+                   vf_itemcode,
+                   vf_barcode,
+                   vf_itemname,
+                   vf_unitdescription,
+                   decode(nvl(:P49_CURRENCY,'C'),'C',vf_currencycode,'Base Currency')vf_currencycode,
+                   decode(nvl(:P49_CURRENCY,'C'),'C',nf_transrate,1) nf_transrate,
+                   nf_recpackqty,
+                   nf_reclooseqty,
+                  decode(nvl(:P49_CURRENCY,'C'),'C',nf_purchaseprice,nf_purchasepricebase) nf_purchaseprice,
+                  decode(nvl(:P49_CURRENCY,'C'),'C',nf_purchaseamount,nf_purchaseamountbase) nf_purchaseamount,
+                  decode(nvl(:P49_CURRENCY,'C'),'C',nf_discountamount,nf_discountamountbase) nf_discountamount,
+                  decode(nvl(:P49_CURRENCY,'C'),'C',nf_afterdiscountamount,nf_afterdiscountamountbase) nf_afterdiscountamount,
+                  decode(nvl(:P49_CURRENCY,'C'),'C',nf_vatamount,nf_vatamountbase) nf_vatamount,
+                  decode(nvl(:P49_CURRENCY,'C'),'C',nf_prevatcharges,nf_prevatchargesbase) nf_prevatcharges,
+                  decode(nvl(:P49_CURRENCY,'C'),'C',nf_postvatcharges,nf_postvatchargesbase) nf_postvatcharges,
+                  decode(nvl(:P49_CURRENCY,'C'),'C',nf_vatoncharges,nf_vatonchargesbase) nf_vatoncharges,
+                  decode(nvl(:P49_CURRENCY,'C'),'C',nf_finalprice,nf_finalpricebase) nf_finalprice,
+                  decode(nvl(:P49_CURRENCY,'C'),'C',nf_itemfinalreceiptamount,nf_itemfinalreceiptamountbase) nf_finalreceiptamount,
+                  decode(nvl(:P49_CURRENCY,'C'),'C',nf_costingcharges,nf_costingchargesbase) nf_costingcharges,
+                  decode(nvl(:P49_CURRENCY,'C'),'C',nf_landedprice,nf_landedpricebase) nf_landedprice,
+                  decode(nvl(:P49_CURRENCY,'C'),'C',nf_landedvalue,nf_landedvaluebase) nf_landedvalue,
+                  nf_promopackqty,
+                  decode(nvl(:P49_CURRENCY,'C'),'C',nf_promovalue,nf_promovaluebase) nf_promovalue
+                from vw_goodsreceiptnotes a
+                where vf_companycode=:session_company_code
+                and   nvl(vf_islocal,'Y')='N'
+                and   nvl(vf_iscostingdone,'N')='Y'
+                and   nvl(vf_iscostingcancel,'N')='N'
+                and   to_date(df_transdate,'dd-mm-rrrr') >=to_date(:P49_DF_FROMDATE,'dd-mm-rrrr')
+                and   to_date(df_transdate,'dd-mm-rrrr') <=to_date(:P49_DF_TODATE,'dd-mm-rrrr')
+                and   instr(':'||:P49_VF_STORECODE||':',':'||a.vf_storecode||':') > 0
+                and   instr(':'||:P49_NF_SUPPLIERCODE||':',':'||a.nf_suppliercode||':') > 0
+                and   (:P49_REPORTCHOICE like 'A'
+                     or vf_costingauthflag like nvl(:P49_REPORTCHOICE,'A'))
+                       order by 1,3,2,4
+                       
+                       
+                       
+                      
+                ```
+            pageItemsToSubmit: [
+                P49_DF_FROMDATE
+                P49_REPORTCHOICE
+                P49_NF_SUPPLIERCODE
+                P49_DF_TODATE
+                P49_CURRENCY
+                P49_VF_CHECKALLFROMSTORE
+                P49_VF_STORECODE
+            ]
+        }
+        layout {
+            sequence: 70
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            htmlDomId: MYIR2
+            regionDisplaySelector: true
+        }
+        headerAndFooter {
+            headerText: <span style="color:green;font-weight: bolder;">Item Wise Costings</span>
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToYOfZ
+            displayPosition: topAndBottomRight
+        }
+        performance {
+            maxRowsToProcess: 1000010
+        }
+        messages {
+            whenNoDataFound: <span style="color:red;width:50px;">No Record Found In Database. Please Check data filters</span>
+        }
+        download {
+            formats: [
+                html
+                csv
+                excel
+            ]
+            sendAsEmail: false
+        }
+        componentAdvanced {
+            maxRowsPerPageInSelector: 100001000
+        }
+        advanced {
+            savedReportMappingIdentifier: 10858238506898122
+        }
+
+        column DF_BILLOFLANDINGDATE (
+            type: plainText
+            heading {
+                heading: BL Date
+                alignment: center
+            }
+            layout {
+                sequence: 130
+                columnAlignment: center
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:80px;">#DF_BILLOFLANDINGDATE#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: AA
+            }
+        )
+
+        column DF_PORTENTRYDATE (
+            type: plainText
+            heading {
+                heading: Port Entry Date
+                alignment: center
+            }
+            layout {
+                sequence: 90
+                columnAlignment: center
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:80px;">#DF_PORTENTRYDATE#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: W
+            }
+        )
+
+        column DF_RECEIPTDATE (
+            type: plainText
+            heading {
+                heading: Date
+                alignment: center
+            }
+            layout {
+                sequence: 40
+                columnAlignment: center
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:80px;">#DF_RECEIPTDATE#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column DF_SUPPLIERBILLDATE (
+            type: plainText
+            heading {
+                heading: Bill Date
+                alignment: center
+            }
+            layout {
+                sequence: 60
+                columnAlignment: center
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:80px;">#DF_SUPPLIERBILLDATE#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column NF_AFTERDISCOUNTAMOUNT (
+            type: plainText
+            heading {
+                heading: After Discount
+                alignment: end
+            }
+            layout {
+                sequence: 250
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: O
+            }
+        )
+
+        column NF_COSTINGCHARGES (
+            type: plainText
+            heading {
+                heading: Import Expenses
+                alignment: end
+            }
+            layout {
+                sequence: 320
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AB
+            }
+        )
+
+        column NF_DISCOUNTAMOUNT (
+            type: plainText
+            heading {
+                heading: Discount
+                alignment: end
+            }
+            layout {
+                sequence: 240
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column NF_FINALPRICE (
+            type: plainText
+            heading {
+                heading: Final Price
+                alignment: center
+            }
+            layout {
+                sequence: 300
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AF
+            }
+        )
+
+        column NF_FINALRECEIPTAMOUNT (
+            type: plainText
+            heading {
+                heading: Net Amount
+                alignment: end
+            }
+            layout {
+                sequence: 310
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: T
+            }
+        )
+
+        column NF_LANDEDPRICE (
+            type: plainText
+            heading {
+                heading: Landed Price
+                alignment: center
+            }
+            layout {
+                sequence: 330
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AG
+            }
+        )
+
+        column NF_LANDEDVALUE (
+            type: plainText
+            heading {
+                heading: Landed Value
+                alignment: center
+            }
+            layout {
+                sequence: 340
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AJ
+            }
+        )
+
+        column NF_POSTVATCHARGES (
+            type: plainText
+            heading {
+                heading: Charges (Non Vatable)
+                alignment: end
+            }
+            layout {
+                sequence: 280
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: R
+            }
+        )
+
+        column NF_PREVATCHARGES (
+            type: plainText
+            heading {
+                heading: Charges(Vatable)
+                alignment: end
+            }
+            layout {
+                sequence: 270
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: Q
+            }
+        )
+
+        column NF_PROMOPACKQTY (
+            type: plainText
+            heading {
+                heading: Promo Qty
+                alignment: center
+            }
+            layout {
+                sequence: 350
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AH
+            }
+        )
+
+        column NF_PROMOVALUE (
+            type: plainText
+            heading {
+                heading: Promo Value
+                alignment: center
+            }
+            layout {
+                sequence: 360
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AI
+            }
+        )
+
+        column NF_PURCHASEAMOUNT (
+            type: plainText
+            heading {
+                heading: Amount
+                alignment: end
+            }
+            layout {
+                sequence: 230
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column NF_PURCHASEPRICE (
+            type: plainText
+            heading {
+                heading: Supplier Price
+                alignment: center
+            }
+            layout {
+                sequence: 200
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AE
+            }
+        )
+
+        column NF_RECLOOSEQTY (
+            type: plainText
+            heading {
+                heading: Rec Qty (Loose)
+                alignment: center
+            }
+            layout {
+                sequence: 220
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AD
+            }
+        )
+
+        column NF_RECPACKQTY (
+            type: plainText
+            heading {
+                heading: Rec Qty (Pack)
+                alignment: center
+            }
+            layout {
+                sequence: 210
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AC
+            }
+        )
+
+        column NF_TRANSRATE (
+            type: plainText
+            heading {
+                heading: Rate
+                alignment: end
+            }
+            layout {
+                sequence: 150
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column NF_VATAMOUNT (
+            type: plainText
+            heading {
+                heading: VAT
+                alignment: end
+            }
+            layout {
+                sequence: 260
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column NF_VATONCHARGES (
+            type: plainText
+            heading {
+                heading: Vat (on Charges)
+                alignment: end
+            }
+            layout {
+                sequence: 290
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: S
+            }
+        )
+
+        column VF_BARCODE (
+            type: plainText
+            heading {
+                heading: Barcode
+                alignment: center
+            }
+            layout {
+                sequence: 170
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column VF_BILLOFLANDINGNO (
+            type: plainText
+            heading {
+                heading: BL No
+                alignment: center
+            }
+            layout {
+                sequence: 120
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: Z
+            }
+        )
+
+        column VF_CURRENCYCODE (
+            type: plainText
+            heading {
+                heading: Currency
+                alignment: center
+            }
+            layout {
+                sequence: 140
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column VF_FILENO (
+            type: plainText
+            heading {
+                heading: File No
+                alignment: center
+            }
+            layout {
+                sequence: 100
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: X
+            }
+        )
+
+        column VF_IMPORTNO (
+            type: plainText
+            heading {
+                heading: Import No
+                alignment: center
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: U
+            }
+        )
+
+        column VF_ITEMCODE (
+            type: plainText
+            heading {
+                heading: Item Code
+                alignment: center
+            }
+            layout {
+                sequence: 160
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column VF_ITEMNAME (
+            type: plainText
+            heading {
+                heading: Item Name
+                alignment: center
+            }
+            layout {
+                sequence: 180
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:200px;">#VF_ITEMNAME#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column VF_PORTENTRYNO (
+            type: plainText
+            heading {
+                heading: Port Entry No
+                alignment: center
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: V
+            }
+        )
+
+        column VF_RECEIPTNO (
+            type: link
+            heading {
+                heading: Receipt No
+                alignment: center
+            }
+            layout {
+                sequence: 30
+            }
+            link {
+                target: {
+                    type: url
+                    url: javascript:window.open('HTTP://&SESSION_HOST_NAME.:9002/reports/rwservlet?report=&SESSION_SOURCEDIR.:/litelink/litelinkB/rpt/importexpensemanagement.rdf&destype=cache&desformat=pdf&userid=apib/apiB@orcl P_RECEIPTNO=#VF_RECEIPTNO# P_RECEIPTDATE=#DF_RECEIPTDATE# P_COMPANYCODE=&SESSION_COMPANY_CODE.','_blank');
+                }
+                linkText: #VF_RECEIPTNO#
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column VF_STORENAME (
+            type: plainText
+            heading {
+                heading: Store
+                alignment: center
+            }
+            layout {
+                sequence: 10
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:150px;">#VF_STORENAME#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column VF_SUPPLIERBILLNO (
+            type: plainText
+            heading {
+                heading: Bill No
+                alignment: center
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column VF_SUPPLIERNAME (
+            type: plainText
+            heading {
+                heading: Supplier
+                alignment: center
+            }
+            layout {
+                sequence: 20
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:150px;">#VF_SUPPLIERNAME#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column VF_TRANSPORTATIONMODE (
+            type: plainText
+            heading {
+                heading: Transport Mode
+                alignment: center
+            }
+            layout {
+                sequence: 110
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: Y
+            }
+        )
+
+        column VF_UNITDESCRIPTION (
+            type: plainText
+            heading {
+                heading: Unit
+                alignment: center
+            }
+            layout {
+                sequence: 190
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        page {
+            width: 8.5
+            height: 11
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 54771 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn DF_BILLOFLANDINGDATE (
+                sequence: 12
+            )
+
+            displayColumn DF_PORTENTRYDATE (
+                sequence: 8
+            )
+
+            displayColumn DF_RECEIPTDATE (
+                sequence: 4
+            )
+
+            displayColumn DF_SUPPLIERBILLDATE (
+                sequence: 6
+            )
+
+            displayColumn NF_AFTERDISCOUNTAMOUNT (
+                sequence: 25
+            )
+
+            displayColumn NF_COSTINGCHARGES (
+                sequence: 32
+            )
+
+            displayColumn NF_DISCOUNTAMOUNT (
+                sequence: 24
+            )
+
+            displayColumn NF_FINALPRICE (
+                sequence: 30
+            )
+
+            displayColumn NF_FINALRECEIPTAMOUNT (
+                sequence: 31
+            )
+
+            displayColumn NF_LANDEDPRICE (
+                sequence: 33
+            )
+
+            displayColumn NF_LANDEDVALUE (
+                sequence: 34
+            )
+
+            displayColumn NF_POSTVATCHARGES (
+                sequence: 28
+            )
+
+            displayColumn NF_PREVATCHARGES (
+                sequence: 27
+            )
+
+            displayColumn NF_PROMOPACKQTY (
+                sequence: 35
+            )
+
+            displayColumn NF_PROMOVALUE (
+                sequence: 36
+            )
+
+            displayColumn NF_PURCHASEAMOUNT (
+                sequence: 23
+            )
+
+            displayColumn NF_PURCHASEPRICE (
+                sequence: 22
+            )
+
+            displayColumn NF_RECLOOSEQTY (
+                sequence: 21
+            )
+
+            displayColumn NF_RECPACKQTY (
+                sequence: 20
+            )
+
+            displayColumn NF_TRANSRATE (
+                sequence: 15
+            )
+
+            displayColumn NF_VATAMOUNT (
+                sequence: 26
+            )
+
+            displayColumn NF_VATONCHARGES (
+                sequence: 29
+            )
+
+            displayColumn VF_BARCODE (
+                sequence: 17
+            )
+
+            displayColumn VF_BILLOFLANDINGNO (
+                sequence: 11
+            )
+
+            displayColumn VF_CURRENCYCODE (
+                sequence: 14
+            )
+
+            displayColumn VF_FILENO (
+                sequence: 9
+            )
+
+            displayColumn VF_IMPORTNO (
+                sequence: 13
+            )
+
+            displayColumn VF_ITEMCODE (
+                sequence: 16
+            )
+
+            displayColumn VF_ITEMNAME (
+                sequence: 18
+            )
+
+            displayColumn VF_PORTENTRYNO (
+                sequence: 7
+            )
+
+            displayColumn VF_RECEIPTNO (
+                sequence: 3
+            )
+
+            displayColumn VF_STORENAME (
+                sequence: 1
+            )
+
+            displayColumn VF_SUPPLIERBILLNO (
+                sequence: 5
+            )
+
+            displayColumn VF_SUPPLIERNAME (
+                sequence: 2
+            )
+
+            displayColumn VF_TRANSPORTATIONMODE (
+                sequence: 10
+            )
+
+            displayColumn VF_UNITDESCRIPTION (
+                sequence: 19
+            )
+
+            aggregate (
+                column: NF_PURCHASEAMOUNT
+            )
+
+            aggregate (
+                column: NF_DISCOUNTAMOUNT
+            )
+
+            aggregate (
+                column: NF_AFTERDISCOUNTAMOUNT
+            )
+
+            aggregate (
+                column: NF_VATAMOUNT
+            )
+
+            aggregate (
+                column: NF_PREVATCHARGES
+            )
+
+            aggregate (
+                column: NF_POSTVATCHARGES
+            )
+
+            aggregate (
+                column: NF_VATONCHARGES
+            )
+
+            aggregate (
+                column: NF_FINALRECEIPTAMOUNT
+            )
+
+            aggregate (
+                column: NF_COSTINGCHARGES
+            )
+
+            aggregate (
+                column: NF_LANDEDVALUE
+            )
+
+            aggregate (
+                column: NF_PROMOVALUE
+            )
+
+        )
+
+    )
+
+    region costing-print (
+        name: Costing Print
+        type: plSqlDynamicContent
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                  i                 number:=0;
+                  v_suppliervalue   number:=0;
+                  v_othercharges    number:=0;
+                  v_importexpenses  number:=0;
+                  v_landedvalue     number:=0;
+                  v_baseamount      number:=0;
+                  v_orderamount     number:=0;
+                  
+                begin
+                  
+                  
+                  sys.htp.p('<div class="compHeader">');
+                  sys.htp.p('<strong>'||fun_masternames (:session_company_code,:session_company_code ,'COMPANY')||'</strong>');
+                  sys.htp.p('<br/>');
+                  sys.htp.p('<strong>'||FUN_COMPANYADDRESS(:session_company_code)||'</strong>');
+                  sys.htp.p('</div>');
+                  sys.htp.p('<div class="compLogo">');
+                  sys.htp.p('<img id="TCL" src="r/triopexb/300/files/static/v4/TriopexBS.jpg" style="height: 50px;width: 86px;">');
+                  sys.htp.p('</div>');
+                  sys.htp.p('<br/>');
+                   sys.htp.p('<br/>');
+                  sys.htp.p('<div class="costingHeader">');
+                  for x in (select a.vf_suppliername,
+                            a.nf_suppliercode,a.vf_receiptno,
+                                   to_char(a.df_receiptdate,'dd-mon-rrrr')df_receiptdate,
+                                   a.vf_supplierbillno,
+                                   to_char(a.df_supplierbilLdate,'dd-mon-rrrr')df_supplierbilLdate  ,
+                                    a.vf_billoflandingno,
+                                   to_char(a.df_billoflandingdate,'dd-mon-rrrr')df_billoflandingdate  ,
+                                    a.vf_portentryno,
+                                   to_char(a.df_portentrydate,'dd-mon-rrrr')df_portentrydate  
+                            from   vw_goodsreceiptnotes a
+                            where  a.vf_companycode=:session_company_code 
+                            and   vf_receiptno='GRN0000023'
+                            and   rownum=1) 
+                    loop
+                    sys.htp.p('<table width="100%" cellspacing="0" cellpadding="1" border="0">');
+                    sys.htp.p('
+                       <tr>
+                         <th colspan="8" align="left" >'||apex_escape.html(x.vf_suppliername)||'</th>
+                     </tr>
+                     <tr>
+                         <th colspan="8" align="left" style="border: solid 1px; height: 82px;padding-top: 0px; margin-top: 0px; border-radius: 10px;">'||apex_escape.html(FUN_ACCOUNTSADDRESS(:session_company_code, x.nf_suppliercode, null))||'</th>   
+                     </tr>
+                       <tr>
+                         <th align="left" >Receipt No </th>
+                         <th align="left" >'||apex_escape.html(x.vf_receiptno)||'</th>
+                         <th align="left" >Receipt Date </th>
+                         <th align="left" >'||apex_escape.html(x.df_receiptdate)||'</th>  
+                         <th align="left" >Bill No </th>
+                         <th align="left" >'||apex_escape.html(x.vf_supplierbillno)||'</th>
+                         <th align="left" >Bill Date </th>
+                         <th align="left" >'||apex_escape.html(x.df_supplierbilldate)||'</th>
+                     </tr>
+                              
+                      <tr>
+                         <th align="left" >BL No </th>
+                         <th align="left" >'||apex_escape.html(x.vf_billoflandingno)||'</th>
+                         <th align="left" >BL Date </th>
+                         <th align="left" >'||apex_escape.html(x.df_billoflandingdate)||'</th>  
+                         <th align="left" >Port Entry No </th>
+                         <th align="left" >'||apex_escape.html(x.vf_portentryno)||'</th>
+                         <th align="left" >Port Entry Date</th>
+                         <th align="left" >'||apex_escape.html(x.df_portentrydate)||'</th>
+                     
+                      </tr>
+                                           
+                     </table>');
+                             
+                  end loop;
+                sys.htp.p('</div>');
+                sys.htp.p('<br />');
+                sys.htp.p('<div class="costingDetails">');
+                htp.p('<strong class="demoTitle">P R O D U C T S - D E T A I L S </strong>');
+                sys.htp.p('<table width="100%" cellspacing="0" cellpadding="0" border="1">');
+                for c1 in (select rownum ,
+                                  a.nf_serialno,
+                                  a.vf_itemcode, 
+                                  a.vf_barcode, 
+                                  a.vf_itemname,
+                                  a.vf_unitdescription,
+                                  a.nf_packing,
+                                  a.nf_recpackqty,
+                                  a.nf_reclooseqty,
+                                  a.nf_purchaseprice,
+                                  a.nf_purchaseamount,
+                                  nvl(a.nf_prevatcharges,0)+nvl(a.nf_postvatcharges,0) nf_charges,
+                                  a.nf_costingcharges,
+                                  a.nf_landedprice,
+                                  (nvl(a.nf_recpackqty,0)*a.nf_landedprice)+(nvl(a.nf_reclooseqty,0)*(a.nf_landedprice/a.nf_packing)) nf_landedvalue
+                                  --'<a href="javascript:productPopup(''' || a.vf_barcode || ''');">' || sys.htf.escape_sc(b.vf_itemname) || '</a>' product_name,  
+                                 
+                from vw_goodsreceiptnotes a
+                where  a.vf_companycode=:session_company_code
+                           and vf_receiptno='GRN0000023'
+                           order by nf_serialno
+                ) loop
+                
+                  v_suppliervalue     :=nvl(v_suppliervalue,0)+nvl(c1.nf_purchaseamount,0);
+                  v_othercharges      :=nvl(v_othercharges,0)+nvl(c1.nf_charges,0);
+                  v_importexpenses    :=nvl(v_importexpenses,0)+nvl(c1.nf_costingcharges,0);
+                  v_landedvalue       :=nvl(v_landedvalue,0)+nvl(c1.nf_landedvalue,0);
+                   
+                   
+                   sys.htp.p('<tr>');
+                            if i=0 then 
+                                 sys.htp.p('
+                                 <th class="left">Sr No</th>
+                                 <th class="left">SKU Code</th>
+                                 <th class="left">Barcode</th>
+                                 <th class="left">SKU Description</th>
+                                 <th class="left">Unit</th>
+                                 <th>Pack Qty</th>
+                                 <th>Loose Qty</th>
+                                  <th>Supplier Price</th>
+                                            <th>Supplier Value</th>
+                                            <th>Other Charges</th>
+                                            <th>Costing Expenses</th>
+                                            <th>Landed Price</th>
+                                            <th>Final Value </th>
+                                 </tr>');
+                   end if;
+                   sys.htp.p('<tr>
+                              <td align="center">'||c1.rownum||'</td>
+                              <td align="center">'||c1.vf_itemcode||'</td>
+                              <td align="center">'||c1.vf_barcode||'</td>
+                              <td class="left">'||c1.vf_itemname||'</td>
+                              <td class="left">'||c1.vf_unitdescription||'</td>
+                              <td align="right">'||trim(to_char(c1.nf_recpackqty,'999G999G990D00'))||'</td>
+                              <td align="right">'||trim(to_char(c1.nf_reclooseqty,'999G999G990D00'))||'</td>
+                             
+                             <td align="right">'||trim(to_char(c1.nf_purchaseprice,'999G999G990D00'))||'</td>
+                             <td align="right">'||trim(to_char(c1.nf_purchaseamount,'999G999G990D00'))||'</td>
+                             <td align="right">'||trim(to_char(c1.nf_charges,'999G999G990D00'))||'</td>
+                             <td align="right">'||trim(to_char(c1.nf_costingcharges,'999G999G990D00'))||'</td>
+                             <td align="right">'||trim(to_char(c1.nf_landedprice,'999G999G990D00'))||'</td>
+                             <td align="right">'||trim(to_char(c1.nf_landedvalue,'999G999G990D00'))||'</td>
+                             
+                          </tr>');
+                  i:=i+1;
+                  end loop;
+                  
+                      sys.htp.p('<tr>
+                              <td align="center">'||''||'</td>
+                              <td align="center">'||''||'</td>
+                              <td align="center">'||''||'</td>
+                              <td class="left">'||''||'</td>
+                              <td class="left">'||''||'</td>
+                              <td align="right">'||''||'</td>
+                              <td align="right">'||''||'</td>
+                             
+                             <td align="right">'||''||'</td>
+                             <td align="right">'||trim(to_char(v_suppliervalue,'999G999G990D00'))||'</td>
+                             <td align="right">'||trim(to_char(v_othercharges,'999G999G990D00'))||'</td>
+                             <td align="right">'||trim(to_char(v_importexpenses,'999G999G990D00'))||'</td>
+                             <td align="right">'||''||'</td>
+                             <td align="right">'||trim(to_char(v_landedvalue,'999G999G990D00'))||'</td>
+                             
+                          </tr>');
+                          
+                          
+                sys.htp.p('</table>');
+                sys.htp.p('</div>');
+                sys.htp.p('<br />');
+                
+                
+                /* Costing Expenses Details */
+                i:=0;
+                sys.htp.p('<div class="costingExpenses">');
+                htp.p('<strong class="demoTitle">E X P E N S E - D E T A I L S </strong>');
+                sys.htp.p('<table width="100%" cellspacing="0" cellpadding="0" border="1">');
+                for c1 in (select rownum ,
+                                  a.nf_serialno,
+                                  B.vf_accountname,
+                                  a.vf_currencycode,
+                                  a.nf_transamount,
+                                  a.nf_transrate,
+                                  a.nf_baseamount,
+                                  a.nf_ordercuramount
+                                 
+                from td_importexpenses a,
+                     tm_accounts b
+                where  a.vf_companycode=:session_company_code
+                and    a.vf_companycode=b.vf_companycode
+                           and a.nf_accountcode=b.nf_accountcode
+                           and a.vf_receiptno='GRN0000023'
+                           order by a.nf_serialno
+                ) loop
+                   
+                   v_baseamount      :=nvl(v_baseamount,0)+nvl(c1.nf_baseamount,0);
+                  v_orderamount      :=nvl(v_orderamount,0)+nvl(c1.nf_ordercuramount,0);
+                   sys.htp.p('<tr>');
+                            if i=0 then 
+                                 sys.htp.p('
+                                 <th class="left">Sr No</th>
+                                 <th class="left">Expenase Account</th>
+                                 <th class="left">Currency</th>
+                                 <th class="left">Amount</th>
+                                 <th class="left">Rate</th>
+                                 <th>Base Amount</th>
+                                 <th>Order Currency Amount</th>
+                            
+                                 </tr>');
+                   end if;
+                   sys.htp.p('<tr>
+                              <td align="center">'||c1.nf_serialno||'</td>
+                              <td align="center">'||c1.vf_accountname||'</td>
+                              <td align="center">'||c1.vf_currencycode||'</td>
+                             
+                             <td align="right">'||trim(to_char(c1.nf_transamount,'999G999G990D00'))||'</td>
+                              <td align="right">'||trim(to_char(c1.nf_transrate,'999G999G990D00'))||'</td>
+                             
+                             
+                              <td align="right">'||trim(to_char(c1.nf_baseamount,'999G999G990D00'))||'</td>
+                              <td align="right">'||trim(to_char(c1.nf_ordercuramount,'999G999G990D00'))||'</td>
+                             
+                            
+                             
+                          </tr>');
+                  i:=i+1;
+                  end loop;
+                  
+                   sys.htp.p('<tr>
+                              <td align="center">'||''||'</td>
+                              <td align="center">'||''||'</td>
+                              <td align="center">'||''||'</td>
+                             
+                              <td align="right">'||''||'</td>
+                              <td align="right">'||''||'</td>
+                             
+                             
+                              <td align="right">'||trim(to_char(v_baseamount,'999G999G990D00'))||'</td>
+                              <td align="right">'||trim(to_char(v_orderamount,'999G999G990D00'))||'</td>
+                             
+                            
+                             
+                          </tr>');
+                          
+                          sys.htp.p('<tr>
+                              <td align="center">'||''||'</td>
+                              <td align="center">'||''||'</td>
+                              <td align="center">'||''||'</td>
+                             
+                              <td align="right">'||''||'</td>
+                              <td align="right">'||''||'</td>
+                             
+                             
+                              <td align="right">'||'Total Container Value'||'</td>
+                              <td align="right">'||trim(to_char((nvl(v_orderamount,0)+nvl(v_landedvalue,0)),'999G999G990D00'))||'</td>
+                             
+                            
+                             
+                          </tr>');
+                sys.htp.p('</table>');
+                sys.htp.p('</div>');
+                
+                /* End Costing Expenses detaile */
+                sys.htp.p('Print Date and Time'||to_CHAR(sysdate,'DD-MM-RRRR:HH24 MI:SS'));
+                end;
+                
+                ```
+        }
+        layout {
+            sequence: 90
+            slot: inlineDialogs
+        }
+        appearance {
+            template: @/inline-dialog
+            templateOptions: [
+                #DEFAULT#
+                js-dialog-size720x480
+            ]
+        }
+        advanced {
+            htmlDomId: EMPDTLS
+            regionDisplaySelector: true
+        }
+    )
+
+    region costing-summary (
+        name: Costing Summary
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 
+                   vf_storename,
+                   vf_suppliername,
+                   vf_receiptno,
+                   df_receiptdate,
+                   vf_billoflandingno, 
+                   df_billoflandingdate, 
+                   vf_importno, 
+                   vf_portentryno, 
+                   df_portentrydate, 
+                   vf_fileno, 
+                   vf_transportationmode, 
+                   vf_supplierbillno,
+                   df_supplierbilldate,
+                   decode(nvl(:P49_CURRENCY,'C'),'C',vf_currencycode,'Base Currency')vf_currencycode,
+                   decode(nvl(:P49_CURRENCY,'C'),'C',nf_transrate,1) nf_transrate,
+                  sum(decode(nvl(:P49_CURRENCY,'C'),'C',nf_purchaseamount,nf_purchaseamountbase)) nf_purchaseamount,
+                  sum(decode(nvl(:P49_CURRENCY,'C'),'C',nf_discountamount,nf_discountamountbase)) nf_discountamount,
+                  sum(decode(nvl(:P49_CURRENCY,'C'),'C',nf_afterdiscountamount,nf_afterdiscountamountbase)) nf_afterdiscountamount,
+                  sum(decode(nvl(:P49_CURRENCY,'C'),'C',nf_vatamount,nf_vatamountbase)) nf_vatamount,
+                  sum(decode(nvl(:P49_CURRENCY,'C'),'C',nf_prevatcharges,nf_prevatchargesbase)) nf_prevatcharges,
+                  sum(decode(nvl(:P49_CURRENCY,'C'),'C',nf_postvatcharges,nf_postvatchargesbase)) nf_postvatcharges,
+                  sum(decode(nvl(:P49_CURRENCY,'C'),'C',nf_vatoncharges,nf_vatonchargesbase)) nf_vatoncharges,
+                  sum(decode(nvl(:P49_CURRENCY,'C'),'C',nf_itemfinalreceiptamount,nf_itemfinalreceiptamountbase)) nf_finalreceiptamount,
+                  sum(decode(nvl(:P49_CURRENCY,'C'),'C',nf_costingcharges,nf_costingchargesbase)) nf_costingcharges,
+                  sum(decode(nvl(:P49_CURRENCY,'C'),'C',nf_landedvalue,nf_landedvaluebase)) nf_landedvalue,
+                  sum(decode(nvl(:P49_CURRENCY,'C'),'C',nf_promovalue,nf_promovaluebase)) nf_promovalue
+                  
+                from vw_goodsreceiptnotes a
+                where vf_companycode=:session_company_code
+                and   nvl(vf_islocal,'Y')='N'
+                and   nvl(vf_iscostingdone,'N')='Y'
+                and   nvl(vf_iscostingcancel,'N')='N'
+                and   to_date(df_transdate,'dd-mm-rrrr') >=to_date(:P49_DF_FROMDATE,'dd-mm-rrrr')
+                and   to_date(df_transdate,'dd-mm-rrrr') <=to_date(:P49_DF_TODATE,'dd-mm-rrrr')
+                and   instr(':'||:P49_VF_STORECODE||':',':'||a.vf_storecode||':') > 0
+                and   instr(':'||:P49_NF_SUPPLIERCODE||':',':'||a.nf_suppliercode||':') > 0
+                and   (:P49_REPORTCHOICE like 'A'
+                       or vf_costingauthflag like nvl(:P49_REPORTCHOICE,'A'))
+                group by 
+                  vf_storename,
+                   vf_suppliername,
+                   vf_receiptno,
+                   df_receiptdate,
+                   vf_billoflandingno, 
+                   df_billoflandingdate, 
+                   vf_importno, 
+                   vf_portentryno, 
+                   df_portentrydate, 
+                   vf_fileno, 
+                   vf_transportationmode, 
+                   vf_supplierbillno,
+                   df_supplierbilldate,
+                   decode(nvl(:P49_CURRENCY,'C'),'C',vf_currencycode,'Base Currency'),
+                   decode(nvl(:P49_CURRENCY,'C'),'C',nf_transrate,1)
+                       order by 1,3,2,4
+                ```
+            pageItemsToSubmit: [
+                P49_DF_FROMDATE
+                P49_DF_TODATE
+                P49_VF_STORECODE
+                P49_REPORTCHOICE
+                P49_CURRENCY
+                P49_NF_SUPPLIERCODE
+            ]
+        }
+        layout {
+            sequence: 60
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            htmlDomId: MYIR1
+            regionDisplaySelector: true
+        }
+        headerAndFooter {
+            headerText: <span style="color:green;font-weight: bolder;">Costing Summary</span>
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToYOfZ
+            displayPosition: topAndBottomRight
+        }
+        performance {
+            maxRowsToProcess: 1000010
+        }
+        messages {
+            whenNoDataFound: <span style="color:red;width:50px;">No Record Found In Database. Please Check data filters</span>
+        }
+        advanced {
+            savedReportMappingIdentifier: 37103628158035303
+        }
+
+        column DF_BILLOFLANDINGDATE (
+            type: plainText
+            heading {
+                heading: BL Date
+                alignment: center
+            }
+            layout {
+                sequence: 560
+                columnAlignment: center
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: DJ
+            }
+        )
+
+        column DF_PORTENTRYDATE (
+            type: plainText
+            heading {
+                heading: Port Entry Date
+                alignment: center
+            }
+            layout {
+                sequence: 590
+                columnAlignment: center
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: DM
+            }
+        )
+
+        column DF_RECEIPTDATE (
+            type: plainText
+            heading {
+                heading: Receipt Date
+                alignment: center
+            }
+            layout {
+                sequence: 480
+                columnAlignment: center
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:80px;">#DF_RECEIPTDATE#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: CJ
+            }
+        )
+
+        column DF_SUPPLIERBILLDATE (
+            type: plainText
+            heading {
+                heading: Bill Date
+                alignment: center
+            }
+            layout {
+                sequence: 540
+                columnAlignment: center
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:80px;">#DF_SUPPLIERBILLDATE#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: CP
+            }
+        )
+
+        column NF_AFTERDISCOUNTAMOUNT (
+            type: plainText
+            heading {
+                heading: Amount (After Disc.)
+                alignment: end
+            }
+            layout {
+                sequence: 660
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: DC
+            }
+        )
+
+        column NF_COSTINGCHARGES (
+            type: plainText
+            heading {
+                heading: Costing Expenses
+                alignment: end
+            }
+            layout {
+                sequence: 710
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: DP
+            }
+        )
+
+        column NF_DISCOUNTAMOUNT (
+            type: plainText
+            heading {
+                heading: Discount
+                alignment: end
+            }
+            layout {
+                sequence: 650
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: DB
+            }
+        )
+
+        column NF_FINALRECEIPTAMOUNT (
+            type: plainText
+            heading {
+                heading: Net Amount
+                alignment: end
+            }
+            layout {
+                sequence: 720
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: DH
+            }
+        )
+
+        column NF_LANDEDVALUE (
+            type: plainText
+            heading {
+                heading: Landed Value
+                alignment: center
+            }
+            layout {
+                sequence: 730
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: DQ
+            }
+        )
+
+        column NF_POSTVATCHARGES (
+            type: plainText
+            heading {
+                heading: Charges (Non Vatable)
+                alignment: end
+            }
+            layout {
+                sequence: 690
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: DF
+            }
+        )
+
+        column NF_PREVATCHARGES (
+            type: plainText
+            heading {
+                heading: Charges (Vatable)
+                alignment: end
+            }
+            layout {
+                sequence: 680
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: DE
+            }
+        )
+
+        column NF_PROMOVALUE (
+            type: plainText
+            heading {
+                heading: Promo Value
+                alignment: center
+            }
+            layout {
+                sequence: 740
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: DR
+            }
+        )
+
+        column NF_PURCHASEAMOUNT (
+            type: plainText
+            heading {
+                heading: Supplier Amount
+                alignment: end
+            }
+            layout {
+                sequence: 640
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: DA
+            }
+        )
+
+        column NF_TRANSRATE (
+            type: plainText
+            heading {
+                heading: Rate
+                alignment: center
+            }
+            layout {
+                sequence: 630
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: CR
+            }
+        )
+
+        column NF_VATAMOUNT (
+            type: plainText
+            heading {
+                heading: VAT
+                alignment: end
+            }
+            layout {
+                sequence: 670
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: DD
+            }
+        )
+
+        column NF_VATONCHARGES (
+            type: plainText
+            heading {
+                heading: VAT (on CHarges)
+                alignment: end
+            }
+            layout {
+                sequence: 700
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: DG
+            }
+        )
+
+        column VF_BILLOFLANDINGNO (
+            type: plainText
+            heading {
+                heading: BL No
+                alignment: center
+            }
+            layout {
+                sequence: 550
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: DI
+            }
+        )
+
+        column VF_CURRENCYCODE (
+            type: plainText
+            heading {
+                heading: Currency
+                alignment: center
+            }
+            layout {
+                sequence: 620
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: CQ
+            }
+        )
+
+        column VF_FILENO (
+            type: plainText
+            heading {
+                heading: File No
+                alignment: center
+            }
+            layout {
+                sequence: 600
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: DN
+            }
+        )
+
+        column VF_IMPORTNO (
+            type: plainText
+            heading {
+                heading: Import No
+                alignment: center
+            }
+            layout {
+                sequence: 570
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: DK
+            }
+        )
+
+        column VF_PORTENTRYNO (
+            type: plainText
+            heading {
+                heading: Port Entry No
+                alignment: center
+            }
+            layout {
+                sequence: 580
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: DL
+            }
+        )
+
+        column VF_RECEIPTNO (
+            type: link
+            heading {
+                heading: Receipt No
+                alignment: center
+            }
+            layout {
+                sequence: 470
+            }
+            link {
+                target: {
+                    type: url
+                    url: javascript:window.open('HTTP://&SESSION_HOST_NAME.:9002/reports/rwservlet?report=&SESSION_SOURCEDIR.:/litelink/litelinkB/rpt/importexpensemanagement.rdf&destype=cache&desformat=pdf&userid=apib/apiB@orcl P_RECEIPTNO=#VF_RECEIPTNO# P_RECEIPTDATE=#DF_RECEIPTDATE# P_COMPANYCODE=&SESSION_COMPANY_CODE.','_blank');
+                }
+                linkText: #VF_RECEIPTNO#
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: CI
+            }
+        )
+
+        column VF_STORENAME (
+            type: plainText
+            heading {
+                heading: Store Name
+                alignment: center
+            }
+            layout {
+                sequence: 450
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:150px;">#VF_STORENAME#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BV
+            }
+        )
+
+        column VF_SUPPLIERBILLNO (
+            type: plainText
+            heading {
+                heading: BIll No
+                alignment: center
+            }
+            layout {
+                sequence: 530
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: CO
+            }
+        )
+
+        column VF_SUPPLIERNAME (
+            type: plainText
+            heading {
+                heading: Supplier
+                alignment: center
+            }
+            layout {
+                sequence: 460
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:150px;">#VF_SUPPLIERNAME#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: CH
+            }
+        )
+
+        column VF_TRANSPORTATIONMODE (
+            type: plainText
+            heading {
+                heading: Transport Mode
+                alignment: center
+            }
+            layout {
+                sequence: 610
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: DO
+            }
+        )
+
+        page {
+            width: 8.5
+            height: 11
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 54877 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn DF_BILLOFLANDINGDATE (
+                sequence: 8
+            )
+
+            displayColumn DF_PORTENTRYDATE (
+                sequence: 11
+            )
+
+            displayColumn DF_RECEIPTDATE (
+                sequence: 4
+            )
+
+            displayColumn DF_SUPPLIERBILLDATE (
+                sequence: 6
+            )
+
+            displayColumn NF_AFTERDISCOUNTAMOUNT (
+                sequence: 18
+            )
+
+            displayColumn NF_COSTINGCHARGES (
+                sequence: 24
+            )
+
+            displayColumn NF_DISCOUNTAMOUNT (
+                sequence: 17
+            )
+
+            displayColumn NF_FINALRECEIPTAMOUNT (
+                sequence: 23
+            )
+
+            displayColumn NF_LANDEDVALUE (
+                sequence: 25
+            )
+
+            displayColumn NF_POSTVATCHARGES (
+                sequence: 21
+            )
+
+            displayColumn NF_PREVATCHARGES (
+                sequence: 20
+            )
+
+            displayColumn NF_PROMOVALUE (
+                sequence: 26
+            )
+
+            displayColumn NF_PURCHASEAMOUNT (
+                sequence: 16
+            )
+
+            displayColumn NF_TRANSRATE (
+                sequence: 15
+            )
+
+            displayColumn NF_VATAMOUNT (
+                sequence: 19
+            )
+
+            displayColumn NF_VATONCHARGES (
+                sequence: 22
+            )
+
+            displayColumn VF_BILLOFLANDINGNO (
+                sequence: 7
+            )
+
+            displayColumn VF_CURRENCYCODE (
+                sequence: 14
+            )
+
+            displayColumn VF_FILENO (
+                sequence: 12
+            )
+
+            displayColumn VF_IMPORTNO (
+                sequence: 9
+            )
+
+            displayColumn VF_PORTENTRYNO (
+                sequence: 10
+            )
+
+            displayColumn VF_RECEIPTNO (
+                sequence: 3
+            )
+
+            displayColumn VF_STORENAME (
+                sequence: 1
+            )
+
+            displayColumn VF_SUPPLIERBILLNO (
+                sequence: 5
+            )
+
+            displayColumn VF_SUPPLIERNAME (
+                sequence: 2
+            )
+
+            displayColumn VF_TRANSPORTATIONMODE (
+                sequence: 13
+            )
+
+            sort (
+                column: VF_CURRENCYCODE
+                sort {
+                    direction: desc
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: NF_SERIALNO
+                sort {
+                    sequence: 2
+                }
+            )
+
+            aggregate (
+                column: NF_FINALAMOUNT
+            )
+
+            aggregate (
+                column: NF_ITEMCOSTOFSALES
+            )
+
+            aggregate (
+                column: NF_PROFIT
+            )
+
+            aggregate (
+                column: NF_SALESAMOUNT
+            )
+
+            aggregate (
+                column: NF_DISCOUNTAMOUNT
+            )
+
+            aggregate (
+                column: NF_AFTERDISCOUNTAMOUNT
+            )
+
+            aggregate (
+                column: NF_POSTVATCHARGES
+            )
+
+            aggregate (
+                column: NF_PREVATCHARGES
+            )
+
+            aggregate (
+                column: NF_VATONCHARGES
+            )
+
+            aggregate (
+                column: NF_ITEMFINALAMOUNT
+            )
+
+            aggregate (
+                column: NF_VATAMOUNT
+            )
+
+            aggregate (
+                column: NF_RECEIPTPACKQTY
+            )
+
+            aggregate (
+                column: NF_RECEIPTLOOSEQTY
+            )
+
+            aggregate (
+                column: NF_VALUE
+            )
+
+            aggregate (
+                column: NF_QTY
+            )
+
+            aggregate (
+                column: NF_DIFFERENCEVALUE
+            )
+
+            aggregate (
+                column: NF_PURCHASEAMOUNT
+            )
+
+            aggregate (
+                column: NF_FINALRECEIPTAMOUNT
+            )
+
+            aggregate (
+                column: NF_LANDEDVALUE
+            )
+
+            aggregate (
+                column: NF_PROMOVALUE
+            )
+
+            aggregate (
+                column: NF_COSTINGCHARGES
+            )
+
+        )
+
+    )
+
+    region filters (
+        name: Filters
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+            columnSpan: 2
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                is-expanded
+                t-Region--hiddenOverflow
+            ]
+        }
+        advanced {
+            htmlDomId: filter1
+            regionDisplaySelector: true
+        }
+    )
+
+    region report-choice (
+        name: Report Choice
+        type: staticContent
+        layout {
+            sequence: 40
+            slot: contentBody
+            startNewRow: false
+            column: 11
+            columnSpan: 2
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                is-expanded
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter3
+            regionDisplaySelector: true
+        }
+    )
+
+    region stores (
+        name: Stores
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: contentBody
+            startNewRow: false
+            columnSpan: 3
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                is-expanded
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter2
+            regionDisplaySelector: true
+        }
+    )
+
+    region supplier-selection (
+        name: Supplier Selection
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: contentBody
+            startNewRow: false
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                is-expanded
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter2
+            regionDisplaySelector: true
+        }
+    )
+
+    pageItem P49_CURRENCY (
+        type: radioGroup
+        label {
+            label: Report Type
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Currency Wise;C,Base Currency;B
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 20
+            region: @report-choice
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P49_DF_FROMDATE (
+        type: datePickerJquery
+        label {
+            label: From Date
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P49_DF_TODATE (
+        type: datePickerJquery
+        label {
+            label: To Date
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P49_NF_SUPPLIERCODE (
+        type: shuttle
+        label {
+            label: Suppliers
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct vf_suppliername,nf_suppliercode
+                from   vw_goodsreceiptnotes a
+                where  vf_companycode=:session_company_code
+                and   vf_islocal='N'
+                and    to_date(df_transdate,'dd-mm-rrrr')>=to_date(:P49_DF_FROMDATE,'dd-mm-rrrr')
+                and    to_date(df_transdate,'dd-mm-rrrr')<=to_date(:P49_DF_TODATE,'dd-mm-rrrr')
+                ORDER BY 1
+                ```
+            displayExtraValues: false
+        }
+        cascadingLov {
+            parentItems: [
+                P49_DF_FROMDATE
+                P49_DF_TODATE
+            ]
+            itemsToSubmit: [
+                P49_DF_FROMDATE
+                P49_DF_TODATE
+            ]
+        }
+        layout {
+            sequence: 20
+            region: @supplier-selection
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 5
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P49_REPORTCHOICE (
+        type: radioGroup
+        label {
+            label: Transaction Type
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:All Costings;A,Only Un Authorized;N,Only Authorized;Y
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @report-choice
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P49_VF_CHECKALLFROMSTORE (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:All;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 40
+            region: @stores
+            slot: regionBody
+            alignment: left
+            column: 1
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P49_VF_STORECODE (
+        type: checkboxGroup
+        label {
+            label: From Store
+            alignment: left
+        }
+        settings {
+            noOfCols: 3
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct  vf_storename  dis, vf_storecode ret
+                from   vw_usersstores a
+                where  a.vf_companycode=:session_company_code
+                and    vf_usercode=:session_user_code
+                order by 1
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 60
+            region: @stores
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button cancelledcostings (
+        buttonName: CancelledCostings
+        label: Cancelled Costings
+        layout {
+            sequence: 50
+            region: @filters
+            slot: regionBody
+            columnSpan: 12
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+        advanced {
+            htmlDomId: btn3
+        }
+    )
+
+    button costingwiseitemwise (
+        buttonName: CostingWiseItemWise
+        label: Costing Wise Item Wise
+        layout {
+            sequence: 30
+            region: @filters
+            slot: regionBody
+            columnSpan: 12
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+        advanced {
+            htmlDomId: btn1
+        }
+    )
+
+    button costingwisesummary (
+        buttonName: CostingWiseSummary
+        label: Costing Wise Summary
+        layout {
+            sequence: 40
+            region: @filters
+            slot: regionBody
+            columnSpan: 12
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+        advanced {
+            htmlDomId: btn2
+        }
+    )
+
+    button print (
+        buttonName: Print
+        label: Print
+        layout {
+            sequence: 10
+            region: @costing-print
+            slot: belowBox
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+            ]
+            icon: fa-print
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction auto-select-all (
+        name: Auto Select All
+        execution {
+            sequence: 80
+        }
+        when {
+            event: ready
+        }
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: Y
+            }
+            affectedElements {
+                selectionType: items
+                items: P49_VF_CHECKALLFROMSTORE
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-set-value-2 (
+            action: setValue
+            settings {
+                value: A
+            }
+            affectedElements {
+                selectionType: items
+                items: P49_VF_SELECTION
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+    )
+
+    dynamicAction new (
+        name: New
+        execution {
+            sequence: 140
+        }
+        when {
+            event: apexafterrefresh
+            selectionType: region
+            region: @costing-item-wise
+        }
+
+        action plugin-jmr-freeze-header-column (
+            action: plugin/insumFreezeHeadersColumn
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction new-2 (
+        name: New_1
+        execution {
+            sequence: 160
+        }
+        when {
+            selectionType: items
+            items: P49_PK
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @costing-print
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction print (
+        name: Print
+        execution {
+            sequence: 150
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @print
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    //// Collapse Left Navigation Bar If It Was Expanded ////
+                    var navCollapsed = 0;
+                    if ($("body").hasClass("js-navExpanded")) {
+                        $("#t_Button_navControl").click();
+                        navCollapsed = 1;
+                    };
+                    setTimeout(3000);
+                    
+                    
+                    
+                    //////// Hide ////////
+                    
+                    //Hide Navigation Bar List
+                    $("#t_Header").hide();
+                    
+                    //Hide Navigation Menu
+                    $("#t_Body_nav").hide();
+                    
+                    //Hide Breadcrumb
+                    $("#t_Body_title").hide();
+                    
+                    //Hide Content Offset
+                    $("#t_Body_content_offset").hide();
+                    
+                    //Hide Report Column Edit Link
+                    $(".apex-edit-page").hide();
+                    
+                    //Hide Report Download Links
+                    $(".t-Report-links").hide();
+                    
+                    //Hide Buttons
+                    $(".t-Button").hide();
+                    
+                    //Hide Footer
+                    $(".t-Footer").hide();
+                    
+                    
+                    
+                    //////// Browser Print ////////
+                    window.print();
+                    //////// Show ////////
+                    
+                    //Show Navigation Bar List
+                    $("#t_Header").show();
+                    
+                    //Show Navigation Menu
+                    $("#t_Body_nav").show();
+                    
+                    //Show Breadcrumb
+                    $("#t_Body_title").show();
+                    
+                    //Show Content Offset
+                    $("#t_Body_content_offset").show();
+                    
+                    //Show Report Column Edit Link
+                    $(".apex-edit-page").show();
+                    
+                    //Show Report Download Links
+                    $(".t-Report-links").show();
+                    
+                    //Show Buttons
+                    $(".t-Button").show();
+                    
+                    //Show Footer
+                    $(".t-Footer").show();
+                    
+                    
+                    
+                    //// Expand Left Navigation Bar If It Was Colapsed ////
+                    if ( navCollapsed = 1 ) {
+                        $("#t_Button_navControl").click();
+                    }
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-deselect-all-category (
+        name: Select Deselect all Category
+        execution {
+            sequence: 40
+        }
+        when {
+            selectionType: items
+            items: P49_VF_CHECKALLFROMSTORE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P49_VF_CHECKALLFROMSTORE
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P49_VF_STORECODE',true);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P49_VF_STORECODE',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-deselect-all-currency (
+        name: Select Deselect all Currency
+        execution {
+            sequence: 30
+        }
+        when {
+            selectionType: items
+            items: P49_VF_CHECKALLCURRENCY
+        }
+        clientSideCondition {
+            type: item=value
+            item: P49_VF_CHECKALLCURRENCY
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    //checkboxSetAll("P56_VF_TRANSTYPE", false); //select none
+                    //checkboxSetAll("P56_VF_TRANSTYPE", true); //select all
+                    check_uncheck_checkbox('P49_VF_CURRENCYCODE',false);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    //checkboxSetAll("P56_VF_TRANSTYPE", false); //select none
+                    //checkboxSetAll("P56_VF_TRANSTYPE", true); //select all
+                    check_uncheck_checkbox('P49_VF_CURRENCYCODE',true);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-deselect-all-customers (
+        name: Select Deselect all Customers
+        execution {
+            sequence: 70
+        }
+        when {
+            selectionType: items
+            items: P49_VF_CHECKALLCUSTOMER
+        }
+        clientSideCondition {
+            type: item=value
+            item: P49_VF_CHECKALLCUSTOMER
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P49_VF_CUSTOMERCODE',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P49_VF_CUSTOMERCODE',true);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-deselect-all-groups (
+        name: Select Deselect all Groups
+        execution {
+            sequence: 50
+        }
+        when {
+            selectionType: items
+            items: P49_VF_CHECKALLTOSTORE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P49_VF_CHECKALLTOSTORE
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P49_VF_TOSTORECODE',true);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P49_VF_TOSTORECODE',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-deselect-all-level-zero (
+        name: Select Deselect all Level Zero
+        execution {
+            sequence: 60
+        }
+        when {
+            selectionType: items
+            items: P49_VF_CHECKALLLEVELZERO
+        }
+        clientSideCondition {
+            type: item=value
+            item: P49_VF_CHECKALLLEVELZERO
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P49_VF_LEVELZERO',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P49_VF_LEVELZERO',true);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction set-summary-detail (
+        name: Set Summary Detail
+        execution {
+            sequence: 90
+        }
+        when {
+            event: ready
+        }
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: B
+            }
+            affectedElements {
+                selectionType: items
+                items: P49_CURRENCY
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction show-and-hide-one-supplier (
+        name: Show and Hide One Supplier
+        execution {
+            sequence: 110
+        }
+        when {
+            selectionType: items
+            items: P49_VF_SELECTION
+        }
+        clientSideCondition {
+            type: item=value
+            item: P49_VF_SELECTION
+            value: O
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: items
+                items: P49_NF_SUPPLIERCODE
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: items
+                items: P49_ONESUPPLIER
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+    )
+
+    dynamicAction show-and-hide-selected-supplier (
+        name: Show and Hide Selected Supplier
+        execution {
+            sequence: 120
+        }
+        when {
+            selectionType: items
+            items: P49_VF_SELECTION
+        }
+        clientSideCondition {
+            type: item=value
+            item: P49_VF_SELECTION
+            value: S
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: items
+                items: P49_ONESUPPLIER
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: items
+                items: P49_NF_SUPPLIERCODE
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction show-and-hide-suppliers (
+        name: Show and Hide Suppliers
+        execution {
+            sequence: 100
+        }
+        when {
+            selectionType: items
+            items: P49_VF_SELECTION
+        }
+        clientSideCondition {
+            type: item=value
+            item: P49_VF_SELECTION
+            value: A
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: items
+                items: [
+                    P49_ONESUPPLIER
+                    P49_NF_SUPPLIERCODE
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction show-cancelled-costings (
+        name: "Show Cancelled Costings "
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancelledcostings
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @costing-item-wise
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-hide-2 (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @costing-summary
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @cancelled-costing
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @cancelled-costing
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+    )
+
+    dynamicAction show-grn-summary (
+        name: Show GRN Summary
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @costingwisesummary
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @costing-item-wise
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action native-hide-2 (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @cancelled-costing
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @costing-summary
+            }
+            execution {
+                sequence: 50
+                fireOnInit: false
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @costing-summary
+            }
+            execution {
+                sequence: 40
+            }
+        )
+
+    )
+
+    dynamicAction show-grn-wise-item-wise (
+        name: Show GRN Wise Item Wise
+        execution {
+            sequence: 130
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @costingwiseitemwise
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @costing-summary
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action native-hide-2 (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @cancelled-costing
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @costing-item-wise
+            }
+            execution {
+                sequence: 50
+                fireOnInit: false
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @costing-item-wise
+            }
+            execution {
+                sequence: 40
+            }
+        )
+
+    )
+
+)
+

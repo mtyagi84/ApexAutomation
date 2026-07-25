@@ -1,0 +1,2490 @@
+page 128 (
+    name: Import Purchase Order List
+    title: Import Purchase Order List
+    appearance {
+        pageTemplate: @apib-standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    css {
+        fileUrls: #APP_IMAGES#TriopexBS.css
+        inline:
+            ```css
+            
+            
+            #btn1{width: inherit;}
+            
+            
+            #P41_VF_STORECODE_LABEL,#P41_VF_TOSTORECODE_LABEL,#P41_VF_CHECKALLTOSTORE_0{
+            color: red;
+                font-weight: bolder;
+                padding: 0px;
+            }
+            
+            .t-Form-checkboxLabel, .t-Form-inputContainer .checkbox_group label, .t-Form-inputContainer .radio_group label, .t-Form-label, .t-Form-radioLabel
+            {
+                color: blue;
+                font-weight: bolder;
+            }
+            
+            #P79_VF_SUMDET,#P79_VF_CURRENCYTYPE,#P79_VF_SUMDET_CONTAINER,#P79_VF_CURRENCYTYPE_CONTAINER
+             {
+                padding-top: 0px;
+                padding-bottom: 0px;
+            }
+            ```
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region date-range (
+        name: Date Range
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+            columnSpan: 3
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                is-expanded
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter1
+            regionDisplaySelector: true
+        }
+    )
+
+    region po-item-details (
+        name: PO Item Details
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 
+                vf_storename,
+                vf_orderno,
+                df_orderdate,
+                vf_suppliername,
+                vf_itemcode,
+                vf_barcode,
+                vf_itemname,
+                vf_unitname,
+                nf_packing,
+                nf_orderpackqty,
+                nf_orderlooseqty,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',vf_currencycode,'Base Currency')vf_currencycode,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_transrate,1)nf_transrate,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_purchaseprice,nf_purchasepricebase)  nf_purchaseprice,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_purchaseamount,nf_purchaseamountbase)nf_purchaseamount,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_discountamount,nf_discountamountbase)nf_discountamount,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_afterdiscountamount,nf_afterdiscountamountbase)nf_afterdiscountamount,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_prevatcharges, nf_prevatchargesbase)nf_prevatcharges,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_postvatcharges,nf_postvatchargesbase)nf_postvatcharges,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_vatoncharges,nf_vatonchargesbase)nf_vatonchargesbase,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_vatamount,nf_vatamountbase)nf_vatamount,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_finalprice,nf_finalpricebase)nf_finalprice,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_finalamount,nf_finalamountbase)nf_finalamount
+                from  vw_purchaseorderdetails a
+                where vf_companycode=:session_company_code
+                and   vf_islocal='N'
+                and   to_date(df_orderdate,'dd-mm-rrrr') >=to_date(:P128_DF_FROMDATE,'dd-mm-rrrr')
+                and   to_date(df_orderdate,'dd-mm-rrrr') <=to_date(:P128_DF_TODATE,'dd-mm-rrrr')
+                and   instr(':'||:P128_VF_STORECODE||':',':'||a.vf_storecode||':') > 0
+                and   instr(':'||:P128_NF_SUPPLIERCODE||':',':'||a.nf_suppliercode||':') > 0
+                and nvl(:P128_REPORTCHOICE,'A')<>'P'
+                and nvl(:P128_REPORTCHOICE,'A')<>'G'
+                and   (:P128_REPORTCHOICE like 'A'
+                       or nvl(vf_authflag,'N') like nvl(:P128_REPORTCHOICE,'A')
+                       or decode(vf_closeflag,'Y','W','x') like nvl(:P128_REPORTCHOICE,'A')
+                       or decode(vf_iscanceled,'Y','C','x')like nvl(:P128_REPORTCHOICE,'A'))
+                union all 
+                select 
+                vf_storename,
+                vf_orderno,
+                df_orderdate,
+                vf_suppliername,
+                vf_itemcode,
+                vf_barcode,
+                vf_itemname,
+                vf_unitname,
+                nf_packing,
+                nf_orderpackqty,
+                nf_orderlooseqty,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',vf_currencycode,'Base Currency')vf_currencycode,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_transrate,nf_transrate,1)nf_transrate,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_purchaseprice,nf_purchasepricebase,1)nf_purchaseprice,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_purchaseamount,nf_purchaseamountbase)nf_purchaseamount,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_discountamount,nf_discountamountbase)nf_discountamount,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_afterdiscountamount,nf_afterdiscountamountbase)nf_afterdiscountamount,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_prevatcharges, nf_prevatchargesbase)nf_prevatcharges,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_postvatcharges,nf_postvatchargesbase)nf_postvatcharges,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_vatoncharges,nf_vatonchargesbase)nf_vatonchargesbase,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_vatamount,nf_vatamountbase)nf_vatamount,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_finalprice,nf_finalpricebase)nf_finalprice,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_finalamount,nf_finalamountbase)nf_finalamount
+                from  vw_purchaseorderdetails a
+                where vf_companycode=:session_company_code
+                and   vf_islocal='N'
+                and   to_date(df_orderdate,'dd-mm-rrrr') >=to_date(:P128_DF_FROMDATE,'dd-mm-rrrr')
+                and   to_date(df_orderdate,'dd-mm-rrrr') <=to_date(:P128_DF_TODATE,'dd-mm-rrrr')
+                and   instr(':'||:P128_VF_STORECODE||':',':'||a.vf_storecode||':') > 0
+                and   instr(':'||:P128_NF_SUPPLIERCODE||':',':'||a.nf_suppliercode||':') > 0
+                and nvl(:P128_REPORTCHOICE,'A')='P'
+                and   not exists ( select 1 from th_goodsreceiptnotes b
+                                 where  a.vf_companycode=b.vf_companycode
+                                 and    a.vf_orderno=b.vf_orderno
+                                 and   to_date(a.df_orderdate,'dd-mm-rrrr')=to_date(b.df_orderdate,'dd-mm-rrrr')
+                                 )
+                 union all 
+                select 
+                vf_storename,
+                vf_orderno,
+                df_orderdate,
+                vf_suppliername,
+                vf_itemcode,
+                vf_barcode,
+                vf_itemname,
+                vf_unitname,
+                nf_packing,
+                nf_orderpackqty,
+                nf_orderlooseqty,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',vf_currencycode,'Base Currency')vf_currencycode,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_transrate,nf_transrate,1)nf_transrate,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_purchaseprice,nf_purchasepricebase,1)nf_purchaseprice,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_purchaseamount,nf_purchaseamountbase)nf_purchaseamount,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_discountamount,nf_discountamountbase)nf_discountamount,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_afterdiscountamount,nf_afterdiscountamountbase)nf_afterdiscountamount,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_prevatcharges, nf_prevatchargesbase)nf_prevatcharges,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_postvatcharges,nf_postvatchargesbase)nf_postvatcharges,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_vatoncharges,nf_vatonchargesbase)nf_vatonchargesbase,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_vatamount,nf_vatamountbase)nf_vatamount,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_finalprice,nf_finalpricebase)nf_finalprice,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_finalamount,nf_finalamountbase)nf_finalamount
+                from  vw_purchaseorderdetails a
+                where vf_companycode=:session_company_code
+                and   vf_islocal='N'
+                and   to_date(df_orderdate,'dd-mm-rrrr') >=to_date(:P128_DF_FROMDATE,'dd-mm-rrrr')
+                and   to_date(df_orderdate,'dd-mm-rrrr') <=to_date(:P128_DF_TODATE,'dd-mm-rrrr')
+                and   instr(':'||:P128_VF_STORECODE||':',':'||a.vf_storecode||':') > 0
+                and   instr(':'||:P128_NF_SUPPLIERCODE||':',':'||a.nf_suppliercode||':') > 0
+                and nvl(:P128_REPORTCHOICE,'A')='G'
+                and    exists ( select 1 from th_goodsreceiptnotes b
+                                 where  a.vf_companycode=b.vf_companycode
+                                 and    a.vf_orderno=b.vf_orderno
+                                 and   to_date(a.df_orderdate,'dd-mm-rrrr')=to_date(b.df_orderdate,'dd-mm-rrrr')
+                                 )
+                order by 3
+                ```
+            pageItemsToSubmit: [
+                P128_DF_FROMDATE
+                P128_DF_TODATE
+                P128_VF_STORECODE
+                P128_NF_SUPPLIERCODE
+                P128_REPORTCHOICE
+                P128_VF_CURRENCYTYPE
+            ]
+        }
+        layout {
+            sequence: 50
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            htmlDomId: MYIR2
+            regionDisplaySelector: true
+        }
+        headerAndFooter {
+            headerText: <span style="color:red;font-weight: bolder;">Item Wise Details</span>
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000010
+        }
+        advanced {
+            savedReportMappingIdentifier: 19900516960797031
+        }
+
+        column DF_ORDERDATE (
+            type: plainText
+            heading {
+                heading: Order Date
+                alignment: center
+            }
+            layout {
+                sequence: 50
+                columnAlignment: center
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:90px;">#DF_ORDERDATE#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column NF_AFTERDISCOUNTAMOUNT (
+            type: plainText
+            heading {
+                heading: Amount(After Discount)
+                alignment: end
+            }
+            layout {
+                sequence: 280
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AB
+            }
+        )
+
+        column NF_DISCOUNTAMOUNT (
+            type: plainText
+            heading {
+                heading: Discount
+                alignment: end
+            }
+            layout {
+                sequence: 270
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AA
+            }
+        )
+
+        column NF_FINALAMOUNT (
+            type: plainText
+            heading {
+                heading: Net amount
+                alignment: end
+            }
+            layout {
+                sequence: 340
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column NF_FINALPRICE (
+            type: plainText
+            heading {
+                heading: Final Price
+                alignment: end
+            }
+            layout {
+                sequence: 330
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AG
+            }
+        )
+
+        column NF_ORDERLOOSEQTY (
+            type: plainText
+            heading {
+                heading: Loose Qty
+                alignment: center
+            }
+            layout {
+                sequence: 230
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: X
+            }
+        )
+
+        column NF_ORDERPACKQTY (
+            type: plainText
+            heading {
+                heading: Pack Qty
+                alignment: center
+            }
+            layout {
+                sequence: 220
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: W
+            }
+        )
+
+        column NF_PACKING (
+            type: plainText
+            heading {
+                heading: Packing
+                alignment: center
+            }
+            layout {
+                sequence: 210
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: V
+            }
+        )
+
+        column NF_POSTVATCHARGES (
+            type: plainText
+            heading {
+                heading: Charges (Non Vatable)
+                alignment: end
+            }
+            layout {
+                sequence: 300
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AD
+            }
+        )
+
+        column NF_PREVATCHARGES (
+            type: plainText
+            heading {
+                heading: Charges (Vatable)
+                alignment: end
+            }
+            layout {
+                sequence: 290
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AC
+            }
+        )
+
+        column NF_PURCHASEAMOUNT (
+            type: plainText
+            heading {
+                heading: Amount
+                alignment: end
+            }
+            layout {
+                sequence: 250
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: Z
+            }
+        )
+
+        column NF_PURCHASEPRICE (
+            type: plainText
+            heading {
+                heading: Supplier Price
+                alignment: end
+            }
+            layout {
+                sequence: 240
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: Y
+            }
+        )
+
+        column NF_TRANSRATE (
+            type: plainText
+            heading {
+                heading: Rate
+                alignment: center
+            }
+            layout {
+                sequence: 90
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column NF_VATAMOUNT (
+            type: plainText
+            heading {
+                heading: VAT
+                alignment: end
+            }
+            layout {
+                sequence: 320
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AF
+            }
+        )
+
+        column NF_VATONCHARGESBASE (
+            type: plainText
+            heading {
+                heading: Vat on Charges
+                alignment: end
+            }
+            layout {
+                sequence: 310
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AE
+            }
+        )
+
+        column VF_BARCODE (
+            type: plainText
+            heading {
+                heading: Barcode
+                alignment: center
+            }
+            layout {
+                sequence: 180
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: S
+            }
+        )
+
+        column VF_CURRENCYCODE (
+            type: plainText
+            heading {
+                heading: Currency
+                alignment: center
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column VF_ITEMCODE (
+            type: plainText
+            heading {
+                heading: Item Code
+                alignment: center
+            }
+            layout {
+                sequence: 170
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: R
+            }
+        )
+
+        column VF_ITEMNAME (
+            type: plainText
+            heading {
+                heading: Item Name
+                alignment: center
+            }
+            layout {
+                sequence: 190
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:200px;">#VF_ITEMNAME#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: T
+            }
+        )
+
+        column VF_ORDERNO (
+            type: plainText
+            heading {
+                heading: Order No
+                alignment: center
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column VF_STORENAME (
+            type: plainText
+            heading {
+                heading: Store
+                alignment: center
+            }
+            layout {
+                sequence: 30
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:200px;">#VF_STORENAME#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column VF_SUPPLIERNAME (
+            type: plainText
+            heading {
+                heading: Supplier
+                alignment: center
+            }
+            layout {
+                sequence: 60
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:200px;">#VF_SUPPLIERNAME#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column VF_UNITNAME (
+            type: plainText
+            heading {
+                heading: Unit
+                alignment: center
+            }
+            layout {
+                sequence: 200
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: U
+            }
+        )
+
+        page {
+            width: 8.5
+            height: 11
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 138481 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn DF_ORDERDATE (
+                sequence: 3
+            )
+
+            displayColumn NF_AFTERDISCOUNTAMOUNT (
+                sequence: 17
+            )
+
+            displayColumn NF_DISCOUNTAMOUNT (
+                sequence: 16
+            )
+
+            displayColumn NF_FINALAMOUNT (
+                sequence: 23
+            )
+
+            displayColumn NF_FINALPRICE (
+                sequence: 22
+            )
+
+            displayColumn NF_ORDERLOOSEQTY (
+                sequence: 13
+            )
+
+            displayColumn NF_ORDERPACKQTY (
+                sequence: 12
+            )
+
+            displayColumn NF_PACKING (
+                sequence: 11
+            )
+
+            displayColumn NF_POSTVATCHARGES (
+                sequence: 19
+            )
+
+            displayColumn NF_PREVATCHARGES (
+                sequence: 18
+            )
+
+            displayColumn NF_PURCHASEAMOUNT (
+                sequence: 15
+            )
+
+            displayColumn NF_PURCHASEPRICE (
+                sequence: 14
+            )
+
+            displayColumn NF_TRANSRATE (
+                sequence: 6
+            )
+
+            displayColumn NF_VATAMOUNT (
+                sequence: 21
+            )
+
+            displayColumn NF_VATONCHARGESBASE (
+                sequence: 20
+            )
+
+            displayColumn VF_BARCODE (
+                sequence: 8
+            )
+
+            displayColumn VF_CURRENCYCODE (
+                sequence: 5
+            )
+
+            displayColumn VF_ITEMCODE (
+                sequence: 7
+            )
+
+            displayColumn VF_ITEMNAME (
+                sequence: 9
+            )
+
+            displayColumn VF_ORDERNO (
+                sequence: 2
+            )
+
+            displayColumn VF_STORENAME (
+                sequence: 1
+            )
+
+            displayColumn VF_SUPPLIERNAME (
+                sequence: 4
+            )
+
+            displayColumn VF_UNITNAME (
+                sequence: 10
+            )
+
+            sort (
+                column: VF_STORENAME
+                sort {
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: DF_ORDERDATE
+                sort {
+                    sequence: 2
+                }
+            )
+
+            sort (
+                column: VF_ORDERNO
+                sort {
+                    sequence: 3
+                }
+            )
+
+            aggregate (
+                column: NF_PURCHASEAMOUNT
+            )
+
+            aggregate (
+                column: NF_DISCOUNTAMOUNT
+            )
+
+            aggregate (
+                column: NF_AFTERDISCOUNTAMOUNT
+            )
+
+            aggregate (
+                column: NF_PREVATCHARGES
+            )
+
+            aggregate (
+                column: NF_POSTVATCHARGES
+            )
+
+            aggregate (
+                column: NF_VATONCHARGESBASE
+            )
+
+            aggregate (
+                column: NF_VATAMOUNT
+            )
+
+            aggregate (
+                column: NF_FINALAMOUNT
+            )
+
+        )
+
+    )
+
+    region po-summary (
+        name: PO Summary
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 
+                vf_storename,
+                vf_orderno,
+                df_orderdate,
+                vf_suppliername,
+                vf_payterms,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',vf_currencycode,'Base Currency')vf_currencycode,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_transrate,nf_transrate,1)nf_transrate,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_totsupplieramount,nf_totsupplieramountbase)nf_totsupplieramount,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_totdiscountamount,nf_totdiscountamountbase)nf_totdiscountamount,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_totafterdiscountamount,nf_totafterdiscountamountbase)nf_totafterdiscountamount,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_totprevatcharges, nf_totprevatchargesbase)nf_totprevatcharges,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_totpostvatcharges,nf_totpostvatchargesbase)nf_totpostvatcharges,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_totvatamount,nf_totvatamountbase)nf_totvatamount,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_finalamount,nf_finalamountbase)nf_finalamount,
+                vf_remarks,
+                vf_createdbyname,
+                vf_authbyname
+                from vw_purchaseordersummary a
+                where vf_companycode=:session_company_code
+                and   vf_islocal='N'
+                and   to_date(df_orderdate,'dd-mm-rrrr') >=to_date(:P128_DF_FROMDATE,'dd-mm-rrrr')
+                and   to_date(df_orderdate,'dd-mm-rrrr') <=to_date(:P128_DF_TODATE,'dd-mm-rrrr')
+                and   instr(':'||:P128_VF_STORECODE||':',':'||a.vf_storecode||':') > 0
+                and   instr(':'||:P128_NF_SUPPLIERCODE||':',':'||a.nf_suppliercode||':') > 0
+                and nvl(:P128_REPORTCHOICE,'A')<>'P'
+                and nvl(:P128_REPORTCHOICE,'A')<>'G'
+                and   (:P128_REPORTCHOICE like 'A'
+                       or nvl(vf_authflag,'N') like nvl(:P128_REPORTCHOICE,'A')
+                       or decode(vf_closeflag,'Y','W','x') like nvl(:P128_REPORTCHOICE,'A')
+                       or decode(vf_iscanceled,'Y','C','x')like nvl(:P128_REPORTCHOICE,'A'))
+                union all 
+                select vf_storename,
+                vf_orderno,
+                df_orderdate,
+                vf_suppliername,
+                vf_payterms,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',vf_currencycode,'Base Currency')vf_currencycode,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_transrate,nf_transrate,1)nf_transrate,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_totsupplieramount,nf_totsupplieramountbase)nf_totsupplieramount,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_totdiscountamount,nf_totdiscountamountbase)nf_totdiscountamount,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_totafterdiscountamount,nf_totafterdiscountamountbase)nf_totafterdiscountamount,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_totprevatcharges, nf_totprevatchargesbase)nf_totprevatcharges,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_totpostvatcharges,nf_totpostvatchargesbase)nf_totpostvatcharges,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_totvatamount,nf_totvatamountbase)nf_totvatamount,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_finalamount,nf_finalamountbase)nf_finalamount,
+                vf_remarks,
+                vf_createdbyname,
+                vf_authbyname
+                from vw_purchaseordersummary a
+                where vf_companycode=:session_company_code
+                and   vf_islocal='N'
+                and   to_date(df_orderdate,'dd-mm-rrrr') >=to_date(:P128_DF_FROMDATE,'dd-mm-rrrr')
+                and   to_date(df_orderdate,'dd-mm-rrrr') <=to_date(:P128_DF_TODATE,'dd-mm-rrrr')
+                and   instr(':'||:P128_VF_STORECODE||':',':'||a.vf_storecode||':') > 0
+                and   instr(':'||:P128_NF_SUPPLIERCODE||':',':'||a.nf_suppliercode||':') > 0
+                and nvl(:P128_REPORTCHOICE,'A')='P'
+                and   not exists ( select 1 from th_goodsreceiptnotes b
+                                 where  a.vf_companycode=b.vf_companycode
+                                 and    a.vf_orderno=b.vf_orderno
+                                 and   to_date(a.df_orderdate,'dd-mm-rrrr')=to_date(b.df_orderdate,'dd-mm-rrrr')
+                                 )
+                 union all 
+                select vf_storename,
+                vf_orderno,
+                df_orderdate,
+                vf_suppliername,
+                vf_payterms,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',vf_currencycode,'Base Currency')vf_currencycode,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_transrate,nf_transrate,1)nf_transrate,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_totsupplieramount,nf_totsupplieramountbase)nf_totsupplieramount,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_totdiscountamount,nf_totdiscountamountbase)nf_totdiscountamount,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_totafterdiscountamount,nf_totafterdiscountamountbase)nf_totafterdiscountamount,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_totprevatcharges, nf_totprevatchargesbase)nf_totprevatcharges,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_totpostvatcharges,nf_totpostvatchargesbase)nf_totpostvatcharges,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_totvatamount,nf_totvatamountbase)nf_totvatamount,
+                decode(nvl(:P128_VF_CURRENCYTYPE,'C'),'C',nf_finalamount,nf_finalamountbase)nf_finalamount,
+                vf_remarks,
+                vf_createdbyname,
+                vf_authbyname
+                from vw_purchaseordersummary a
+                where vf_companycode=:session_company_code
+                and   vf_islocal='N'
+                and   to_date(df_orderdate,'dd-mm-rrrr') >=to_date(:P128_DF_FROMDATE,'dd-mm-rrrr')
+                and   to_date(df_orderdate,'dd-mm-rrrr') <=to_date(:P128_DF_TODATE,'dd-mm-rrrr')
+                and   instr(':'||:P128_VF_STORECODE||':',':'||a.vf_storecode||':') > 0
+                and   instr(':'||:P128_NF_SUPPLIERCODE||':',':'||a.nf_suppliercode||':') > 0
+                and nvl(:P128_REPORTCHOICE,'A')='G'
+                and    exists ( select 1 from th_goodsreceiptnotes b
+                                 where  a.vf_companycode=b.vf_companycode
+                                 and    a.vf_orderno=b.vf_orderno
+                                 and   to_date(a.df_orderdate,'dd-mm-rrrr')=to_date(b.df_orderdate,'dd-mm-rrrr')
+                                 )
+                order by 4
+                ```
+            pageItemsToSubmit: [
+                P128_DF_FROMDATE
+                P128_DF_TODATE
+                P128_VF_STORECODE
+                P128_NF_SUPPLIERCODE
+                P128_REPORTCHOICE
+                P128_VF_CURRENCYTYPE
+            ]
+        }
+        layout {
+            sequence: 40
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            htmlDomId: MYIR1
+            regionDisplaySelector: true
+        }
+        headerAndFooter {
+            headerText: <span style="color:red;font-weight: bolder;">Store Wise Supplier Wise summary</span>
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000010
+        }
+        advanced {
+            savedReportMappingIdentifier: 31955781508560347
+        }
+
+        column DF_ORDERDATE (
+            type: plainText
+            heading {
+                heading: Order Date
+                alignment: center
+            }
+            layout {
+                sequence: 40
+                columnAlignment: center
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:90px;">#DF_ORDERDATE#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: BP
+            }
+        )
+
+        column NF_FINALAMOUNT (
+            type: plainText
+            heading {
+                heading: Net amount
+                alignment: end
+            }
+            layout {
+                sequence: 170
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: CA
+            }
+        )
+
+        column NF_TOTAFTERDISCOUNTAMOUNT (
+            type: plainText
+            heading {
+                heading: Amount (After Discount)
+                alignment: end
+            }
+            layout {
+                sequence: 130
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: BW
+            }
+        )
+
+        column NF_TOTDISCOUNTAMOUNT (
+            type: plainText
+            heading {
+                heading: Discount
+                alignment: end
+            }
+            layout {
+                sequence: 120
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: BV
+            }
+        )
+
+        column NF_TOTPOSTVATCHARGES (
+            type: plainText
+            heading {
+                heading: Charges (Non Vatable)
+                alignment: end
+            }
+            layout {
+                sequence: 150
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: BY
+            }
+        )
+
+        column NF_TOTPREVATCHARGES (
+            type: plainText
+            heading {
+                heading: Charges(Vatable)
+                alignment: end
+            }
+            layout {
+                sequence: 140
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: BX
+            }
+        )
+
+        column NF_TOTSUPPLIERAMOUNT (
+            type: plainText
+            heading {
+                heading: Supplier Amount
+                alignment: end
+            }
+            layout {
+                sequence: 110
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: BU
+            }
+        )
+
+        column NF_TOTVATAMOUNT (
+            type: plainText
+            heading {
+                heading: Vat amount
+                alignment: end
+            }
+            layout {
+                sequence: 160
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: BZ
+            }
+        )
+
+        column NF_TRANSRATE (
+            type: plainText
+            heading {
+                heading: Rate
+                alignment: center
+            }
+            layout {
+                sequence: 100
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: BT
+            }
+        )
+
+        column VF_AUTHBYNAME (
+            type: plainText
+            heading {
+                heading: Authorized By
+                alignment: center
+            }
+            layout {
+                sequence: 190
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: CB
+            }
+        )
+
+        column VF_CREATEDBYNAME (
+            type: plainText
+            heading {
+                heading: Created By
+                alignment: center
+            }
+            layout {
+                sequence: 180
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AY
+            }
+        )
+
+        column VF_CURRENCYCODE (
+            type: plainText
+            heading {
+                heading: Currency
+                alignment: center
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BS
+            }
+        )
+
+        column VF_ORDERNO (
+            type: link
+            heading {
+                heading: Order No
+                alignment: center
+            }
+            layout {
+                sequence: 30
+            }
+            link {
+                target: {
+                    type: url
+                    url: javascript:window.open('HTTP://&SESSION_HOST_NAME.:9002/reports/rwservlet?report=&SESSION_SOURCEDIR.:/litelink/litelinkB/rpt/th_importpurchaseorders.rdf&destype=cache&desformat=pdf&userid=apib/apiB@orcl P_ORDERNO=#VF_ORDERNO# P_ORDERDATE=#DF_ORDERDATE# P_COMPANYCODE=&SESSION_COMPANY_CODE.','_blank');
+                }
+                linkText: #VF_ORDERNO#
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BO
+            }
+        )
+
+        column VF_PAYTERMS (
+            type: plainText
+            heading {
+                heading: Payment Terms
+                alignment: center
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BR
+            }
+        )
+
+        column VF_REMARKS (
+            type: plainText
+            heading {
+                heading: Remarks
+            }
+            layout {
+                sequence: 200
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:300px;">#VF_REMARKS#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AL
+            }
+        )
+
+        column VF_STORENAME (
+            type: plainText
+            heading {
+                heading: Store
+                alignment: center
+            }
+            layout {
+                sequence: 10
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:200px;">#VF_STORENAME#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BN
+            }
+        )
+
+        column VF_SUPPLIERNAME (
+            type: plainText
+            heading {
+                heading: Supplier
+                alignment: center
+            }
+            layout {
+                sequence: 20
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:200px;">#VF_SUPPLIERNAME#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BQ
+            }
+        )
+
+        page {
+            width: 8.5
+            height: 11
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 138590 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn DF_ORDERDATE (
+                sequence: 3
+            )
+
+            displayColumn NF_FINALAMOUNT (
+                sequence: 14
+            )
+
+            displayColumn NF_TOTAFTERDISCOUNTAMOUNT (
+                sequence: 10
+            )
+
+            displayColumn NF_TOTDISCOUNTAMOUNT (
+                sequence: 9
+            )
+
+            displayColumn NF_TOTPOSTVATCHARGES (
+                sequence: 12
+            )
+
+            displayColumn NF_TOTPREVATCHARGES (
+                sequence: 11
+            )
+
+            displayColumn NF_TOTSUPPLIERAMOUNT (
+                sequence: 8
+            )
+
+            displayColumn NF_TOTVATAMOUNT (
+                sequence: 13
+            )
+
+            displayColumn NF_TRANSRATE (
+                sequence: 7
+            )
+
+            displayColumn VF_AUTHBYNAME (
+                sequence: 16
+            )
+
+            displayColumn VF_CREATEDBYNAME (
+                sequence: 15
+            )
+
+            displayColumn VF_CURRENCYCODE (
+                sequence: 6
+            )
+
+            displayColumn VF_ORDERNO (
+                sequence: 2
+            )
+
+            displayColumn VF_PAYTERMS (
+                sequence: 5
+            )
+
+            displayColumn VF_REMARKS (
+                sequence: 17
+            )
+
+            displayColumn VF_STORENAME (
+                sequence: 1
+            )
+
+            displayColumn VF_SUPPLIERNAME (
+                sequence: 4
+            )
+
+            sort (
+                column: VF_STORENAME
+                sort {
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: DF_ORDERDATE
+                sort {
+                    sequence: 2
+                }
+            )
+
+            sort (
+                column: VF_ORDERNO
+                sort {
+                    sequence: 3
+                }
+            )
+
+            sort (
+                column: VF_SUPPLIERNAME
+                sort {
+                    sequence: 4
+                }
+            )
+
+            aggregate (
+                column: NF_ITEMCOSTOFSALES
+            )
+
+            aggregate (
+                column: NF_PROFIT
+            )
+
+            aggregate (
+                column: NF_SALESAMOUNT
+            )
+
+            aggregate (
+                column: NF_DISCOUNTAMOUNT
+            )
+
+            aggregate (
+                column: NF_AFTERDISCOUNTAMOUNT
+            )
+
+            aggregate (
+                column: NF_POSTVATCHARGES
+            )
+
+            aggregate (
+                column: NF_PREVATCHARGES
+            )
+
+            aggregate (
+                column: NF_VATONCHARGES
+            )
+
+            aggregate (
+                column: NF_ITEMFINALAMOUNT
+            )
+
+            aggregate (
+                column: NF_VATAMOUNT
+            )
+
+            aggregate (
+                column: NF_TOTSUPPLIERAMOUNT
+            )
+
+            aggregate (
+                column: NF_TOTDISCOUNTAMOUNT
+            )
+
+            aggregate (
+                column: NF_TOTAFTERDISCOUNTAMOUNT
+            )
+
+            aggregate (
+                column: NF_TOTPREVATCHARGES
+            )
+
+            aggregate (
+                column: NF_TOTPOSTVATCHARGES
+            )
+
+            aggregate (
+                column: NF_TOTVATAMOUNT
+            )
+
+            aggregate (
+                column: NF_FINALAMOUNT
+            )
+
+        )
+
+    )
+
+    region report-choice (
+        name: Report Choice
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: contentBody
+            startNewRow: false
+            column: 11
+            columnSpan: 2
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                is-expanded
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter2
+            regionDisplaySelector: true
+        }
+    )
+
+    region stores-and-supplier (
+        name: Stores and Supplier
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: contentBody
+            startNewRow: false
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                is-expanded
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter2
+            regionDisplaySelector: true
+        }
+    )
+
+    pageItem P128_DF_FROMDATE (
+        type: datePickerJquery
+        label {
+            label: From Date
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @date-range
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P128_DF_TODATE (
+        type: datePickerJquery
+        label {
+            label: To Date
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @date-range
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P128_NF_SUPPLIERCODE (
+        type: checkboxGroup
+        label {
+            label: Supplier
+            alignment: left
+        }
+        settings {
+            noOfCols: 2
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct  vf_suppliername  dis, nf_suppliercode ret
+                from   vw_purchaseordersummary a
+                where  a.vf_companycode=:session_company_code
+                and   to_date(df_orderdate,'dd-mm-rrrr') >=to_date(:P128_DF_FROMDATE,'dd-mm-rrrr')
+                and   to_date(df_orderdate,'dd-mm-rrrr') <=to_date(:P128_DF_TODATE,'dd-mm-rrrr')    
+                AND VF_ISLOCAL='N'
+                order by 1
+                ```
+            displayExtraValues: false
+        }
+        cascadingLov {
+            parentItems: [
+                P128_DF_FROMDATE
+                P128_DF_TODATE
+            ]
+            itemsToSubmit: [
+                P128_DF_FROMDATE
+                P128_DF_TODATE
+            ]
+        }
+        layout {
+            sequence: 110
+            region: @stores-and-supplier
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P128_REPORTCHOICE (
+        type: radioGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:All;A,Authorized;Y,Un Authorized;N,Pending To GRN;P,GRN Completed;G,Canceled;C,Closed;W
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @report-choice
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        default {
+            type: static
+            staticValue: A
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P128_VF_CHECKALLSTORE (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:All;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 60
+            region: @stores-and-supplier
+            slot: regionBody
+            alignment: left
+            column: 1
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P128_VF_CHECKALLSUPPLIER (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:All;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 70
+            region: @stores-and-supplier
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P128_VF_CURRENCYTYPE (
+        type: radioGroup
+        label {
+            alignment: left
+        }
+        settings {
+            noOfCols: 2
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Currency Wise;C,Base Currency;B
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 30
+            region: @date-range
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        default {
+            type: static
+            staticValue: C
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P128_VF_STORECODE (
+        type: checkboxGroup
+        label {
+            label: Store
+            alignment: left
+        }
+        settings {
+            noOfCols: 2
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct  vf_storename  dis, vf_storecode ret
+                from   vw_usersstores a
+                where  a.vf_companycode=:session_company_code
+                and    vf_usercode=:session_user_code
+                order by 1
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 100
+            region: @stores-and-supplier
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P128_VF_SUMDET (
+        type: radioGroup
+        label {
+            alignment: left
+        }
+        settings {
+            noOfCols: 2
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Summary;S,Detail;D
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 40
+            region: @date-range
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        default {
+            type: static
+            staticValue: S
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P128_WHERE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 20
+            region: @report-choice
+            slot: regionBody
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button tpb-excel (
+        buttonName: TPB_EXCEL
+        label: Excel
+        layout {
+            sequence: 50
+            region: @date-range
+            slot: regionBody
+            column: 1
+            columnSpan: 12
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+            ]
+            icon: fa fa-file-excel-o
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+        advanced {
+            htmlDomId: btn1
+        }
+    )
+
+    dynamicAction check-date-vs-system-date (
+        name: Check Date vs System Date
+        execution {
+            sequence: 30
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: checkDateVsSytemDate("P128_DF_TODATE");
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-from-date (
+        name: Check From Date
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P128_DF_FROMDATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please enter from date.');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-set-focus (
+            action: setFocus
+            affectedElements {
+                selectionType: items
+                items: P128_DF_FROMDATE
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction check-store-code (
+        name: Check Store Code
+        execution {
+            sequence: 40
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P128_VF_STORECODE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select at least one Store.');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-supplier-code (
+        name: Check Supplier code
+        execution {
+            sequence: 50
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P128_NF_SUPPLIERCODE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select at least one Supplier.');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-to-date (
+        name: Check To Date
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P128_DF_TODATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please enter To date.');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-set-focus (
+            action: setFocus
+            affectedElements {
+                selectionType: items
+                items: P128_DF_TODATE
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction refresh-report (
+        name: Refresh Report
+        execution {
+            sequence: 110
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+        clientSideCondition {
+            type: item=value
+            item: P128_VF_SUMDET
+            value: S
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @po-summary
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh-2 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @po-item-details
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-reports (
+        name: Refresh Reports
+        execution {
+            sequence: 120
+        }
+        when {
+            selectionType: items
+            items: P128_REPORTCHOICE
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @po-summary
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-deselect-all-category (
+        name: Select Deselect all Category
+        execution {
+            sequence: 60
+        }
+        when {
+            selectionType: items
+            items: P128_VF_CHECKALLSTORE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P128_VF_CHECKALLSTORE
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P128_VF_STORECODE',true);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P128_VF_STORECODE',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-deselect-all-currency (
+        name: Select Deselect all Currency
+        execution {
+            sequence: 50
+        }
+        when {
+            selectionType: items
+            items: P128_VF_CHECKALLCURRENCY
+        }
+        clientSideCondition {
+            type: item=value
+            item: P128_VF_CHECKALLCURRENCY
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    //checkboxSetAll("P56_VF_TRANSTYPE", false); //select none
+                    //checkboxSetAll("P56_VF_TRANSTYPE", true); //select all
+                    check_uncheck_checkbox('P128_VF_CURRENCYCODE',true);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    //checkboxSetAll("P56_VF_TRANSTYPE", false); //select none
+                    //checkboxSetAll("P56_VF_TRANSTYPE", true); //select all
+                    check_uncheck_checkbox('P128_VF_CURRENCYCODE',false);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-deselect-all-customers (
+        name: Select Deselect all Customers
+        execution {
+            sequence: 90
+        }
+        when {
+            selectionType: items
+            items: P128_VF_CHECKALLCUSTOMER
+        }
+        clientSideCondition {
+            type: item=value
+            item: P128_VF_CHECKALLCUSTOMER
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P128_VF_CUSTOMERCODE',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P128_VF_CUSTOMERCODE',true);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-deselect-all-groups (
+        name: Select Deselect all Groups
+        execution {
+            sequence: 70
+        }
+        when {
+            selectionType: items
+            items: P128_VF_CHECKALLSUPPLIER
+        }
+        clientSideCondition {
+            type: item=value
+            item: P128_VF_CHECKALLSUPPLIER
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P128_NF_SUPPLIERCODE',true);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P128_NF_SUPPLIERCODE',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-deselect-all-level-zero (
+        name: Select Deselect all Level Zero
+        execution {
+            sequence: 80
+        }
+        when {
+            selectionType: items
+            items: P128_VF_CHECKALLLEVELZERO
+        }
+        clientSideCondition {
+            type: item=value
+            item: P128_VF_CHECKALLLEVELZERO
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P128_VF_LEVELZERO',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P128_VF_LEVELZERO',true);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction set-initial-values (
+        name: Set Initial Values
+        execution {
+            sequence: 130
+        }
+        when {
+            event: ready
+        }
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: Y
+            }
+            affectedElements {
+                selectionType: items
+                items: [
+                    P128_VF_CHECKALLSTORE
+                    P128_VF_CHECKALLSUPPLIER
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction show-and-hide-report (
+        name: Show and Hide Report
+        execution {
+            sequence: 140
+        }
+        when {
+            selectionType: items
+            items: P128_VF_SUMDET
+        }
+        clientSideCondition {
+            type: item=value
+            item: P128_VF_SUMDET
+            value: S
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @po-item-details
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action native-hide-2 (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @po-summary
+            }
+            execution {
+                sequence: 20
+                fireWhenEventResultIs: false
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @po-summary
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-show-2 (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @po-item-details
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+            }
+        )
+
+    )
+
+)
+

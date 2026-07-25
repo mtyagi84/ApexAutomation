@@ -1,0 +1,588 @@
+page 99 (
+    name: Promotion Product Details
+    alias: PROMOTION-DETAILS
+    title: Promotion Details
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 30
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region filters (
+        name: Filters
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                is-expanded
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter1
+            regionDisplaySelector: true
+        }
+    )
+
+    region promotion-details (
+        name: Promotion Details
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select a.STORE_ID,s.STORE_NAME,a.CURRENCY_ID,a.EFFECTIVE_DATE_FROM,a.EFFECTIVE_DATE_TO,a.SERIAL_NO,a.ITEM_ID,
+                a.BARCODE,
+                b.ITEM_NAME,a.PACKING,fun_masternames(a.CLIENT_ID,c.PACK_UNIT,'CM') UNIT,
+                a.PRICE,
+                a.PROMOTION_PRICE,
+                a.MARGIN_PER,
+                a.PROMOTION_DESCRIPTION
+                from   RIM_PROMOTION_MASTER a,
+                       RIM_STOCK_ITEM b,
+                       RIM_MULTIPLE_BARCODE c,
+                       RIM_STORE s
+                where a.CLIENT_ID=b.CLIENT_ID
+                and   a.ITEM_ID=b.ITEM_ID
+                and   a.CLIENT_ID=c.CLIENT_ID
+                and   a.ITEM_ID=c.ITEM_ID
+                and   a.BARCODE=c.BARCODE
+                and   a.CLIENT_ID=s.CLIENT_ID
+                and   a.STORE_ID=s.STORE_ID
+                and   a.CLIENT_ID=:SESSION_COMPANY_CODE
+                and  a.STORE_ID=:P99_STORE_ID
+                order by 2,3,4,6;
+                ```
+            pageItemsToSubmit: P99_STORE_ID
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000010
+        }
+        download {
+            formats: [
+                csv
+                html
+                excel
+            ]
+            sendAsEmail: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 4132970655436914
+        }
+
+        column BARCODE (
+            type: plainText
+            heading {
+                heading: Barcode
+                alignment: center
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: Q
+            }
+        )
+
+        column CURRENCY_ID (
+            type: plainText
+            heading {
+                heading: Currency
+                alignment: center
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column EFFECTIVE_DATE_FROM (
+            type: plainText
+            heading {
+                heading: Effective Date From
+                alignment: center
+            }
+            layout {
+                sequence: 40
+                columnAlignment: center
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column EFFECTIVE_DATE_TO (
+            type: plainText
+            heading {
+                heading: Effective Date To
+                alignment: center
+            }
+            layout {
+                sequence: 50
+                columnAlignment: center
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: O
+            }
+        )
+
+        column ITEM_ID (
+            type: plainText
+            heading {
+                heading: Item Code
+                alignment: center
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column ITEM_NAME (
+            type: plainText
+            heading {
+                heading: Item Name
+                alignment: center
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column MARGIN_PER (
+            type: plainText
+            heading {
+                heading: Margin (%)
+                alignment: center
+            }
+            layout {
+                sequence: 140
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: V
+            }
+        )
+
+        column PACKING (
+            type: plainText
+            heading {
+                heading: Packing
+                alignment: center
+            }
+            layout {
+                sequence: 110
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: R
+            }
+        )
+
+        column PRICE (
+            type: plainText
+            heading {
+                heading: Original Price
+                alignment: center
+            }
+            layout {
+                sequence: 120
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: T
+            }
+        )
+
+        column PROMOTION_DESCRIPTION (
+            type: plainText
+            heading {
+                heading: Promotion Description
+            }
+            layout {
+                sequence: 150
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: W
+            }
+        )
+
+        column PROMOTION_PRICE (
+            type: plainText
+            heading {
+                heading: Promotion Price
+                alignment: center
+            }
+            layout {
+                sequence: 130
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: U
+            }
+        )
+
+        column SERIAL_NO (
+            type: plainText
+            heading {
+                heading: Serial No
+                alignment: center
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column STORE_ID (
+            type: plainText
+            heading {
+                heading: Store Code
+                alignment: center
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column STORE_NAME (
+            type: plainText
+            heading {
+                heading: Store Name
+                alignment: center
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column UNIT (
+            type: plainText
+            heading {
+                heading: Unit
+                alignment: center
+            }
+            layout {
+                sequence: 100
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: S
+            }
+        )
+
+        page {
+            width: 8.5
+            height: 11
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 21187 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn BARCODE (
+                sequence: 9
+            )
+
+            displayColumn CURRENCY_ID (
+                sequence: 4
+            )
+
+            displayColumn EFFECTIVE_DATE_FROM (
+                sequence: 5
+            )
+
+            displayColumn EFFECTIVE_DATE_TO (
+                sequence: 6
+            )
+
+            displayColumn ITEM_ID (
+                sequence: 8
+            )
+
+            displayColumn ITEM_NAME (
+                sequence: 10
+            )
+
+            displayColumn MARGIN_PER (
+                sequence: 15
+            )
+
+            displayColumn PACKING (
+                sequence: 12
+            )
+
+            displayColumn PRICE (
+                sequence: 13
+            )
+
+            displayColumn PROMOTION_DESCRIPTION (
+                sequence: 3
+            )
+
+            displayColumn PROMOTION_PRICE (
+                sequence: 14
+            )
+
+            displayColumn SERIAL_NO (
+                sequence: 7
+            )
+
+            displayColumn STORE_ID (
+                sequence: 1
+            )
+
+            displayColumn STORE_NAME (
+                sequence: 2
+            )
+
+            displayColumn UNIT (
+                sequence: 11
+            )
+
+            sort (
+                column: STORE_ID
+                sort {
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: STORE_NAME
+                sort {
+                    sequence: 2
+                }
+            )
+
+            sort (
+                column: ITEM_NAME
+                sort {
+                    sequence: 3
+                }
+            )
+
+        )
+
+    )
+
+    pageItem P99_STORE_ID (
+        type: selectList
+        label {
+            label: Store Name
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct b.STORE_NAME,a.STORE_ID
+                from RIM_PROMOTION_MASTER a,
+                     RIM_STORE b
+                where a.CLIENT_ID=b.CLIENT_ID
+                and   a.STORE_ID=b.STORE_ID
+                and   a.CLIENT_ID=:SESSION_COMPANY_CODE
+                and    exists (select 1 from VW_USER_STORE_LINK c
+                              where a.CLIENT_ID=c.CLIENT_ID
+                              and   a.STORE_ID=c.STORE_ID
+                              and   c.USER_ID=:SESSION_USER_CODE)
+                order by 1
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 10
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    dynamicAction refresh-report (
+        name: Refresh Report
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P99_SCHEME_ID
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @promotion-details
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction submit-page (
+        name: Submit Page
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P99_STORE_ID
+        }
+
+        action native-submit-page (
+            action: submitPage
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

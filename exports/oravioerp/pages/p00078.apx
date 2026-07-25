@@ -1,0 +1,1285 @@
+page 78 (
+    name: Expiry Report
+    title: Expiry Report
+    appearance {
+        pageTemplate: @apib-standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    css {
+        fileUrls: #APP_IMAGES#TriopexBS.css
+        inline:
+            ```css
+            .t-Form-label{
+                font-weight: bolder;
+                color: red;
+            }
+            
+            #P77_VF_STORECODE_LABEL, #P77_VF_LEVELZERO_LABEL, #P77_VF_LEVELONE_LABEL,#P77_CLIENT_ID{
+                 color: red;
+            }
+            
+             .a-IRR-header--group {
+                color: red;
+                border: solid 1px;
+            }
+            
+            #btn1{margin-bottom: 4px;
+                width: inherit;
+            }
+            
+            #btn2{margin-bottom: 4px;
+                width: inherit;
+            }
+            
+            
+            
+            #P77_VF_CHECKALLSTORE_CONTAINER, #P77_VF_CHECKALLSTORE,#P77_VF_CHECKALLLEVELZERO,#P77_VF_CHECKALLLEVELZERO_CONTAINER{
+            padding:0px;
+                padding-left:5px;
+            }
+            
+            #P77_VF_CHECKALLCOMPANY,#P77_VF_CHECKALLCOMPANY,#P77_VF_CHECKALLSTORE,#P77_VF_CHECKALLLEVELZERO,#P77_VF_CHECKALLLEVELONE,#P77_CLIENT_ID{padding:0px;}
+            
+            #filter5{background-color: blue;
+                background-image: linear-gradient(180deg, white, PowderBlue);
+            }
+            
+            ```
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region company (
+        name: Company
+        type: staticContent
+        layout {
+            sequence: 10
+            parentRegion: @filters
+            slot: subRegions
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter4
+        }
+    )
+
+    region filters (
+        name: Filters
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                is-expanded
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter1
+            regionDisplaySelector: true
+        }
+    )
+
+    region ig (
+        name: IG
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select a.item_id,b.barcode,b.item_name,b.unit_description ,a.batch_no,a.mfg_date,a.expiry_date,a.balance_qty
+                from VW_BATCH_BALANCE a,
+                     VW_STOCK_ITEM b
+                where a.client_id=b.client_id
+                and   a.item_id=b.item_id 
+                and   to_date(expiry_date,'dd-mm-rrrr') >=to_date(:P78_FROM_DATE,'dd-mm-rrrr')
+                and   to_date(expiry_date,'dd-mm-rrrr') <=to_date(:P78_TO_DATE,'dd-mm-rrrr')
+                and   instr(':'||:P78_STORE_ID||':',':'||a.store_id||':') > 0
+                and   instr(':'||:P78_CLIENT_ID||':',':'||a.client_id||':') > 0
+                and   (instr(':'||:P78_ITEM_ID||':',':'||a.item_id||':') > 0 
+                       or a.item_id like nvl(:P78_ITEM_ID,'%'))
+                ORDER BY a.item_id,b.barcode,b.item_name,a.expiry_date
+                
+                
+                ```
+            pageItemsToSubmit: [
+                P78_STORE_ID
+                P78_LEVEL_ZERO
+                P78_LEVEL_ONE
+                P78_CLIENT_ID
+            ]
+        }
+        layout {
+            sequence: 60
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: customAlternatingRow
+        }
+        advanced {
+            htmlDomId: MYIR1
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+            displayPosition: topAndBottomRight
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        actionsMenu {
+            flashback: false
+            subscription: false
+        }
+        download {
+            formats: [
+                csv
+                excel
+            ]
+            sendAsEmail: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 27151595237257171
+        }
+
+        column balance_qty (
+            type: plainText
+            heading {
+                heading: Balance Qty
+                alignment: end
+            }
+            layout {
+                sequence: 64
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AN
+            }
+        )
+
+        column barcode (
+            type: plainText
+            heading {
+                heading: Barcode
+            }
+            layout {
+                sequence: 13
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: M
+            }
+            enableUsersTo {
+                hide: false
+                sort: false
+            }
+        )
+
+        column batch_no (
+            type: plainText
+            heading {
+                heading: Batch No
+                alignment: center
+            }
+            layout {
+                sequence: 34
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AK
+            }
+        )
+
+        column expiry_date (
+            type: plainText
+            heading {
+                heading: Expiry Date
+                alignment: center
+            }
+            layout {
+                sequence: 54
+                columnAlignment: center
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: AM
+            }
+        )
+
+        column item_id (
+            type: plainText
+            heading {
+                heading: Item Code
+            }
+            layout {
+                sequence: 12
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: L
+            }
+            enableUsersTo {
+                hide: false
+                sort: false
+            }
+        )
+
+        column item_name (
+            type: plainText
+            heading {
+                heading: Item Name
+            }
+            layout {
+                sequence: 14
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: N
+            }
+            enableUsersTo {
+                hide: false
+                sort: false
+            }
+        )
+
+        column mfg_date (
+            type: plainText
+            heading {
+                heading: Manufacturing Date
+                alignment: center
+            }
+            layout {
+                sequence: 44
+                columnAlignment: center
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: AL
+            }
+        )
+
+        column unit_description (
+            type: plainText
+            heading {
+                heading: Unit
+                alignment: center
+            }
+            layout {
+                sequence: 24
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AJ
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport 59226 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn "balance_qty" (
+                sequence: 8
+            )
+
+            displayColumn "barcode" (
+                sequence: 2
+            )
+
+            displayColumn "batch_no" (
+                sequence: 5
+            )
+
+            displayColumn "expiry_date" (
+                sequence: 7
+            )
+
+            displayColumn "item_id" (
+                sequence: 1
+            )
+
+            displayColumn "item_name" (
+                sequence: 3
+            )
+
+            displayColumn "mfg_date" (
+                sequence: 6
+            )
+
+            displayColumn "unit_description" (
+                sequence: 4
+            )
+
+            sort (
+                column: "item_name"
+                sort {
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: "trans_date"
+                sort {
+                    sequence: 2
+                }
+            )
+
+            aggregate (
+                column: "current_qty"
+            )
+
+            aggregate (
+                column: "value"
+            )
+
+            aggregate (
+                column: "in_qty"
+            )
+
+            aggregate (
+                column: "out_qty"
+            )
+
+            aggregate (
+                column: "balance_qty"
+            )
+
+            controlBreak (
+                column: "item_id"
+                layout {
+                    sequence: 1
+                }
+            )
+
+            controlBreak (
+                column: "barcode"
+                layout {
+                    sequence: 2
+                }
+            )
+
+            controlBreak (
+                column: "item_name"
+                layout {
+                    sequence: 3
+                }
+            )
+
+            controlBreak (
+                column: "unit_description"
+                layout {
+                    sequence: 4
+                }
+            )
+
+        )
+
+    )
+
+    region item-selection (
+        name: Item Selection
+        type: staticContent
+        layout {
+            sequence: 50
+            parentRegion: @filters
+            slot: subRegions
+            startNewRow: false
+            columnSpan: 4
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                i-h320
+                t-Region--removeHeader js-removeLandmark
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter3
+        }
+    )
+
+    region level-one-selection (
+        name: Level One Selection
+        type: staticContent
+        layout {
+            sequence: 40
+            parentRegion: @filters
+            slot: subRegions
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter3
+        }
+    )
+
+    region lever-zero-selection (
+        name: Lever Zero Selection
+        type: staticContent
+        layout {
+            sequence: 30
+            parentRegion: @filters
+            slot: subRegions
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter2
+        }
+    )
+
+    region store-selection (
+        name: Store Selection
+        type: staticContent
+        layout {
+            sequence: 20
+            parentRegion: @filters
+            slot: subRegions
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter5
+        }
+    )
+
+    pageItem P78_CLIENT_ID (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select company_name,client_id
+                from  RIM_CLIENT_SETUP a
+                where exists (select 1 from RIC_USER_MENU b
+                             where a.client_id=b.client_id
+                             and   b.user_id=:session_user_code)
+                             order by 1
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 40
+            region: @company
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P78_FROM_DATE (
+        type: datePickerJquery
+        label {
+            label: From
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @company
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P78_ITEM_ID (
+        type: popupLov
+        label {
+            label: Items
+            alignment: left
+        }
+        settings {
+            displayAs: modalDialog
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct  b.item_name  dis, a.item_id ret
+                from   VW_BATCH_BALANCE a,
+                       RIM_STOCK_ITEM b
+                where  instr(':'||:P78_CLIENT_ID||':',':'||b.client_id||':') > 0
+                and    a.item_id=b.item_id
+                and    a.client_id=b.client_id
+                and   instr(':'||:P78_LEVEL_ZERO||':',':'||b.level_zero||':') > 0
+                and   instr(':'||:P78_LEVEL_ONE||':',':'||b.level_one||':') > 0
+                order by 1
+                ```
+            displayExtraValues: false
+        }
+        cascadingLov {
+            parentItems: [
+                P78_LEVEL_ZERO
+                P78_LEVEL_ONE
+                P78_CLIENT_ID
+            ]
+            itemsToSubmit: [
+                P78_LEVEL_ZERO
+                P78_LEVEL_ONE
+                P78_CLIENT_ID
+            ]
+        }
+        multipleValues {
+            type: delimitedList
+        }
+        layout {
+            sequence: 20
+            region: @item-selection
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P78_LEVEL_ONE (
+        type: checkboxGroup
+        label {
+            label: Level One
+            alignment: left
+        }
+        settings {
+            noOfCols: 2
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct  level_one_description  dis, level_one ret
+                from   VW_CURRENT_STOCK a
+                where  a.client_id=:session_company_code
+                order by 1
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 130
+            region: @level-one-selection
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P78_LEVEL_ZERO (
+        type: checkboxGroup
+        label {
+            label: Level Zero
+            alignment: left
+        }
+        settings {
+            noOfCols: 2
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct  level_zero_description  dis, level_zero ret
+                from   VW_CURRENT_STOCK a
+                where  a.client_id=:session_company_code
+                order by 1
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 120
+            region: @lever-zero-selection
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P78_STORE_ID (
+        type: checkboxGroup
+        label {
+            label: Store
+            alignment: left
+        }
+        settings {
+            noOfCols: 2
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct  store_name  dis, store_id ret
+                from   VW_USER_STORE_LINK a
+                where  a.client_id=:session_company_code
+                and    exists (select 1 from VW_USER_STORE_LINK b
+                              where a.client_id=b.client_id
+                              and   a.store_id=b.store_id
+                              and   b.user_id=:SESSION_USER_CODE)
+                order by 1
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 90
+            region: @store-selection
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P78_TO_DATE (
+        type: datePickerJquery
+        label {
+            label: To
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @company
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P78_VF_CHECKALLCOMPANY (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:All;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 30
+            region: @company
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P78_VF_CHECKALLLEVELONE (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:All;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 90
+            region: @level-one-selection
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P78_VF_CHECKALLLEVELZERO (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:All;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 80
+            region: @lever-zero-selection
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P78_VF_CHECKALLSTORE (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:All;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 70
+            region: @store-selection
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button tpb-excel (
+        buttonName: TPB_EXCEL
+        label: Run
+        layout {
+            sequence: 100
+            region: @company
+            slot: belowBox
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+            ]
+            icon: fa fa-file-excel-o
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction check-company-selection (
+        name: Check Company selection
+        execution {
+            sequence: 40
+        }
+        when {
+            selectionType: items
+            items: P78_VF_CHECKALLCOMPANY
+        }
+        clientSideCondition {
+            type: item=value
+            item: P78_VF_CHECKALLCOMPANY
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P78_CLIENT_ID',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P78_CLIENT_ID',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-from-date (
+        name: Check from date
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P78_FROM_DATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: apex.message.alert('Please select  from Date')
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-level-one-selection (
+        name: Check level one selection_1
+        execution {
+            sequence: 70
+        }
+        when {
+            selectionType: items
+            items: P78_VF_CHECKALLITEM
+        }
+        clientSideCondition {
+            type: item=value
+            item: P78_VF_CHECKALLITEM
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P78_ITEM_ID',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P78_ITEM_ID',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-level-one-selection-2 (
+        name: Check level one selection
+        execution {
+            sequence: 60
+        }
+        when {
+            selectionType: items
+            items: P78_VF_CHECKALLLEVELONE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P78_VF_CHECKALLLEVELONE
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P78_LEVEL_ONE',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P78_LEVEL_ONE',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-level-zero-selection (
+        name: Check Level Zero selection
+        execution {
+            sequence: 50
+        }
+        when {
+            selectionType: items
+            items: P78_VF_CHECKALLLEVELZERO
+        }
+        clientSideCondition {
+            type: item=value
+            item: P78_VF_CHECKALLLEVELZERO
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P78_LEVEL_ZERO',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P78_LEVEL_ZERO',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-store-selection (
+        name: Check Store selection
+        execution {
+            sequence: 30
+        }
+        when {
+            selectionType: items
+            items: P78_VF_CHECKALLSTORE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P78_VF_CHECKALLSTORE
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P78_STORE_ID',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P78_STORE_ID',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-to-date (
+        name: Check to date
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P78_TO_DATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: apex.message.alert('Please select  to Date')
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-stock (
+        name: Refresh Stock
+        execution {
+            sequence: 80
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode: " proc_stockledger(:P78_CLIENT_ID,:P78_STORE_ID,:P78_ITEM_ID, :P78_FROM_DATE,:P78_TO_DATE) ;"
+                itemsToSubmit: [
+                    P78_FROM_DATE
+                    P78_TO_DATE
+                    P78_CLIENT_ID
+                    P78_STORE_ID
+                    P78_ITEM_ID
+                ]
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @ig
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-all (
+        name: Select All
+        execution {
+            sequence: 90
+        }
+        when {
+            event: ready
+        }
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: Y
+            }
+            affectedElements {
+                selectionType: items
+                items: [
+                    P78_VF_CHECKALLCOMPANY
+                    P78_VF_CHECKALLSTORE
+                    P78_VF_CHECKALLLEVELZERO
+                    P78_VF_CHECKALLLEVELONE
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+)
+

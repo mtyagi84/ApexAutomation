@@ -1,0 +1,576 @@
+page 11 (
+    name: Currencies
+    alias: CURRENCIES
+    title: Currencies
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    css {
+        inline:
+            ```css
+            .highlight-data {
+                font-weight: bold !important;
+                background-color: green !important;
+                color:white;
+                }
+            ```
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 30
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region currency-list (
+        name: Currency List
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select ROWID,
+                       CLIENT_ID,
+                       CURRENCY_ID,
+                       CURRENCY_NAME,
+                       CURRENCY_NOTATION,
+                       CURRENCY_COIN,
+                       IS_ACTIVE,
+                       IS_BASE_CURRENCY,
+                       IS_POS_CURRENCY,
+                       IS_LOCAL_CURRENCY,
+                       CREATED_BY,
+                       CREATION_DATE,
+                       MODIFIED_BY,
+                       MODIFICATION_DATE,
+                       TIMESTAMP,
+                       DECODE(IS_BASE_CURRENCY,'Y','green','')BASE_COLOR,
+                       DECODE(IS_POS_CURRENCY,'Y','green','')POS_COLOR,
+                       DECODE(IS_LOCAL_CURRENCY,'Y','green','')LOCAL_COLOR,
+                       DECODE(IS_ACTIVE,'N','amber')ACTIVE_COLOR
+                  from RIM_CURRENCY
+                 where CLIENT_ID=:SESSION_COMPANY_CODE
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: data-highlighter
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000010
+        }
+        advanced {
+            savedReportMappingIdentifier: 13709820625206324
+        }
+
+        column ACTIVE_COLOR (
+            type: plainText
+            heading {
+                heading: Active Color
+            }
+            layout {
+                sequence: 190
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: S
+            }
+        )
+
+        column BASE_COLOR (
+            type: plainText
+            heading {
+                heading: Base Color
+            }
+            layout {
+                sequence: 160
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column CLIENT_ID (
+            type: hidden
+            heading {
+                heading: Vf Companycode
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                primaryKey: true
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column CREATED_BY (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Created By
+            }
+            lov {
+                lov: @lov-username
+            }
+            layout {
+                sequence: 110
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column CREATION_DATE (
+            type: plainText
+            heading {
+                heading: Created On
+            }
+            layout {
+                sequence: 120
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column CURRENCY_COIN (
+            type: plainText
+            heading {
+                heading: Coin
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column CURRENCY_ID (
+            type: plainText
+            heading {
+                heading: Currency Code
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                primaryKey: true
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column CURRENCY_NAME (
+            type: plainText
+            heading {
+                heading: Currency Name
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column CURRENCY_NOTATION (
+            type: plainText
+            heading {
+                heading: Notation
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column IS_ACTIVE (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Active?
+            }
+            lov {
+                lov: @yes-no
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column IS_BASE_CURRENCY (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Base Currency?
+            }
+            lov {
+                lov: @yes-no
+            }
+            layout {
+                sequence: 80
+            }
+            columnFormatting {
+                htmlExpression: <span style="background-color:#BASE_COLOR#">#IS_BASE_CURRENCY#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column IS_LOCAL_CURRENCY (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Local Currency?
+            }
+            lov {
+                lov: @yes-no
+            }
+            layout {
+                sequence: 100
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column IS_POS_CURRENCY (
+            type: plainTextBasedOnLov
+            heading {
+                heading: POS Currency?
+            }
+            lov {
+                lov: @yes-no
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column LOCAL_COLOR (
+            type: plainText
+            heading {
+                heading: Local Color
+            }
+            layout {
+                sequence: 180
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: R
+            }
+        )
+
+        column MODIFICATION_DATE (
+            type: plainText
+            heading {
+                heading: Modified on
+            }
+            layout {
+                sequence: 140
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column MODIFIED_BY (
+            type: plainTextBasedOnLov
+            heading {
+                heading: " Modified By"
+            }
+            lov {
+                lov: @lov-username
+            }
+            layout {
+                sequence: 130
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column POS_COLOR (
+            type: plainText
+            heading {
+                heading: Pos Color
+            }
+            layout {
+                sequence: 170
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: Q
+            }
+        )
+
+        column ROWID (
+            type: hidden
+            heading {
+                heading: Rowid
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: OTHER
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column TIMESTAMP (
+            type: plainText
+            heading {
+                heading: Timestamp
+            }
+            layout {
+                sequence: 150
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: O
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Currency List
+        }
+
+        savedReport 138335 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn CLIENT_ID (
+                sequence: 2
+            )
+
+            displayColumn CREATED_BY (
+                sequence: 11
+            )
+
+            displayColumn CREATION_DATE (
+                sequence: 12
+            )
+
+            displayColumn CURRENCY_COIN (
+                sequence: 6
+            )
+
+            displayColumn CURRENCY_ID (
+                sequence: 3
+            )
+
+            displayColumn CURRENCY_NAME (
+                sequence: 4
+            )
+
+            displayColumn CURRENCY_NOTATION (
+                sequence: 5
+            )
+
+            displayColumn IS_ACTIVE (
+                sequence: 7
+            )
+
+            displayColumn IS_BASE_CURRENCY (
+                sequence: 8
+            )
+
+            displayColumn IS_LOCAL_CURRENCY (
+                sequence: 10
+            )
+
+            displayColumn IS_POS_CURRENCY (
+                sequence: 9
+            )
+
+            displayColumn MODIFICATION_DATE (
+                sequence: 14
+            )
+
+            displayColumn MODIFIED_BY (
+                sequence: 13
+            )
+
+            displayColumn ROWID (
+                sequence: 1
+            )
+
+            displayColumn TIMESTAMP (
+                sequence: 15
+            )
+
+            sort (
+                column: IS_BASE_CURRENCY
+                sort {
+                    direction: desc
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: IS_LOCAL_CURRENCY
+                sort {
+                    direction: desc
+                    sequence: 2
+                }
+            )
+
+            sort (
+                column: IS_POS_CURRENCY
+                sort {
+                    direction: desc
+                    sequence: 3
+                }
+            )
+
+        )
+
+    )
+
+    dynamicAction setcolor (
+        name: SetColor
+        execution {
+            sequence: 10
+            eventScope: dynamic
+        }
+        when {
+            event: apexafterrefresh
+            selectionType: region
+            region: @currency-list
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    v_search = 'yes';//$('.a-IRR-search-field').val();
+                    console.log(v_search);
+                    v_search = v_search.toLowerCase();
+                        $(".data-highlighter td").each(function () {
+                        
+                            // get the data from IR cell and make it to lower case
+                            cellData = $(this).text();
+                            cellData = cellData.toLowerCase();
+                            // search IR search field value with IR cell data
+                            cellData = cellData.search(v_search);
+                            // class (highlight-data) should be defined in inline CSS section
+                            // if any match found in IR cells then add the class 
+                            if ((cellData != '-1' || cellData == 0) && v_search != '') {
+                                $(this).closest('td').addClass('highlight-data');
+                            }
+                            // if no match found in IR cells then remove the class
+                            else if (cellData == '-1') {
+                                $(this).closest('td').removeClass('highlight-data');
+                            } else
+                                $(this).closest('td').removeClass('highlight-data');
+                        });
+                    ```
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+)
+

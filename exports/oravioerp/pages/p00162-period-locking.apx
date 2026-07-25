@@ -1,0 +1,1322 @@
+page 162 (
+    name: Monthly Closing For Transactions
+    alias: PERIOD-LOCKING
+    title: Period Locking
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region companywise (
+        name: Companywise
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/inline-dialog
+            templateOptions: [
+                #DEFAULT#
+                js-dialog-size600x400
+            ]
+        }
+    )
+
+    region data (
+        name: Data
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT
+                seq_id,
+                C001 CLIENT_ID,
+                C002 DEPARTMENT_ID,
+                C003 OPTION_ID,
+                C004 OPTION_FORM,
+                C005 OPTION_LABEL,
+                TODATE(C006) FROM_DATE,
+                TODATE(C007) TO_DATE,
+                C008 LOCK_TYPE,
+                TONUMBER(C009) DAYS,
+                TONUMBER(C010) PAGE_NO,
+                C049 vf_primarykey
+                FROM  apex_collections
+                WHERE collection_name='PERIOD_DATA'
+                AND   C002 LIKE NVL(:P162_DEPARTMENT_ID,'%')
+                ```
+            pageItemsToSubmit: P162_DEPARTMENT_ID
+        }
+        layout {
+            sequence: 10
+            parentRegion: @form-wise-period-locking
+            slot: subRegions
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            htmlDomId: GRID1
+        }
+        edit {
+            enabled: true
+            allowedOperations: update
+        }
+        pagination {
+            type: page
+        }
+        toolbar {
+            controls: [
+                searchCol
+                searchField
+                actionsMenu
+                resetButton
+            ]
+        }
+        enableUsersTo {
+            flashback: false
+            defineChartView: false
+        }
+        download {
+            formats: [
+                csv
+                excel
+            ]
+        }
+        advanced {
+            savedReportMappingIdentifier: 17943027058165107
+        }
+
+        savedReport 179624 (
+            visibility: primary
+            view {
+                default: grid
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @SEQ_ID
+                layout {
+                    frozen: true
+                    width: 100
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @CLIENT_ID
+                layout {
+                    show: false
+                    frozen: true
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @DEPARTMENT_ID
+                layout {
+                    show: false
+                    frozen: true
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @OPTION_ID
+                layout {
+                    show: false
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @OPTION_FORM
+                layout {
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @OPTION_LABEL
+                layout {
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @FROM_DATE
+                layout {
+                    sequence: 10
+                }
+            )
+
+            displayColumn (
+                column: @TO_DATE
+                layout {
+                    sequence: 11
+                }
+            )
+
+            displayColumn (
+                column: @LOCK_TYPE
+                layout {
+                    sequence: 8
+                }
+            )
+
+            displayColumn (
+                column: @DAYS
+                layout {
+                    sequence: 9
+                }
+            )
+
+            displayColumn (
+                column: @PAGE_NO
+                layout {
+                    show: false
+                    sequence: 12
+                }
+            )
+
+            displayColumn (
+                column: @VF_PRIMARYKEY
+                layout {
+                    show: false
+                    sequence: 13
+                }
+            )
+
+            displayColumn (
+                column: @APEX$ROW_ACTION
+                layout {
+                    frozen: true
+                    width: 40
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: @SEQ_ID
+                sort {
+                    nulls: last
+                    sequence: 1
+                }
+            )
+
+        )
+
+        column APEX$ROW_ACTION (
+            type: actionsMenu
+            layout {
+                sequence: 20
+            }
+        )
+
+        column APEX$ROW_SELECTOR (
+            type: rowSelector
+            layout {
+                sequence: 10
+            }
+        )
+
+        column CLIENT_ID (
+            type: textarea
+            heading {
+                heading: Company
+            }
+            layout {
+                sequence: 40
+            }
+            validation {
+                maxLength: 32767
+            }
+            source {
+                databaseColumn: CLIENT_ID
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column DAYS (
+            type: numberField
+            heading {
+                heading: Days
+                alignment: end
+            }
+            layout {
+                sequence: 120
+                columnAlignment: end
+            }
+            validation {
+                maxLength: 32767
+            }
+            source {
+                databaseColumn: DAYS
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column DEPARTMENT_ID (
+            type: textarea
+            heading {
+                heading: Department
+            }
+            layout {
+                sequence: 50
+            }
+            validation {
+                maxLength: 32767
+            }
+            source {
+                databaseColumn: DEPARTMENT_ID
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column FROM_DATE (
+            type: datePicker
+            heading {
+                heading: From Date
+            }
+            layout {
+                sequence: 90
+            }
+            appearance {
+                formatMask: &SESSION_DATE_FORMAT.
+            }
+            validation {
+                maxLength: 32767
+            }
+            source {
+                databaseColumn: FROM_DATE
+                dataType: date
+            }
+            columnFilter {
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column LOCK_TYPE (
+            type: selectList
+            heading {
+                heading: Lock Type
+            }
+            lov {
+                type: staticValues
+                staticValues: STATIC2:Back Dated Always Lock;A,Allow No. of Days;D,Allow For the Period  (From -To);P
+            }
+            layout {
+                sequence: 110
+            }
+            source {
+                databaseColumn: LOCK_TYPE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column OPTION_FORM (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                databaseColumn: OPTION_FORM
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column OPTION_ID (
+            type: textarea
+            heading {
+                heading: Option Code
+            }
+            layout {
+                sequence: 60
+            }
+            validation {
+                maxLength: 32767
+            }
+            source {
+                databaseColumn: OPTION_ID
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column OPTION_LABEL (
+            type: textarea
+            heading {
+                heading: Form Name (Label)
+            }
+            layout {
+                sequence: 80
+            }
+            validation {
+                maxLength: 32767
+            }
+            source {
+                databaseColumn: OPTION_LABEL
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column PAGE_NO (
+            type: numberField
+            heading {
+                heading: Page No
+                alignment: end
+            }
+            layout {
+                sequence: 130
+                columnAlignment: end
+            }
+            validation {
+                maxLength: 32767
+            }
+            source {
+                databaseColumn: PAGE_NO
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column SEQ_ID (
+            type: numberField
+            heading {
+                heading: Sr No
+                alignment: end
+            }
+            layout {
+                sequence: 30
+                columnAlignment: end
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: SEQ_ID
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column TO_DATE (
+            type: datePicker
+            heading {
+                heading: To Date
+            }
+            layout {
+                sequence: 100
+            }
+            appearance {
+                formatMask: &SESSION_DATE_FORMAT.
+            }
+            validation {
+                maxLength: 32767
+            }
+            source {
+                databaseColumn: TO_DATE
+                dataType: date
+            }
+            columnFilter {
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column VF_PRIMARYKEY (
+            type: textField
+            heading {
+                heading: Primary key
+            }
+            layout {
+                sequence: 140
+            }
+            validation {
+                maxLength: 32767
+            }
+            source {
+                databaseColumn: VF_PRIMARYKEY
+                dataType: varchar2
+                primaryKey: true
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Data
+        }
+    )
+
+    region form-wise-period-locking (
+        name: Form Wise Period Locking
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    pageItem P162_DEPARTMENT_ID (
+        type: selectList
+        label {
+            label: Department/Module
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-tcdepartments
+        }
+        layout {
+            sequence: 10
+            region: @form-wise-period-locking
+            slot: regionBody
+            alignment: left
+            columnSpan: 6
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+    )
+
+    pageItem P162_ERROR_MESSAGE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 30
+            region: @form-wise-period-locking
+            slot: regionBody
+        }
+    )
+
+    pageItem P162_IS_LAST_FIN_CLOSE (
+        type: checkbox
+        label {
+            label: Last Finacial Year Period Closed ?
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @companywise
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P162_L_TO_DATE (
+        type: datePicker
+        label {
+            label: Last year Closed (Till date)
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @companywise
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P162_TO_DATE (
+        type: datePicker
+        label {
+            label: Current year Closed (Till date)
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @companywise
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    button close (
+        buttonName: CLOSE
+        label: Close
+        layout {
+            sequence: 20
+            region: @breadcrumb
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--warning
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-circle-arrow-out-west
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 1
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button companywise (
+        buttonName: COMPANYWISE
+        label: Company Wise
+        layout {
+            sequence: 20
+            region: @form-wise-period-locking
+            slot: regionBody
+            startNewRow: false
+            column: 11
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--noUI
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+                t-Button--gapTop
+            ]
+            icon: fa-window-terminal
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Save
+        layout {
+            sequence: 10
+            region: @breadcrumb
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-save
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button savecompanywise (
+        buttonName: SAVECOMPANYWISE
+        label: Save
+        layout {
+            sequence: 40
+            region: @companywise
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-save
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction refresh-data (
+        name: Refresh Data
+        execution {
+            sequence: 50
+        }
+        when {
+            selectionType: items
+            items: P162_DEPARTMENT_ID
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @data
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction save-company-wise-data (
+        name: save Company Wise Data
+        execution {
+            sequence: 70
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @savecompanywise
+        }
+
+        action native-close-region (
+            action: closeRegion
+            affectedElements {
+                selectionType: region
+                region: @companywise
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+            clientSideCondition {
+                type: itemIsNull
+                item: P162_ERROR_MESSAGE
+            }
+        )
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    raise_error   EXCEPTION;
+                    l_lastdate    DATE;
+                    l_has_errors  BOOLEAN := FALSE ;
+                    BEGIN
+                    :P162_ERROR_MESSAGE := NULL; 
+                    
+                    IF :P162_TO_DATE IS NOT NULL AND  todate(:P162_TO_DATE)> todate(sysdate) THEN
+                       :P162_ERROR_MESSAGE := 'Invalid To Date';
+                       l_has_errors := TRUE;
+                    END IF;
+                    
+                    BEGIN
+                    
+                       SELECT MAX(CLOSING_DATE)
+                       INTO   l_lastdate
+                       FROM   RIM_FINANCIAL_YEAR
+                       WHERE  CLIENT_ID = :SESSION_COMPANY_CODE
+                       AND    TRUNC(CLOSING_DATE) <TRUNC(SYSDATE);
+                    
+                    EXCEPTION WHEN OTHERS THEN 
+                    l_lastdate := NULL;
+                    END;
+                    
+                    IF :P162_L_TO_DATE IS NOT NULL AND l_lastdate IS NOT NULL AND  todate(:P162_L_TO_DATE) > todate(l_lastdate) THEN
+                       :P162_ERROR_MESSAGE := 'Invalid last year Date.';
+                       l_has_errors := TRUE ;
+                    END IF;
+                    
+                    IF NOT l_has_errors THEN 
+                                UPDATE RIM_TRANSACTION_LOCK_PERIOD
+                                SET    TO_DATE =:P162_TO_DATE,
+                                       IS_LAST_FIN_CLOSE = :P162_IS_LAST_FIN_CLOSE,
+                                       L_TO_DATE = :P162_L_TO_DATE
+                                WHERE  CLIENT_ID=:SESSION_COMPANY_CODE;
+                    
+                                IF SQL%ROWCOUNT <=0 THEN 
+                                    INSERT INTO RIM_TRANSACTION_LOCK_PERIOD (
+                                            CLIENT_ID,
+                                            TO_DATE,
+                                            IS_LAST_FIN_CLOSE,
+                                            L_TO_DATE)
+                                    VALUES (
+                                            :SESSION_COMPANY_CODE,
+                                            :P162_TO_DATE,
+                                            :P162_IS_LAST_FIN_CLOSE,
+                                            :P162_L_TO_DATE);
+                    
+                                END IF;
+                    END IF;
+                    
+                    EXCEPTION WHEN raise_error THEN 
+                     RAISE;
+                    END;
+                    ```
+                itemsToSubmit: [
+                    P162_TO_DATE
+                    P162_IS_LAST_FIN_CLOSE
+                    P162_L_TO_DATE
+                ]
+                itemsToReturn: P162_ERROR_MESSAGE
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action plugin-be-ctb-alertify (
+            action: plugin/alertify
+            settings {
+                messageType: notification
+                notificationType: success
+                message: Company wise lock period updated.
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction set-period-or-days (
+        name: Set Period Or Days
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: columns
+            interactiveGrid: @data
+            columns: LOCK_TYPE
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    l_result   varchar2(400);
+                    BEGIN
+                    
+                    IF NVL( :LOCK_TYPE, 'A' ) ='A' THEN
+                        :FROM_DATE := NULL;
+                        :TO_DATE   := NULL;
+                        :DAYS     := NULL;
+                    ELSIF  NVL( :LOCK_TYPE, 'A' )  ='P' THEN
+                        :DAYS    := NULL;
+                    ELSIF  NVL( :LOCK_TYPE, 'A' )  ='D' THEN
+                        :FROM_DATE := NULL;
+                        :TO_DATE   := NULL;
+                    END IF;
+                    
+                    PROC_COLLECTION(P_COLLECTIONNAME => 'PERIOD_DATA',
+                                    P_PRIMARYKEY     => :VF_PRIMARYKEY,
+                                    P_RESULT         => L_RESULT,
+                                    P_ACTION         => 'UM',
+                                    P_SEQID          => :SEQ_ID,
+                                    P_C008           => :LOCK_TYPE,
+                                    P_C011           => 'Y');
+                    
+                    END;
+                    ```
+                itemsToSubmit: [
+                    LOCK_TYPE
+                    VF_PRIMARYKEY
+                    SEQ_ID
+                    FROM_DATE
+                    TO_DATE
+                    DAYS
+                ]
+                itemsToReturn: [
+                    FROM_DATE
+                    TO_DATE
+                    DAYS
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction show-companywise-region (
+        name: Show Companywise Region
+        execution {
+            sequence: 60
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @companywise
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    BEGIN
+                    SELECT TO_DATE,L_TO_DATE,NVL(IS_LAST_FIN_CLOSE,'N')
+                    INTO   :P162_TO_DATE,:P162_L_TO_DATE,:P162_IS_LAST_FIN_CLOSE
+                    FROM  RIM_TRANSACTION_LOCK_PERIOD
+                    WHERE CLIENT_ID = :SESSION_COMPANY_CODE;
+                    EXCEPTION WHEN OTHERS THEN 
+                    NULL;
+                    END ;
+                    ```
+                itemsToReturn: [
+                    P162_TO_DATE
+                    P162_IS_LAST_FIN_CLOSE
+                    P162_L_TO_DATE
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-open-region (
+            action: openRegion
+            affectedElements {
+                selectionType: region
+                region: @companywise
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction show-errors (
+        name: Show Errors
+        execution {
+            sequence: 80
+        }
+        when {
+            selectionType: items
+            items: P162_ERROR_MESSAGE
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P162_ERROR_MESSAGE
+        }
+
+        action native-alert (
+            action: alert
+            settings {
+                message: &P162_ERROR_MESSAGE.
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+            clientSideCondition {
+                type: itemIsNotNull
+                item: P162_ERROR_MESSAGE
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            affectedElements {
+                selectionType: items
+                items: P162_ERROR_MESSAGE
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+    )
+
+    dynamicAction update-days (
+        name: Update Days
+        execution {
+            sequence: 40
+        }
+        when {
+            selectionType: columns
+            interactiveGrid: @data
+            columns: DAYS
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    l_result   varchar2(400);
+                    BEGIN
+                    PROC_COLLECTION(P_COLLECTIONNAME => 'PERIOD_DATA',
+                                    P_PRIMARYKEY     => :VF_PRIMARYKEY,
+                                    P_RESULT         => L_RESULT,
+                                    P_ACTION         => 'UM',
+                                    P_SEQID          => :SEQ_ID,
+                                    P_C009           => NVL(TONUMBER(:DAYS),0),
+                                    P_C011           => 'Y');
+                    
+                    END;
+                    ```
+                itemsToSubmit: [
+                    SEQ_ID
+                    VF_PRIMARYKEY
+                    DAYS
+                ]
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction update-from-date (
+        name: Update From date
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: columns
+            interactiveGrid: @data
+            columns: FROM_DATE
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    l_result   varchar2(400);
+                    l_date     varchar2(20);
+                    BEGIN
+                    select decode (TODATE(:FROM_DATE),null,'null', TODATE(:FROM_DATE))
+                    INTO   l_date 
+                    from   dual;
+                    PROC_COLLECTION(P_COLLECTIONNAME => 'PERIOD_DATA',
+                                    P_PRIMARYKEY     => :VF_PRIMARYKEY,
+                                    P_RESULT         => L_RESULT,
+                                    P_ACTION         => 'UM',
+                                    P_SEQID          => :SEQ_ID,
+                                    P_C006           => l_date,
+                                    P_C011           => 'Y');
+                    
+                    END;
+                    ```
+                itemsToSubmit: [
+                    SEQ_ID
+                    FROM_DATE
+                    VF_PRIMARYKEY
+                ]
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction update-to-date (
+        name: Update To Date
+        execution {
+            sequence: 30
+        }
+        when {
+            selectionType: columns
+            interactiveGrid: @data
+            columns: TO_DATE
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    l_result   varchar2(400);
+                    l_date     varchar2(20);
+                    BEGIN
+                    select decode (TODATE(:TO_DATE),null,'null', TODATE(:TO_DATE))
+                    INTO   l_date 
+                    from   dual;
+                    PROC_COLLECTION(P_COLLECTIONNAME => 'PERIOD_DATA',
+                                    P_PRIMARYKEY     => :VF_PRIMARYKEY,
+                                    P_RESULT         => L_RESULT,
+                                    P_ACTION         => 'UM',
+                                    P_SEQID          => :SEQ_ID,
+                                    P_C007           => l_date,
+                                    P_C011           => 'Y');
+                    
+                    END;
+                    ```
+                itemsToSubmit: [
+                    TO_DATE
+                    VF_PRIMARYKEY
+                    SEQ_ID
+                ]
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    process data-save-interactive-grid-data (
+        name: Data - Save Interactive Grid Data
+        type: interactiveGridAutoRowProcessing
+        editableRegion: @data
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 17944522346165122
+        }
+        serverSideCondition {
+            type: never
+        }
+    )
+
+    process insert-missing-pages (
+        name: Insert Missing Pages
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                l_has_errors    BOOLEAN;
+                BEGIN
+                PKG_A300_P162.missing_data(p_entrymode => 'A',p_has_errors =>l_has_errors);
+                PKG_A300_P162.populate_data(p_entrymode => 'A',p_has_errors =>l_has_errors);
+                
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 17942782118165104
+        }
+    )
+
+    process save-data (
+        name: SAVE DATA
+        type: executeCode
+        source {
+            plsqlCode: PKG_A300_P162.data_save(p_entrymode => 'A',p_approve =>'Y');
+        }
+        execution {
+            sequence: 30
+        }
+        successMessage {
+            successMessage: Data Saved Successfully
+        }
+        advanced {
+            executionMappingIdentifier: 17945087844165127
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+    )
+
+    process validate-data (
+        name: VALIDATE DATA
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE 
+                l_has_errors    BOOLEAN;
+                raise_exception EXCEPTION;
+                BEGIN
+                PKG_A300_P162.validate_data(p_entrymode => 'A',p_has_errors => l_has_errors);
+                
+                IF l_has_errors THEN
+                   RAISE raise_exception;
+                END IF;
+                EXCEPTION WHEN raise_exception THEN 
+                RAISE ;
+                END;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        error {
+            errorMessage: Please correct error(s)
+        }
+        advanced {
+            executionMappingIdentifier: 17945101398165128
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+    )
+
+)
+

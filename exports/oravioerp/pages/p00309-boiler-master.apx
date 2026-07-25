@@ -1,0 +1,346 @@
+page 309 (
+    name: Boiler Master
+    alias: BOILER-MASTER
+    title: Boiler Master
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region boiler-master (
+        name: Boiler Master
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select BOILER_ID,
+                       CLIENT_ID,
+                       BOILER_CODE,
+                       BOILER_NAME,
+                       CAPACITY,
+                       STEAM_CAPACITY,
+                       COAL_CONSUMPTION_STD,
+                       PRESSURE_RATING,
+                       TIMESTAMP
+                  from RIM_BOILER  e
+                 where e.client_id = :SESSION_COMPANY_CODE
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 310
+                items: {
+                    P310_BOILER_ID: \#BOILER_ID#\
+                }
+                action: resetPagination
+            }
+            linkIcon: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        advanced {
+            savedReportMappingIdentifier: 173463613668507631
+        }
+
+        column BOILER_CODE (
+            type: plainText
+            heading {
+                heading: Boiler Code
+            }
+            layout {
+                sequence: 3
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column BOILER_ID (
+            type: hidden
+            heading {
+                heading: Boiler ID
+            }
+            layout {
+                sequence: 0
+            }
+            source {
+                primaryKey: true
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column BOILER_NAME (
+            type: plainText
+            heading {
+                heading: Boiler Name
+            }
+            layout {
+                sequence: 4
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column CAPACITY (
+            type: plainText
+            heading {
+                heading: Capacity
+                alignment: end
+            }
+            layout {
+                sequence: 5
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column CLIENT_ID (
+            type: plainText
+            heading {
+                heading: Client ID
+            }
+            layout {
+                sequence: 2
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column COAL_CONSUMPTION_STD (
+            type: plainText
+            heading {
+                heading: Coal Consumption STD
+                alignment: end
+            }
+            layout {
+                sequence: 7
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column PRESSURE_RATING (
+            type: plainText
+            heading {
+                heading: Pressure Rating
+                alignment: end
+            }
+            layout {
+                sequence: 8
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column STEAM_CAPACITY (
+            type: plainText
+            heading {
+                heading: Steam Capacity
+                alignment: end
+            }
+            layout {
+                sequence: 6
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column TIMESTAMP (
+            type: plainText
+            heading {
+                heading: Timestamp
+            }
+            layout {
+                sequence: 14
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Boiler Master
+        }
+
+        savedReport 1734713 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn BOILER_CODE (
+                sequence: 1
+            )
+
+            displayColumn BOILER_NAME (
+                sequence: 2
+            )
+
+            displayColumn CAPACITY (
+                sequence: 3
+            )
+
+            displayColumn COAL_CONSUMPTION_STD (
+                sequence: 5
+            )
+
+            displayColumn PRESSURE_RATING (
+                sequence: 6
+            )
+
+            displayColumn STEAM_CAPACITY (
+                sequence: 4
+            )
+
+            displayColumn TIMESTAMP (
+                sequence: 7
+            )
+
+        )
+
+    )
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 30
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Boiler Code
+        layout {
+            sequence: 10
+            region: @boiler-master
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-clipboard-plus
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 310
+                clearCache: 310
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction edit-report-dialog-closed (
+        name: Edit Report - Dialog Closed
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @boiler-master
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @boiler-master
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

@@ -1,0 +1,255 @@
+page 300 (
+    name: Transport Vehicle Master
+    alias: TRANSPORT-VEHICLE-MASTER
+    title: Transport Vehicle Master Mapping
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region transport-vehicle-master (
+        name: Transport Vehicle Master
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select CLIENT_ID,
+                       account_iD   TRANSPORTER_ID,
+                       account_name TRANSPORTER_NAME,
+                       CONTACT_PERSON,
+                       MOBILE_NO,
+                       EMAIL EMAIL_ID,
+                       IS_ACTIVE
+                  from rim_ledgers
+                  where client_id =:SESSION_COMPANY_CODE
+                  AND   IS_TRANSPORTER='Y'
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 302
+                items: {
+                    P302_CLIENT_ID: #CLIENT_ID#
+                    P302_TRANSPORTER_ID: #TRANSPORTER_ID#
+                }
+                clearCache: 302
+            }
+            linkIcon: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        advanced {
+            savedReportMappingIdentifier: 159361757131773028
+        }
+
+        column CLIENT_ID (
+            type: plainText
+            heading {
+                heading: Client Id
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column CONTACT_PERSON (
+            type: plainText
+            heading {
+                heading: Contact Person
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column EMAIL_ID (
+            type: plainText
+            heading {
+                heading: Email Id
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column IS_ACTIVE (
+            type: plainText
+            heading {
+                heading: Is Active
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column MOBILE_NO (
+            type: plainText
+            heading {
+                heading: Mobile No
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column TRANSPORTER_ID (
+            type: hidden
+            heading {
+                heading: Transporter Id
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column TRANSPORTER_NAME (
+            type: plainText
+            heading {
+                heading: Transporter Name
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport 1648954 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn CONTACT_PERSON (
+                sequence: 2
+            )
+
+            displayColumn EMAIL_ID (
+                sequence: 4
+            )
+
+            displayColumn IS_ACTIVE (
+                sequence: 5
+            )
+
+            displayColumn MOBILE_NO (
+                sequence: 3
+            )
+
+            displayColumn TRANSPORTER_NAME (
+                sequence: 1
+            )
+
+        )
+
+    )
+
+    process new (
+        name: New
+        type: executeCode
+        source {
+            plsqlCode: :P297_CLIENT_ID := 'A1';
+        }
+        execution {
+            sequence: 30
+        }
+        advanced {
+            executionMappingIdentifier: 164398913268749513
+        }
+    )
+
+)
+

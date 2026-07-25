@@ -1,0 +1,2406 @@
+page 40 (
+    name: Purchase Requisition Form
+    title: Purchase Requisition Form
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @apib-modal
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        resizable: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            function checkGrid() {
+            
+                var lbAdminFound = false,
+                    recId;
+            
+                var model = apex.region("emp").widget().interactiveGrid("getViews", "grid").model;
+                var typeKey = model.getFieldKey("NF_REQUESTEDPACKQTY");
+                //alert(typeKey);
+                model.forEach(function(r) {
+            
+                    recId = r[model.getFieldKey("NF_REQUESTEDPACKQTY")];
+                   
+                    
+                    $s('#VF_REQUESTNO',50);
+                     model.setValue(r,"VF_REQUESTNO",model.getValue(r,"NF_REQUESTEDPACKQTY"));  
+                    //isDeleted = model.getRecordMetadata(recId).deleted;
+                    //if (typeof(isDeleted) == 'undefined') {
+                    //    isDeleted = false
+                   // };
+            
+                    //if (!(isDeleted)) {
+                        console.log('FalseStuff');
+                        var getType = r[typeKey].v; // get the return value from the select list object
+                    //alert(getType);
+                        if (getType == '7002') {
+                            lbAdminFound = true;
+                        }
+                   // }
+                });
+            
+                if (lbAdminFound == true) {
+                    apex.message.clearErrors();
+                    apex.message.showErrors([{
+                        type: "error",
+                        location: "page",
+                        message: "You need at least one Admin",
+                        unsafe: false
+                    }]);
+            
+                    return false;
+            
+                } else {
+            
+                    return true;
+                }
+            
+            }
+            
+            /*
+            var widget = apex.region('emp').widget();
+            var grid = widget.interactiveGrid('getViews','grid');
+            var model = grid.model;
+            
+            model.forEach(function(r) {  
+                            model.setValue(r,"VF_REQUESTNO",model.getValue(r,"NF_REQUESTEDPACKQTY"));  
+                    }  
+            );  
+            
+            // only for selected records 
+            var widget = apex.region('emp').widget();
+            var grid = widget.interactiveGrid('getViews','grid');
+            var model = grid.model;
+            var selRecs     = grid.view$.grid("getSelectedRecords");  
+              
+            selRecs.forEach(function(r) {  
+                            model.setValue(r,"COMM",model.getValue(r,"SAL"));  
+                    }  
+            ); 
+            */
+            
+            ```
+    }
+    css {
+        inline:
+            ```css
+            .t-Form-fieldContainer--floatingLabel.t-Form-fieldContainer {
+                display: flex;
+                align-items: flex-start;
+            }
+            
+            .ui-dialog-titlebar {
+                flex-shrink: 0;
+                height: 38px;
+                background: blanchedalmond;
+            }
+            .t-Dialog-body {
+                padding: 5px;
+                background:beige;
+            }
+            
+            .t-ButtonRegion-col--content, .t-ButtonRegion-col--left .t-ButtonRegion-buttons, .t-ButtonRegion-col--right .t-ButtonRegion-buttons{
+                background:beige;
+            }
+            .a-GV-hdr, .a-IG-header{
+                background:beige;
+            }
+            .a-IG-gridView .a-GV-footer {
+                 background:beige;
+            }
+            .t-Dialog-bodyWrapperIn {
+             background:beige;
+            }
+            
+            
+            .t-Region--noBorder>.t-Region-header {
+                background:beige;
+            }
+            #emp .a-GV-table tr td:nth-child(1).a-GV-cell,
+            #emp .a-GV-table tr td:nth-child(2).a-GV-cell,
+            #emp .a-GV-table tr td:nth-child(3).a-GV-cell,
+            #emp .a-GV-table tr td:nth-child(5).a-GV-cell,
+            #emp .a-GV-table tr td:nth-child(6).a-GV-cell,
+            #emp .a-GV-table tr td:nth-child(7).a-GV-cell,
+            #emp .a-GV-table tr td:nth-child(8).a-GV-cell,
+            #emp .a-GV-table tr td:nth-child(9).a-GV-cell{
+            background: lightgrey !important;
+               /* color: black !important;
+                font-weight: bolder !important;
+              */
+            }
+            
+            
+            
+            
+            #emp .a-GV-table th:nth-child(1),
+            #emp .a-GV-table th:nth-child(2),
+            #emp .a-GV-table th:nth-child(3),
+            #emp .a-GV-table th:nth-child(4),
+            #emp .a-GV-table th:nth-child(5),
+            #emp .a-GV-table th:nth-child(6),
+            #emp .a-GV-table th:nth-child(7),
+            #emp .a-GV-table th:nth-child(8),
+            #emp .a-GV-table th:nth-child(9),
+            #emp .a-GV-table th:nth-child(10),
+            #emp .a-GV-table th:nth-child(11){
+            background: #dda8ea !important;
+               /* color: black !important;
+                font-weight: bolder !important;
+              */
+            }
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region audit-details (
+        name: Audit Details
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: contentBody
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                is-collapsed
+                t-Region--noBorder
+                t-Region--scrollBody
+                t-Form--noPadding
+                margin-top-none
+                margin-bottom-none
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            outputAs: text
+        }
+    )
+
+    region purchase-requisition-form (
+        name: Purchase Requisition Form
+        type: form
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select VF_COMPANYCODE,
+                       VF_LOCATIONCODE,
+                       VF_REQUESTNO,
+                       DF_REQUESTDATE,
+                       VF_STORECODE,
+                       VF_ISCANCELLED,
+                       VF_ISPROCESSED,
+                       VF_REMARKS,
+                       VF_CREATEDBY,
+                       DF_CREATIONDATE,
+                       VF_MODIFIEDBY,
+                       DF_MODIFICATIONDATE,
+                       VF_AUTHBY,
+                       DF_AUTHDATE,
+                       VF_TIMESTAMP,
+                       VF_AUTHFLAG
+                  from TH_PURCHASEREQUISITIONS
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    region sku-details (
+        name: SKU Details
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select A.c001 VF_COMPANYCODE,
+                       A.c002 VF_REQUESTNO,
+                       A.c003 DF_REQUESTDATE,
+                       A.seq_id NF_SERIALNO,
+                       A.c005 VF_ITEMCODE,
+                       A.c006 VF_BARCODE,
+                       B.VF_ITEMNAME,
+                       A.c007 VF_PACKUNIT,
+                       A.c008 NF_PACKING,
+                       A.c009 NF_AVAILPACKQTY, 
+                       A.c010 NF_AVAILLOOSEQTY, 
+                       A.c011 NF_REQUESTEDPACKQTY,
+                       A.c012 NF_REQUESTEDLOOSEQTY,
+                       'Delete' DEL,
+                       null Error_col
+                  from apex_collections A,
+                       TM_STOCKITEMS B,
+                       TM_MULTIPLEBARCODES C
+                  WHERE  a.collection_name (+) = 'PREQUISITION_ITEMS'
+                  and    A.c001=B.VF_COMPANYCODE
+                  AND    A.c005=B.VF_ITEMCODE
+                  AND    B.VF_COMPANYCODE=C.VF_COMPANYCODE
+                  AND    A.c005=C.VF_ITEMCODE
+                  AND    A.c006=C.VF_BARCODE
+                  AND    A.c001=:SESSION_COMPANY_CODE
+                  --AND    A.c002=:P37_VF_REQUESTNO
+                 -- AND    to_date(A.c003,'dd-mm-rrrr')=to_date(:P37_DF_REQUESTDATE,'dd-mm-rrrr') 
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            htmlDomId: emp
+            regionDisplaySelector: true
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            showTotalCount: false
+        }
+        toolbar {
+            controls: [
+                searchCol
+                searchField
+                actionsMenu
+            ]
+        }
+        enableUsersTo {
+            flashback: false
+            defineChartView: false
+            download: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 17628851802614601
+        }
+
+        savedReport 16089 (
+            visibility: primary
+            view {
+                default: grid
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @VF_COMPANYCODE
+                layout {
+                    sequence: 1
+                }
+            )
+
+            displayColumn (
+                column: @VF_REQUESTNO
+                layout {
+                    width: 93
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @DF_REQUESTDATE
+                layout {
+                    width: 107
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @NF_SERIALNO
+                layout {
+                    width: 70
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @VF_ITEMCODE
+                layout {
+                    width: 99
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @VF_BARCODE
+                layout {
+                    width: 124
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @VF_ITEMNAME
+                layout {
+                    width: 243
+                    sequence: 9
+                }
+            )
+
+            displayColumn (
+                column: @VF_PACKUNIT
+                layout {
+                    width: 94
+                    sequence: 9
+                }
+            )
+
+            displayColumn (
+                column: @NF_PACKING
+                layout {
+                    width: 77
+                    sequence: 10
+                }
+            )
+
+            displayColumn (
+                column: @NF_AVAILPACKQTY
+                layout {
+                    width: 102
+                    sequence: 11
+                }
+            )
+
+            displayColumn (
+                column: @NF_AVAILLOOSEQTY
+                layout {
+                    width: 98
+                    sequence: 12
+                }
+            )
+
+            displayColumn (
+                column: @NF_REQUESTEDPACKQTY
+                layout {
+                    width: 126
+                    sequence: 13
+                }
+            )
+
+            displayColumn (
+                column: @NF_REQUESTEDLOOSEQTY
+                layout {
+                    width: 165
+                    sequence: 14
+                }
+            )
+
+            displayColumn (
+                column: @DEL
+                layout {
+                    width: 40
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @APEX$ROW_ACTION
+                layout {
+                    frozen: true
+                    sequence: 0
+                }
+            )
+
+            displayColumn (
+                column: @ERROR_COL
+                layout {
+                    show: false
+                    sequence: 15
+                }
+            )
+
+            sort (
+                column: @ERROR_COL
+                sort {
+                    direction: desc
+                    nulls: first
+                    sequence: 1
+                }
+            )
+
+        )
+
+        column APEX$ROW_ACTION (
+            type: actionsMenu
+            layout {
+                sequence: 20
+            }
+        )
+
+        column APEX$ROW_SELECTOR (
+            type: rowSelector
+            layout {
+                sequence: 10
+            }
+        )
+
+        column DEL (
+            type: link
+            layout {
+                sequence: 170
+            }
+            link {
+                target: {
+                    type: url
+                    url: javascript:void(null);
+                }
+                linkText: <span class="t-Icon fa fa-trash delete-irrow del" aria-hidden="true"></span>
+                linkAttributes: data-id=&VF_ITEMCODE.
+            }
+            source {
+                databaseColumn: DEL
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column DF_REQUESTDATE (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                databaseColumn: DF_REQUESTDATE
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column ERROR_COL (
+            type: textField
+            layout {
+                sequence: 180
+            }
+            appearance {
+                cssClasses: width="0px"
+                width: 0
+            }
+            source {
+                databaseColumn: ERROR_COL
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+            advanced {
+                customAttributes: width="0px"
+            }
+        )
+
+        column NF_AVAILLOOSEQTY (
+            type: numberField
+            heading {
+                heading: Avl. Loose Qty
+                alignment: end
+            }
+            settings {
+                numberAlignment: end
+                virtualKeyboard: text
+            }
+            layout {
+                sequence: 130
+                columnAlignment: end
+            }
+            validation {
+                maxLength: 4000
+            }
+            source {
+                databaseColumn: NF_AVAILLOOSEQTY
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column NF_AVAILPACKQTY (
+            type: numberField
+            heading {
+                heading: Ava. Pack Qty
+                alignment: end
+            }
+            settings {
+                numberAlignment: end
+                virtualKeyboard: text
+            }
+            layout {
+                sequence: 120
+                columnAlignment: end
+            }
+            validation {
+                maxLength: 4000
+            }
+            source {
+                databaseColumn: NF_AVAILPACKQTY
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column NF_PACKING (
+            type: numberField
+            heading {
+                heading: Packing
+                alignment: end
+            }
+            settings {
+                numberAlignment: end
+                virtualKeyboard: text
+            }
+            layout {
+                sequence: 110
+                columnAlignment: end
+            }
+            validation {
+                maxLength: 4000
+            }
+            source {
+                databaseColumn: NF_PACKING
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column NF_REQUESTEDLOOSEQTY (
+            type: numberField
+            heading {
+                heading: Loose Qty
+                alignment: end
+            }
+            settings {
+                numberAlignment: end
+                virtualKeyboard: text
+            }
+            layout {
+                sequence: 150
+                columnAlignment: end
+            }
+            validation {
+                maxLength: 4000
+            }
+            source {
+                databaseColumn: NF_REQUESTEDLOOSEQTY
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column NF_REQUESTEDPACKQTY (
+            type: numberField
+            heading {
+                heading: Pack Qty
+                alignment: end
+            }
+            settings {
+                numberAlignment: end
+                virtualKeyboard: text
+            }
+            layout {
+                sequence: 140
+                columnAlignment: end
+            }
+            validation {
+                maxLength: 4000
+            }
+            source {
+                databaseColumn: NF_REQUESTEDPACKQTY
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column NF_SERIALNO (
+            type: numberField
+            heading {
+                heading: Serial No
+                alignment: end
+            }
+            settings {
+                numberAlignment: end
+                virtualKeyboard: text
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: NF_SERIALNO
+                dataType: number
+                primaryKey: true
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column VF_BARCODE (
+            type: popupLov
+            heading {
+                heading: Barcode
+            }
+            settings {
+                displayAs: modalDialog
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-all-items
+            }
+            layout {
+                sequence: 80
+            }
+            validation {
+                maxLength: 4000
+            }
+            source {
+                databaseColumn: VF_BARCODE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+            enableUsersTo {
+                sort: false
+            }
+            readOnly {
+                type: rowsReturned
+                sqlQuery:
+                    ```sql
+                    SELECT * 
+                    FROM  APEX_COLLECTIONS 
+                    WHERE COLLECTION_NAME='PREQUISITION_ITEMS'
+                    AND   C006=:VF_BARCODE
+                    and 1=2;
+                    ```
+                execute: forEachRow
+            }
+        )
+
+        column VF_COMPANYCODE (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: VF_COMPANYCODE
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column VF_ITEMCODE (
+            type: textField
+            heading {
+                heading: SKU Code
+            }
+            layout {
+                sequence: 70
+            }
+            validation {
+                maxLength: 4000
+            }
+            source {
+                databaseColumn: VF_ITEMCODE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column VF_ITEMNAME (
+            type: textField
+            heading {
+                heading: SKU Description
+            }
+            layout {
+                sequence: 90
+            }
+            validation {
+                valueRequired: true
+                maxLength: 150
+            }
+            source {
+                databaseColumn: VF_ITEMNAME
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column VF_PACKUNIT (
+            type: selectList
+            heading {
+                heading: Unit
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-unit
+            }
+            layout {
+                sequence: 100
+            }
+            source {
+                databaseColumn: VF_PACKUNIT
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column VF_REQUESTNO (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                databaseColumn: VF_REQUESTNO
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+    )
+
+    pageItem P40_DELETE_ROW (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 170
+            region: @purchase-requisition-form
+            slot: regionBody
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P40_DF_AUTHDATE (
+        type: datePickerJquery
+        label {
+            label: Authorized on
+            alignment: left
+        }
+        layout {
+            sequence: 150
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @purchase-requisition-form
+            column: DF_AUTHDATE
+            dataType: date
+        }
+        readOnly {
+            type: always
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P40_DF_CREATIONDATE (
+        type: datePickerJquery
+        label {
+            label: Created on
+            alignment: left
+        }
+        layout {
+            sequence: 110
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @purchase-requisition-form
+            column: DF_CREATIONDATE
+            dataType: date
+        }
+        readOnly {
+            type: always
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P40_DF_MODIFICATIONDATE (
+        type: datePickerJquery
+        label {
+            label: Modified on
+            alignment: left
+        }
+        layout {
+            sequence: 130
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @purchase-requisition-form
+            column: DF_MODIFICATIONDATE
+            dataType: date
+        }
+        readOnly {
+            type: always
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P40_DF_REQUESTDATE (
+        type: datePickerJquery
+        label {
+            label: Requisition Date
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @purchase-requisition-form
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @purchase-requisition-form
+            column: DF_REQUESTDATE
+            dataType: date
+            primaryKey: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P40_TOTAL (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 180
+            region: @purchase-requisition-form
+            slot: regionBody
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P40_VF_AUTHBY (
+        type: popupLov
+        label {
+            label: Authorized By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 140
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 2
+        }
+        source {
+            formRegion: @purchase-requisition-form
+            column: VF_AUTHBY
+            dataType: varchar2
+        }
+        readOnly {
+            type: always
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P40_VF_AUTHFLAG (
+        type: switch
+        label {
+            label: Authorized
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @purchase-requisition-form
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @purchase-requisition-form
+            column: VF_AUTHFLAG
+            dataType: varchar2
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P40_VF_COMPANYCODE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 30
+            region: @purchase-requisition-form
+            slot: regionBody
+        }
+        source {
+            formRegion: @purchase-requisition-form
+            column: VF_COMPANYCODE
+            dataType: varchar2
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P40_VF_CREATEDBY (
+        type: popupLov
+        label {
+            label: Created By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 100
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 2
+        }
+        source {
+            formRegion: @purchase-requisition-form
+            column: VF_CREATEDBY
+            dataType: varchar2
+        }
+        readOnly {
+            type: always
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P40_VF_ISCANCELLED (
+        type: textField
+        label {
+            label: Vf Iscancelled
+            alignment: left
+        }
+        layout {
+            sequence: 190
+            region: @purchase-requisition-form
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            maxLength: 1
+        }
+        source {
+            formRegion: @purchase-requisition-form
+            column: VF_ISCANCELLED
+            dataType: varchar2
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P40_VF_ISPROCESSED (
+        type: textField
+        label {
+            label: Status
+            alignment: left
+        }
+        settings {
+            trimSpaces: none
+        }
+        layout {
+            sequence: 70
+            region: @purchase-requisition-form
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 1
+        }
+        source {
+            formRegion: @purchase-requisition-form
+            column: VF_ISPROCESSED
+            dataType: varchar2
+        }
+        readOnly {
+            type: always
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P40_VF_LOCATIONCODE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 40
+            region: @purchase-requisition-form
+            slot: regionBody
+        }
+        source {
+            formRegion: @purchase-requisition-form
+            column: VF_LOCATIONCODE
+            dataType: varchar2
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P40_VF_MODIFIEDBY (
+        type: popupLov
+        label {
+            label: Modified By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 120
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 2
+        }
+        source {
+            formRegion: @purchase-requisition-form
+            column: VF_MODIFIEDBY
+            dataType: varchar2
+        }
+        readOnly {
+            type: always
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P40_VF_REMARKS (
+        type: textField
+        label {
+            label: Remarks
+            alignment: left
+        }
+        layout {
+            sequence: 90
+            region: @purchase-requisition-form
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 60
+        }
+        validation {
+            maxLength: 300
+        }
+        source {
+            formRegion: @purchase-requisition-form
+            column: VF_REMARKS
+            dataType: varchar2
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P40_VF_REQUESTNO (
+        type: textField
+        label {
+            label: Requisition No
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @purchase-requisition-form
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+            maxLength: 10
+        }
+        source {
+            formRegion: @purchase-requisition-form
+            column: VF_REQUESTNO
+            dataType: varchar2
+            primaryKey: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P40_VF_STORECODE (
+        type: popupLov
+        label {
+            label: Store Name
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-stores
+        }
+        layout {
+            sequence: 80
+            region: @purchase-requisition-form
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 6
+        }
+        source {
+            formRegion: @purchase-requisition-form
+            column: VF_STORECODE
+            dataType: varchar2
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P40_VF_TIMESTAMP (
+        type: textField
+        label {
+            label: Timestamp
+            alignment: left
+        }
+        settings {
+            trimSpaces: none
+        }
+        layout {
+            sequence: 160
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 19
+        }
+        source {
+            formRegion: @purchase-requisition-form
+            column: VF_TIMESTAMP
+            dataType: varchar2
+        }
+        readOnly {
+            type: always
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 30
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P40_VF_REQUESTNO
+        }
+    )
+
+    button delete (
+        buttonName: DELETE
+        label: Delete
+        layout {
+            sequence: 40
+            region: @buttons
+            slot: delete
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectUrl
+            targetUrl: javascript:apex.confirm(htmldb_delete_message,'DELETE');
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: delete
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P40_VF_REQUESTNO
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Apply Changes
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: edit
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P40_VF_REQUESTNO
+        }
+    )
+
+    dynamicAction add-item-to-collection (
+        name: Add Item to Collection
+        execution {
+            sequence: 30
+        }
+        when {
+            selectionType: columns
+            interactiveGrid: @sku-details
+            columns: VF_BARCODE
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    Declare
+                    isBarcodeExists    number;
+                    isItemcodeExists   number;
+                    yesExist    exception;
+                    itemCode    varchar2(30);
+                    Begin
+                            Begin
+                            select vf_itemcode
+                            into   itemCode
+                            from   tm_multiplebarcodes
+                            where  vf_companycode=:session_company_code
+                            and    vf_barcode=:vf_barcode;
+                            exception when no_data_found then
+                              itemCode:=null;
+                            end;
+                            begin
+                                    select count(*)
+                                    into   isBarcodeExists
+                                    from   apex_collections
+                                    where  collection_name  ='PREQUISITION_ITEMS'
+                                    AND    c006 = :VF_BARCODE;
+                            Exception when no_data_found then
+                            isBarcodeExists:=0;
+                            end;
+                             begin
+                                    select count(*)
+                                    into   isItemcodeExists
+                                    from   apex_collections
+                                    where  collection_name  ='PREQUISITION_ITEMS'
+                                    AND    c005 = itemcode;
+                            Exception when no_data_found then
+                                  isItemcodeExists:=0;
+                            end;
+                            
+                          select max(seq_id)+1
+                          into   :nf_serialno
+                          from   apex_collections
+                          where  collection_name  ='PREQUISITION_ITEMS';
+                       
+                         :vf_companycode:=:session_company_code;
+                         :vf_requestno:='PRQ0000001';
+                         :df_requestdate:=trunc(sysdate);
+                         
+                         isBarcodeExists:=nvl(isItemcodeExists,0)+nvl(isBarcodeExists,0);
+                         
+                         IF nvl(isBarcodeExists,0)=0 then 
+                       
+                    select a.vf_itemcode,
+                           a.vf_itemname,
+                           b.vf_packunit,
+                           b.nf_packing
+                    into   :vf_itemcode,
+                           :vf_itemname,
+                           :vf_packunit,
+                           :nf_packing
+                    from   tm_stockitems a,
+                           tm_multiplebarcodes b,
+                           tm_commonmasters c
+                    where  a.vf_companycode=b.vf_companycode
+                    and    a.vf_itemcode=b.vf_itemcode
+                    and    b.vf_barcode=:vf_barcode
+                    and    b.vf_companycode=c.vf_companycode
+                    and    b.vf_packunit=c.vf_descriptioncode;
+                    
+                    :ERROR_COL:=null;
+                    APEX_COLLECTION.ADD_MEMBER (p_collection_name => 'PREQUISITION_ITEMS',
+                                                p_c001 =>:session_company_code,
+                                                p_c002 =>:vf_requestno,
+                                                p_c003 =>:df_requestdate,
+                                                p_c004 =>:nf_serialno,
+                                                p_c005 =>:vf_itemcode,
+                                                p_c006 =>:vf_barcode,
+                                                p_c007 =>:vf_packunit,
+                                                p_c008 =>:nf_packing,
+                                                p_c009 =>0,
+                                                p_c010 =>0,
+                                                p_c011 =>:nf_requestedpackqty,
+                                                p_c012 =>:nf_requestedlooseqty
+                                                );
+                    
+                      Else
+                       :ERROR_COL:='Y';
+                       :vf_itemname:='Duplicate Item Selected. Please Check';
+                       raise yesExist;
+                    end if;
+                    exception when yesExist then 
+                    htp.p ('{"error":"Department has Employees"}');
+                    
+                    end;
+                    ```
+                itemsToSubmit: VF_BARCODE
+                itemsToReturn: [
+                    VF_ITEMCODE
+                    VF_ITEMNAME
+                    VF_PACKUNIT
+                    NF_PACKING
+                    VF_COMPANYCODE
+                    ERROR_COL
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    var ig$ = apex.region("emp").widget(),
+                    
+                        view = ig$.interactiveGrid("getCurrentView");
+                    
+                    if ( view.supports.edit ) {
+                    
+                        ig$.interactiveGrid("getActions").set("edit", false);
+                    
+                        view.model.clearChanges();
+                    
+                    }
+                    
+                    apex.region("emp").refresh();
+                    checkGrid();
+                    ```
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    var fromDate = apex.item('P40_DF_REQUESTDATE').getValue();  
+                    apex.message.clearErrors();
+                    if(!Date.parse(fromDate)){
+                       
+                       
+                       apex.message.showErrors([
+                                                {
+                                                    type:       "error",
+                                                    location:   [ "page", "inline" ],
+                                                    pageItem:   "P40_DF_REQUESTDATE",
+                                                    message:    "Please enter date "+fromDate,
+                                                    unsafe:     false
+                                                }
+                                             ]);
+                        apex.da.cancelEvent.call(this);
+                    }
+                    if(apex.item('P40_VF_STORECODE').getValue()==''){
+                       
+                     
+                       apex.message.showErrors([
+                                                {
+                                                    type:       "error",
+                                                    location:   [ "page", "inline" ],
+                                                    pageItem:   "P40_VF_STORECODE",
+                                                    message:    "Please selet Store",
+                                                    unsafe:     false
+                                                }
+                                             ]);
+                        apex.da.cancelEvent.call(this);
+                    }
+                    if(apex.item('P40_VF_REMARKS').getValue()==''){
+                       
+                       
+                       apex.message.showErrors([
+                                                {
+                                                    type:       "error",
+                                                    location:   [ "page", "inline" ],
+                                                    pageItem:   "P40_VF_REMARKS",
+                                                    message:    "Please enter some remarks",
+                                                    unsafe:     false
+                                                }
+                                             ]);
+                        apex.da.cancelEvent.call(this);
+                    }
+                    
+                    
+                    /*
+                    apex.message.clearErrors();
+                          
+                     apex.message.showErrors([{
+                                type: "error",
+                                location: "page",
+                                message: "Duplicate SKU Code Selected",
+                                unsafe: true
+                            }]);
+                    
+                     FOR PAGE ITEM 
+                    apex.message.showErrors([
+                        {
+                            type:       "error",
+                            location:   [ "page", "inline" ],
+                            pageItem:   "P40_VF_REMARKS",
+                            message:    "Duplicate SKU Selected!",
+                            unsafe:     false
+                        },
+                        {
+                            type:       "error",
+                            location:   "page",
+                            message:    "Page error has occurred!",
+                            unsafe:     false
+                        }
+                    ]);
+                    */
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction add-loose-qty-to-collection (
+        name: Add Loose Qty to Collection
+        execution {
+            sequence: 60
+        }
+        when {
+            selectionType: columns
+            interactiveGrid: @sku-details
+            columns: NF_REQUESTEDLOOSEQTY
+        }
+        clientSideCondition {
+            type: itemColumnIsNotNull
+            column: VF_BARCODE
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    Declare
+                    rec_id   number;
+                    Begin
+                    
+                    select seq_id
+                    into   rec_id
+                    from   apex_collections A   
+                    WHERE  a.collection_name= 'PREQUISITION_ITEMS'
+                    and    c006=:vf_barcode;
+                    
+                    APEX_COLLECTION.UPDATE_MEMBER_ATTRIBUTE(
+                        p_collection_name       => 'PREQUISITION_ITEMS',
+                        p_seq                   => rec_id,
+                        p_attr_number           => 12,
+                        p_attr_value            => :NF_REQUESTEDLOOSEQTY );
+                    
+                    
+                    end;
+                    ```
+                itemsToSubmit: [
+                    VF_BARCODE
+                    NF_REQUESTEDLOOSEQTY
+                ]
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: checkGrid();
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction add-pack-qty-to-collection (
+        name: Add Pack Qty to Collection
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: columns
+            interactiveGrid: @sku-details
+            columns: NF_REQUESTEDPACKQTY
+        }
+        clientSideCondition {
+            type: itemColumnIsNotNull
+            column: VF_ITEMCODE
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    Declare
+                    rec_id   number;
+                    Begin
+                    
+                    select seq_id
+                    into   rec_id
+                    from   apex_collections A   
+                    WHERE  a.collection_name= 'PREQUISITION_ITEMS'
+                    and    c006=:vf_barcode;
+                    
+                    APEX_COLLECTION.UPDATE_MEMBER_ATTRIBUTE(
+                        p_collection_name       => 'PREQUISITION_ITEMS',
+                        p_seq                   => rec_id,
+                        p_attr_number           => 11,
+                        p_attr_value            => :NF_REQUESTEDPACKQTY );
+                    
+                    
+                    end;
+                    ```
+                itemsToSubmit: [
+                    VF_BARCODE
+                    NF_REQUESTEDPACKQTY
+                ]
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: checkGrid();
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction cancel-dialog (
+        name: Cancel Dialog
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancel
+        }
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction create-collection (
+        name: Create Collection
+        execution {
+            sequence: 20
+        }
+        when {
+            event: ready
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    declare
+                        l_query  varchar2(2000) := 'select  a.vf_companycode,a.vf_requestno,a.df_requestdate,a.nf_serialno,a.vf_itemcode,a.vf_barcode,a.vf_packunit,a.nf_packing,0,0,a.nf_requestedpackqty,a.nf_requestedlooseqty  from td_purchaserequisitions A ';
+                        cond_var varchar2(2000) := ' a.vf_companycode= '||''''||:session_company_code||''''|| ' and   vf_requestno= '||''''||:P40_vf_requestno||''''||' and   to_date(df_requestdate,'||''''||'dd-mm-rrrr'||''''||')= '||''''||to_date(:P40_df_requestdate,'dd-mm-rrrr')||'''';
+                    BEGIN
+                    
+                    IF APEX_COLLECTION.COLLECTION_EXISTS (p_collection_name => 'PREQUISITION_ITEMS') THEN
+                                APEX_COLLECTION.DELETE_COLLECTION (p_collection_name => 'PREQUISITION_ITEMS');
+                    end if;
+                        APEX_COLLECTION.CREATE_COLLECTION_FROM_QUERY (
+                            p_collection_name => 'PREQUISITION_ITEMS', 
+                            p_query => l_query||' where '||cond_var,
+                            p_generate_md5 => 'YES');
+                    EXCEPTION WHEN OTHERS THEN
+                     null;   
+                    END;
+                    ```
+                itemsToSubmit: [
+                    P40_VF_REQUESTNO
+                    P40_DF_REQUESTDATE
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: button
+                button: @delete
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @sku-details
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+    )
+
+    dynamicAction delete-line (
+        name: Delete Line
+        execution {
+            sequence: 40
+            eventScope: dynamic
+        }
+        when {
+            event: click
+            selectionType: jQuerySelector
+            jquerySelector: .del
+        }
+
+        action native-confirm (
+            action: confirm
+            settings {
+                message: Sure you Want to Delete?
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    Declare
+                    seq_id   number:=null;
+                    begin
+                    
+                        begin
+                        SELECT seq_id 
+                        into   seq_id
+                                    FROM   apex_collections 
+                                    WHERE  collection_name = 'PREQUISITION_ITEMS' 
+                                    AND    c005 = :P40_DELETE_ROW;
+                        exception when no_data_found then 
+                        null;
+                        end ;
+                         if seq_id is not null then            
+                                            APEX_COLLECTION.DELETE_MEMBER (
+                                                                          p_collection_name => 'PREQUISITION_ITEMS',
+                                                                          p_seq =>  seq_id);
+                         end if;
+                    end;
+                    ```
+                itemsToSubmit: P40_DELETE_ROW
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    var ob= $(this.triggeringElement).parent().data('id');
+                    $s("P40_DELETE_ROW",ob);
+                    ```
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    var ig$ = apex.region("emp").widget(),
+                    
+                        view = ig$.interactiveGrid("getCurrentView");
+                    
+                    if ( view.supports.edit ) {
+                    
+                        ig$.interactiveGrid("getActions").set("edit", false);
+                    
+                        view.model.clearChanges();
+                    
+                    }
+                    
+                    apex.region("emp").refresh();
+                    ```
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction display-duplicate-item-error (
+        name: Display Duplicate Item Error
+        execution {
+            sequence: 90
+        }
+        when {
+            selectionType: columns
+            interactiveGrid: @sku-details
+            columns: ERROR_COL
+        }
+        clientSideCondition {
+            type: itemColumnIsNotNull
+            column: ERROR_COL
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    
+                    apex.message.alert('Duplicate SKU Selected');
+                    /*
+                    apex.message.clearErrors();
+                          
+                     apex.message.showErrors([{
+                                type: "error",
+                                location: "page",
+                                message: "Duplicate SKU Code Selected",
+                                unsafe: true
+                            }]);
+                    
+                     FOR PAGE ITEM 
+                    apex.message.showErrors([
+                        {
+                            type:       "error",
+                            location:   [ "page", "inline" ],
+                            pageItem:   "P40_VF_REMARKS",
+                            message:    "Duplicate SKU Selected!",
+                            unsafe:     false
+                        },
+                        {
+                            type:       "error",
+                            location:   "page",
+                            message:    "Page error has occurred!",
+                            unsafe:     false
+                        }
+                    ]);
+                    */
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction hide-save-button-if-authorized (
+        name: Hide Save button if Authorized
+        execution {
+            sequence: 70
+        }
+        when {
+            event: ready
+        }
+        serverSideCondition {
+            type: item=value
+            item: P40_VF_AUTHFLAG
+            value: Y
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: button
+                button: @save
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    validation validate-header (
+        name: Validate Header
+        execution {
+            sequence: 10
+        }
+        validation {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                declare 
+                Count_items  number;
+                begin
+                if :p40_DF_REQUESTDATE is null then 
+                   return 'Please enter Requisition Date';
+                end if;
+                if to_date(:P40_DF_REQUESTDATE,'dd-mm-rrrr')>to_date(sysdate,'dd-mm-rrrr')  then 
+                   return 'You cannot make requisition for future date';
+                end if;
+                if :P40_VF_STORECODE is null  then 
+                   return 'Please select store Name';
+                end if;
+                if :P40_VF_REMARKS is null  then 
+                   return 'Please enter remarks';
+                end if;
+                
+                if :P40_VF_REQUESTNO is null and nvl(:P40_VF_ISCANCELLED,'N')='Y' then 
+                   return 'You cannot create cancelled requisitions';
+                end if ;
+                
+                if :P40_VF_REQUESTNO is null  then 
+                   :P40_VF_COMPANYCODE:=:SESSION_COMPANY_CODE;
+                   :P40_VF_CREATEDBY:=:SESSION_USER_CODE;
+                   :P40_DF_CREATIONDATE:=TO_DATE(SYSDATE,'DD-MM-RRRR');
+                   :P40_VF_MODIFIEDBY:=NULL;
+                   :P40_DF_MODIFICATIONDATE:=NULL;
+                Else
+                   :P40_VF_MODIFIEDBY:=:SESSION_USER_CODE;
+                   :P40_DF_MODIFICATIONDATE:=TO_DATE(SYSDATE,'DD-MM-RRRR');
+                end if ;
+                IF NVL(:P40_VF_AUTHFLAG,'N')='Y' THEN 
+                   :P40_VF_AUTHBY:=:SESSION_USER_CODE;
+                   :P40_DF_AUTHDATE:=TO_DATE(SYSDATE,'DD-MM-RRRR');
+                ELSE
+                  :P40_VF_AUTHBY:=NULL;
+                   :P40_DF_AUTHDATE:=NULL;
+                END IF;
+                select count(*)
+                into   Count_items
+                from   apex_collections 
+                where  collection_name='PREQUISITION_ITEMS';
+                IF NVL(Count_items,0)=0 THEN
+                   RETURN 'Please select at least one SKU for requisition';
+                END IF;
+                :P40_VF_TIMESTAMP:=to_char(sysdate,'dd-mm-rrrr:hh24:mi:ss');
+                return null;
+                end;
+                ```
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        settings {
+            showSuccessMessages: false
+        }
+        execution {
+            sequence: 50
+        }
+        advanced {
+            executionMappingIdentifier: 17626794280593435
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE,DELETE
+        }
+    )
+
+    process generate-requisition-no (
+        name: Generate Requisition No
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                Declare
+                req_no   number;
+                
+                begin
+                
+                if :P40_VF_REQUESTNO is null then 
+                   begin
+                       select nvl(max(to_number(substr(VF_REQUESTNO,4))),0)+1
+                       into   req_no
+                       from   th_purchaserequisitions
+                       where  vf_companycode=:session_company_code;
+                   Exception when no_data_found then 
+                      req_no:=1;
+                  end ;
+                  :P40_VF_REQUESTNO:='PRQ'||lpad(to_char(req_no),7,'0');
+                end if;
+                   delete td_purchaserequisitions
+                   where  vf_companycode=:session_company_code
+                   and    VF_REQUESTNO=:P40_VF_REQUESTNO
+                   and    to_date(DF_REQUESTDATE,'dd-mm-rrrr')=to_date(:P40_DF_REQUESTDATE,'dd-mm-rrrr')
+                   and    vf_itemcode not in (select c005 
+                                             from    apex_collections
+                                             where   collection_name='PREQUISITION_ITEMS');
+                
+                
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 17632328454614636
+        }
+    )
+
+    process initialize-form-purchase-requisition-form (
+        name: Initialize form Purchase Requisition Form
+        type: formInitialization
+        formRegion: @purchase-requisition-form
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 17625937457593434
+        }
+    )
+
+    process process-form-purchase-requisition-form (
+        name: Process form Purchase Requisition Form
+        type: formAutoRowProcessing
+        formRegion: @purchase-requisition-form
+        execution {
+            sequence: 30
+        }
+        advanced {
+            executionMappingIdentifier: 17626305576593435
+        }
+    )
+
+    process save-interactive-grid-data (
+        name: Save Interactive Grid Data
+        type: executeCode
+        editableRegion: @sku-details
+        source {
+            plsqlCode:
+                ```plsql
+                Declare
+                X NUMBER;
+                begin
+                
+                 if :APEX$ROW_STATUS in ('C','U') then 
+                   
+                   delete td_purchaserequisitions
+                   where  vf_companycode=:session_company_code
+                   and    VF_REQUESTNO=:P40_VF_REQUESTNO
+                   and    to_date(DF_REQUESTDATE,'dd-mm-rrrr')=to_date(:P40_DF_REQUESTDATE,'dd-mm-rrrr')
+                   and    vf_itemcode=:vf_itemcode;
+                   insert into td_purchaserequisitions(VF_COMPANYCODE,
+                                                       VF_REQUESTNO,
+                                                       DF_REQUESTDATE,
+                                                       NF_SERIALNO,
+                                                       VF_ITEMCODE,
+                                                       VF_BARCODE,
+                                                       VF_PACKUNIT,
+                                                       NF_PACKING,
+                                                       NF_REQUESTEDPACKQTY,
+                                                       NF_REQUESTEDLOOSEQTY)
+                                                 values(:SESSION_COMPANY_CODE,
+                                                       :P40_VF_REQUESTNO,
+                                                       :P40_DF_REQUESTDATE,
+                                                       :NF_SERIALNO,
+                                                       :VF_ITEMCODE,
+                                                       :VF_BARCODE,
+                                                       :VF_PACKUNIT,
+                                                       :NF_PACKING,
+                                                       :NF_REQUESTEDPACKQTY,
+                                                       :NF_REQUESTEDLOOSEQTY);
+                   
+                  
+                  END IF;
+                end ;
+                ```
+        }
+        execution {
+            sequence: 30
+        }
+        advanced {
+            executionMappingIdentifier: 17630501502614618
+        }
+        serverSideCondition {
+            executionScope: allSubmittedRows
+        }
+    )
+
+)
+

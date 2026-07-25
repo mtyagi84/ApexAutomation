@@ -1,0 +1,580 @@
+page 249 (
+    name: Package Expense
+    alias: PACKAGE-EXPENSE
+    title: Package Expense
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region list-package-expenses (
+        name: List Package Expenses
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select ROWID,
+                       CLIENT_ID,
+                       BOOKING_NO,
+                       BOOKING_DATE,
+                       SERIAL_NO,
+                       EXPENSE_ID,
+                       EXPENSE_TYPE,
+                       ACTUAL_OR_ESTIMATE,
+                       REMARKS,
+                       CURRENCY_ID,
+                       TRANS_AMOUNT,
+                       EXCHANGE_RATE,
+                       BASE_AMOUNT,
+                       CREATED_BY,
+                       CREATION_DATE,
+                       MODIFIED_BY,
+                       MODIFICATION_DATE,
+                       TIMESTAMP
+                  from RID_PACKAGE_EXPENSE
+                 where BOOKING_NO=:P249_VF_PACKAGE_NO
+                ```
+            pageItemsToSubmit: P249_VF_PACKAGE_NO
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 251
+                items: {
+                    P251_ROWID: #ROWID#
+                }
+            }
+            linkIcon: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        advanced {
+            savedReportMappingIdentifier: 157099878862425562
+        }
+
+        column ACTUAL_OR_ESTIMATE (
+            type: plainText
+            heading {
+                heading: Actual/Estimated
+            }
+            layout {
+                sequence: 6
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column BASE_AMOUNT (
+            type: plainText
+            heading {
+                heading: Base Amount
+                alignment: end
+            }
+            layout {
+                sequence: 13
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G999G999G999G999G999G990
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column BOOKING_DATE (
+            type: plainText
+            heading {
+                heading: Df Booking Date
+            }
+            layout {
+                sequence: 48
+            }
+            source {
+                primaryKey: true
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: U
+            }
+        )
+
+        column BOOKING_NO (
+            type: plainText
+            heading {
+                heading: Vf Booking No
+            }
+            layout {
+                sequence: 38
+            }
+            source {
+                primaryKey: true
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: T
+            }
+        )
+
+        column CLIENT_ID (
+            type: hidden
+            heading {
+                heading: Vf CLIENT_ID
+            }
+            layout {
+                sequence: 0
+            }
+            source {
+                primaryKey: true
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column CREATED_BY (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Created by
+            }
+            lov {
+                lov: @lov-username
+            }
+            layout {
+                sequence: 14
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column CREATION_DATE (
+            type: plainText
+            heading {
+                heading: Created On
+            }
+            layout {
+                sequence: 15
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: O
+            }
+        )
+
+        column CURRENCY_ID (
+            type: plainText
+            heading {
+                heading: Currency
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column EXCHANGE_RATE (
+            type: plainText
+            heading {
+                heading: Exchange Rate
+                alignment: end
+            }
+            layout {
+                sequence: 12
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G999G999G999G999G999G990
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column EXPENSE_ID (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Expense Account
+            }
+            lov {
+                lov: @lov-accounts
+            }
+            layout {
+                sequence: 4
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column EXPENSE_TYPE (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Expense Type
+            }
+            lov {
+                lov: @lov-booking-expenses
+            }
+            layout {
+                sequence: 5
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column MODIFICATION_DATE (
+            type: plainText
+            heading {
+                heading: Modified on
+            }
+            layout {
+                sequence: 17
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: Q
+            }
+        )
+
+        column MODIFIED_BY (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Modified By
+            }
+            lov {
+                lov: @lov-username
+            }
+            layout {
+                sequence: 16
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column REMARKS (
+            type: plainText
+            heading {
+                heading: Remarks
+            }
+            layout {
+                sequence: 9
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column ROWID (
+            type: plainText
+            heading {
+                heading: Rowid
+            }
+            layout {
+                sequence: 28
+            }
+            source {
+                dataType: OTHER
+            }
+            columnFilter {
+                type: none
+            }
+            advanced {
+                endUserAlias: S
+            }
+            enableUsersTo {
+                sort: false
+                filter: false
+                highlight: false
+                controlBreak: false
+                aggregate: false
+                compute: false
+                chart: false
+                groupBy: false
+                pivot: false
+            }
+        )
+
+        column SERIAL_NO (
+            type: hidden
+            heading {
+                heading: Nf SERIAL_NO
+            }
+            layout {
+                sequence: 0
+            }
+            source {
+                primaryKey: true
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column TIMESTAMP (
+            type: plainText
+            heading {
+                heading: Timestamp
+            }
+            layout {
+                sequence: 18
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: R
+            }
+        )
+
+        column TRANS_AMOUNT (
+            type: plainText
+            heading {
+                heading: Amount
+                alignment: end
+            }
+            layout {
+                sequence: 11
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G999G999G999G999G999G990
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: List Trip Expenses
+        }
+
+        savedReport 674722 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn ACTUAL_OR_ESTIMATE (
+                sequence: 5
+            )
+
+            displayColumn BASE_AMOUNT (
+                sequence: 10
+            )
+
+            displayColumn CLIENT_ID (
+                sequence: 1
+            )
+
+            displayColumn CREATED_BY (
+                sequence: 11
+            )
+
+            displayColumn CREATION_DATE (
+                sequence: 12
+            )
+
+            displayColumn CURRENCY_ID (
+                sequence: 7
+            )
+
+            displayColumn EXCHANGE_RATE (
+                sequence: 9
+            )
+
+            displayColumn EXPENSE_ID (
+                sequence: 3
+            )
+
+            displayColumn EXPENSE_TYPE (
+                sequence: 4
+            )
+
+            displayColumn MODIFICATION_DATE (
+                sequence: 14
+            )
+
+            displayColumn MODIFIED_BY (
+                sequence: 13
+            )
+
+            displayColumn REMARKS (
+                sequence: 6
+            )
+
+            displayColumn SERIAL_NO (
+                sequence: 2
+            )
+
+            displayColumn TIMESTAMP (
+                sequence: 15
+            )
+
+            displayColumn TRANS_AMOUNT (
+                sequence: 8
+            )
+
+            aggregate (
+                column: BASE_AMOUNT
+            )
+
+        )
+
+    )
+
+    pageItem P249_VF_PACKAGE_NO (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 10
+            region: @list-package-expenses
+            slot: regionBody
+        }
+    )
+
+    button add-expense (
+        buttonName: ADD_EXPENSE
+        label: Add Expense
+        layout {
+            sequence: 20
+            region: @list-package-expenses
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 251
+                items: {
+                    P249_VF_PACKAGE_NO: &P249_VF_PACKAGE_NO.
+                }
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction add-expense (
+        name: ADD EXPENSE
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: button
+            button: @add-expense
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @list-package-expenses
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

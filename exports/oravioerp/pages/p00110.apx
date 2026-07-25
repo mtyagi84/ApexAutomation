@@ -1,0 +1,1137 @@
+page 110 (
+    name: Sales Invoice Reprint
+    title: Sales Invoice Reprint
+    appearance {
+        pageTemplate: @apib-standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region customer-category-selection (
+        name: Customer Category Selection
+        type: staticContent
+        layout {
+            sequence: 20
+            parentRegion: @filters
+            slot: subRegions
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter2
+        }
+    )
+
+    region customer-selection (
+        name: Customer Selection
+        type: staticContent
+        layout {
+            sequence: 30
+            parentRegion: @filters
+            slot: subRegions
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter3
+        }
+    )
+
+    region filters (
+        name: Filters
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                is-expanded
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter1
+            regionDisplaySelector: true
+        }
+    )
+
+    region invoice-list (
+        name: Invoice List
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct vf_storename,vf_customername,df_transdate,vf_transno,vf_currencycode,nf_finalamount 
+                from   vw_salessummary A
+                where vf_companycode=:SESSION_COMPANY_CODE
+                AND NVL(VF_AUTHFLAG,'N') ='Y'
+                and   to_date(df_transdate,'dd-mm-rrrr')>=to_date(:P110_DF_FROMDATE,'dd-mm-rrrr')
+                and   to_date(df_transdate,'dd-mm-rrrr')<=to_date(:P110_DF_TODATE,'dd-mm-rrrr')
+                and   instr(':'||:P110_VF_STORECODE||':',':'||a.VF_STORECODE||':') > 0
+                and   instr(':'||:P110_VF_CATEGORYCODE||':',':'||a.VF_CATEGORYCODE||':') > 0
+                and   instr(':'||:P110_NF_CUSTOMERCODE||':',':'||a.NF_CUSTOMERCODE||':') > 0
+                and   vf_transtype='S'
+                
+                ```
+            pageItemsToSubmit: [
+                P110_VF_STORECODE
+                P110_VF_CATEGORYCODE
+                P110_NF_CUSTOMERCODE
+                P110_DF_FROMDATE
+                P110_DF_TODATE
+            ]
+        }
+        layout {
+            sequence: 60
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: customAlternatingRow
+        }
+        advanced {
+            htmlDomId: MYIR1
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+            displayPosition: topAndBottomRight
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        actionsMenu {
+            subscription: false
+        }
+        download {
+            formats: [
+                csv
+                html
+                excel
+            ]
+            sendAsEmail: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 14606787461838099
+        }
+
+        column DF_TRANSDATE (
+            type: plainText
+            heading {
+                heading: Invoice Date
+                alignment: center
+            }
+            layout {
+                sequence: 30
+                columnAlignment: center
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: AF
+            }
+        )
+
+        column NF_FINALAMOUNT (
+            type: plainText
+            heading {
+                heading: Invoice Amount
+                alignment: center
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AI
+            }
+        )
+
+        column VF_CURRENCYCODE (
+            type: plainText
+            heading {
+                heading: Currency
+                alignment: center
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AH
+            }
+        )
+
+        column VF_CUSTOMERNAME (
+            type: plainText
+            heading {
+                heading: Customer
+                alignment: center
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AE
+            }
+        )
+
+        column VF_STORENAME (
+            type: plainText
+            heading {
+                heading: Store
+                alignment: center
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AD
+            }
+        )
+
+        column VF_TRANSNO (
+            type: link
+            heading {
+                heading: Invoice No
+                alignment: center
+            }
+            layout {
+                sequence: 40
+            }
+            link {
+                target: {
+                    type: url
+                    url: javascript:window.open('HTTP://&SESSION_HOST_NAME.:9002/reports/rwservlet?report=c:/repository/rpt/th_alesinvoices.rdf&destype=cache&desformat=pdf&userid=apib/apiB@orcl P_INVOICENO=#VF_TRANSNO# P_INVOICEDATE=#DF_TRANSDATE# P_COMPANYCODE=&SESSION_COMPANY_CODE. P_LOCATIONCODE=01','_blank');
+                }
+                linkText: #VF_TRANSNO#
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AG
+            }
+        )
+
+        page {
+            width: 8.5
+            height: 11
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 27156 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn DF_TRANSDATE (
+                sequence: 3
+            )
+
+            displayColumn NF_FINALAMOUNT (
+                sequence: 6
+            )
+
+            displayColumn VF_CURRENCYCODE (
+                sequence: 5
+            )
+
+            displayColumn VF_CUSTOMERNAME (
+                sequence: 2
+            )
+
+            displayColumn VF_STORENAME (
+                sequence: 1
+            )
+
+            displayColumn VF_TRANSNO (
+                sequence: 4
+            )
+
+            sort (
+                column: VF_STORECODE
+                sort {
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: VF_ITEMNAME
+                sort {
+                    sequence: 2
+                }
+            )
+
+            aggregate (
+                column: NF_CURRENTQTY
+            )
+
+            aggregate (
+                column: NF_VALUE
+            )
+
+            aggregate (
+                column: NF_OPQTY
+            )
+
+            aggregate (
+                column: NF_INQTY
+            )
+
+            aggregate (
+                column: NF_OUTQTY
+            )
+
+            aggregate (
+                column: NF_CLQTY
+            )
+
+        )
+
+    )
+
+    region store-and-date-selection (
+        name: Store and Date Selection
+        type: staticContent
+        layout {
+            sequence: 10
+            parentRegion: @filters
+            slot: subRegions
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter5
+        }
+    )
+
+    pageItem P110_DF_FROMDATE (
+        type: datePicker
+        label {
+            label: From Date
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @store-and-date-selection
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P110_DF_TODATE (
+        type: datePicker
+        label {
+            label: To Date
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @store-and-date-selection
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P110_NF_CUSTOMERCODE (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        settings {
+            noOfCols: 2
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct vf_customername,nf_customercode
+                from   vw_salessummary A
+                where vf_companycode=:SESSION_COMPANY_CODE
+                and   to_date(df_transdate,'dd-mm-rrrr')>=to_date(:P110_DF_FROMDATE,'dd-mm-rrrr')
+                and   to_date(df_transdate,'dd-mm-rrrr')<=to_date(:P110_DF_TODATE,'dd-mm-rrrr')
+                and   instr(':'||:P110_VF_STORECODE||':',':'||a.VF_STORECODE||':') > 0
+                and   instr(':'||:P110_VF_CATEGORYCODE||':',':'||a.VF_CATEGORYCODE||':') > 0
+                and   vf_transtype='S'
+                ```
+            displayExtraValues: false
+        }
+        cascadingLov {
+            parentItems: [
+                P110_VF_CATEGORYCODE
+                P110_VF_CHECKALLCATEGORY
+                P110_DF_FROMDATE
+                P110_DF_TODATE
+                P110_VF_STORECODE
+            ]
+            itemsToSubmit: [
+                P110_VF_CATEGORYCODE
+                P110_VF_CHECKALLCATEGORY
+                P110_DF_FROMDATE
+                P110_DF_TODATE
+                P110_VF_STORECODE
+            ]
+        }
+        layout {
+            sequence: 130
+            region: @customer-selection
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P110_VF_CATEGORYCODE (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        settings {
+            noOfCols: 2
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct vf_categoryname,vf_categorycode
+                from   vw_salessummary A
+                where vf_companycode=:SESSION_COMPANY_CODE
+                and   to_date(df_transdate,'dd-mm-rrrr')>=to_date(:P110_DF_FROMDATE,'dd-mm-rrrr')
+                and   to_date(df_transdate,'dd-mm-rrrr')<=to_date(:P110_DF_TODATE,'dd-mm-rrrr')
+                and   instr(':'||:P110_VF_STORECODE||':',':'||a.VF_STORECODE||':') > 0
+                and   vf_transtype='S'
+                ```
+            displayExtraValues: false
+        }
+        cascadingLov {
+            parentItems: [
+                P110_DF_FROMDATE
+                P110_DF_TODATE
+                P110_VF_STORECODE
+            ]
+            itemsToSubmit: [
+                P110_DF_FROMDATE
+                P110_DF_TODATE
+                P110_VF_STORECODE
+            ]
+        }
+        layout {
+            sequence: 120
+            region: @customer-category-selection
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P110_VF_CHECKALLCATEGORY (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:All Categories;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 80
+            region: @customer-category-selection
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P110_VF_CHECKALLCUSTOMERS (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:All Customers;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 90
+            region: @customer-selection
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P110_VF_CHECKALLSTORE (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:All Stores;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 30
+            region: @store-and-date-selection
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P110_VF_STORECODE (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        settings {
+            noOfCols: 2
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct  vf_storename  dis, vf_storecode ret
+                from   VW_USERSSTORES  a
+                where  a.vf_companycode=:session_company_code
+                and    a.vf_usercode=:SESSION_USER_CODE
+                and    exists (select 1 from vw_salessummary b
+                              where a.vf_companycode=b.vf_companycode
+                              and   a.vf_storecode=b.vf_storecode)
+                order by 1
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 40
+            region: @store-and-date-selection
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button tpb-excel (
+        buttonName: TPB_EXCEL
+        label: Find Invoice
+        layout {
+            sequence: 50
+            region: @store-and-date-selection
+            slot: regionBody
+            column: 1
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+            ]
+            icon: fa-search
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction check-category (
+        name: Check  Category
+        execution {
+            sequence: 40
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P110_VF_CATEGORYCODE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select at least one Category');
+                    apex.item( "P110_VF_CATEGORYCODE" ).setFocus();
+                    apex.da.cancelEvent.call(this);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-customers (
+        name: Check Customers
+        execution {
+            sequence: 50
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P110_NF_CUSTOMERCODE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select at least one Customer');
+                    apex.item( "P110_NF_CUSTOMERCODE" ).setFocus();
+                    apex.da.cancelEvent.call(this);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-from-date (
+        name: Check From Date
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P110_DF_FROMDATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select from date');
+                    apex.item( "P110_DF_FROMDATE" ).setFocus();
+                    apex.da.cancelEvent.call(this);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-level-one-selection (
+        name: Check level one selection
+        execution {
+            sequence: 90
+        }
+        when {
+            selectionType: items
+            items: P110_VF_CHECKALLCUSTOMERS
+        }
+        clientSideCondition {
+            type: item=value
+            item: P110_VF_CHECKALLCUSTOMERS
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P110_NF_CUSTOMERCODE',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P110_NF_CUSTOMERCODE',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-level-two-selection (
+        name: Check level Two selection
+        execution {
+            sequence: 100
+        }
+        when {
+            selectionType: items
+            items: P110_VF_CHECKALLLEVELTWO
+        }
+        clientSideCondition {
+            type: item=value
+            item: P110_VF_CHECKALLLEVELTWO
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P110_VF_LEVELTWO',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P110_VF_LEVELTWO',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-level-zero-selection (
+        name: Check Level Zero selection
+        execution {
+            sequence: 80
+        }
+        when {
+            selectionType: items
+            items: P110_VF_CHECKALLCATEGORY
+        }
+        clientSideCondition {
+            type: item=value
+            item: P110_VF_CHECKALLCATEGORY
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P110_VF_CATEGORYCODE',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P110_VF_CATEGORYCODE',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-store-selection (
+        name: Check Store selection
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P110_VF_CHECKALLSTORE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P110_VF_CHECKALLSTORE
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P110_VF_STORECODE',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P110_VF_STORECODE',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-stores (
+        name: Check Stores
+        execution {
+            sequence: 30
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P110_VF_STORECODE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select at least one store');
+                    apex.item( "P110_VF_STORECODE" ).setFocus();
+                    apex.da.cancelEvent.call(this);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-to-date (
+        name: Check To Date
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P110_DF_TODATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select To date');
+                    apex.item( "P110_DF_TODATE" ).setFocus();
+                    apex.da.cancelEvent.call(this);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-stock (
+        name: Refresh Stock
+        execution {
+            sequence: 110
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @invoice-list
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction reset-level-one-and-two (
+        name: Reset Level One and Two
+        execution {
+            sequence: 130
+        }
+        when {
+            selectionType: items
+            items: P110_VF_CHECKALLCATEGORY
+        }
+        clientSideCondition {
+            type: item!=value
+            item: P110_VF_CHECKALLCATEGORY
+            value: Y
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: items
+                items: P110_NF_CUSTOMERCODE
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            affectedElements {
+                selectionType: items
+                items: [
+                    P110_NF_CUSTOMERCODE
+                    P110_VF_CHECKALLCUSTOMERS
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction set-initial-values (
+        name: Set Initial Values
+        execution {
+            sequence: 120
+        }
+        when {
+            event: ready
+        }
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: Y
+            }
+            affectedElements {
+                selectionType: items
+                items: [
+                    P110_VF_CHECKALLSTORE
+                    P110_VF_CHECKALLCATEGORY
+                    P110_VF_CHECKALLCUSTOMERS
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-set-value-2 (
+            action: setValue
+            settings {
+                value: A
+            }
+            affectedElements {
+                selectionType: items
+                items: P110_WITHZERO
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+    )
+
+)
+

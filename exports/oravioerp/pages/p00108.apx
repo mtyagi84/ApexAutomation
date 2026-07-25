@@ -1,0 +1,735 @@
+page 108 (
+    name: User and Role Printing
+    title: User and Role Printing
+    appearance {
+        pageTemplate: @apib-standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+             $('#checkAll').click(function () { 
+               $('input:checkbox').prop('checked', this.checked); 
+            });
+            ```
+    }
+    css {
+        fileUrls: #APP_IMAGES#TriopexBS.css
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region filters (
+        name: Filters
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                is-expanded
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter1
+            regionDisplaySelector: true
+        }
+    )
+
+    region user-and-roles (
+        name: User and Roles
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select a.vf_usercode,
+                       c.vf_username,
+                       a.vf_companycode,
+                       d.vf_companyname,
+                       a.vf_departmentcode,
+                       b.vf_departmentname ,
+                       a.vf_optioncode,
+                       a.vf_optionlabel,
+                       decode(nvl(a.vf_addallowed,'N'),'Y','<i class="fa fa-check-square-o" aria-hidden="true"></i>',null)vf_addallowed,
+                       decode(nvl(a.vf_viewallowed,'N'),'Y','<i class="fa fa-check-square-o" aria-hidden="true"></i>',null)vf_viewallowed,
+                       decode(nvl(a.vf_editallowed,'N'),'Y','<i class="fa fa-check-square-o" aria-hidden="true"></i>',null)vf_editallowed,
+                       decode(nvl(a.vf_printallowed,'N'),'Y','<i class="fa fa-check-square-o" aria-hidden="true"></i>',null)vf_printallowed
+                from tc_usermenus a,
+                     tc_departments b,
+                     tm_users c,
+                     tm_companies d
+                where a.vf_departmentcode=b.vf_departmentcode
+                and   a.vf_usercode=c.vf_usercode
+                and   a.vf_companycode=c.vf_companycode
+                and   a.vf_companycode=d.vf_companycode
+                AND  a.vf_companycode=:SESSION_COMPANY_CODE
+                and   instr(':'||:P108_VF_USERCODE||':',':'||a.VF_USERCODE||':') > 0
+                order by 2,4,6,7;
+                       
+                ```
+            pageItemsToSubmit: P108_VF_USERCODE
+        }
+        layout {
+            sequence: 20
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            htmlDomId: MYIR1
+            regionDisplaySelector: true
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000010
+        }
+        download {
+            formats: [
+                csv
+                html
+                excel
+            ]
+            sendAsEmail: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 24870086454592529
+        }
+
+        column VF_ADDALLOWED (
+            type: plainText
+            heading {
+                heading: Add Allowed
+                alignment: center
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: CQ
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column VF_COMPANYCODE (
+            type: hidden
+            heading {
+                heading: Vf Companycode
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: CK
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column VF_COMPANYNAME (
+            type: plainText
+            heading {
+                heading: Company
+                alignment: center
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: CL
+            }
+        )
+
+        column VF_DEPARTMENTCODE (
+            type: hidden
+            heading {
+                heading: Vf Departmentcode
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: CM
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column VF_DEPARTMENTNAME (
+            type: plainText
+            heading {
+                heading: Department/Module
+                alignment: center
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: CN
+            }
+        )
+
+        column VF_EDITALLOWED (
+            type: plainText
+            heading {
+                heading: Edit Allowed
+                alignment: center
+            }
+            layout {
+                sequence: 110
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: CS
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column VF_OPTIONCODE (
+            type: plainText
+            heading {
+                heading: Option Code
+                alignment: center
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: CO
+            }
+        )
+
+        column VF_OPTIONLABEL (
+            type: plainText
+            heading {
+                heading: Option Name
+                alignment: center
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: CP
+            }
+        )
+
+        column VF_PRINTALLOWED (
+            type: plainText
+            heading {
+                heading: Print Allowed
+                alignment: center
+            }
+            layout {
+                sequence: 120
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: CT
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column VF_USERCODE (
+            type: plainText
+            heading {
+                heading: User Code
+                alignment: center
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: CI
+            }
+        )
+
+        column VF_USERNAME (
+            type: plainText
+            heading {
+                heading: User Name
+                alignment: center
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: CJ
+            }
+        )
+
+        column VF_VIEWALLOWED (
+            type: plainText
+            heading {
+                heading: View Allowed
+                alignment: center
+            }
+            layout {
+                sequence: 100
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: CR
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        page {
+            width: 8.5
+            height: 11
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 25220 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn VF_ADDALLOWED (
+                sequence: 9
+            )
+
+            displayColumn VF_COMPANYCODE (
+                sequence: 3
+            )
+
+            displayColumn VF_COMPANYNAME (
+                sequence: 4
+            )
+
+            displayColumn VF_DEPARTMENTCODE (
+                sequence: 5
+            )
+
+            displayColumn VF_DEPARTMENTNAME (
+                sequence: 6
+            )
+
+            displayColumn VF_EDITALLOWED (
+                sequence: 11
+            )
+
+            displayColumn VF_OPTIONCODE (
+                sequence: 7
+            )
+
+            displayColumn VF_OPTIONLABEL (
+                sequence: 8
+            )
+
+            displayColumn VF_PRINTALLOWED (
+                sequence: 12
+            )
+
+            displayColumn VF_USERCODE (
+                sequence: 1
+            )
+
+            displayColumn VF_USERNAME (
+                sequence: 2
+            )
+
+            displayColumn VF_VIEWALLOWED (
+                sequence: 10
+            )
+
+            sort (
+                column: VF_USERNAME
+                sort {
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: VF_COMPANYNAME
+                sort {
+                    sequence: 2
+                }
+            )
+
+            sort (
+                column: VF_DEPARTMENTNAME
+                sort {
+                    sequence: 3
+                }
+            )
+
+            sort (
+                column: VF_OPTIONCODE
+                sort {
+                    sequence: 4
+                }
+            )
+
+        )
+
+    )
+
+    pageItem P108_ALLUSERS (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:All Users;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 60
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P108_VF_USERCODE (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        settings {
+            noOfCols: 6
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct vf_username,vf_usercode
+                from tm_users a
+                where a.vf_companycode=:SESSION_COMPANY_CODE
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 70
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button runreport (
+        buttonName: RunReport
+        label: Run Report
+        layout {
+            sequence: 80
+            region: @filters
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+            icon: fa-times-square-o
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction refresh (
+        name: Refresh
+        execution {
+            sequence: 30
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @runreport
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @user-and-roles
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-report (
+        name: Refresh Report
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P108_VF_SCHEMECODE
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @user-and-roles
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refreshreport (
+        name: RefreshReport
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P108_VF_STORECODE
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @user-and-roles
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-all-areas (
+        name: Select all Areas
+        execution {
+            sequence: 50
+        }
+        when {
+            selectionType: items
+            items: P108_ALLREQ
+        }
+        clientSideCondition {
+            type: item=value
+            item: P108_ALLREQ
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P108_VF_REQ',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P108_VF_REQ',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-all-category (
+        name: Select all Category
+        execution {
+            sequence: 60
+        }
+        when {
+            selectionType: items
+            items: P108_ALLCATEGORY
+        }
+        clientSideCondition {
+            type: item=value
+            item: P108_ALLCATEGORY
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P108_VF_CATEGORYCODE',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P108_VF_CATEGORYCODE',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-all-users (
+        name: Select all Users
+        execution {
+            sequence: 40
+        }
+        when {
+            selectionType: items
+            items: P108_ALLUSERS
+        }
+        clientSideCondition {
+            type: item=value
+            item: P108_ALLUSERS
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P108_VF_USERCODE',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P108_VF_USERCODE',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

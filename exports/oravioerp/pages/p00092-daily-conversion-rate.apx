@@ -1,0 +1,1328 @@
+page 92 (
+    name: Daily Conversion Rate
+    alias: DAILY-CONVERSION-RATE
+    title: Daily Conversion Rate
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region daily-conversion-rate (
+        name: Daily Conversion Rate
+        type: form
+        source {
+            location: localDatabase
+            tableName: RID_CURRENCY_EXCHANGE_RATE
+            includeRowidColumn: true
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    region exchange-rate-history (
+        name: Exchange Rate History
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 'x'||ROWID RROWID,
+                       CLIENT_ID,
+                       AS_ON_DATE,
+                       FROM_CURRENCY_ID,
+                       TO_CURRENCY_ID,
+                       B_PURCHASE_RATE,
+                       B_SALE_RATE,
+                       PREV_PURCHASE_RATE,
+                       P_SALE_RATE,
+                       CREATED_BY,
+                       CREATION_DATE,
+                       MODIFIED_BY,
+                       MODIFICATION_DATE,
+                       TIMESTAMP,
+                       STORE_ID
+                  from RID_CURRENCY_EXCHANGE_RATE
+                  WHERE CLIENT_ID     =:SESSION_COMPANY_CODE
+                  AND   FROM_CURRENCY_ID=:P92_FROM_CURRENCY_ID
+                  AND   TO_CURRENCY_ID  =:P92_TO_CURRENCY_ID
+                  AND   STORE_ID LIKE NVL(:P92_STORE_ID,'%')
+                  UNION ALL
+                  select 'x'||ROWID RROWID,
+                       CLIENT_ID,
+                       AS_ON_DATE,
+                       :P92_FROM_CURRENCY_ID  FROM_CURRENCY_ID,
+                       :P92_TO_CURRENCY_ID     TO_CURRENCY_ID,
+                       1/B_PURCHASE_RATE B_PURCHASE_RATE,
+                       1/B_SALE_RATE B_SALE_RATE,
+                       1/PREV_PURCHASE_RATE PREV_PURCHASE_RATE,
+                       1/P_SALE_RATE P_SALE_RATE,
+                       CREATED_BY,
+                       CREATION_DATE,
+                       MODIFIED_BY,
+                       MODIFICATION_DATE,
+                       TIMESTAMP,
+                       STORE_ID
+                  from RID_CURRENCY_EXCHANGE_RATE
+                  WHERE CLIENT_ID      =:SESSION_COMPANY_CODE
+                  AND   FROM_CURRENCY_ID =:P92_TO_CURRENCY_ID 
+                  AND   TO_CURRENCY_ID   =:P92_FROM_CURRENCY_ID
+                  AND   STORE_ID LIKE NVL(:P92_STORE_ID,'%')
+                ```
+            pageItemsToSubmit: [
+                P92_STORE_ID
+                P92_AS_ON_DATE
+                P92_FROM_CURRENCY_ID
+                P92_TO_CURRENCY_ID
+            ]
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000010
+        }
+        advanced {
+            savedReportMappingIdentifier: 13870211998165107
+        }
+
+        column AS_ON_DATE (
+            type: plainText
+            heading {
+                heading: Ason Date
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                primaryKey: true
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column B_PURCHASE_RATE (
+            type: plainText
+            heading {
+                heading: Purchase Rate
+                alignment: end
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column B_SALE_RATE (
+            type: plainText
+            heading {
+                heading: Selleing Rate
+                alignment: end
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column CLIENT_ID (
+            type: hidden
+            heading {
+                heading: Company Code
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                primaryKey: true
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column CREATED_BY (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Created By
+            }
+            lov {
+                lov: @lov-username
+            }
+            layout {
+                sequence: 100
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column CREATION_DATE (
+            type: plainText
+            heading {
+                heading: Creation Date
+            }
+            layout {
+                sequence: 110
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column FROM_CURRENCY_ID (
+            type: plainTextBasedOnLov
+            heading {
+                heading: From Currency
+            }
+            lov {
+                lov: @lov-all-currencies
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                primaryKey: true
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column MODIFICATION_DATE (
+            type: plainText
+            heading {
+                heading: Modification Date
+            }
+            layout {
+                sequence: 130
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column MODIFIED_BY (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Modified By
+            }
+            lov {
+                lov: @lov-username
+            }
+            layout {
+                sequence: 120
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column PREV_PURCHASE_RATE (
+            type: plainText
+            heading {
+                heading: POS Purchase Rate
+                alignment: end
+            }
+            layout {
+                sequence: 80
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column P_SALE_RATE (
+            type: plainText
+            heading {
+                heading: POS Selling Rate
+                alignment: end
+            }
+            layout {
+                sequence: 90
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column RROWID (
+            type: plainText
+            heading {
+                heading: Rrowid
+            }
+            layout {
+                sequence: 150
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column STORE_ID (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Store
+            }
+            lov {
+                lov: @lov-stores
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                primaryKey: true
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column TIMESTAMP (
+            type: plainText
+            heading {
+                heading: Timestamp
+            }
+            layout {
+                sequence: 140
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column TO_CURRENCY_ID (
+            type: plainTextBasedOnLov
+            heading {
+                heading: " To Currency"
+            }
+            lov {
+                lov: @lov-all-currencies
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                primaryKey: true
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Exchange Rate History
+        }
+
+        savedReport 138910 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn AS_ON_DATE (
+                sequence: 3
+            )
+
+            displayColumn B_PURCHASE_RATE (
+                sequence: 6
+            )
+
+            displayColumn B_SALE_RATE (
+                sequence: 7
+            )
+
+            displayColumn CLIENT_ID (
+                sequence: 1
+            )
+
+            displayColumn CREATED_BY (
+                sequence: 10
+            )
+
+            displayColumn CREATION_DATE (
+                sequence: 11
+            )
+
+            displayColumn FROM_CURRENCY_ID (
+                sequence: 4
+            )
+
+            displayColumn MODIFICATION_DATE (
+                sequence: 13
+            )
+
+            displayColumn MODIFIED_BY (
+                sequence: 12
+            )
+
+            displayColumn PREV_PURCHASE_RATE (
+                sequence: 8
+            )
+
+            displayColumn P_SALE_RATE (
+                sequence: 9
+            )
+
+            displayColumn STORE_ID (
+                sequence: 2
+            )
+
+            displayColumn TIMESTAMP (
+                sequence: 14
+            )
+
+            displayColumn TO_CURRENCY_ID (
+                sequence: 5
+            )
+
+            sort (
+                column: AS_ON_DATE
+                sort {
+                    direction: desc
+                    sequence: 1
+                }
+            )
+
+        )
+
+    )
+
+    pageItem P92_AS_ON_DATE (
+        type: datePicker
+        label {
+            label: Date
+            alignment: left
+        }
+        settings {
+            maxDate: static
+            maxStatic: +0d
+        }
+        layout {
+            sequence: 30
+            region: @daily-conversion-rate
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @daily-conversion-rate
+            column: AS_ON_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P92_B_PURCHASE_RATE (
+        type: numberField
+        label {
+            label: Purchase Rate
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @daily-conversion-rate
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            formatMask: &SESSION_NUMBER_FORMAT.
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @daily-conversion-rate
+            column: B_PURCHASE_RATE
+            dataType: number
+        }
+    )
+
+    pageItem P92_B_SALE_RATE (
+        type: numberField
+        label {
+            label: Selling Rate
+            alignment: left
+        }
+        layout {
+            sequence: 70
+            region: @daily-conversion-rate
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            formatMask: &SESSION_NUMBER_FORMAT.
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @daily-conversion-rate
+            column: B_SALE_RATE
+            dataType: number
+        }
+    )
+
+    pageItem P92_CLIENT_ID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 10
+            region: @daily-conversion-rate
+            slot: regionBody
+        }
+        source {
+            formRegion: @daily-conversion-rate
+            column: CLIENT_ID
+            dataType: varchar2
+        }
+        default {
+            type: expression
+            plsqlExpression: :SESSION_COMPANY_CODE
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P92_CREATED_BY (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 100
+            region: @daily-conversion-rate
+            slot: regionBody
+        }
+        source {
+            formRegion: @daily-conversion-rate
+            column: CREATED_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P92_CREATION_DATE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 110
+            region: @daily-conversion-rate
+            slot: regionBody
+        }
+        source {
+            formRegion: @daily-conversion-rate
+            column: CREATION_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P92_FROM_CURRENCY_ID (
+        type: popupLov
+        label {
+            label: From Currency
+            alignment: left
+        }
+        settings {
+            fetchOnSearch: true
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-active-currency
+            nullDisplayValue: <---Select Currency--->
+            nullReturnValue: -
+        }
+        layout {
+            sequence: 40
+            region: @daily-conversion-rate
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+            maxLength: 4
+        }
+        source {
+            formRegion: @daily-conversion-rate
+            column: FROM_CURRENCY_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P92_MODIFICATION_DATE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 130
+            region: @daily-conversion-rate
+            slot: regionBody
+        }
+        source {
+            formRegion: @daily-conversion-rate
+            column: MODIFICATION_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P92_MODIFIED_BY (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 120
+            region: @daily-conversion-rate
+            slot: regionBody
+        }
+        source {
+            formRegion: @daily-conversion-rate
+            column: MODIFIED_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P92_PREV_PURCHASE_RATE (
+        type: numberField
+        label {
+            label: POS Purchase Rate
+            alignment: left
+        }
+        layout {
+            sequence: 80
+            region: @daily-conversion-rate
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            formatMask: &SESSION_NUMBER_FORMAT.
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @daily-conversion-rate
+            column: PREV_PURCHASE_RATE
+            dataType: number
+        }
+    )
+
+    pageItem P92_P_SALE_RATE (
+        type: numberField
+        label {
+            label: POS Selling Rate
+            alignment: left
+        }
+        layout {
+            sequence: 90
+            region: @daily-conversion-rate
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            formatMask: &SESSION_NUMBER_FORMAT.
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @daily-conversion-rate
+            column: P_SALE_RATE
+            dataType: number
+        }
+    )
+
+    pageItem P92_ROWID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 160
+            region: @daily-conversion-rate
+            slot: regionBody
+        }
+        source {
+            formRegion: @daily-conversion-rate
+            column: ROWID
+            dataType: rowid
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P92_STORE_ID (
+        type: selectList
+        label {
+            label: Store Name
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-stores
+        }
+        layout {
+            sequence: 20
+            region: @daily-conversion-rate
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @daily-conversion-rate
+            column: STORE_ID
+            dataType: varchar2
+        }
+        security {
+            encryptSessionState: false
+        }
+        help {
+            inlineHelpText: Please select any Store. Rate will be replicated to all the stores in the company.
+        }
+    )
+
+    pageItem P92_TIMESTAMP (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 140
+            region: @daily-conversion-rate
+            slot: regionBody
+        }
+        source {
+            formRegion: @daily-conversion-rate
+            column: TIMESTAMP
+            dataType: varchar2
+        }
+    )
+
+    pageItem P92_TO_CURRENCY_ID (
+        type: popupLov
+        label {
+            label: To Currency
+            alignment: left
+        }
+        settings {
+            fetchOnSearch: true
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-active-currency
+            nullDisplayValue: <---Select Currency--->
+            nullReturnValue: -
+        }
+        layout {
+            sequence: 50
+            region: @daily-conversion-rate
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+            maxLength: 4
+        }
+        source {
+            formRegion: @daily-conversion-rate
+            column: TO_CURRENCY_ID
+            dataType: varchar2
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @breadcrumb
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--warning
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-circle-arrow-out-west
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 1
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 40
+            region: @breadcrumb
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-save
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P92_ROWID
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Apply Changes
+        layout {
+            sequence: 30
+            region: @breadcrumb
+            slot: change
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-save
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P92_ROWID
+        }
+    )
+
+    dynamicAction refresh-history (
+        name: Refresh History
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P92_TO_CURRENCY_ID
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    BEGIN
+                    select 
+                           B_PURCHASE_RATE,
+                           B_SALE_RATE,
+                           PREV_PURCHASE_RATE,
+                           P_SALE_RATE
+                     INTO :P92_B_PURCHASE_RATE,
+                          :P92_B_SALE_RATE,
+                          :P92_PREV_PURCHASE_RATE,
+                          :P92_P_SALE_RATE     
+                      from RID_CURRENCY_EXCHANGE_RATE
+                      WHERE CLIENT_ID     =:SESSION_COMPANY_CODE
+                      AND   FROM_CURRENCY_ID=:P92_FROM_CURRENCY_ID
+                      AND   TO_CURRENCY_ID  =:P92_TO_CURRENCY_ID
+                      AND   STORE_ID       =:P92_STORE_ID
+                      AND   AS_ON_DATE        =(SELECT MAX(AS_ON_DATE)
+                                                 from RID_CURRENCY_EXCHANGE_RATE
+                                                 WHERE CLIENT_ID     =:SESSION_COMPANY_CODE
+                                                 AND   FROM_CURRENCY_ID=:P92_FROM_CURRENCY_ID
+                                                 AND   TO_CURRENCY_ID  =:P92_TO_CURRENCY_ID
+                                                 AND   STORE_ID       =:P92_STORE_ID
+                                                 AND   AS_ON_DATE        <=TODATE(:P92_AS_ON_DATE
+                      )
+                                                );
+                     EXCEPTION WHEN NO_DATA_FOUND THEN 
+                     NULL;
+                    END;
+                    ```
+                itemsToSubmit: [
+                    P92_STORE_ID
+                    P92_AS_ON_DATE
+                    P92_FROM_CURRENCY_ID
+                    P92_TO_CURRENCY_ID
+                ]
+                itemsToReturn: [
+                    P92_B_PURCHASE_RATE
+                    P92_B_SALE_RATE
+                    P92_PREV_PURCHASE_RATE
+                    P92_P_SALE_RATE
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @exchange-rate-history
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    validation validate-new-exchance-rate-against-old (
+        name: Validate New Exchance Rate against Old
+        execution {
+            sequence: 10
+        }
+        validation {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                DECLARE
+                      V_BPURCHASERATE   NUMBER;
+                      V_BSALEERATE      NUMBER;
+                      V_PPURCHASERATE   NUMBER;
+                      V_PSALERATE       NUMBER;
+                      V_VARIANCE        NUMBER;
+                BEGIN
+                
+                
+                DECLARE
+                BEGIN
+                select 
+                       B_PURCHASE_RATE,
+                       B_SALE_RATE,
+                       PREV_PURCHASE_RATE,
+                       P_SALE_RATE
+                 INTO V_BPURCHASERATE,
+                      V_BSALEERATE,
+                      V_PPURCHASERATE,
+                      V_PSALERATE     
+                  from RID_CURRENCY_EXCHANGE_RATE
+                  WHERE CLIENT_ID     =:SESSION_COMPANY_CODE
+                  AND   FROM_CURRENCY_ID=:P92_FROM_CURRENCY_ID
+                  AND   TO_CURRENCY_ID  =:P92_TO_CURRENCY_ID
+                  AND   STORE_ID       =:P92_STORE_ID
+                  AND   AS_ON_DATE        =(SELECT MAX(AS_ON_DATE)
+                                             from RID_CURRENCY_EXCHANGE_RATE
+                                             WHERE CLIENT_ID     =:SESSION_COMPANY_CODE
+                                             AND   FROM_CURRENCY_ID=:P92_FROM_CURRENCY_ID
+                                             AND   TO_CURRENCY_ID  =:P92_TO_CURRENCY_ID
+                                             AND   STORE_ID       =:P92_STORE_ID
+                                             AND   AS_ON_DATE        <=TODATE(:P92_AS_ON_DATE
+                  )
+                                            );
+                 EXCEPTION WHEN NO_DATA_FOUND THEN 
+                       V_BPURCHASERATE :=NULL;
+                       V_BSALEERATE    :=NULL;
+                       V_PPURCHASERATE :=NULL;
+                       V_PSALERATE     :=NULL;
+                END;
+                
+                IF V_BPURCHASERATE IS NOT NULL THEN
+                   V_VARIANCE:=ABS(((TONUMBER(:P92_B_PURCHASE_RATE)/V_BPURCHASERATE)*100)-100);
+                
+                   IF V_VARIANCE>15 THEN 
+                      RETURN ('Variance '||round(V_VARIANCE)||'% (old exchange rate Vs new exchange rate) is more than 15 %');
+                   END IF;
+                END IF;
+                
+                IF V_BSALEERATE IS NOT NULL THEN
+                   V_VARIANCE:=ABS(((TONUMBER(:P92_B_SALE_RATE)/v_BSALEERATE)*100)-100);
+                
+                   IF V_VARIANCE>15 THEN 
+                       RETURN ('Variance '||round(V_VARIANCE)||'% (old exchange rate Vs new exchange rate) is more than 15 %');
+                   END IF;
+                END IF;
+                
+                IF V_PPURCHASERATE IS NOT NULL THEN
+                   V_VARIANCE:=ABS(((TONUMBER(:P92_PREV_PURCHASE_RATE)/V_PPURCHASERATE)*100)-100);
+                
+                   IF V_VARIANCE>15 THEN 
+                       RETURN ('Variance '||round(V_VARIANCE)||'% (old exchange rate Vs new exchange rate) is more than 15 %');
+                   END IF;
+                END IF;
+                
+                IF V_PSALERATE IS NOT NULL THEN
+                   V_VARIANCE:=ABS(((TONUMBER(:P92_P_SALE_RATE)/V_PSALERATE)*100)-100);
+                
+                   IF V_VARIANCE>15 THEN 
+                       RETURN ('Variance '||round(V_VARIANCE)||'% (old exchange rate Vs new exchange rate) is more than 15 %');
+                   END IF;
+                END IF;
+                
+                
+                RETURN NULL;
+                END ;
+                ```
+        }
+        error {
+            associatedItem: @P92_FROM_CURRENCY_ID
+        }
+    )
+
+    computation p92-client-id (
+        itemName: P92_CLIENT_ID
+        execution {
+            sequence: 20
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_COMPANY_cODE
+        }
+        serverSideCondition {
+            type: request=Value
+            value: CREATE
+        }
+    )
+
+    computation p92-created-by (
+        itemName: P92_CREATED_BY
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_USER_cODE
+        }
+        serverSideCondition {
+            type: request=Value
+            value: CREATE
+        }
+    )
+
+    computation p92-creation-date (
+        itemName: P92_CREATION_DATE
+        execution {
+            sequence: 60
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: SYSDATE
+        }
+        serverSideCondition {
+            type: request=Value
+            value: CREATE
+        }
+    )
+
+    computation p92-modification-date (
+        itemName: P92_MODIFICATION_DATE
+        execution {
+            sequence: 50
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: SYSDATE
+        }
+        serverSideCondition {
+            type: request=Value
+            value: SAVE
+        }
+    )
+
+    computation p92-modified-by (
+        itemName: P92_MODIFIED_BY
+        execution {
+            sequence: 40
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_USER_cODE
+        }
+        serverSideCondition {
+            type: request=Value
+            value: SAVE
+        }
+    )
+
+    computation p92-timestamp (
+        itemName: P92_TIMESTAMP
+        execution {
+            sequence: 30
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: TO_CHAR(SYSDATE,'DD-MM-RRRR HH24:MI:SS')
+        }
+    )
+
+    process delete-if-already-exists (
+        name: Delete if Already exists
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                delete RID_CURRENCY_EXCHANGE_RATE
+                where  CLIENT_ID = :SESSION_COMPANY_CODE
+                and    AS_ON_DATE    = TODATE(:P92_AS_ON_DATE)
+                AND    STORE_ID   = :P92_STORE_ID;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 13872296770165127
+        }
+    )
+
+    process initialize-form-daily-conversion-rate (
+        name: Initialize form Daily Conversion Rate
+        type: formInitialization
+        formRegion: @daily-conversion-rate
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 13856822119084236
+        }
+    )
+
+    process process-form-daily-conversion-rate (
+        name: Process form Daily Conversion Rate
+        type: formAutoRowProcessing
+        formRegion: @daily-conversion-rate
+        execution {
+            sequence: 20
+        }
+        successMessage {
+            successMessage: Exchange Rate Saved Successfully.
+        }
+        advanced {
+            executionMappingIdentifier: 13857277890084236
+        }
+    )
+
+    process replicate-in-other-warehouse (
+        name: Replicate in Other warehouse
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                BEGIN
+                proc_replicate_exchange_rate (p_companycode => :SESSION_COMPANY_CODE, p_storecode => :P92_STORE_ID, p_asondate => TODATE(:P92_AS_ON_DATE)) ;
+                END;
+                ```
+        }
+        execution {
+            sequence: 30
+        }
+        advanced {
+            executionMappingIdentifier: 19071534240894438
+        }
+    )
+
+    branch (
+        name: Go To Page 1
+        execution {
+            sequence: 1
+        }
+        behavior {
+            target: {
+                page: 92
+                clearCache: 92
+            }
+        }
+    )
+
+)
+

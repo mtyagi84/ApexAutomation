@@ -1,0 +1,3452 @@
+page 600 (
+    name: Vouchers
+    alias: VOUCHERS
+    title: Vouchers
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    javaScript {
+        fileUrls: [
+            #APP_FILES#alertify#MIN#.js
+            #APP_FILES#apex-document-print-pdf-engine.js
+            #APP_FILES#jspdf_print_utility#MIN#.js
+        ]
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            //function upload excel
+            function funExcelUpload()
+            {
+                alert('Calling excel page.');
+                funENabalDisableToolBar (apex.item("P600_ACTION").getValue());
+            }
+            
+            
+            //Function to view data
+            function funView(ptransNo,ptransDate)
+            {
+            var hasErrors =false ;
+            var self      = this;
+            var pAction   = apex.item("P600_ACTION").getValue();
+            
+            apex.item("P182_ERROR_MESSAGE").setValue('');
+            //set page items values
+            apex.submit({
+                         request:"VIEW",
+                         set:{"P600_TRANS_NO":ptransNo, "P600_TRANS_DATE":ptransDate,"P600_ISLOCATION_RELOAD":apex.item("P600_ACTION").getValue()}});
+            }
+            
+            
+            function printVoucher(){
+                console.log('printing')
+                apex.server.process('PRINT_VOUCHER',
+                  { x01: $v('P600_TRANS_NO') ,
+                   pageItems: '#P600_TRANS_NO,#P600_TRANS_DATE'},
+                  {
+                    dataType: "text",
+                   
+                    success: function(pdata) {
+                       console.log(pdata)
+                       pdata = JSON.parse(pdata);
+                       console.log(pdata)
+                      console.log('printing success')
+                      generatePdfReportV3(pdata);
+                    },
+                    error: function(xhr) {
+                       console.log('printing failed')
+                     
+                    }
+                  }
+                );
+                console.log('printing comleted')
+            }
+            
+            ```
+        executeWhenPageLoads:
+            ```javascript-browser
+                // set toolbar : This function is in application level Js file
+                 funENabalDisableToolBar ((apex.item('P600_ACTION').getValue() ? apex.item('P600_ACTION').getValue(): 'A'));
+            
+                // Set userwise button level access : This function is in application level Js file
+                funMenuButtonsaccess();
+                                        
+                disable_item('P600_TRANS_NO');
+                disable_item('P600_NF_OTHERPARTYAMOUNT');
+                disable_item('P600_NF_OTHERPARTYCURRENCY');
+                
+                var pAction = apex.item( "P600_ACTION" ).getValue();
+            
+                 // disable page items if view button is pressed. 
+            if ( pAction === 'V') {
+            
+                }
+            else if ( pAction === 'C') {
+               apex.item("P600_TRANS_NO").setValue('');
+               apex.item("P600_TRANS_DATE").setValue('');
+                
+            }
+            else if ( pAction === 'E') {
+            
+                disable_item('P600_TRANS_NO');
+                disable_item('P600_TRANS_DATE');
+                disable_item('P600_STORE_ID');
+                disable_item('P600_VF_TRANSTYPE1');
+                disable_item('P600_ACCOUNT_ID');
+                disable_item('P600_NF_ACCOUNTCODE_lov_btn');
+                $('#P600_NF_ACCOUNTCODE_lov_btn').hide()
+                disable_item('P600_TRANS_CURRENCY_ID');
+            
+                disable_item('P600_NF_OTHERPARTYACCOUNTCODE');
+               
+                disable_item('P600_NF_OTHERPARTYCURRENCY');
+                
+            }
+            
+            
+            ```
+    }
+    css {
+        fileUrls: [
+            #APP_FILES#alertify#MIN#.css
+            #APP_FILES#alertify.rtl.css
+            #APP_FILES#alertify.rtl.min.css
+        ]
+        inline:
+            ```css
+            #Bill_IG_ig_report_settings{
+                display: none;
+            }
+            ```
+    }
+    readOnly {
+        type: item=value
+        item: P600_ACTION
+        value: V
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region audit-details (
+        name: Audit Details
+        type: staticContent
+        layout {
+            sequence: 60
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    region bill-ig (
+        name: Bill_IG
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT 
+                      SEQ_ID
+                     , c001            INV_BILL_NO
+                     , TODATE(c002)    INV_BILL_DATE
+                     , TONUMBER(c003)  PARTY_AMOUNT  
+                     , TONUMBER(c004)  TRANS_AMOUNT
+                     , TONUMBER(c005)  NF_PARTYBALANCEAMOUNT
+                     , TONUMBER(c006)  NF_TRANSYBALANCEAMOUNT
+                     , TONUMBER(c007)  NF_PARTYPAIDNOW
+                     , TONUMBER(c008)  NF_TRANSPAIDNOW
+                     , c009            VF_CHECKBOX
+                FROM  apex_collections
+                WHERE collection_name = 'PENDING_INVBILLS'
+                AND   c050            = :P600_SESSIONID;
+                ```
+        }
+        layout {
+            sequence: 10
+            parentRegion: @bills-invoices
+            slot: subRegions
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            htmlDomId: Bill_IG
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+        toolbar {
+            controls: [
+                searchCol
+                searchField
+                actionsMenu
+                resetButton
+                saveButton
+            ]
+        }
+        download {
+            formats: [
+                csv
+                html
+                excel
+                pdf
+            ]
+        }
+        advanced {
+            savedReportMappingIdentifier: 35528395861878142
+        }
+
+        savedReport 361558 (
+            visibility: primary
+            view {
+                default: grid
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @VF_CHECKBOX
+                layout {
+                    width: 50
+                    sequence: 10
+                }
+            )
+
+            displayColumn (
+                column: @SEQ_ID
+                layout {
+                    width: 57
+                    sequence: 1
+                }
+            )
+
+            displayColumn (
+                column: @INV_BILL_NO
+                layout {
+                    width: 119
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @INV_BILL_DATE
+                layout {
+                    width: 118
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @PARTY_AMOUNT
+                layout {
+                    width: 122
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @TRANS_AMOUNT
+                layout {
+                    width: 128
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @NF_PARTYBALANCEAMOUNT
+                layout {
+                    width: 155
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @NF_TRANSYBALANCEAMOUNT
+                layout {
+                    width: 155
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @NF_PARTYPAIDNOW
+                layout {
+                    width: 142
+                    sequence: 8
+                }
+            )
+
+            displayColumn (
+                column: @NF_TRANSPAIDNOW
+                layout {
+                    width: 164
+                    sequence: 9
+                }
+            )
+
+            sort (
+                column: @SEQ_ID
+                sort {
+                    nulls: last
+                    sequence: 1
+                }
+            )
+
+            aggregate sum (
+                column: @NF_PARTYPAIDNOW
+            )
+
+            aggregate sum-2 (
+                column: @NF_TRANSPAIDNOW
+                showGrandTotal: true
+            )
+
+            aggregate sum-3 (
+                column: @NF_PARTYBALANCEAMOUNT
+                showGrandTotal: true
+            )
+
+            aggregate sum-4 (
+                column: @NF_TRANSYBALANCEAMOUNT
+                showGrandTotal: true
+            )
+
+        )
+
+        column INV_BILL_DATE (
+            type: datePicker
+            heading {
+                heading: Bill Date
+            }
+            layout {
+                sequence: 50
+            }
+            appearance {
+                cssClasses: apex_disabled
+                formatMask: &SESSION_DATE_FORMAT.
+            }
+            source {
+                databaseColumn: INV_BILL_DATE
+                dataType: date
+            }
+        )
+
+        column INV_BILL_NO (
+            type: textarea
+            heading {
+                heading: Bill No
+            }
+            layout {
+                sequence: 40
+            }
+            appearance {
+                cssClasses: apex_disabled
+            }
+            validation {
+                maxLength: 32767
+            }
+            source {
+                databaseColumn: INV_BILL_NO
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column NF_PARTYBALANCEAMOUNT (
+            type: numberField
+            heading {
+                heading: Balance Amount (Party)
+                alignment: end
+            }
+            layout {
+                sequence: 80
+                columnAlignment: end
+            }
+            appearance {
+                cssClasses: apex_disabled
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                databaseColumn: NF_PARTYBALANCEAMOUNT
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column NF_PARTYPAIDNOW (
+            type: numberField
+            heading {
+                heading: Paid Amount (Party)
+                alignment: end
+            }
+            layout {
+                sequence: 100
+                columnAlignment: end
+            }
+            appearance {
+                cssClasses: [
+                    apex_disabled
+                    tbs_dilsplay_field
+                ]
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                databaseColumn: NF_PARTYPAIDNOW
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column NF_TRANSPAIDNOW (
+            type: numberField
+            heading {
+                heading: Paid Amount (Trans)
+                alignment: end
+            }
+            layout {
+                sequence: 110
+                columnAlignment: end
+            }
+            appearance {
+                cssClasses: tbs_text_field
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                databaseColumn: NF_TRANSPAIDNOW
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column NF_TRANSYBALANCEAMOUNT (
+            type: numberField
+            heading {
+                heading: Balance Amount (Trans)
+                alignment: end
+            }
+            layout {
+                sequence: 90
+                columnAlignment: end
+            }
+            appearance {
+                cssClasses: apex_disabled
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                databaseColumn: NF_TRANSYBALANCEAMOUNT
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column PARTY_AMOUNT (
+            type: numberField
+            heading {
+                heading: Invoice Amount (Party)
+                alignment: end
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            appearance {
+                cssClasses: apex_disabled
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                databaseColumn: PARTY_AMOUNT
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column SEQ_ID (
+            type: displayOnly
+            heading {
+                heading: Sr No
+            }
+            layout {
+                sequence: 30
+            }
+            appearance {
+                cssClasses: apex_disabled
+            }
+            source {
+                databaseColumn: SEQ_ID
+                dataType: number
+                queryOnly: true
+                primaryKey: true
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column TRANS_AMOUNT (
+            type: numberField
+            heading {
+                heading: Invoice Amount (Trans)
+                alignment: end
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            appearance {
+                cssClasses: apex_disabled
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                databaseColumn: TRANS_AMOUNT
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column VF_CHECKBOX (
+            type: checkbox
+            heading {
+                heading: Select
+            }
+            layout {
+                sequence: 120
+            }
+            source {
+                databaseColumn: VF_CHECKBOX
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Bill_IG
+        }
+    )
+
+    region bills-invoices (
+        name: BIlls/Invoices
+        type: staticContent
+        layout {
+            sequence: 10
+            parentRegion: @voucher-details
+            slot: subRegions
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region categories (
+        name: Categories
+        type: staticContent
+        layout {
+            sequence: 20
+            parentRegion: @voucher-details
+            slot: subRegions
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region categoryir (
+        name: CategoryIR
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT 
+                  C001            CLIENT_ID
+                , C002            LOCATION_ID
+                , C003            TRANS_NO
+                , TODATE(C004)    TRANS_DATE
+                , TONUMBER(C005)  ACCOUNT_ID
+                , TONUMBER(C006)  ACC_SERIAL_NO
+                , TONUMBER(C007)  SERIAL_NO
+                , C008            CATEGORY_ID
+                , TONUMBER(C009)  TRANS_AMOUNT
+                , TONUMBER(C010)  PARTY_AMOUNT
+                , TONUMBER(C011)  BASE_AMOUNT
+                , TONUMBER(C012)  LOCAL_AMOUNT
+                , SEQ_ID
+                FROM apex_collections
+                WHERE collection_name = 'PAYMENT_CATEGORY'
+                AND   c050 = :P600_SESSIONID
+                ```
+            pageItemsToSubmit: P600_SESSIONID
+        }
+        layout {
+            sequence: 20
+            parentRegion: @categories
+            slot: subRegions
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            htmlDomId: CategoryIR
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        searchBar {
+            includeSearchBar: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 67386741397999175
+        }
+
+        column ACCOUNT_ID (
+            type: hidden
+            heading {
+                heading: Nf Accountcode
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column ACC_SERIAL_NO (
+            type: hidden
+            heading {
+                heading: Nf Accserialno
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column BASE_AMOUNT (
+            type: plainText
+            heading {
+                heading: Amount(Base)
+                alignment: end
+            }
+            layout {
+                sequence: 100
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column CATEGORY_ID (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Category
+            }
+            lov {
+                lov: @lov-payment-category
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column CLIENT_ID (
+            type: hidden
+            heading {
+                heading: Vf Companycode
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column LOCAL_AMOUNT (
+            type: plainText
+            heading {
+                heading: Amount
+                alignment: end
+            }
+            layout {
+                sequence: 130
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column LOCATION_ID (
+            type: hidden
+            heading {
+                heading: Vf Locationcode
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column PARTY_AMOUNT (
+            type: plainText
+            heading {
+                heading: Amount (Party)
+                alignment: end
+            }
+            layout {
+                sequence: 110
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column SEQ_ID (
+            type: hidden
+            heading {
+                heading: Seq Id
+            }
+            layout {
+                sequence: 140
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column SERIAL_NO (
+            type: plainText
+            heading {
+                heading: <span></span>
+                alignment: end
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            columnFormatting {
+                htmlExpression:
+                    ```html
+                    <button type="button"
+                    class="a-Button a-Button--iconTextButton deleteBtn" 
+                    style='padding:3px;background:red;color:white'  title="Delete Category" id='#SEQ_ID#'>
+                    <span  class="fa fa-trash-o"></span>
+                    </button>
+                    ```
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: G
+            }
+            serverSideCondition {
+                type: item!=value
+                item: P600_ACTION
+                value: V
+            }
+        )
+
+        column TRANS_AMOUNT (
+            type: plainText
+            heading {
+                heading: Trans. Amount
+                alignment: end
+            }
+            layout {
+                sequence: 90
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column TRANS_DATE (
+            type: hidden
+            heading {
+                heading: Df TRANS_DATE
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column TRANS_NO (
+            type: hidden
+            heading {
+                heading: Vf TRANS_NO
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        savedReport 320242 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn CATEGORY_ID (
+                sequence: 2
+            )
+
+            displayColumn SERIAL_NO (
+                sequence: 1
+            )
+
+            displayColumn TRANS_AMOUNT (
+                sequence: 3
+            )
+
+            sort (
+                column: SERIAL_NO
+                sort {
+                    sequence: 1
+                }
+            )
+
+            aggregate (
+                column: TRANS_AMOUNT
+            )
+
+            aggregate (
+                column: BASE_AMOUNT
+            )
+
+            aggregate (
+                column: PARTY_AMOUNT
+            )
+
+            aggregate (
+                column: LOCAL_AMOUNT
+            )
+
+        )
+
+    )
+
+    region region-display-selector (
+        name: Region Display Selector
+        type: regionDisplaySelector
+        layout {
+            sequence: 50
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            htmlDomId: Display_Selector
+        }
+        settings {
+            includeShowAll: false
+            rememberSelection: false
+        }
+    )
+
+    region select-voucher (
+        name: Select Voucher
+        type: staticContent
+        layout {
+            sequence: 70
+            slot: body
+        }
+        appearance {
+            template: @/inline-dialog
+            templateOptions: [
+                #DEFAULT#
+                js-dialog-size600x400
+            ]
+        }
+    )
+
+    region voucher-details (
+        name: Voucher Details
+        type: staticContent
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    region voucher-list (
+        name: Voucher List
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select TRANS_NO,TRANS_DATE,TRANS_TYPE,TRANS_CURRENCY_ID,TRANS_AMOUNT
+                from   RID_FINANCE_ENTRY
+                where  CLIENT_ID = :SESSION_COMPANY_CODE
+                and    TRANS_TYPE IN ('BRV','BPV','CRV','CPV')
+                and    nvl(AUTH_FLAG,'N') like decode(nvl(:P600_ACTION,'A'),'E','N','V','%')
+                and    SERIAL_NO = 1
+                ```
+            pageItemsToSubmit: P600_ACTION
+        }
+        layout {
+            sequence: 10
+            parentRegion: @select-voucher
+            slot: subRegions
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        advanced {
+            savedReportMappingIdentifier: 35524346160878102
+        }
+
+        column TRANS_AMOUNT (
+            type: plainText
+            heading {
+                heading: Amount
+                alignment: end
+            }
+            layout {
+                sequence: 50
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column TRANS_CURRENCY_ID (
+            type: plainText
+            heading {
+                heading: Currency
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column TRANS_DATE (
+            type: plainText
+            heading {
+                heading: Voucher Date
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column TRANS_NO (
+            type: link
+            heading {
+                heading: Voucher No
+            }
+            layout {
+                sequence: 10
+            }
+            link {
+                target: {
+                    type: url
+                    url: javascript:funView("#TRANS_NO#","#TRANS_DATE#");
+                }
+                linkText: #TRANS_NO#
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column TRANS_TYPE (
+            type: plainText
+            heading {
+                heading: Voucher Type
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Voucher List
+        }
+
+        savedReport 355345 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn TRANS_AMOUNT (
+                sequence: 5
+            )
+
+            displayColumn TRANS_CURRENCY_ID (
+                sequence: 4
+            )
+
+            displayColumn TRANS_DATE (
+                sequence: 2
+            )
+
+            displayColumn TRANS_NO (
+                sequence: 1
+            )
+
+            displayColumn TRANS_TYPE (
+                sequence: 3
+            )
+
+            sort (
+                column: TRANS_DATE
+                sort {
+                    direction: desc
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: TRANS_NO
+                sort {
+                    direction: desc
+                    sequence: 2
+                }
+            )
+
+        )
+
+    )
+
+    pageItem P600_ACCOUNT_ID (
+        type: popupLov
+        label {
+            label: Cash/Bank Account
+            alignment: left
+        }
+        settings {
+            fetchOnSearch: true
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select ACCOUNT_NAME,ACCOUNT_ID
+                from   RIM_LEDGERS 
+                where CLIENT_ID = :SESSION_COMPANY_CODE
+                --and   (GROUP_ID like '1002005%' or GROUP_ID like '1002006%')
+                and   (GROUP_ID like '1002005%' or GROUP_ID like '1002006%' OR  GROUP_ID like '2004001' OR GROUP_ID LIKE '1002003002')
+                ```
+        }
+        layout {
+            sequence: 100
+            region: @voucher-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P600_ACTION (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 30
+            region: @categories
+            slot: regionBody
+        }
+    )
+
+    pageItem P600_AUTH_BY (
+        type: selectList
+        label {
+            label: Approved By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 370
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P600_AUTH_DATE (
+        type: datePicker
+        label {
+            label: Approved on
+            alignment: left
+        }
+        layout {
+            sequence: 380
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P600_AUTH_FLAG (
+        type: selectList
+        label {
+            label: Approved
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @yes-no
+        }
+        layout {
+            sequence: 360
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P600_BASE_AMOUNT (
+        type: hidden
+        layout {
+            sequence: 220
+            region: @voucher-details
+            slot: regionBody
+        }
+    )
+
+    pageItem P600_CATEGORTYCODE (
+        type: popupLov
+        label {
+            label: Category Name
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-payment-category
+        }
+        layout {
+            sequence: 70
+            region: @categories
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        serverSideCondition {
+            type: item!=value
+            item: P600_ACTION
+            value: V
+        }
+    )
+
+    pageItem P600_CATEGORYAMOUNT (
+        type: numberField
+        label {
+            label: Amount
+            alignment: left
+        }
+        layout {
+            sequence: 80
+            region: @categories
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 4
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: &SESSION_NUMBER_FORMAT.
+            width: 30
+        }
+        serverSideCondition {
+            type: item!=value
+            item: P600_ACTION
+            value: V
+        }
+    )
+
+    pageItem P600_CHEQUE_DATE (
+        type: datePicker
+        label {
+            label: Cheque Date
+            alignment: left
+        }
+        layout {
+            sequence: 160
+            region: @voucher-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P600_CHEQUE_NO (
+        type: textField
+        label {
+            label: Cheque No.
+            alignment: left
+        }
+        layout {
+            sequence: 150
+            region: @voucher-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            maxLength: 30
+        }
+    )
+
+    pageItem P600_CLIENT_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @voucher-details
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P600_CREATED_BY (
+        type: selectList
+        label {
+            label: Created By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 320
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P600_CREATION_DATE (
+        type: datePicker
+        label {
+            label: Created on
+            alignment: left
+        }
+        layout {
+            sequence: 330
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P600_ERROR_MESSAGE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 110
+            region: @/toolbar
+            slot: next
+        }
+    )
+
+    pageItem P600_INV_BILL_DATE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 340
+            region: @voucher-details
+            slot: regionBody
+        }
+    )
+
+    pageItem P600_INV_BILL_NO (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 330
+            region: @voucher-details
+            slot: regionBody
+        }
+    )
+
+    pageItem P600_ISLOCATION_RELOAD (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 40
+            region: @categories
+            slot: regionBody
+        }
+    )
+
+    pageItem P600_IS_RECONCILED (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 350
+            region: @voucher-details
+            slot: regionBody
+        }
+    )
+
+    pageItem P600_LOCAL_AMOUNT (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 230
+            region: @voucher-details
+            slot: regionBody
+        }
+    )
+
+    pageItem P600_LOCATION_ID (
+        type: hidden
+        layout {
+            sequence: 20
+            region: @voucher-details
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P600_MAIN_TRANS_DATE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 390
+            region: @voucher-details
+            slot: regionBody
+        }
+    )
+
+    pageItem P600_MAIN_TRANS_NO (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 380
+            region: @voucher-details
+            slot: regionBody
+        }
+    )
+
+    pageItem P600_MODIFICATION_DATE (
+        type: datePicker
+        label {
+            label: Modified on
+            alignment: left
+        }
+        layout {
+            sequence: 350
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P600_MODIFIED_BY (
+        type: selectList
+        label {
+            label: Modified by
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 340
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P600_NF_OTHERPARTYACCOUNTCODE (
+        type: popupLov
+        label {
+            label: Party Account Name
+            alignment: left
+        }
+        settings {
+            fetchOnSearch: true
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select ACCOUNT_NAME,ACCOUNT_ID
+                from   RIM_LEDGERS 
+                where  CLIENT_ID = :SESSION_COMPANY_CODE
+                and    GROUP_ID not like '1002004%' 
+                and    GROUP_ID not like '1002005%'
+                order by 1
+                ```
+        }
+        layout {
+            sequence: 300
+            region: @voucher-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P600_NF_OTHERPARTYAMOUNT (
+        type: numberField
+        label {
+            label: Party Amount
+            alignment: left
+        }
+        layout {
+            sequence: 320
+            region: @voucher-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            formatMask: &SESSION_NUMBER_FORMAT.
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P600_NF_OTHERPARTYCURRENCY (
+        type: textField
+        label {
+            label: Party Currency
+            alignment: left
+        }
+        layout {
+            sequence: 310
+            region: @voucher-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+            maxLength: 300
+        }
+    )
+
+    pageItem P600_PARTY_AMOUNT (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 240
+            region: @voucher-details
+            slot: regionBody
+        }
+    )
+
+    pageItem P600_PARTY_CURRENCY_ID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 250
+            region: @voucher-details
+            slot: regionBody
+        }
+    )
+
+    pageItem P600_PARTY_SYSTEM_RATE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 260
+            region: @voucher-details
+            slot: regionBody
+        }
+    )
+
+    pageItem P600_PARTY_TRANS_RATE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 270
+            region: @voucher-details
+            slot: regionBody
+        }
+    )
+
+    pageItem P600_PAY_NOW (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 370
+            region: @voucher-details
+            slot: regionBody
+        }
+    )
+
+    pageItem P600_PRE_PAYMENT (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 90
+            region: @voucher-details
+            slot: regionBody
+        }
+    )
+
+    pageItem P600_RECONCILIATION_DATE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 360
+            region: @voucher-details
+            slot: regionBody
+        }
+    )
+
+    pageItem P600_REFERENCE_DATE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 180
+            region: @voucher-details
+            slot: regionBody
+        }
+    )
+
+    pageItem P600_REFERENCE_NO (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 170
+            region: @voucher-details
+            slot: regionBody
+        }
+    )
+
+    pageItem P600_REMARKS (
+        type: textField
+        label {
+            label: Remarks
+            alignment: left
+        }
+        layout {
+            sequence: 290
+            region: @voucher-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+            maxLength: 300
+        }
+    )
+
+    pageItem P600_SEQ_ID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 50
+            region: @categories
+            slot: regionBody
+        }
+    )
+
+    pageItem P600_SERIAL_NO (
+        type: hidden
+        layout {
+            sequence: 190
+            region: @voucher-details
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P600_SESSIONID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 60
+            region: @categories
+            slot: regionBody
+        }
+    )
+
+    pageItem P600_SETTLED_AMOUNT (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 280
+            region: @voucher-details
+            slot: regionBody
+        }
+    )
+
+    pageItem P600_STORE_ID (
+        type: selectList
+        label {
+            label: Store
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-users-stores
+        }
+        layout {
+            sequence: 30
+            region: @voucher-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P600_TIMESTAMP (
+        type: textField
+        label {
+            label: Timestamp
+            alignment: left
+        }
+        layout {
+            sequence: 390
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            maxLength: 19
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P600_TRANS_AMOUNT (
+        type: numberField
+        label {
+            label: Amount
+            alignment: left
+        }
+        layout {
+            sequence: 130
+            region: @voucher-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            formatMask: &SESSION_NUMBER_FORMAT.
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P600_TRANS_CURRENCY_ID (
+        type: textField
+        label {
+            label: Currency
+            alignment: left
+        }
+        layout {
+            sequence: 110
+            region: @voucher-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+            maxLength: 4
+        }
+    )
+
+    pageItem P600_TRANS_DATE (
+        type: datePicker
+        label {
+            label: Voucher date
+            alignment: left
+        }
+        settings {
+            maxDate: static
+            maxStatic: +0d
+        }
+        layout {
+            sequence: 50
+            region: @voucher-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P600_TRANS_DESC (
+        type: selectList
+        label {
+            label: Mode
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:Cheque;C,Cash;L,NEFT;N
+        }
+        layout {
+            sequence: 140
+            region: @voucher-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P600_TRANS_NATURE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 200
+            region: @voucher-details
+            slot: regionBody
+        }
+    )
+
+    pageItem P600_TRANS_NO (
+        type: textField
+        label {
+            label: Voucher No
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @voucher-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P600_TRANS_RATE (
+        type: numberField
+        label {
+            label: Rate
+            alignment: left
+        }
+        layout {
+            sequence: 120
+            region: @voucher-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P600_TRANS_SYSTEM_RATE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 210
+            region: @voucher-details
+            slot: regionBody
+        }
+    )
+
+    pageItem P600_TRANS_TYPE (
+        type: hidden
+        layout {
+            sequence: 60
+            region: @voucher-details
+            slot: regionBody
+        }
+    )
+
+    pageItem P600_VF_TRANSTYPE1 (
+        type: selectList
+        label {
+            label: Voucher Type
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Payment;P,Receipt;R
+        }
+        layout {
+            sequence: 70
+            region: @voucher-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    button add-category (
+        buttonName: ADD_CATEGORY
+        label: Add Category
+        layout {
+            sequence: 90
+            region: @categories
+            slot: regionBody
+            startNewRow: false
+            columnSpan: 3
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--primary
+                t-Button--iconLeft
+                t-Button--gapTop
+            ]
+            icon: fa-plus-square
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+        serverSideCondition {
+            type: item!=value
+            item: P600_ACTION
+            value: V
+        }
+    )
+
+    button refresh-bills (
+        buttonName: REFRESH_BILLS
+        label: Refresh Bills
+        layout {
+            sequence: 10
+            region: @bills-invoices
+            slot: regionBody
+            columnAttributes: [
+                title="If
+                you
+                refresh,
+                you
+                will
+                loose
+                current
+                invoices
+                and
+                system
+                will
+                fetch
+                all
+                pending
+                bill"
+            ]
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-refresh
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+        serverSideCondition {
+            type: item!=value
+            item: P600_ACTION
+            value: V
+        }
+    )
+
+    dynamicAction add-category-to-collection (
+        name: Add Category To Collection
+        execution {
+            sequence: 80
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @add-category
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    l_result      VARCHAR2(250);
+                    l_serialno    NUMBER;
+                    BEGIN
+                    
+                    IF :P600_SESSIONID IS NULL THEN 
+                       :P600_ERROR_MESSAGE := 'P600_CATEGORTYCODE//Invalid session. Please start application again.';
+                       RETURN;
+                    END IF;
+                    if :P600_TRANS_DATE IS NULL THEN 
+                       :P600_ERROR_MESSAGE := 'P600_TRANS_DATE//Please select voucher date.';
+                       RETURN;
+                    END IF;
+                    
+                    IF NVL(TONUMBER(:P600_TRANS_AMOUNT),0) <=0  THEN 
+                        :P600_ERROR_MESSAGE := 'P600_TRANS_AMOUNT//Please enter cash/bank amount.';
+                        RETURN;
+                    END IF;
+                    
+                    if :P600_NF_OTHERPARTYACCOUNTCODE IS NULL THEN 
+                       :P600_ERROR_MESSAGE := 'P600_NF_OTHERPARTYACCOUNTCODE//Please select party account.';
+                       RETURN;
+                    END IF;
+                    IF :P600_CATEGORTYCODE  IS NULL  THEN 
+                        :P600_ERROR_MESSAGE := 'P600_CATEGORTYCODE//Please select category.';
+                        RETURN;
+                    END IF;
+                    
+                    IF NVL(TONUMBER(:P600_CATEGORYAMOUNT),0) <=0  THEN 
+                        :P600_ERROR_MESSAGE := 'P600_CATEGORYAMOUNT//Please enter category amount.';
+                        RETURN;
+                    END IF;
+                    
+                    
+                    PROC_COLLECTION ( P_COLLECTIONNAME  => 'PAYMENT_CATEGORY'
+                                                    , P_ACTION       =>  'CD'
+                                                    , P_RESULT       =>  l_result
+                                                    , P_PRIMARYKEY   =>  :P600_CATEGORTYCODE
+                    );
+                    
+                    IF l_result <> 'OK' THEN 
+                        :P600_ERROR_MESSAGE := 'P600_CATEGORTYCODE//Duplicate category selected.';
+                        RETURN;
+                    END IF;
+                    
+                    
+                    
+                    PROC_COLLECTION ( P_COLLECTIONNAME  => 'PAYMENT_CATEGORY'
+                                                    , P_ACTION       =>  'AM'
+                                                    , P_RESULT       =>  l_result
+                                                    , P_PRIMARYKEY   =>  :P600_CATEGORTYCODE
+                                                    , p_c050         =>  :P600_SESSIONID
+                                                    , p_c001         =>  :SESSION_COMPANY_CODE
+                                                    , p_c002         =>  :SESSION_LOCATION_CODE
+                                                    , p_c003         =>  :P600_TRANS_NO
+                                                    , p_c004         =>  :P600_TRANS_DATE
+                                                    , p_c005         =>  :P600_NF_OTHERPARTYACCOUNTCODE
+                                                    , p_c006         =>  2
+                                                    , p_c007         =>  l_serialno
+                                                    , p_c008         =>  :P600_CATEGORTYCODE
+                                                    , p_c009         =>  TONUMBER(:P600_CATEGORYAMOUNT)
+                                                    , p_c010         =>  0
+                                                    , p_c011         =>  0
+                                                    , p_c012         =>  0
+                                                    );
+                    :P600_ERROR_MESSAGE   := NULL;
+                    :P600_CATEGORTYCODE   := NULL;
+                    :P600_CATEGORYAMOUNT  := NULL;
+                    END;
+                    ```
+                itemsToSubmit: [
+                    P600_SESSIONID
+                    P600_TRANS_DATE
+                    P600_NF_OTHERPARTYACCOUNTCODE
+                    P600_CATEGORTYCODE
+                    P600_CATEGORYAMOUNT
+                    P600_TRANS_AMOUNT
+                    P600_TRANS_NO
+                ]
+                itemsToReturn: [
+                    P600_ERROR_MESSAGE
+                    P600_CATEGORTYCODE
+                    P600_CATEGORYAMOUNT
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @categoryir
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction alertify-examples (
+        name: Alertify Examples
+        execution {
+            sequence: 30
+        }
+        when {
+            event: ready
+        }
+        serverSideCondition {
+            type: never
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    
+                    
+                    var notification = alertify.notify('sample', 'success', 5, function(){  console.log('dismissed'); });
+                     
+                     lertify.message('Open up your web console', 10);
+                     
+                    
+                    var msg = alertify.message('Open up your web console', 10);
+                     msg.callback = function (isClicked) {
+                             if(isClicked)
+                                 console.log('notification dismissed by user');
+                             else
+                                 console.log('notification auto-dismissed');
+                     };
+                    
+                     alertify.error('Error message');
+                    
+                     alertify.prompt("This is a prompt dialog.", "Default value",
+                      function(evt, value ){
+                        alertify.success('Ok: ' + value);
+                      },
+                      function(){
+                        alertify.error('Cancel');
+                      })
+                      ;
+                    ```
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction calculate-party-amount (
+        name: Calculate Party Amount
+        execution {
+            sequence: 70
+        }
+        when {
+            selectionType: items
+            items: [
+                P600_TRANS_RATE
+                P600_TRANS_AMOUNT
+            ]
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    l_partyrate     NUMBER;
+                    BEGIN
+                    --P600_TRANS_CURRENCY_ID,P600_TRANS_DATE,P600_TRANS_AMOUNT,P600_TRANS_RATE,P600_NF_OTHERPARTYCURRENCY ,P600_NF_OTHERPARTYAMOUNT
+                    
+                    IF :P600_NF_OTHERPARTYCURRENCY IS NOT NULL THEN 
+                    
+                       IF :P600_NF_OTHERPARTYCURRENCY = :P600_TRANS_CURRENCY_ID THEN 
+                    
+                          :P600_NF_OTHERPARTYAMOUNT   := TONUMBER(:P600_TRANS_AMOUNT);
+                    
+                       ELSIF :P600_NF_OTHERPARTYCURRENCY = :SESSION_BASECURRENCY_CODE THEN
+                    
+                           :P600_NF_OTHERPARTYAMOUNT := TONUMBER(:P600_TRANS_AMOUNT) * TONUMBER(:P600_TRANS_RATE);
+                           
+                       ELSE 
+                            l_partyrate :=     fun_exchangerate(  p_companycode  => :SESSION_COMPANY_CODE
+                                                           , p_asondate => TODATE(:P600_TRANS_DATE)
+                                                           , p_fromcurrency => :P600_TRANS_CURRENCY_ID
+                                                           , p_tocurrency   => :P600_NF_OTHERPARTYCURRENCY
+                                                           , p_ratetype     => 'BS'
+                                                           , p_storecode    => :P600_STORE_ID) ;
+                            :P600_NF_OTHERPARTYAMOUNT := TONUMBER(:P600_TRANS_AMOUNT) * l_partyrate;
+                       END IF;
+                    
+                    
+                    
+                    
+                    END IF;
+                    END;
+                    ```
+                itemsToSubmit: [
+                    P600_TRANS_CURRENCY_ID
+                    P600_TRANS_DATE
+                    P600_TRANS_AMOUNT
+                    P600_TRANS_RATE
+                    P600_NF_OTHERPARTYCURRENCY
+                    P600_STORE_ID
+                ]
+                itemsToReturn: P600_NF_OTHERPARTYAMOUNT
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction delete-category (
+        name: Delete Category
+        execution {
+            sequence: 90
+            eventScope: dynamic
+        }
+        when {
+            event: click
+            selectionType: jQuerySelector
+            jquerySelector: .deleteBtn
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    l_result     VARCHAR2(250);
+                    BEGIN
+                      PROC_COLLECTION ( P_COLLECTIONNAME  => 'PAYMENT_CATEGORY',P_ACTION =>  'DM', P_SEQID => :P600_SEQ_ID, P_RESULT       =>  l_result);
+                    
+                      IF l_result <>'OK' THEN 
+                         :P600_ERROR_MESSAGE := l_result;
+                      ELSE
+                        :P600_ERROR_MESSAGE := NULL;
+                      END IF;
+                    END;
+                    ```
+                itemsToSubmit: P600_SEQ_ID
+                itemsToReturn: P600_ERROR_MESSAGE
+                showProcessing: true
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @categoryir
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                type: jsExpression
+                jsExpression: this.triggeringElement.id
+            }
+            affectedElements {
+                selectionType: items
+                items: P600_SEQ_ID
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction edit (
+        name: EDIT
+        execution {
+            sequence: 60
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @/edit
+        }
+
+        action native-open-region (
+            action: openRegion
+            affectedElements {
+                selectionType: region
+                region: @select-voucher
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @voucher-list
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: E
+            }
+            affectedElements {
+                selectionType: items
+                items: P600_ACTION
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction fetch-currency-and-rate (
+        name: Fetch Currency and Rate
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P600_ACCOUNT_ID
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    Declare
+                    l_currencycode     RIM_CURRENCY.CURRENCY_ID%type;
+                    begin
+                    if :P600_TRANS_DATE IS NULL THEN 
+                       :P600_ERROR_MESSAGE := 'P600_TRANS_DATE//Please enter voucher date.';
+                       RETURN;
+                    END IF;
+                    if :P600_STORE_ID IS NULL THEN 
+                       :P600_ERROR_MESSAGE := 'P600_STORE_ID//Please select store.';
+                       RETURN;
+                    END IF;
+                    
+                    if :P600_ACCOUNT_ID IS NULL THEN 
+                       :P600_ERROR_MESSAGE := 'P600_ACCOUNT_ID//Please select Cash/Bank account.';
+                       RETURN;
+                    END IF;
+                    
+                    select CURRENCY_ID
+                    into   l_currencycode
+                    from   RIM_LEDGERS
+                    where  ACCOUNT_ID = :P600_ACCOUNT_ID
+                    and    CLIENT_ID = :SESSION_COMPANY_CODE;
+                    
+                    :P600_TRANS_RATE := fun_exchangerate(  p_companycode  => :SESSION_COMPANY_CODE
+                                                           , p_asondate => TODATE(:P600_TRANS_DATE)
+                                                           , p_fromcurrency => l_currencycode
+                                                           , p_tocurrency   => :SESSION_BASECURRENCY_CODE
+                                                           , p_ratetype     => 'BS'
+                                                           , p_storecode    => :P600_STORE_ID) ;
+                    IF NVL(:P600_TRANS_RATE,0) <=0 THEN 
+                       :P600_ERROR_MESSAGE := 'P600_TRANS_SYSTEM_RATE//Exchange Rate is not defined for selected store and date.';
+                       RETURN;
+                    END IF;
+                    :P600_TRANS_SYSTEM_RATE    := :P600_TRANS_RATE;
+                    :P600_TRANS_CURRENCY_ID  := l_currencycode;
+                    :P600_ERROR_MESSAGE         := NULL;
+                    :P600_TRANS_AMOUNT        := NULL;
+                    :P600_NF_OTHERPARTYAMOUNT   := NULL;
+                    
+                    end;
+                    ```
+                itemsToSubmit: [
+                    P600_ACCOUNT_ID
+                    P600_TRANS_DATE
+                    P600_STORE_ID
+                ]
+                itemsToReturn: [
+                    P600_TRANS_CURRENCY_ID
+                    P600_TRANS_RATE
+                    P600_ERROR_MESSAGE
+                    P600_TRANS_AMOUNT
+                    P600_NF_OTHERPARTYAMOUNT
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction fetch-party-currency (
+        name: Fetch Party Currency
+        execution {
+            sequence: 40
+        }
+        when {
+            selectionType: items
+            items: P600_NF_OTHERPARTYACCOUNTCODE
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    --,,,P600_NF_OTHERPARTYCURRENCY,P600_ERROR_MESSAGE,P600_NF_OTHERPARTYAMOUNT
+                    Declare
+                    l_partycurrencycode     RIM_CURRENCY.CURRENCY_ID%type;
+                    l_partyrate             NUMBER;
+                    
+                    l_countbills            NUMBER;
+                    begin
+                    IF :P600_SESSIONID IS NULL THEN
+                       :P600_ERROR_MESSAGE  := 'P600_ERROR_MESSAGE//Invalid session. Please start again.';
+                       RETURN;
+                    END IF;
+                    
+                    if :P600_TRANS_DATE IS NULL THEN 
+                       :P600_ERROR_MESSAGE := 'P600_TRANS_DATE//Please enter voucher date.';
+                       RETURN;
+                    END IF;
+                    if :P600_STORE_ID IS NULL THEN 
+                       :P600_ERROR_MESSAGE := 'P600_STORE_ID//Please select store.';
+                       RETURN;
+                    END IF;
+                    
+                    if :P600_TRANS_CURRENCY_ID IS NULL THEN 
+                       :P600_ERROR_MESSAGE := 'P600_TRANS_CURRENCY_ID//Please select cash/Bank account.';
+                       RETURN;
+                    END IF;
+                    
+                    if TONUMBER(:P600_TRANS_AMOUNT) <=0 THEN 
+                       :P600_ERROR_MESSAGE := 'P600_TRANS_AMOUNT//Please enter cash/Bank Amount.';
+                       RETURN;
+                    END IF;
+                    
+                    if :P600_NF_OTHERPARTYACCOUNTCODE IS NULL THEN 
+                       :P600_ERROR_MESSAGE := 'P600_NF_OTHERPARTYACCOUNTCODE//Please select Party account.';
+                       RETURN;
+                    END IF;
+                    
+                    select CURRENCY_ID
+                    into   l_partycurrencycode
+                    from   RIM_LEDGERS
+                    where  ACCOUNT_ID = :P600_NF_OTHERPARTYACCOUNTCODE
+                    and    CLIENT_ID = :SESSION_COMPANY_CODE;
+                    
+                    IF l_partycurrencycode = :P600_TRANS_CURRENCY_ID then 
+                       :P600_NF_OTHERPARTYAMOUNT := ROUND(TONUMBER(:P600_TRANS_AMOUNT),6);
+                       l_partyrate               := 1;
+                    ELSIF l_partycurrencycode = :SESSION_BASECURRENCY_CODE THEN 
+                        :P600_NF_OTHERPARTYAMOUNT := ROUND( (TONUMBER(:P600_TRANS_AMOUNT)*TONUMBER(:P600_TRANS_RATE)),6);
+                        l_partyrate               := TONUMBER(:P600_TRANS_RATE);
+                    ELSE
+                       l_partyrate :=     fun_exchangerate(  p_companycode  => :SESSION_COMPANY_CODE
+                                                           , p_asondate => TODATE(:P600_TRANS_DATE)
+                                                           , p_fromcurrency => :P600_TRANS_CURRENCY_ID
+                                                           , p_tocurrency   => l_partycurrencycode
+                                                           , p_ratetype     => 'BS'
+                                                           , p_storecode    => :P600_STORE_ID) ;
+                        :P600_NF_OTHERPARTYAMOUNT := ROUND((TONUMBER(:P600_TRANS_AMOUNT)*l_partyrate),6);
+                    END IF;
+                    
+                    
+                    IF NVL(:P600_TRANS_RATE,0) <=0 THEN 
+                       :P600_ERROR_MESSAGE := 'P600_TRANS_RATE//Exchange Rate is not defined for selected store and date.';
+                       RETURN;
+                    END IF;
+                    
+                    IF NVL(:P600_NF_OTHERPARTYAMOUNT,0) <=0 THEN 
+                       :P600_ERROR_MESSAGE := 'P600_NF_OTHERPARTYAMOUNT//Error while calculating party amount.';
+                       RETURN;
+                    END IF;
+                    
+                    :P600_PARTY_TRANS_RATE      := l_partyrate;
+                    :P600_NF_OTHERPARTYCURRENCY  := l_partycurrencycode;
+                    :P600_ERROR_MESSAGE          := NULL;
+                    
+                    SELECT COUNT(*)
+                    INTO   l_countbills
+                    FROM   VW_OUTSTANDING_BILL
+                    WHERE  CLIENT_ID = :SESSION_COMPANY_CODE
+                    AND    ACCOUNT_ID = :P600_NF_OTHERPARTYACCOUNTCODE;
+                    
+                    IF l_countbills > 0 THEN 
+                       PKG_A300_P600.fetch_pending_bills( p_companycode  => :SESSION_COMPANY_CODE
+                                                  ,p_locationcode        => :SESSION_LOCATION_CODE
+                                                  ,p_sessionid           => :P600_SESSIONID
+                                                  ,p_partyaccount        => :P600_NF_OTHERPARTYACCOUNTCODE
+                                                  ,p_transcurrency       => :P600_TRANS_CURRENCY_ID
+                                                  ,p_conversion          => l_partyrate);
+                    END IF;
+                    end;
+                    ```
+                itemsToSubmit: [
+                    P600_TRANS_DATE
+                    P600_STORE_ID
+                    P600_TRANS_CURRENCY_ID
+                    P600_TRANS_AMOUNT
+                    P600_NF_OTHERPARTYACCOUNTCODE
+                    P600_TRANS_RATE
+                    P600_SESSIONID
+                ]
+                itemsToReturn: [
+                    P600_NF_OTHERPARTYCURRENCY
+                    P600_ERROR_MESSAGE
+                    P600_NF_OTHERPARTYAMOUNT
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @bill-ig
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction make-grid-editable (
+        name: Make Grid Editable
+        execution {
+            sequence: 140
+        }
+        when {
+            event: ready
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    if (apex.item('P600_ACTION').getValue() != 'V')
+                    {
+                        apex.region("Bill_IG").call("getActions").set("edit", true);
+                    }
+                    ```
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction print (
+        name: Print
+        execution {
+            sequence: 120
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @/print
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: printVoucher();
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-bills (
+        name: Refresh Bills.
+        execution {
+            sequence: 110
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @refresh-bills
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    l_countbills      NUMBER;
+                    l_partyrate       NUMBER;
+                    BEGIN
+                    
+                    
+                    IF :P600_SESSIONID IS NULL THEN
+                       :P600_ERROR_MESSAGE  := 'P600_ERROR_MESSAGE//Invalid session. Please start again.';
+                       RETURN;
+                    END IF;
+                    
+                    IF :P600_NF_OTHERPARTYACCOUNTCODE IS NULL THEN
+                       :P600_ERROR_MESSAGE := 'P600_NF_OTHERPARTYACCOUNTCODE//Please select Party account.';
+                       RETURN; 
+                    END IF;
+                    
+                    IF :P600_NF_OTHERPARTYAMOUNT IS NULL THEN
+                       :P600_ERROR_MESSAGE := 'P600_NF_OTHERPARTYAMOUNT//Please enter Party amount.';
+                       RETURN; 
+                    END IF;
+                    
+                    IF :P600_TRANS_CURRENCY_ID IS NULL THEN 
+                       :P600_ERROR_MESSAGE := 'P600_TRANS_CURRENCY_ID//Please select cash/Bank Account.';
+                       RETURN; 
+                    END IF;
+                    
+                    IF :P600_TRANS_AMOUNT IS NULL THEN 
+                       :P600_ERROR_MESSAGE := 'P600_TRANS_AMOUNT//Please enter Cash/bank Amount.';
+                       RETURN; 
+                    END IF;
+                    
+                    SELECT COUNT(*)
+                    INTO   l_countbills
+                    FROM   VW_OUTSTANDING_BILL
+                    WHERE  CLIENT_ID = :SESSION_COMPANY_CODE
+                    AND    ACCOUNT_ID = :P600_NF_OTHERPARTYACCOUNTCODE;
+                    
+                    IF l_countbills > 0 THEN 
+                    
+                       l_partyrate := TONUMBER(:P600_NF_OTHERPARTYAMOUNT)/TONUMBER( :P600_TRANS_AMOUNT);
+                    
+                       PKG_A300_P600.fetch_pending_bills( p_companycode  => :SESSION_COMPANY_CODE
+                                                  ,p_locationcode        => :SESSION_LOCATION_CODE
+                                                  ,p_sessionid           => :P600_SESSIONID
+                                                  ,p_partyaccount        => :P600_NF_OTHERPARTYACCOUNTCODE
+                                                  ,p_transcurrency       => :P600_TRANS_CURRENCY_ID
+                                                  ,p_conversion          => l_partyrate);
+                    
+                    ELSE
+                    :P600_ERROR_MESSAGE := 'P600_ERROR_MESSAGE//No Pending bill exists.';
+                    
+                    END IF;
+                    END;
+                    ```
+                itemsToSubmit: [
+                    P600_NF_OTHERPARTYACCOUNTCODE
+                    P600_TRANS_CURRENCY_ID
+                    P600_TRANS_AMOUNT
+                    P600_NF_OTHERPARTYAMOUNT
+                    P600_SESSIONID
+                ]
+                itemsToReturn: P600_ERROR_MESSAGE
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @bill-ig
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-de-select-invoice (
+        name: Select De-Select Invoice
+        execution {
+            sequence: 130
+        }
+        when {
+            selectionType: columns
+            interactiveGrid: @bill-ig
+            columns: VF_CHECKBOX
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    l_allocatedamount   NUMBER;
+                    l_totalamount       NUMBER := TONUMBER(:P600_TRANS_AMOUNT);
+                    l_pendingamount     NUMBER;
+                    l_response          VARCHAR2(250);
+                    BEGIN
+                    
+                    IF :SEQ_ID IS NOT NULL THEN 
+                    
+                            IF NVL(:VF_CHECKBOX,'Y') ='Y' THEN 
+                    
+                               SELECT SUM(TONUMBER(c008))  NF_TRANSPAIDNOW
+                               INTO   l_allocatedamount
+                               FROM   apex_collections
+                               WHERE  collection_name = 'PENDING_INVBILLS'
+                               AND    c050            = :P600_SESSIONID
+                               AND    SEQ_ID          <> :SEQ_ID;
+                               
+                               l_pendingamount := NVL(l_totalamount,0) - NVL(l_allocatedamount ,0);
+                               
+                               IF TONUMBER(:NF_TRANSYBALANCEAMOUNT) > NVL(l_pendingamount,0) THEN 
+                                 :NF_TRANSPAIDNOW := l_pendingamount;
+                               ELSE
+                                 :NF_TRANSPAIDNOW := :NF_TRANSYBALANCEAMOUNT;
+                               END IF;
+                           
+                    
+                            ELSE 
+                    
+                              :NF_PARTYPAIDNOW := 0;
+                              :NF_TRANSPAIDNOW := 0;
+                              PROC_COLLECTION ( P_COLLECTIONNAME  => 'PENDING_INVBILLS'
+                                                    , P_ACTION       =>  'UM'
+                                                    , P_RESULT       =>  l_response
+                                                    , P_SEQID        =>  :SEQ_ID
+                                                    , p_c007         =>  0  -- paid now Party currency
+                                                    , p_c008         =>  0  -- paid now trans currency
+                                                    );
+                    
+                              
+                            END IF;
+                    
+                    END IF;
+                    
+                    END;
+                    ```
+                itemsToSubmit: [
+                    VF_CHECKBOX
+                    P600_TRANS_AMOUNT
+                    P600_SESSIONID
+                    SEQ_ID
+                    NF_TRANSYBALANCEAMOUNT
+                ]
+                itemsToReturn: [
+                    NF_TRANSPAIDNOW
+                    NF_PARTYPAIDNOW
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction show-error (
+        name: Show Error
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P600_ERROR_MESSAGE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    funShowError(apex.item('P600_ERROR_MESSAGE').getValue());
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction update-collection (
+        name: Update Collection
+        execution {
+            sequence: 100
+        }
+        when {
+            selectionType: columns
+            interactiveGrid: @bill-ig
+            columns: NF_TRANSPAIDNOW
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    l_response         VARCHAR2(250);
+                    l_exchangerate     NUMBER;
+                    l_error_count      NUMBER := 0 ;
+                    BEGIN
+                    
+                    IF :P600_SESSIONID IS NULL THEN
+                       :P600_ERROR_MESSAGE  := 'P600_ERROR_MESSAGE//Invalid session. Please start again.';
+                       l_error_count := l_error_count +1 ;
+                       --RETURN;
+                    END IF;
+                    
+                    IF :SEQ_ID IS NULL THEN
+                       :P600_ERROR_MESSAGE  := 'P600_ERROR_MESSAGE//Invalid Invoice. Can not update.';
+                       l_error_count := l_error_count +1 ;
+                       --RETURN;
+                    END IF;
+                    
+                    IF TONUMBER(:P600_TRANS_AMOUNT) <= 0  THEN
+                       :P600_ERROR_MESSAGE  := 'P600_TRANS_AMOUNT//Please enter Cash/Bank amount.';
+                       l_error_count := l_error_count +1 ;
+                       --RETURN;
+                    END IF;
+                    
+                    IF TONUMBER(:P600_NF_OTHERPARTYAMOUNT) <= 0  THEN
+                       :P600_ERROR_MESSAGE  := 'P600_NF_OTHERPARTYAMOUNT//Please check party amount.';
+                       l_error_count := l_error_count +1 ;
+                       --RETURN;
+                    END IF;
+                    
+                    IF TONUMBER(:NF_TRANSYBALANCEAMOUNT) <=0  THEN
+                       :P600_ERROR_MESSAGE  := 'P600_ERROR_MESSAGE//Invoice/Bill Pending Amount is zero. Please check';
+                       l_error_count := l_error_count +1 ;
+                       --RETURN;
+                    END IF;
+                    
+                    l_exchangerate := TONUMBER(:P600_NF_OTHERPARTYAMOUNT)/TONUMBER(:P600_TRANS_AMOUNT);
+                    
+                    
+                    IF TONUMBER(:NF_TRANSPAIDNOW) < 0  THEN
+                       :P600_ERROR_MESSAGE  := 'P600_ERROR_MESSAGE//Invalid Amount. Can not update.';
+                       l_error_count := l_error_count +1 ;
+                       --RETURN;
+                    END IF;
+                    
+                    IF TONUMBER(:NF_TRANSPAIDNOW) > TONUMBER(:P600_TRANS_AMOUNT)   THEN
+                       :P600_ERROR_MESSAGE  := 'P600_ERROR_MESSAGE//Entered amount is more than Cash/Bank Amount. Please check';
+                       l_error_count := l_error_count +1 ;
+                       --RETURN;
+                    END IF;
+                    
+                    IF TONUMBER(:NF_TRANSPAIDNOW) > TONUMBER(:P600_TRANS_AMOUNT)   THEN
+                       :P600_ERROR_MESSAGE  := 'P600_ERROR_MESSAGE//Entered amount is more than Cash/Bank Amount. Please check';
+                       l_error_count := l_error_count +1 ;
+                       --RETURN;
+                    END IF;
+                    
+                    IF TONUMBER(:NF_TRANSPAIDNOW) > TONUMBER(:NF_TRANSYBALANCEAMOUNT)   THEN
+                       :P600_ERROR_MESSAGE  := 'P600_ERROR_MESSAGE//Entered amount is more than Invoice/Bill Pending Amount. Please check';
+                       l_error_count := l_error_count +1 ;
+                       --RETURN;
+                    END IF;
+                    
+                    
+                    :NF_PARTYPAIDNOW  := ROUND(TONUMBER(:NF_TRANSPAIDNOW)*l_exchangerate,6);
+                    
+                    IF l_error_count = 0 THEN 
+                    PROC_COLLECTION ( P_COLLECTIONNAME  => 'PENDING_INVBILLS'
+                                                    , P_ACTION       =>  'UM'
+                                                    , P_RESULT       =>  l_response
+                                                    , P_SEQID        =>  :SEQ_ID
+                                                    , p_c007         =>  :NF_PARTYPAIDNOW  -- paid now Party currency
+                                                    , p_c008         =>  :NF_TRANSPAIDNOW  -- paid now trans currency
+                                                    );
+                    
+                    :P600_ERROR_MESSAGE :=NULL;
+                    ELSE 
+                    PROC_COLLECTION ( P_COLLECTIONNAME  => 'PENDING_INVBILLS'
+                                                    , P_ACTION       =>  'UM'
+                                                    , P_RESULT       =>  l_response
+                                                    , P_SEQID        =>  :SEQ_ID
+                                                    , p_c007         =>  NULL  -- paid now Party currency
+                                                    , p_c008         =>  NULL  -- paid now trans currency
+                                                    );
+                    :NF_PARTYPAIDNOW := NULL;
+                    :NF_TRANSPAIDNOW := NULL;
+                    END IF;
+                    END;
+                    ```
+                itemsToSubmit: [
+                    NF_TRANSPAIDNOW
+                    P600_TRANS_AMOUNT
+                    SEQ_ID
+                    P600_NF_OTHERPARTYAMOUNT
+                    NF_TRANSYBALANCEAMOUNT
+                    P600_SESSIONID
+                ]
+                itemsToReturn: [
+                    NF_PARTYPAIDNOW
+                    P600_ERROR_MESSAGE
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction view (
+        name: VIEW
+        execution {
+            sequence: 50
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @/view
+        }
+
+        action native-open-region (
+            action: openRegion
+            affectedElements {
+                selectionType: region
+                region: @select-voucher
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @voucher-list
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: V
+            }
+            affectedElements {
+                selectionType: items
+                items: P600_ACTION
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    validation check-detail (
+        name: Check Detail
+        execution {
+            sequence: 20
+        }
+        validation {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                DECLARE
+                l_has_errors boolean := false;
+                l_entrymode  varchar2(1);
+                l_approve    varchar2(1);
+                BEGIN
+                
+                tbs_util.entry_mode (p_id =>:P600_TRANS_NO,p_entrymode =>l_entrymode, p_approve =>l_approve);
+                
+                apex_debug.message( '## l_entrymode while check header  ## '||l_entrymode);
+                
+                pkg_a300_p600.validate_detail( p_entrymode=> l_entrymode ,p_has_errors => l_has_errors );
+                IF l_has_errors THEN 
+                   RETURN 'Errors.. Please correct';
+                END IF;
+                END;
+                ```
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: SAVE,APPROVE
+        }
+    )
+
+    validation check-header (
+        name: Check Header
+        execution {
+            sequence: 10
+        }
+        validation {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                DECLARE
+                l_has_errors boolean := false;
+                l_entrymode  varchar2(1);
+                l_approve    varchar2(1);
+                BEGIN
+                
+                tbs_util.entry_mode (p_id =>:P600_TRANS_NO,p_entrymode =>l_entrymode, p_approve =>l_approve);
+                
+                apex_debug.message( '## l_entrymode while check header  ## '||l_entrymode);
+                
+                pkg_a300_p600.validate_header( p_entrymode=> l_entrymode ,p_has_errors => l_has_errors );
+                IF l_has_errors THEN 
+                   RETURN 'Errors.. Please correct';
+                END IF;
+                END;
+                ```
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: SAVE,APPROVE
+        }
+    )
+
+    process clear-page-after-save (
+        name: CLEAR_PAGE_AFTER_SAVE
+        type: clearSessionState
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 35322467631391646
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: SAVE,APPROVE,CLEAR
+        }
+    )
+
+    process data-save (
+        name: DATA_SAVE
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                l_entrymode  varchar2(1);
+                l_approve    varchar2(1);
+                wrong_button exception;
+                BEGIN
+                
+                
+                tbs_util.entry_mode (p_id =>:P600_TRANS_NO,p_entrymode =>l_entrymode, p_approve =>l_approve);
+                apex_debug.message( '## l_entrymode while saving  ## '||l_entrymode);
+                pkg_a300_p600.data_save(p_entrymode=>l_entrymode,p_approve => l_approve);
+                
+                EXCEPTION WHEN wrong_button THEN
+                RAISE;
+                WHEN OTHERS THEN 
+                RAISE;
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: Voucher No &P600_TRANS_NO. Saved successfully.
+        }
+        advanced {
+            executionMappingIdentifier: 35322386068391645
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: SAVE,APPROVE
+        }
+    )
+
+    process print-voucher (
+        name: PRINT_VOUCHER
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                    l_json            CLOB;
+                    l_len             INTEGER;
+                    l_chunk           VARCHAR2(32767);
+                    l_pos             INTEGER := 1;
+                    c_size            CONSTANT INTEGER := 4000;   -- safe chunk size for htp.prn
+                BEGIN
+                    l_json := PKG_PRINT_voucher.print_pap_rec_voucher(
+                                                              p_client_id        => :SESSION_COMPANY_CODE
+                                                            , p_trans_no         => :P600_TRANS_NO
+                                                            , P_trans_date       => TO_DATE(:P600_TRANS_DATE)
+                                                            , P_report_file_name => :P600_TRANS_NO
+                                                             );
+                
+                    l_len := dbms_lob.getlength(l_json);
+                
+                    WHILE l_pos <= l_len LOOP
+                        l_chunk := dbms_lob.substr(l_json, c_size, l_pos);
+                        htp.prn(l_chunk);
+                        l_pos := l_pos + c_size;
+                    END LOOP;
+                END;
+                
+                ```
+        }
+        execution {
+            sequence: 30
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 148355060357240808
+        }
+    )
+
+    process set-page-mode (
+        name: Set page Mode
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                PKG_A300_P600.set_page_mode(    p_action           => NVL(:P600_ACTION,'A')
+                                              , p_location_reload  => :P600_ISLOCATION_RELOAD
+                                              , p_transno          => :P600_TRANS_NO
+                                              , p_transdate        => :P600_TRANS_DATE
+                                        );
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 35322674582391648
+        }
+    )
+
+)
+

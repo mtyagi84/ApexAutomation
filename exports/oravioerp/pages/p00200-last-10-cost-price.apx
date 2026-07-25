@@ -1,0 +1,589 @@
+page 200 (
+    name: Last 10 Cost Price
+    alias: LAST-10-COST-PRICE
+    title: Last 10 Cost Price
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    css {
+        inline:
+            ```css
+            .itemDetails {
+                cursor: grab;
+            }
+            
+            .itemDetails:active {
+                cursor: grabbing;
+            }
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region cost-price-history (
+        name: Cost Price History
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT ITEM_ID,
+                       ITEM_NAME,
+                       MAX(CASE WHEN rn = 1 THEN TRANSACTION_DETAILS END) AS "1",
+                       MAX(CASE WHEN rn = 2 THEN TRANSACTION_DETAILS END) AS "2",
+                       MAX(CASE WHEN rn = 3 THEN TRANSACTION_DETAILS END) AS "3",
+                       MAX(CASE WHEN rn = 4 THEN TRANSACTION_DETAILS END) AS "4",
+                       MAX(CASE WHEN rn = 5 THEN TRANSACTION_DETAILS END) AS "5",
+                       MAX(CASE WHEN rn = 6 THEN TRANSACTION_DETAILS END) AS "6",
+                       MAX(CASE WHEN rn = 7 THEN TRANSACTION_DETAILS END) AS "7",
+                       MAX(CASE WHEN rn = 8 THEN TRANSACTION_DETAILS END) AS "8",
+                       MAX(CASE WHEN rn = 9 THEN TRANSACTION_DETAILS END) AS "9",
+                       MAX(CASE WHEN rn = 10 THEN TRANSACTION_DETAILS END) AS "10"
+                FROM (
+                    SELECT 
+                        A.ITEM_ID, 
+                        B.ITEM_NAME,
+                        CASE WHEN :P200_PRICE_TYPE = 'A' AND :P200_CURRENCY ='ZMW' THEN ROUND(A.CLOSING_COST,5) 
+                             WHEN :P200_PRICE_TYPE = 'A' AND :P200_CURRENCY ='USD' THEN ROUND(A.CLOSING_LOCAL_COST,5)
+                             WHEN :P200_PRICE_TYPE = 'T' AND :P200_CURRENCY ='ZMW' THEN ROUND(A.TRANS_COST,5)
+                             WHEN :P200_PRICE_TYPE = 'T' AND :P200_CURRENCY ='USD' THEN ROUND(A.TRANS_COST,5)
+                        END AS TRANSACTION_DETAILS, 
+                        ROW_NUMBER() OVER (PARTITION BY A.ITEM_ID,B.ITEM_NAME ORDER BY A.TRANS_DATE DESC) AS rn
+                    FROM RIM_MAINTAIN_PLANT_COST_PRICE  a,
+                         RIM_STOCK_ITEM b
+                    WHERE a.CLIENT_ID = b.CLIENT_ID 
+                    AND   a.ITEM_ID    = b.ITEM_ID
+                    AND   a.CLIENT_ID = :SESSION_COMPANY_CODE
+                    AND   b.LEVEL_ZERO   = :P200_PRODUCT_TYPE
+                ) 
+                WHERE rn <= 10
+                GROUP BY ITEM_ID_2,ITEM_NAME
+                ORDER BY ITEM_NAME_2,ITEM_ID;
+                
+                ```
+            pageItemsToSubmit: [
+                P200_PRICE_TYPE
+                P200_CURRENCY
+                P200_PRODUCT_TYPE
+            ]
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        advanced {
+            savedReportMappingIdentifier: 37013020115968722
+        }
+
+        column 1 (
+            type: plainText
+            heading {
+                heading: 1
+                alignment: end
+            }
+            layout {
+                sequence: 30
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column 10 (
+            type: plainText
+            heading {
+                heading: 10
+                alignment: end
+            }
+            layout {
+                sequence: 120
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: V
+            }
+        )
+
+        column 2 (
+            type: plainText
+            heading {
+                heading: 2
+                alignment: end
+            }
+            layout {
+                sequence: 40
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column 3 (
+            type: plainText
+            heading {
+                heading: 3
+                alignment: end
+            }
+            layout {
+                sequence: 50
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: O
+            }
+        )
+
+        column 4 (
+            type: plainText
+            heading {
+                heading: 4
+                alignment: end
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column 5 (
+            type: plainText
+            heading {
+                heading: 5
+                alignment: end
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: Q
+            }
+        )
+
+        column 6 (
+            type: plainText
+            heading {
+                heading: 6
+                alignment: end
+            }
+            layout {
+                sequence: 80
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: R
+            }
+        )
+
+        column 7 (
+            type: plainText
+            heading {
+                heading: 7
+                alignment: end
+            }
+            layout {
+                sequence: 90
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: S
+            }
+        )
+
+        column 8 (
+            type: plainText
+            heading {
+                heading: 8
+                alignment: end
+            }
+            layout {
+                sequence: 100
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: T
+            }
+        )
+
+        column 9 (
+            type: plainText
+            heading {
+                heading: 9
+                alignment: end
+            }
+            layout {
+                sequence: 110
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: U
+            }
+        )
+
+        column ITEM_ID (
+            type: plainText
+            heading {
+                heading: Item Code
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column ITEM_NAME (
+            type: plainText
+            heading {
+                heading: Item Name
+            }
+            layout {
+                sequence: 20
+            }
+            columnFormatting {
+                htmlExpression: <span id="#ITEM_ID#" class="itemDetails" style="color:green;">#ITEM_NAME#<span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Cost Price History
+        }
+
+        savedReport 415867 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn 1 (
+                sequence: 3
+            )
+
+            displayColumn 10 (
+                sequence: 12
+            )
+
+            displayColumn 2 (
+                sequence: 4
+            )
+
+            displayColumn 3 (
+                sequence: 5
+            )
+
+            displayColumn 4 (
+                sequence: 6
+            )
+
+            displayColumn 5 (
+                sequence: 7
+            )
+
+            displayColumn 6 (
+                sequence: 8
+            )
+
+            displayColumn 7 (
+                sequence: 9
+            )
+
+            displayColumn 8 (
+                sequence: 10
+            )
+
+            displayColumn 9 (
+                sequence: 11
+            )
+
+            displayColumn ITEM_ID (
+                sequence: 1
+            )
+
+            displayColumn ITEM_NAME (
+                sequence: 2
+            )
+
+        )
+
+    )
+
+    region filter (
+        name: Filter
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P200_CURRENCY (
+        type: radioGroup
+        label {
+            label: Currency
+            alignment: left
+        }
+        settings {
+            noOfCols: 2
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:USD;USD,ZMW;ZMW
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 30
+            region: @filter
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        default {
+            type: static
+            staticValue: USD
+        }
+    )
+
+    pageItem P200_PRICE_TYPE (
+        type: radioGroup
+        label {
+            label: Price Type
+            alignment: left
+        }
+        settings {
+            noOfCols: 2
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Transaction Price;T,Average Price;A
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 20
+            region: @filter
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        default {
+            type: static
+            staticValue: A
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P200_PRODUCT_TYPE (
+        type: radioGroup
+        label {
+            label: Product Type
+            alignment: left
+        }
+        settings {
+            noOfCols: 2
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT LEVEL_DESCRIPTION,LEVEL_ID
+                FROM   RIM_ITEM_LEVEL_ZERO
+                WHERE  CLIENT_ID = :SESSION_COMPANY_CODE
+                ```
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @filter
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        default {
+            type: static
+            staticValue: 000002
+        }
+    )
+
+    dynamicAction refresh-report (
+        name: Refresh Report
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: [
+                P200_PRICE_TYPE
+                P200_CURRENCY
+                P200_PRODUCT_TYPE
+            ]
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @cost-price-history
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction show-details (
+        name: Show Details
+        execution {
+            sequence: 20
+            eventScope: dynamic
+        }
+        when {
+            event: click
+            selectionType: jQuerySelector
+            jquerySelector: .itemDetails
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    function getCurrentDate() {
+                        var today = new Date();
+                        var day = String(today.getDate()).padStart(2, '0'); // Ensures two digits
+                        var month = String(today.getMonth() + 1).padStart(2, '0'); // Months are 0-based
+                        var year = today.getFullYear();
+                        
+                        return day + '-' + month + '-' + year;
+                    }
+                    var id = this.triggeringElement.id
+                    
+                    var item1 = '01-01-2024';
+                    var item2 = getCurrentDate();
+                    
+                    var url = 'f?p=&APP_ID.:195:&SESSION.::NO::P195_FROMDATE,P195_TODATE,P195_ITEM_ID:' + item1 + ',' + item2 + ',' + id;
+                    
+                    window.open(url, '_blank');
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

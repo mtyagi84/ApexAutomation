@@ -1,0 +1,2363 @@
+page 274 (
+    name: Gate Entry (GE)
+    alias: GATE-ENTRY-GE
+    title: Gate Entry (GE)
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            function selectiondelete(){
+                alert('ok')
+            }
+            
+            function toggleTooltip(icon,event) {
+                event.stopPropagation(); // prevent immediate closing
+            
+                // close all other tooltips
+                document.querySelectorAll('.tooltip').forEach(t => t.style.display = 'none');
+            
+                var tooltip = icon.nextElementSibling;
+                tooltip.style.display = tooltip.style.display === 'block' ? 'none' : 'block';
+            }
+            
+            // click anywhere → close tooltip
+            document.addEventListener('click', function () {
+                document.querySelectorAll('.tooltip').forEach(t => t.style.display = 'none');
+            });
+            
+            
+            ```
+        executeWhenPageLoads:
+            ```javascript-browser
+              
+              // Set form in ADD Mode
+             funENabalDisableToolBar ((apex.item('P274_ACTION').getValue() ? apex.item('P274_ACTION').getValue(): 'A'));
+            // Set button level access
+            funMenuButtonsaccess();
+            
+             //disable_item ( 'P274_DIVISION' ) ;
+            //disable_item ( 'P274_SUB_DIVISION' ) ;
+            
+            if (apex.item('P274_ACTION').getValue() === 'E'){
+               disable_lov_item ( 'P274_PO_NOS' ) ;
+                disable_lov_item ( 'P274_VENDOR_ID' ) ;
+            }
+            
+            // Set form in ADD Mode
+            
+            if (apex.item('P274_ACTION').getValue() === 'V'){
+               $("#GTN :input").prop("disabled", true);
+               $("#GTNV :input").prop("disabled", true);
+               $("#GTNU :input").prop("disabled", true);
+               disable_lov_item ( 'P274_PO_NOS' ) ;
+            }
+             // console.log(apex.item('P274_ACTION').getValue());
+             // console.log(apex.item('P274_ACTION').getValue());
+            // Define which items are NOT NULL / Required
+            
+            var requiredCsv = [
+                'P274_STORE_ID','P274_GE_DATE','P274_GE_TIME','P274_SECURITY_GUARD','P274_SECURITY_SUPERVISOR','P274_VENDOR_ID','P274_PO_NOS','P274_DIVISION','P274_SUB_DIVISION','P274_VENDOR_BILL_NO','P274_BILL_DATE','P274_VENDOR_CHALLAN_NO','P274_CHALLAN_DATE','P274_GATE_NO','P274_GATE_REGISTER_NO','P274_REGISTER_DATE','P274_REMARKS','P274_LR_NO','P274_LR_DATE','P274_TRANSPORT_MODE','P274_VEHICLE_NO','P274_VEHICLE_CATEGORY','P274_TRANSPORTER_ID','P274_TRANSPORTER_NAME','P274_DRIVER_NAME','P274_WEIGHMENT_MACHINE','P274_WEIGHMENT_SLIP_NO','P274_GROSS_WEIGHT_KGS','P274_TARE_WEIGHT_KGS','P274_NET_WEIGHT_KGS','P274_UNLOADING_BAY_NO','P274_STOCK_CUSTODIAN','P274_UNLOAD_METHOD','P274_PRIMARY_PACKING_TYPE','P274_NO_OF_PACKING','P274_PRIMARY_PACKAGING_CONDITION'
+             ,'P274_LR_NO','P274_LR_DATE','P274_TRANSPORT_MODE','P274_VEHICLE_CATEGORY','P274_TRANSPORTER_ID','P274_TRANSPORTER_NAME','P274_DRIVER_NAME','P274_WEIGHMENT_MACHINE','P274_WEIGHMENT_SLIP_NO','P274_GROSS_WEIGHT_KGS','P274_TARE_WEIGHT_KGS','P274_NET_WEIGHT_KGS','P274_UNLOADING_BAY_NO','P274_STOCK_CUSTODIAN','P274_UNLOAD_METHOD','P274_PRIMARY_PACKING_TYPE','P274_NO_OF_PACKING','P274_PRIMARY_PACKAGING_CONDITION'];
+            
+            // Optional items (no orange border when empty)
+            var optionalCsv = [
+                
+                'P274_REMARKS','P274_VEHICLE_NO'
+            ];
+            
+            //bdtInit(requiredCsv, optionalCsv);
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region admin (
+        name: Admin
+        type: staticContent
+        layout {
+            sequence: 420
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: REGION_POSITION_03
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            outputAs: text
+        }
+    )
+
+    region edit-view-gate-no-list (
+        name: Edit/View Gate No List
+        type: staticContent
+        layout {
+            sequence: 450
+            slot: body
+        }
+        appearance {
+            template: @/inline-dialog
+            templateOptions: [
+                #DEFAULT#
+                js-dialog-size720x480
+            ]
+        }
+        advanced {
+            htmlDomId: lovRegion
+        }
+    )
+
+    region gate-entry-ge (
+        name: Gate Entry (GE)
+        type: form
+        source {
+            location: localDatabase
+            tableName: RIM_GATE_ENTRY
+            includeRowidColumn: true
+            whereClause: client_id=:session_company_code
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                js-showMaximizeButton
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: GTN
+        }
+    )
+
+    region gate-list-ir (
+        name: Gate List IR
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                 SELECT 
+                    a.GE_NO                                     AS GATE_ENTRY_NO,
+                    a.GE_DATE                                   AS GATE_ENTRY_DATE,
+                    -- Aggregates PO Numbers
+                    (SELECT LISTAGG(po.order_no, ', ') WITHIN GROUP (ORDER BY po.order_no)
+                     FROM rih_purchase_order po
+                     WHERE po.CLIENT_ID = a.CLIENT_ID
+                       AND INSTR(':' || a.PO_NOS || ':', ':' || po.order_no || ':') > 0) AS PURCHASE_ORDER_NOS,
+                    -- Aggregates PO Dates
+                    (SELECT LISTAGG(TO_CHAR(po.order_DATE, 'DD-MON-YYYY'), ', ') WITHIN GROUP (ORDER BY po.order_no)
+                     FROM rih_purchase_order po
+                     WHERE po.CLIENT_ID = a.CLIENT_ID
+                       AND INSTR(':' || a.PO_NOS || ':', ':' || po.order_no || ':') > 0) AS PURCHASE_ORDER_DATES,
+                    s.account_name                              AS SUPPLIER_NAME,
+                    DECODE(NVL(a.auth_flag, 'N'), 'Y', 'Approved', 'Pending') AS APPROVAL_STATUS,
+                    :P274_ACTION                                AS vf_action
+                FROM rim_GATE_ENTRY a
+                LEFT JOIN rim_ledgers s 
+                    ON s.CLIENT_ID = a.CLIENT_ID
+                  and s.account_id  = a.VENDOR_ID
+                WHERE a.CLIENT_ID = :SESSION_COMPANY_CODE
+                  AND NVL(a.auth_flag, 'N') LIKE DECODE(:P274_ACTION, 'E', 'N', '%')
+                ORDER BY GATE_ENTRY_DATE DESC;
+                ```
+            pageItemsToSubmit: P274_ACTION
+        }
+        layout {
+            sequence: 10
+            parentRegion: @edit-view-gate-no-list
+            slot: subRegions
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        advanced {
+            savedReportMappingIdentifier: 681578030787420802
+        }
+
+        column APPROVAL_STATUS (
+            type: plainText
+            heading {
+                heading: Approval Status
+            }
+            layout {
+                sequence: 180
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AB
+            }
+        )
+
+        column GATE_ENTRY_DATE (
+            type: plainText
+            heading {
+                heading: Gate Entry Date
+            }
+            layout {
+                sequence: 150
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: Y
+            }
+        )
+
+        column GATE_ENTRY_NO (
+            type: link
+            heading {
+                heading: Gate Entry No
+            }
+            layout {
+                sequence: 140
+            }
+            link {
+                target: {
+                    page: 274
+                    items: {
+                        P274_GE_NO: #GATE_ENTRY_NO#
+                    }
+                }
+                linkText: #GATE_ENTRY_NO#
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: X
+            }
+        )
+
+        column PURCHASE_ORDER_DATES (
+            type: plainText
+            heading {
+                heading: Purchase Order Dates
+            }
+            layout {
+                sequence: 170
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AA
+            }
+        )
+
+        column PURCHASE_ORDER_NOS (
+            type: plainText
+            heading {
+                heading: Purchase Order Nos
+            }
+            layout {
+                sequence: 160
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: Z
+            }
+        )
+
+        column SUPPLIER_NAME (
+            type: plainText
+            heading {
+                heading: Supplier Name
+            }
+            layout {
+                sequence: 130
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column VF_ACTION (
+            type: plainText
+            heading {
+                heading: Vf Action
+            }
+            layout {
+                sequence: 190
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AC
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Invoice List IR
+        }
+
+        savedReport 97181 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn APPROVAL_STATUS (
+                sequence: 6
+            )
+
+            displayColumn GATE_ENTRY_DATE (
+                sequence: 2
+            )
+
+            displayColumn GATE_ENTRY_NO (
+                sequence: 1
+            )
+
+            displayColumn PURCHASE_ORDER_DATES (
+                sequence: 5
+            )
+
+            displayColumn PURCHASE_ORDER_NOS (
+                sequence: 4
+            )
+
+            displayColumn SUPPLIER_NAME (
+                sequence: 3
+            )
+
+            sort (
+                column: REQUEST_DATE
+                sort {
+                    direction: desc
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: REQUEST_NO
+                sort {
+                    direction: desc
+                    sequence: 2
+                }
+            )
+
+        )
+
+    )
+
+    region unloading (
+        name: Unloading
+        type: staticContent
+        layout {
+            sequence: 400
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                js-showMaximizeButton
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: GTNU
+        }
+    )
+
+    region vehicle-details (
+        name: Vehicle Details
+        type: staticContent
+        layout {
+            sequence: 390
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                js-showMaximizeButton
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: GTNV
+        }
+    )
+
+    pageItem P274_ACTION (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 440
+            slot: body
+        }
+    )
+
+    pageItem P274_AUTH_BY (
+        type: selectList
+        label {
+            label: Authorized By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 30
+            region: @admin
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            height: 1
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: AUTH_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P274_AUTH_DATE (
+        type: datePicker
+        label {
+            label: Authorized Date
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @admin
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            width: 30
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: AUTH_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P274_AUTH_FLAG (
+        type: textField
+        label {
+            label: Authorized Flag
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @admin
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            width: 30
+        }
+        validation {
+            maxLength: 1
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: AUTH_FLAG
+            dataType: varchar2
+        }
+    )
+
+    pageItem P274_BILL_DATE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 150
+            region: @gate-entry-ge
+            slot: regionBody
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: BILL_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P274_CHALLAN_DATE (
+        type: datePicker
+        label {
+            label: Challan Date
+            alignment: left
+        }
+        layout {
+            sequence: 170
+            region: @gate-entry-ge
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: CHALLAN_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P274_CLIENT_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @gate-entry-ge
+            slot: regionBody
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: CLIENT_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P274_CREATED_BY (
+        type: selectList
+        label {
+            label: Created By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 10
+            region: @admin
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            height: 1
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: CREATED_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P274_CREATION_DATE (
+        type: datePicker
+        label {
+            label: Creation Date
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @admin
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            width: 30
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: CREATION_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P274_DIVISION (
+        type: selectList
+        label {
+            label: Division
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-departments
+        }
+        layout {
+            sequence: 110
+            region: @gate-entry-ge
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            height: 1
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: DIVISION
+            dataType: varchar2
+        }
+    )
+
+    pageItem P274_DRIVER_NAME (
+        type: textField
+        label {
+            label: Driver Name
+            alignment: left
+        }
+        layout {
+            sequence: 70
+            region: @vehicle-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            maxLength: 100
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: DRIVER_NAME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P274_ERROR_MESSAGE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 430
+            slot: body
+        }
+    )
+
+    pageItem P274_GATE_NO (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 180
+            region: @gate-entry-ge
+            slot: regionBody
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: GATE_NO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P274_GATE_REGISTER_NO (
+        type: hidden
+        layout {
+            sequence: 190
+            region: @gate-entry-ge
+            slot: regionBody
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: GATE_REGISTER_NO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P274_GE_DATE (
+        type: datePicker
+        label {
+            label: Ge Date
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @gate-entry-ge
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: GE_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P274_GE_NO (
+        type: textField
+        label {
+            label: Gate No
+            alignment: left
+        }
+        settings {
+            submitWhenEnterPressed: true
+        }
+        layout {
+            sequence: 30
+            region: @gate-entry-ge
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                apex_disabled
+                dynamic-input-item
+            ]
+            width: 30
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: GE_NO
+            dataType: varchar2
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P274_GE_TIME (
+        type: popupLov
+        label {
+            label: Ge Time
+            alignment: left
+        }
+        settings {
+            fetchOnSearch: true
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT TO_CHAR(trunc(ESYSDATE) + (LEVEL - 1) / 1440, 'HH24:MI') d , TO_CHAR(trunc(ESYSDATE)+ (LEVEL - 1) / 1440, 'HH24:MI') r 
+                FROM DUAL
+                CONNECT BY LEVEL <= (12 * 60);
+                ```
+        }
+        layout {
+            sequence: 60
+            region: @gate-entry-ge
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+            maxLength: 10
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: GE_TIME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P274_GROSS_WEIGHT_KGS (
+        type: numberField
+        label {
+            label: Gross Weight Kgs
+            alignment: left
+        }
+        layout {
+            sequence: 100
+            region: @vehicle-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: GROSS_WEIGHT_KGS
+            dataType: number
+        }
+    )
+
+    pageItem P274_LR_DATE (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @vehicle-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: LR_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P274_LR_NO (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @vehicle-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: LR_NO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P274_MODIFICATION_DATE (
+        type: datePicker
+        label {
+            label: Modification Date
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @admin
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            width: 30
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: MODIFICATION_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P274_MODIFIED_BY (
+        type: selectList
+        label {
+            label: Modified By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 10
+            region: @admin
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            height: 1
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: MODIFIED_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P274_NET_WEIGHT_KGS (
+        type: numberField
+        label {
+            label: Net Weight Kgs
+            alignment: left
+        }
+        layout {
+            sequence: 120
+            region: @vehicle-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: NET_WEIGHT_KGS
+            dataType: number
+        }
+    )
+
+    pageItem P274_NO_OF_PACKING (
+        type: numberField
+        label {
+            label: No Of Packing
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @unloading
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: NO_OF_PACKING
+            dataType: number
+        }
+    )
+
+    pageItem P274_PO_NOS (
+        type: selectMany
+        label {
+            label: Po Nos
+            alignment: left
+        }
+        settings {
+            infiniteScroll: false
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-purchase-order
+        }
+        cascadingLov {
+            parentItems: P274_VENDOR_ID
+            itemsToSubmit: P274_VENDOR_ID
+        }
+        layout {
+            sequence: 100
+            region: @gate-entry-ge
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            maxLength: 4000
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: PO_NOS
+            dataType: varchar2
+        }
+    )
+
+    pageItem P274_PRIMARY_PACKAGING_CONDITION (
+        type: textField
+        label {
+            label: Primary Packaging Condition
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @unloading
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            maxLength: 100
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: PRIMARY_PACKAGING_CONDITION
+            dataType: varchar2
+        }
+    )
+
+    pageItem P274_PRIMARY_PACKING_TYPE (
+        type: textField
+        label {
+            label: Primary Packing Type
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @unloading
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            maxLength: 8
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: PRIMARY_PACKING_TYPE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P274_REGISTER_DATE (
+        type: hidden
+        layout {
+            sequence: 200
+            region: @gate-entry-ge
+            slot: regionBody
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: REGISTER_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P274_REMARKS (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 210
+            region: @gate-entry-ge
+            slot: regionBody
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: REMARKS
+            dataType: varchar2
+        }
+    )
+
+    pageItem P274_ROWID (
+        type: hidden
+        layout {
+            sequence: 220
+            region: @gate-entry-ge
+            slot: regionBody
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: ROWID
+            dataType: rowid
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P274_SECURITY_GUARD (
+        type: textField
+        label {
+            label: Security Guard
+            alignment: left
+        }
+        layout {
+            sequence: 70
+            region: @gate-entry-ge
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            maxLength: 100
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: SECURITY_GUARD
+            dataType: varchar2
+        }
+    )
+
+    pageItem P274_SECURITY_SUPERVISOR (
+        type: textField
+        label {
+            label: Security Supervisor
+            alignment: left
+        }
+        layout {
+            sequence: 80
+            region: @gate-entry-ge
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            maxLength: 100
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: SECURITY_SUPERVISOR
+            dataType: varchar2
+        }
+    )
+
+    pageItem P274_SESSIONID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 380
+            slot: body
+        }
+    )
+
+    pageItem P274_STOCK_CUSTODIAN (
+        type: textField
+        label {
+            label: Stock Custodian
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @unloading
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            maxLength: 100
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: STOCK_CUSTODIAN
+            dataType: varchar2
+        }
+    )
+
+    pageItem P274_STORE_ID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 20
+            region: @gate-entry-ge
+            slot: regionBody
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: STORE_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P274_SUB_DIVISION (
+        type: selectList
+        label {
+            label: Sub Division
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select consumption_area,consumption_id
+                from   rim_consumption_area
+                where  client_id = :SESSION_COMPANY_CODE
+                ```
+        }
+        layout {
+            sequence: 120
+            region: @gate-entry-ge
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            height: 1
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: SUB_DIVISION
+            dataType: varchar2
+        }
+    )
+
+    pageItem P274_TARE_WEIGHT_KGS (
+        type: numberField
+        label {
+            label: Tare Weight Kgs
+            alignment: left
+        }
+        layout {
+            sequence: 110
+            region: @vehicle-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: TARE_WEIGHT_KGS
+            dataType: number
+        }
+    )
+
+    pageItem P274_TIMESTAMP (
+        type: textField
+        label {
+            label: Timestamp
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @admin
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            width: 30
+        }
+        validation {
+            maxLength: 19
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: TIMESTAMP
+            dataType: varchar2
+        }
+    )
+
+    pageItem P274_TRANSPORTER_ID (
+        type: popupLov
+        label {
+            label: Transporter
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-transporter
+        }
+        layout {
+            sequence: 20
+            region: @vehicle-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: TRANSPORTER_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P274_TRANSPORTER_NAME (
+        type: hidden
+        layout {
+            sequence: 60
+            region: @vehicle-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: TRANSPORTER_NAME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P274_TRANSPORT_MODE (
+        type: selectList
+        label {
+            label: Transport Mode
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:Air;A,Road;R,Sea;S
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 10
+            region: @vehicle-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: TRANSPORT_MODE
+            dataType: varchar2
+        }
+        default {
+            type: static
+            staticValue: Road
+        }
+    )
+
+    pageItem P274_UNLOADING_BAY_NO (
+        type: textField
+        label {
+            label: Unloading Bay No
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @unloading
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            maxLength: 50
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: UNLOADING_BAY_NO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P274_UNLOAD_METHOD (
+        type: textField
+        label {
+            label: Unload Method
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @unloading
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            maxLength: 100
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: UNLOAD_METHOD
+            dataType: varchar2
+        }
+    )
+
+    pageItem P274_VEHICLE_CATEGORY (
+        type: textField
+        label {
+            label: Vehicle Category
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @vehicle-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            maxLength: 50
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: VEHICLE_CATEGORY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P274_VEHICLE_NO (
+        type: popupLov
+        label {
+            label: Vehicle No
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT VEHICLE_NO,VEHICLE_ID
+                FROM   RIM_TRANSPORTER_VEHICLE
+                WHERE  CLIENT_ID = :SESSION_COMPANY_CODE
+                AND    TRANSPORTER_ID = :P274_TRANSPORTER_ID
+                ```
+        }
+        cascadingLov {
+            parentItems: P274_TRANSPORTER_ID
+            itemsToSubmit: P274_TRANSPORTER_ID
+        }
+        layout {
+            sequence: 30
+            region: @vehicle-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: VEHICLE_NO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P274_VENDOR_BILL_NO (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 140
+            region: @gate-entry-ge
+            slot: regionBody
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: VENDOR_BILL_NO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P274_VENDOR_CHALLAN_NO (
+        type: textField
+        label {
+            label: Vendor Challan No
+            alignment: left
+        }
+        layout {
+            sequence: 160
+            region: @gate-entry-ge
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            maxLength: 50
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: VENDOR_CHALLAN_NO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P274_VENDOR_ID (
+        type: popupLov
+        label {
+            label: Vendor Name
+            alignment: left
+        }
+        settings {
+            fetchOnSearch: true
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT ACCOUNT_NAME,ACCOUNT_ID
+                 FROM   vw_ledgers AC
+                 WHERE  AC.GROUP_ID LIKE '2004007%'
+                 AND    CLIENT_ID = :SESSION_COMPANY_CODE
+                 AND    EXISTS(SELECT 1 FROM RIH_PURCHASE_ORDER PO 
+                              WHERE AC.CLIENT_ID =PO.CLIENT_ID 
+                              AND AC.ACCOUNT_ID=PO.SUPPLIER_ID 
+                              AND PO.AUTH_FLAG='Y')
+                ```
+        }
+        layout {
+            sequence: 90
+            region: @gate-entry-ge
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: VENDOR_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P274_WEIGHMENT_MACHINE (
+        type: textField
+        label {
+            label: Weighment Machine
+            alignment: left
+        }
+        layout {
+            sequence: 80
+            region: @vehicle-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            maxLength: 50
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: WEIGHMENT_MACHINE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P274_WEIGHMENT_SLIP_NO (
+        type: textField
+        label {
+            label: Weighment Slip No
+            alignment: left
+        }
+        layout {
+            sequence: 90
+            region: @vehicle-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            maxLength: 50
+        }
+        source {
+            formRegion: @gate-entry-ge
+            column: WEIGHMENT_SLIP_NO
+            dataType: varchar2
+        }
+    )
+
+    dynamicAction edit (
+        name: EDIT
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @/edit
+        }
+
+        action native-open-region (
+            action: openRegion
+            affectedElements {
+                selectionType: region
+                region: @edit-view-gate-no-list
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @gate-list-ir
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: E
+            }
+            affectedElements {
+                selectionType: items
+                items: P274_ACTION
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction fetch-devision (
+        name: FETCH-DEVISION
+        execution {
+            sequence: 40
+        }
+        when {
+            selectionType: items
+            items: P274_PO_NOS
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE 
+                    l_dept RIH_PURCHASE_ORDER.DEPARTMENT_ID%type;
+                    l_subdept RIH_PURCHASE_ORDER.CONSUMPTION_ID%type;
+                    Cursor c_Order Is
+                     select   DEPARTMENT_ID, CONSUMPTION_ID from RIH_PURCHASE_ORDER a where         INSTR(':' || :P274_PO_NOS || ':',
+                                         ':' || TRIM(a.order_no) || ':') > 0  and client_id= :session_company_code 
+                                         order by ORDER_DATE Asc;
+                    
+                    BEGIN 
+                    For I in c_Order loop
+                    l_dept := i.DEPARTMENT_ID;
+                    l_subdept:=i.CONSUMPTION_ID;
+                    end loop;
+                    :P274_DIVISION:=l_dept;
+                    :P274_SUB_DIVISION:= l_subdept;
+                    
+                    end;
+                    
+                    
+                     
+                    
+                    
+                    ```
+                itemsToSubmit: P274_PO_NOS
+                itemsToReturn: [
+                    P274_DIVISION
+                    P274_SUB_DIVISION
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction view (
+        name: VIEW
+        execution {
+            sequence: 30
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @/view
+        }
+
+        action native-open-region (
+            action: openRegion
+            affectedElements {
+                selectionType: region
+                region: @edit-view-gate-no-list
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @gate-list-ir
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: V
+            }
+            affectedElements {
+                selectionType: items
+                items: P274_ACTION
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    validation validate-header (
+        name: Validate Header
+        execution {
+            sequence: 10
+        }
+        validation {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                declare 
+                l_validation_result    VARCHAR2(200);
+                l_count                NUMBER;
+                p_has_errors boolean := false;
+                begin
+                  
+                  
+                   IF :P274_SESSIONID  is null THEN
+                      PROC_SHOWERRORS (p_message=>'Invalid session. Please exit and login again',p_pageitem =>null, p_result=>l_validation_result);
+                      p_has_errors := true;
+                   END IF;
+                
+                   IF :P274_GE_DATE IS NULL OR :P274_GE_DATE  > TRUNC(SYSDATE)  THEN
+                       PROC_SHOWERRORS (p_message=>'Please enter valid gate date', p_pageitem =>'P274_GE_DATE', p_result=>l_validation_result);
+                       p_has_errors := true;
+                   END IF;
+                
+                   IF :P274_BILL_DATE  > TRUNC(SYSDATE) THEN
+                       PROC_SHOWERRORS (p_message=>'Please enter valid bill date', p_pageitem =>'P274_BILL_DATE', p_result=>l_validation_result);
+                       p_has_errors := true;
+                   END IF;
+                
+                   IF :P274_VENDOR_ID  is null THEN
+                      PROC_SHOWERRORS (p_message=>'Please select from Vendor name',p_pageitem =>'P274_VENDOR_ID', p_result=>l_validation_result);
+                      p_has_errors := true;
+                   END IF;
+                
+                
+                 IF :P274_PO_NOS  is null THEN
+                      PROC_SHOWERRORS (p_message=>'Please select from order no',p_pageitem =>'P274_PO_NOS', p_result=>l_validation_result);
+                      p_has_errors := true;
+                   END IF;
+                
+                      IF :P274_TRANSPORT_MODE is null THEN
+                      PROC_SHOWERRORS (p_message=>'Please select Transporter Mode',p_pageitem =>'P274_TRANSPORT_MODE', p_result=>l_validation_result);
+                      p_has_errors := true;
+                   END IF;
+                   
+                   IF :P274_TRANSPORTER_ID is null THEN
+                      PROC_SHOWERRORS (p_message=>'Please select Transporter Name',p_pageitem =>'P274_TRANSPORTER_ID', p_result=>l_validation_result);
+                      p_has_errors := true;
+                   END IF;
+                   
+                   IF :P274_VEHICLE_NO is null THEN
+                      PROC_SHOWERRORS (p_message=>'Please select Vehicle Number',p_pageitem =>'P274_VEHICLE_NO', p_result=>l_validation_result);
+                      p_has_errors := true;
+                   END IF;
+                
+                
+                
+                
+                   
+                
+                IF p_has_errors THEN 
+                   RETURN 'Errors.. Please correct';
+                END IF;
+                
+                end;
+                ```
+        }
+    )
+
+    computation p274-client-id (
+        itemName: P274_CLIENT_ID
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_COMPANY_CODE
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P274_GE_NO
+        }
+    )
+
+    computation p274-created-by (
+        itemName: P274_CREATED_BY
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_USER_CODE
+        }
+    )
+
+    computation p274-creation-date (
+        itemName: P274_CREATION_DATE
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: ESYSDATE
+        }
+    )
+
+    computation p274-modification-date (
+        itemName: P274_MODIFICATION_DATE
+        execution {
+            sequence: 20
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: ESYSDATE
+        }
+    )
+
+    computation p274-modified-by (
+        itemName: P274_MODIFIED_BY
+        execution {
+            sequence: 20
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_USER_CODE
+        }
+    )
+
+    computation p274-timestamp (
+        itemName: P274_TIMESTAMP
+        execution {
+            sequence: 30
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: TO_CHAR(ESYSDATE,'DD-MM-RRRR HH24:MI:SS')
+        }
+    )
+
+    process clear-after-approve (
+        name: CLEAR_AFTER_APPROVE
+        type: clearSessionState
+        execution {
+            sequence: 50
+        }
+        advanced {
+            executionMappingIdentifier: 136810049693516236
+        }
+        serverSideCondition {
+            whenButtonPressed: @/approve
+        }
+    )
+
+    process clear-after-save (
+        name: CLEAR_AFTER_SAVE
+        type: clearSessionState
+        execution {
+            sequence: 30
+        }
+        advanced {
+            executionMappingIdentifier: 135243942063414844
+        }
+        serverSideCondition {
+            whenButtonPressed: @/save
+        }
+    )
+
+    process clear-btn (
+        name: CLEAR_btn
+        type: clearSessionState
+        execution {
+            sequence: 40
+        }
+        advanced {
+            executionMappingIdentifier: 136807181122516207
+        }
+        serverSideCondition {
+            whenButtonPressed: @/clear
+        }
+    )
+
+    process dml-form (
+        name: DML-Form
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                  l_entrymode  VARCHAR2(1);
+                  l_approve    VARCHAR2(1);
+                  wrong_button EXCEPTION;
+                  cnt          NUMBER(6);
+                  code         VARCHAR2(8);
+                BEGIN
+                  tbs_util.entry_mode (p_id => :P274_GE_NO, p_entrymode => l_entrymode, p_approve => l_approve);
+                  apex_debug.message('## l_entrymode while saving  ## ' || l_entrymode);
+                  
+                  BEGIN
+                    IF :P274_ROWID IS NULL THEN 
+                      BEGIN
+                        SELECT NVL(MAX(TO_NUMBER(NVL(SUBSTR(GE_NO, 2), '0'))), 0) + 1
+                        INTO cnt
+                        FROM RIM_gate_entry
+                        WHERE CLIENT_ID = :SESSION_COMPANY_CODE;
+                      EXCEPTION 
+                        WHEN NO_DATA_FOUND THEN 
+                          cnt := 1;
+                        WHEN OTHERS THEN 
+                          RAISE;
+                      END;
+                      
+                      :P274_GE_NO := 'G' || LPAD(TO_CHAR(cnt), 7, '0');
+                    END IF;
+                  END;
+                
+                  MERGE INTO RIM_GATE_ENTRY T
+                  USING (
+                      SELECT
+                          :SESSION_COMPANY_CODE               AS CLIENT_ID,
+                          :P274_STORE_ID                      AS STORE_ID,
+                          :P274_GE_NO                         AS GE_NO,
+                          TODATE(:P274_GE_DATE)               AS GE_DATE,
+                          :P274_GE_TIME                       AS GE_TIME,
+                          :P274_SECURITY_GUARD                AS SECURITY_GUARD,
+                          :P274_SECURITY_SUPERVISOR           AS SECURITY_SUPERVISOR,
+                          :P274_VENDOR_ID                     AS VENDOR_ID,
+                          :P274_PO_NOS                        AS PO_NOS,
+                          :P274_VENDOR_BILL_NO                AS VENDOR_BILL_NO,
+                          TODATE(:P274_BILL_DATE)             AS BILL_DATE,
+                          :P274_VENDOR_CHALLAN_NO             AS VENDOR_CHALLAN_NO,
+                          TODATE(:P274_CHALLAN_DATE)          AS CHALLAN_DATE,
+                          :P274_GATE_NO                       AS GATE_NO,
+                          :P274_GATE_REGISTER_NO              AS GATE_REGISTER_NO,
+                          TODATE(:P274_REGISTER_DATE)         AS REGISTER_DATE,
+                          :P274_REMARKS                       AS REMARKS,
+                          :P274_LR_NO                         AS LR_NO,
+                          TODATE(:P274_LR_DATE)               AS LR_DATE,
+                          :P274_TRANSPORT_MODE                AS TRANSPORT_MODE,
+                          :P274_VEHICLE_NO                    AS VEHICLE_NO,
+                          :P274_VEHICLE_CATEGORY              AS VEHICLE_CATEGORY,
+                          :P274_TRANSPORTER_ID                AS TRANSPORTER_ID,
+                          :P274_TRANSPORTER_NAME              AS TRANSPORTER_NAME,
+                          :P274_DRIVER_NAME                   AS DRIVER_NAME,
+                          :P274_WEIGHMENT_MACHINE             AS WEIGHMENT_MACHINE,
+                          :P274_WEIGHMENT_SLIP_NO             AS WEIGHMENT_SLIP_NO,
+                          TO_NUMBER(:P274_GROSS_WEIGHT_KGS)   AS GROSS_WEIGHT_KGS,
+                          TO_NUMBER(:P274_TARE_WEIGHT_KGS)    AS TARE_WEIGHT_KGS,
+                          TO_NUMBER(:P274_NET_WEIGHT_KGS)     AS NET_WEIGHT_KGS,
+                          :P274_UNLOADING_BAY_NO              AS UNLOADING_BAY_NO,
+                          :P274_STOCK_CUSTODIAN               AS STOCK_CUSTODIAN,
+                          :P274_UNLOAD_METHOD                 AS UNLOAD_METHOD,
+                          :P274_PRIMARY_PACKING_TYPE          AS PRIMARY_PACKING_TYPE,
+                          TO_NUMBER(:P274_NO_OF_PACKING)      AS NO_OF_PACKING,
+                          :P274_PRIMARY_PACKAGING_CONDITION   AS PRIMARY_PACKAGING_CONDITION,
+                          :SESSION_USER_CODE                  AS APP_USER,
+                          :P274_DIVISION                      AS division,
+                          :P274_SUB_DIVISION                  AS sub_division 
+                      FROM DUAL
+                  ) S
+                  ON (
+                      T.CLIENT_ID = S.CLIENT_ID
+                      AND T.GE_NO = S.GE_NO
+                  )
+                  ------------------------------------------
+                  -- UPDATE  (record already exists)
+                  ------------------------------------------
+                  WHEN MATCHED THEN
+                      UPDATE SET
+                          T.STORE_ID                      = S.STORE_ID,
+                          T.GE_DATE                       = S.GE_DATE,
+                          T.GE_TIME                       = S.GE_TIME,
+                          T.SECURITY_GUARD                = S.SECURITY_GUARD,
+                          T.SECURITY_SUPERVISOR           = S.SECURITY_SUPERVISOR,
+                          T.VENDOR_ID                     = S.VENDOR_ID,
+                          T.PO_NOS                        = S.PO_NOS,
+                          T.VENDOR_BILL_NO                = S.VENDOR_BILL_NO,
+                          T.BILL_DATE                     = S.BILL_DATE,
+                          T.VENDOR_CHALLAN_NO             = S.VENDOR_CHALLAN_NO,
+                          T.CHALLAN_DATE                  = S.CHALLAN_DATE,
+                          T.GATE_NO                       = S.GATE_NO,
+                          T.GATE_REGISTER_NO              = S.GATE_REGISTER_NO,
+                          T.REGISTER_DATE                 = S.REGISTER_DATE,
+                          T.REMARKS                       = S.REMARKS,
+                          T.LR_NO                         = S.LR_NO,
+                          T.LR_DATE                       = S.LR_DATE,
+                          T.TRANSPORT_MODE                = S.TRANSPORT_MODE,
+                          T.VEHICLE_NO                    = S.VEHICLE_NO,
+                          T.VEHICLE_CATEGORY              = S.VEHICLE_CATEGORY,
+                          T.TRANSPORTER_ID                = S.TRANSPORTER_ID,
+                          T.TRANSPORTER_NAME              = S.TRANSPORTER_NAME,
+                          T.DRIVER_NAME                   = S.DRIVER_NAME,
+                          T.WEIGHMENT_MACHINE             = S.WEIGHMENT_MACHINE,
+                          T.WEIGHMENT_SLIP_NO             = S.WEIGHMENT_SLIP_NO,
+                          T.GROSS_WEIGHT_KGS              = S.GROSS_WEIGHT_KGS,
+                          T.TARE_WEIGHT_KGS               = S.TARE_WEIGHT_KGS,
+                          T.NET_WEIGHT_KGS                = S.NET_WEIGHT_KGS,
+                          T.UNLOADING_BAY_NO              = S.UNLOADING_BAY_NO,
+                          T.STOCK_CUSTODIAN               = S.STOCK_CUSTODIAN,
+                          T.UNLOAD_METHOD                 = S.UNLOAD_METHOD,
+                          T.PRIMARY_PACKING_TYPE          = S.PRIMARY_PACKING_TYPE,
+                          T.NO_OF_PACKING                 = S.NO_OF_PACKING,
+                          T.PRIMARY_PACKAGING_CONDITION   = S.PRIMARY_PACKAGING_CONDITION,
+                          T.MODIFIED_BY                   = S.APP_USER,
+                          T.MODIFICATION_DATE             = ESYSDATE,
+                          T.TIMESTAMP                     = TO_CHAR(ESYSDATE, 'DD-MM-RRRR:HH:MI:SS'),
+                          T.DIVISION                      = S.division,
+                          T.SUB_DIVISION                  = S.sub_division
+                  ------------------------------------------
+                  -- INSERT  (new record)
+                  ------------------------------------------
+                  WHEN NOT MATCHED THEN
+                      INSERT (
+                          CLIENT_ID,
+                          STORE_ID,
+                          GE_NO,
+                          GE_DATE,
+                          GE_TIME,
+                          SECURITY_GUARD,
+                          SECURITY_SUPERVISOR,
+                          VENDOR_ID,
+                          PO_NOS,
+                          VENDOR_BILL_NO,
+                          BILL_DATE,
+                          VENDOR_CHALLAN_NO,
+                          CHALLAN_DATE,
+                          GATE_NO,
+                          GATE_REGISTER_NO,
+                          REGISTER_DATE,
+                          REMARKS,
+                          LR_NO,
+                          LR_DATE,
+                          TRANSPORT_MODE,
+                          VEHICLE_NO,
+                          VEHICLE_CATEGORY,
+                          TRANSPORTER_ID,
+                          TRANSPORTER_NAME,
+                          DRIVER_NAME,
+                          WEIGHMENT_MACHINE,
+                          WEIGHMENT_SLIP_NO,
+                          GROSS_WEIGHT_KGS,
+                          TARE_WEIGHT_KGS,
+                          NET_WEIGHT_KGS,
+                          UNLOADING_BAY_NO,
+                          STOCK_CUSTODIAN,
+                          UNLOAD_METHOD,
+                          PRIMARY_PACKING_TYPE,
+                          NO_OF_PACKING,
+                          PRIMARY_PACKAGING_CONDITION,
+                          CREATED_BY,
+                          CREATION_DATE,
+                          TIMESTAMP,
+                          DIVISION,
+                          SUB_DIVISION
+                      ) VALUES (
+                          S.CLIENT_ID,
+                          S.STORE_ID,
+                          S.GE_NO,
+                          S.GE_DATE,
+                          S.GE_TIME,
+                          S.SECURITY_GUARD,
+                          S.SECURITY_SUPERVISOR,
+                          S.VENDOR_ID,
+                          S.PO_NOS,
+                          S.VENDOR_BILL_NO,
+                          S.BILL_DATE,
+                          S.VENDOR_CHALLAN_NO,
+                          S.CHALLAN_DATE,
+                          S.GATE_NO,
+                          S.GATE_REGISTER_NO,
+                          S.REGISTER_DATE,
+                          S.REMARKS,
+                          S.LR_NO,
+                          S.LR_DATE,
+                          S.TRANSPORT_MODE,
+                          S.VEHICLE_NO,
+                          S.VEHICLE_CATEGORY,
+                          S.TRANSPORTER_ID,
+                          S.TRANSPORTER_NAME,
+                          S.DRIVER_NAME,
+                          S.WEIGHMENT_MACHINE,
+                          S.WEIGHMENT_SLIP_NO,
+                          S.GROSS_WEIGHT_KGS,
+                          S.TARE_WEIGHT_KGS,
+                          S.NET_WEIGHT_KGS,
+                          S.UNLOADING_BAY_NO,
+                          S.STOCK_CUSTODIAN,
+                          S.UNLOAD_METHOD,
+                          S.PRIMARY_PACKING_TYPE,
+                          S.NO_OF_PACKING,
+                          S.PRIMARY_PACKAGING_CONDITION,
+                          S.APP_USER,
+                          ESYSDATE,
+                          TO_CHAR(ESYSDATE, 'DD-MM-RRRR:HH:MI:SS'),
+                          S.division,
+                          S.sub_division
+                      );
+                
+                  IF l_approve = 'Y' THEN 
+                    IF :P274_GE_NO IS NOT NULL THEN
+                      UPDATE RIM_GATE_ENTRY t 
+                      SET t.AUTH_FLAG = 'Y',
+                          t.AUTH_DATE = ESYSDATE,
+                          t.AUTH_BY   = :SESSION_USER_CODE
+                      WHERE t.CLIENT_ID = :SESSION_COMPANY_CODE
+                        AND t.GE_NO     = :P274_GE_NO;
+                    END IF;
+                  END IF; -- Added missing semicolon (;) here
+                
+                EXCEPTION 
+                  WHEN wrong_button THEN
+                    RAISE;
+                  WHEN OTHERS THEN 
+                    RAISE;
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: Gate No &P274_GE_NO. Created/Modified successfully.
+        }
+        advanced {
+            executionMappingIdentifier: 136806754781516203
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: SAVE,APPROVE
+        }
+    )
+
+    process dml-form-aprove (
+        name: DML-Form_Aprove
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                iF :P274_GE_NO IS NOT NULL tHEN
+                    UPDATE  RIM_GATE_ENTRY t SET
+                        T.AUTH_FLAG                      = 'Y',
+                        T.AUTH_DATE                       = ESYSDATE,
+                        T.AUTH_BY                       = :SESSION_USER_CODE
+                        WHERE    T.CLIENT_ID = :SESSION_COMPANY_CODE
+                       AND    T.GE_NO = :P274_GE_NO;
+                     
+                    END IF;
+                
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        successMessage {
+            successMessage: Gate No &P274_GE_NO. Approved successfully.
+        }
+        advanced {
+            executionMappingIdentifier: 136810180845516237
+        }
+        serverSideCondition {
+            type: never
+        }
+    )
+
+    process initialize-form-gate-entry-ge (
+        name: Initialize form Gate Entry (GE)
+        type: formInitialization
+        formRegion: @gate-entry-ge
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 135244114505414846
+        }
+    )
+
+    process new (
+        name: New
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                   
+                    :P274_SESSIONID := TO_CHAR(ESYSDATE, 'DDMMRRRRHH24MISS');
+                  
+                :P274_ACTION          :=nvl(:P274_ACTION , 'A');
+                    
+                    -- Drop both collections so the page starts clean
+                   
+                
+                    -- If viewing or editing an existing Quotation Compare, load it into session / collections
+                  
+                    -- Default the Quotation Compare date to today in Add mode
+                    IF nvl(:P274_ACTION,'A') = 'A' THEN
+                         apex_util.set_session_state('P274_GE_DATE', TODATE(ESYSDATE)); 
+                          apex_util.set_session_state('P274_GE_TIME', TO_CHAR(ESYSDATE, 'HH24:MI')); 
+                         
+                    END IF;
+                
+                
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 136807013986516206
+        }
+    )
+
+)
+

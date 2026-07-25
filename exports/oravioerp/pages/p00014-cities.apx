@@ -1,0 +1,904 @@
+page 14 (
+    name: Create Cities
+    alias: CITIES
+    title: Create Cities
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        resizable: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration: var htmldb_delete_message='"DELETE_CONFIRM_MSG"';
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            outputAs: text
+        }
+    )
+
+    region cities (
+        name: Cities
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select CLIENT_ID,
+                       COUNTRY_ID,
+                       STATE_ID,
+                       STATE_NAME,
+                       CITY_ID,
+                       CITY_NAME,
+                       IS_ACTIVE,
+                       CREATED_BY,
+                       MODIFIED_BY,
+                       CREATION_DATE,
+                       MODIFICATION_DATE,
+                       TIMESTAMP,
+                       CITY_STATE
+                from   RIM_STATE_CITY
+                where  CLIENT_ID=:session_company_code 
+                and    COUNTRY_ID=:P14_COUNTRY_ID
+                and    STATE_ID=:P14_STATE_ID
+                and    CITY_STATE='C'
+                ```
+            pageItemsToSubmit: [
+                P14_COUNTRY_ID
+                P14_STATE_ID
+            ]
+        }
+        layout {
+            sequence: 20
+            parentRegion: @cities-2
+            slot: regionBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--noBorders
+                t-Form--noPadding
+                margin-top-none
+                margin-bottom-none
+            ]
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+            ]
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        toolbar {
+            controls: [
+                searchCol
+                searchField
+                actionsMenu
+                resetButton
+                saveButton
+            ]
+        }
+        download {
+            formats: [
+                csv
+                html
+                pdf
+                excel
+            ]
+        }
+        advanced {
+            savedReportMappingIdentifier: 15440483666768221
+        }
+
+        savedReport 16051 (
+            visibility: primary
+            view {
+                default: grid
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @CLIENT_ID
+                layout {
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @COUNTRY_ID
+                layout {
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @STATE_ID
+                layout {
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @STATE_NAME
+                layout {
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @CITY_ID
+                layout {
+                    show: false
+                    width: 70
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @CITY_NAME
+                layout {
+                    width: 378
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @IS_ACTIVE
+                layout {
+                    width: 63
+                    sequence: 8
+                }
+            )
+
+            displayColumn (
+                column: @CREATED_BY
+                layout {
+                    sequence: 9
+                }
+            )
+
+            displayColumn (
+                column: @MODIFIED_BY
+                layout {
+                    sequence: 11
+                }
+            )
+
+            displayColumn (
+                column: @CREATION_DATE
+                layout {
+                    sequence: 10
+                }
+            )
+
+            displayColumn (
+                column: @MODIFICATION_DATE
+                layout {
+                    sequence: 12
+                }
+            )
+
+            displayColumn (
+                column: @TIMESTAMP
+                layout {
+                    sequence: 13
+                }
+            )
+
+            displayColumn (
+                column: @APEX$ROW_ACTION
+                layout {
+                    frozen: true
+                    width: 54
+                    sequence: 1
+                }
+            )
+
+            displayColumn (
+                column: @CITY_STATE
+                layout {
+                    sequence: 14
+                }
+            )
+
+        )
+
+        column APEX$ROW_ACTION (
+            type: actionsMenu
+            layout {
+                sequence: 20
+            }
+        )
+
+        column APEX$ROW_SELECTOR (
+            type: rowSelector
+            layout {
+                sequence: 10
+            }
+        )
+
+        column CITY_ID (
+            type: textField
+            heading {
+                heading: City Code
+            }
+            layout {
+                sequence: 70
+            }
+            validation {
+                valueRequired: true
+                maxLength: 6
+            }
+            source {
+                databaseColumn: CITY_ID
+                dataType: varchar2
+            }
+            default {
+                type: expression
+                plsqlExpression: TO_CHAR(SYSDATE,'MISS')
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column CITY_NAME (
+            type: textField
+            heading {
+                heading: City Name
+            }
+            layout {
+                sequence: 80
+            }
+            validation {
+                valueRequired: true
+                maxLength: 50
+            }
+            source {
+                databaseColumn: CITY_NAME
+                dataType: varchar2
+                primaryKey: true
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column CITY_STATE (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 150
+            }
+            source {
+                databaseColumn: CITY_STATE
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column CLIENT_ID (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: CLIENT_ID
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column COUNTRY_ID (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                databaseColumn: COUNTRY_ID
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column CREATED_BY (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 100
+            }
+            source {
+                databaseColumn: CREATED_BY
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column CREATION_DATE (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 110
+            }
+            source {
+                databaseColumn: CREATION_DATE
+                dataType: date
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column IS_ACTIVE (
+            type: radioGroup
+            heading {
+                heading: Active
+                alignment: center
+            }
+            settings {
+                noOfCols: 2
+            }
+            lov {
+                type: staticValues
+                staticValues: STATIC2:Yes;Y,No;N
+                displayExtraValues: false
+                displayNullValue: false
+            }
+            layout {
+                sequence: 90
+                columnAlignment: center
+            }
+            source {
+                databaseColumn: IS_ACTIVE
+                dataType: varchar2
+            }
+            default {
+                type: static
+                staticValue: Y
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column MODIFICATION_DATE (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 130
+            }
+            source {
+                databaseColumn: MODIFICATION_DATE
+                dataType: date
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column MODIFIED_BY (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 120
+            }
+            source {
+                databaseColumn: MODIFIED_BY
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column STATE_ID (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                databaseColumn: STATE_ID
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column STATE_NAME (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                databaseColumn: STATE_NAME
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column TIMESTAMP (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 140
+            }
+            source {
+                databaseColumn: TIMESTAMP
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+    )
+
+    region cities-2 (
+        name: Cities
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region country-and-state (
+        name: Country and State
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    pageItem P14_COUNTRY_ID (
+        type: selectList
+        label {
+            label: Country Code
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-countries
+        }
+        layout {
+            sequence: 10
+            region: @country-and-state
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+    )
+
+    pageItem P14_ERROR_MESSAGE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 20
+            region: @country-and-state
+            slot: regionBody
+        }
+    )
+
+    pageItem P14_STATE_ID (
+        type: selectList
+        label {
+            label: State
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct upper(STATE_NAME)STATE_NAME,
+                STATE_ID
+                from RIM_STATE_CITY
+                where CLIENT_ID=:session_company_code
+                and   upper(STATE_NAME)=upper(CITY_NAME)
+                and   COUNTRY_ID=:P14_COUNTRY_ID
+                order by 1
+                ```
+        }
+        cascadingLov {
+            parentItems: P14_COUNTRY_ID
+            itemsToSubmit: P14_COUNTRY_ID
+        }
+        layout {
+            sequence: 30
+            region: @country-and-state
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--warning
+            ]
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction cancel-dialog (
+        name: Cancel Dialog
+        execution {
+            sequence: 40
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancel
+        }
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-city-list (
+        name: Refresh City List
+        execution {
+            sequence: 50
+        }
+        when {
+            selectionType: items
+            items: P14_STATE_ID
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @cities
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    validation validations (
+        name: Validations
+        execution {
+            sequence: 10
+        }
+        validation {
+            editableRegion: @cities
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                DECLARE
+                l_statename  RIM_STATE_CITY.STATE_NAME%TYPE;
+                l_citycode   RIM_STATE_CITY.CITY_ID%TYPE;
+                l_count      integer;
+                dup_city     EXCEPTION;
+                BEGIN
+                if :APEX$ROW_STATUS IN ('C','U') THEN
+                   :CITY_ID :=TO_CHAR (SYSDATE,'MISS');
+                begin 
+                        select count(*)
+                        into   l_count
+                        from   RIM_STATE_CITY
+                        where  CLIENT_ID           = :SESSION_COMPANY_CODE
+                        AND    COUNTRY_ID           = :P14_COUNTRY_ID
+                        AND    STATE_ID             = :P14_STATE_ID
+                        and    UPPER(TRIM(CITY_NAME)) = UPPER(TRIM(:CITY_NAME))
+                        AND    CITY_STATE             = 'C'
+                        AND    CITY_ID              <> :CITY_ID;
+                    exception when others then 
+                       l_count:=0;
+                    End;
+                
+                     IF l_count > 0 THEN
+                        RETURN 'Duplicate City : '||UPPER(TRIM(:CITY_NAME));
+                     END IF;
+                
+                END IF;
+                EXCEPTION WHEN dup_city THEN
+                RAISE;
+                END ;
+                ```
+        }
+    )
+
+    process cities-save-interactive-grid-data (
+        name: Cities - Save Interactive Grid Data
+        type: executeCode
+        editableRegion: @cities
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                l_statename  RIM_STATE_CITY.STATE_NAME%TYPE;
+                l_citycode   RIM_STATE_CITY.CITY_ID%TYPE;
+                raise_error  EXCEPTION;
+                BEGIN
+                
+                    BEGIN
+                    SELECT STATE_NAME
+                    INTO   l_statename
+                    FROM   RIM_STATE_CITY
+                    WHERE  CLIENT_ID = :SESSION_COMPANY_CODE
+                    AND    COUNTRY_ID = :P14_COUNTRY_ID
+                    AND    STATE_ID   = :P14_STATE_ID
+                    AND    UPPER(TRIM(STATE_NAME)) = UPPER(TRIM(CITY_NAME))
+                    AND    CITY_STATE = 'S' ;
+                    EXCEPTION WHEN OTHERS THEN
+                     APEX_UTIL.SET_SESSION_STATE('P14_ERROR_MESSAGE','Invalid State code : '||UPPER(TRIM(:P14_STATE_ID)));
+                     RAISE raise_error;
+                    END;
+                
+                if :APEX$ROW_STATUS ='C' THEN
+                
+                   SELECT NVL(MAX(TO_NUMBER(NVL(CITY_ID,'0'))),0)+1 
+                   INTO   l_citycode
+                   FROM   RIM_STATE_CITY
+                   WHERE  CLIENT_ID = :SESSION_COMPANY_CODE;
+                
+                   INSERT INTO RIM_STATE_CITY (CLIENT_ID,
+                                                     COUNTRY_ID,
+                                                     STATE_ID,
+                                                     STATE_NAME,
+                                                     CITY_ID,
+                                                     CITY_NAME,
+                                                     CITY_STATE,
+                                                     CREATED_BY,
+                                                     CREATION_DATE,
+                                                     TIMESTAMP)
+                              VALUES (:SESSION_COMPANY_CODE,
+                                      :P14_COUNTRY_ID,
+                                      :P14_STATE_ID,
+                                      l_statename,
+                                      l_citycode,
+                                      UPPER(TRIM(:CITY_NAME)),
+                                      'C',
+                                      :SESSION_USER_CODE,
+                                      TO_DATE(SYSDATE,'DD-MM-RRRR'),
+                                      TO_CHAR (SYSDATE, 'DD-MM-RRRR:HH24:MI:SS')) RETURN CITY_ID INTO :CITY_ID ;
+                ELSIF :APEX$ROW_STATUS ='U' THEN
+                     UPDATE RIM_STATE_CITY
+                         SET CITY_NAME     = UPPER(TRIM(:CITY_NAME)),
+                         MODIFIED_BY       = :SESSION_USER_CODE,
+                         MODIFICATION_DATE = TO_DATE(SYSDATE,'DD-MM-RRRR'),
+                         TIMESTAMP        = TO_CHAR (SYSDATE, 'DD-MM-RRRR:HH24:MI:SS')
+                     WHERE CLIENT_ID = :SESSION_COMPANY_CODE
+                     AND COUNTRY_ID   = :P14_COUNTRY_ID
+                     AND STATE_ID     = :P14_STATE_ID
+                     AND CITY_ID      = :CITY_ID
+                     AND CITY_STATE     = 'C';
+                END IF;
+                  EXCEPTION WHEN OTHERS THEN
+                  RAISE;
+                END ;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        error {
+            errorMessage: &P14_ERROR_MESSAGE.
+        }
+        advanced {
+            executionMappingIdentifier: 17448277075600117
+        }
+    )
+
+    process cities-validate-interactive-grid-data (
+        name: Cities - Validate Interactive Grid Data
+        type: executeCode
+        editableRegion: @cities
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                l_statename  RIM_STATE_CITY.STATE_NAME%TYPE;
+                l_citycode   RIM_STATE_CITY.CITY_ID%TYPE;
+                l_count      integer;
+                dup_city     EXCEPTION;
+                BEGIN
+                if :APEX$ROW_STATUS IN ('C','U') THEN
+                begin 
+                        select count(*)
+                        into   l_count
+                        from   RIM_STATE_CITY
+                        where  CLIENT_ID           = :SESSION_COMPANY_CODE
+                        AND    COUNTRY_ID           = :P14_COUNTRY_ID
+                        AND    STATE_ID             = :P14_STATE_ID
+                        and    UPPER(TRIM(CITY_NAME)) = UPPER(TRIM(:CITY_NAME))
+                        AND    CITY_STATE             = 'C'
+                        AND    CITY_ID              <> :CITY_ID;
+                    exception when others then 
+                       l_count:=0;
+                    End;
+                
+                     IF l_count > 0 THEN
+                        APEX_UTIL.SET_SESSION_STATE('P14_ERROR_MESSAGE','Duplicate City : '||UPPER(TRIM(:CITY_NAME)));
+                        RAISE dup_city;
+                     END IF;
+                
+                END IF;
+                EXCEPTION WHEN dup_city THEN
+                RAISE;
+                END ;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        error {
+            errorMessage: &P14_ERROR_MESSAGE.
+        }
+        advanced {
+            executionMappingIdentifier: 17448484741600119
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        settings {
+            showSuccessMessages: false
+        }
+        execution {
+            sequence: 40
+        }
+        advanced {
+            executionMappingIdentifier: 13325136022450935
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE,DELETE
+        }
+    )
+
+    process set-page-items (
+        name: Set Page Items
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                :P14_COUNTRY_ID :=:P12_COUNTRY_ID;
+                :P14_STATE_ID   :=:P12_STATE_ID;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: afterHeader
+        }
+        advanced {
+            executionMappingIdentifier: 17447674817600111
+        }
+    )
+
+)
+

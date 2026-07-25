@@ -1,0 +1,1156 @@
+page 51 (
+    name: Account Ledger
+    alias: ACCOUNT-LEDGER
+    title: Account Ledger
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    css {
+        fileUrls: #APP_IMAGES#TriopexBS.css
+        inline:
+            ```css
+            #btn1, #btn2{width: inherit;}
+            
+            #P51_VF_AUTHFLAG{padding:0px;}
+            
+            .header{
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+            }
+            
+            
+            .outer{     
+                display: flex;
+                align-content: flex-start;
+                border: 1px solid;
+                border-radius: 7px
+            }
+            
+            .ledger{
+                
+                width: 332px;
+                border: 1px solid;
+                border-radius: 7px;
+            }
+            
+            
+            .compName{
+               
+                flex-grow: 1;
+                margin: 5px;
+               
+            }
+            .complogo{
+                display:flex;
+            
+            }
+            
+            
+            ```
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region account-ledger (
+        name: Account Ledger
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 
+                to_number(c001) nf_accountcode,
+                c002 vf_accountname,
+                to_number(c003) nf_serialno,
+                c004 vf_transno,
+                to_date(c005,'dd-mm-rrrr') df_transdate ,
+                c006 vf_transdescription,
+                c007 vf_remarks ,
+                to_number(c008) nf_debit  ,
+                to_number(c009) nf_credit  ,
+                to_number(c010) nf_runningbalance ,
+                c011 vf_runningnature
+                from apex_collections 
+                where collection_name ='CL_STATEMENT'
+                order by 3,5
+                ```
+            pageItemsToSubmit: [
+                P51_NF_ACCOUNTCODE
+                P51_DF_FROMDATE
+                P51_DF_TODATE
+            ]
+        }
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            htmlDomId: MYIR1
+            regionDisplaySelector: true
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToYOfZ
+            displayPosition: topAndBottomRight
+        }
+        performance {
+            maxRowsToProcess: 1000010
+        }
+        actionsMenu {
+            flashback: false
+            saveReport: false
+            help: false
+            subscription: false
+        }
+        download {
+            formats: [
+                csv
+                excel
+            ]
+            sendAsEmail: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 2052894360460708
+        }
+
+        column DF_TRANSDATE (
+            type: plainText
+            heading {
+                heading: Voucher Date
+                alignment: center
+            }
+            layout {
+                sequence: 50
+                columnAlignment: center
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:90px">#DF_TRANSDATE#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column NF_ACCOUNTCODE (
+            type: hidden
+            heading {
+                heading: Account Code
+            }
+            layout {
+                sequence: 180
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: T
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column NF_CREDIT (
+            type: plainText
+            heading {
+                heading: Credit
+                alignment: end
+            }
+            layout {
+                sequence: 210
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: W
+            }
+        )
+
+        column NF_DEBIT (
+            type: plainText
+            heading {
+                heading: Debit
+                alignment: end
+            }
+            layout {
+                sequence: 200
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: V
+            }
+        )
+
+        column NF_RUNNINGBALANCE (
+            type: plainText
+            heading {
+                heading: Running Balance
+                alignment: end
+            }
+            layout {
+                sequence: 220
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: O
+            }
+        )
+
+        column NF_SERIALNO (
+            type: hidden
+            heading {
+                heading: Serial No
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: A
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column VF_ACCOUNTNAME (
+            type: hidden
+            heading {
+                heading: Account Name
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column VF_REMARKS (
+            type: plainText
+            heading {
+                heading: Remarks
+                alignment: center
+            }
+            layout {
+                sequence: 120
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:250px">#VF_REMARKS#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column VF_RUNNINGNATURE (
+            type: plainText
+            heading {
+                heading: Running Nature
+                alignment: center
+            }
+            layout {
+                sequence: 230
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: X
+            }
+        )
+
+        column VF_TRANSDESCRIPTION (
+            type: plainText
+            heading {
+                heading: Transaction Type
+                alignment: center
+            }
+            layout {
+                sequence: 190
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: U
+            }
+        )
+
+        column VF_TRANSNO (
+            type: plainText
+            heading {
+                heading: Voucher No
+                alignment: center
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        page {
+            width: 8.5
+            height: 11
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 20849 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn DF_TRANSDATE (
+                sequence: 1
+            )
+
+            displayColumn NF_CREDIT (
+                sequence: 6
+            )
+
+            displayColumn NF_DEBIT (
+                sequence: 5
+            )
+
+            displayColumn NF_RUNNINGBALANCE (
+                sequence: 7
+            )
+
+            displayColumn VF_REMARKS (
+                sequence: 4
+            )
+
+            displayColumn VF_RUNNINGNATURE (
+                sequence: 8
+            )
+
+            displayColumn VF_TRANSDESCRIPTION (
+                sequence: 3
+            )
+
+            displayColumn VF_TRANSNO (
+                sequence: 2
+            )
+
+            aggregate (
+                column: NF_DEBIT
+            )
+
+            aggregate (
+                column: NF_CREDIT
+            )
+
+        )
+
+    )
+
+    region date-range (
+        name: Date Range
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter1
+            regionDisplaySelector: true
+        }
+    )
+
+    region ledger-name (
+        name: Ledger Name
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter2
+            regionDisplaySelector: true
+        }
+    )
+
+    region transaction-types (
+        name: Transaction Types
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter3
+            regionDisplaySelector: true
+        }
+    )
+
+    pageItem P51_DF_FROMDATE (
+        type: datePickerJquery
+        label {
+            label: " From Date"
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @date-range
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P51_DF_TODATE (
+        type: datePickerJquery
+        label {
+            label: To Date
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @date-range
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P51_NF_ACCOUNTCODE (
+        type: popupLov
+        label {
+            label: Account Name
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select vf_accountname,nf_accountcode
+                from   tm_accounts
+                where  vf_companycode=:session_company_code
+                and    upper(vf_groupcode) like upper(nvl(:P51_VF_GROUPCODE,'%'))||'%'
+                order by 1
+                ```
+        }
+        cascadingLov {
+            parentItems: P51_VF_GROUPCODE
+            itemsToSubmit: P51_VF_GROUPCODE
+        }
+        layout {
+            sequence: 50
+            region: @ledger-name
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P51_VF_AUTHFLAG (
+        type: radioGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Authorized;Y,Un-Authorized;N,All;A
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 60
+            region: @transaction-types
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        default {
+            type: static
+            staticValue: A
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P51_VF_GROUPCODE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 30
+            region: @date-range
+            slot: regionBody
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P51_VF_STORECODE (
+        type: selectList
+        label {
+            label: Store Name
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                seleCt vf_storename,vf_storecode
+                from  vW_usersstores 
+                where vf_companycode=:SESSION_COMPANY_CODE
+                AND   VF_USERCODE=:SESSION_USER_CODE
+                UNION ALL 
+                SELECT 'ALL' VF_STORENAME,'A' VF_STORECODE
+                FROM DUAL
+                ```
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 60
+            region: @ledger-name
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button tpb-excel (
+        buttonName: TPB_excel
+        label: Excel
+        layout {
+            sequence: 40
+            region: @date-range
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+            ]
+            icon: fa fa-file-excel-o
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+        advanced {
+            htmlDomId: btn1
+        }
+    )
+
+    button tpb-pdf (
+        buttonName: TPB_pdf
+        label: Pdf
+        layout {
+            sequence: 50
+            region: @date-range
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+            ]
+            icon: fa fa-file-pdf-o
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+        advanced {
+            htmlDomId: btn2
+        }
+        serverSideCondition {
+            type: never
+        }
+    )
+
+    dynamicAction check-account (
+        name: Check Account
+        execution {
+            sequence: 50
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P51_NF_ACCOUNTCODE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select account name');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-account-pdf (
+        name: Check Account_pdf
+        execution {
+            sequence: 60
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-pdf
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P51_NF_ACCOUNTCODE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select account name');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-authflag (
+        name: Check authflag
+        execution {
+            sequence: 80
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P51_VF_AUTHFLAG
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select transaction type');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-authflag-pdf (
+        name: Check authflag_pdf
+        execution {
+            sequence: 70
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-pdf
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P51_VF_AUTHFLAG
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select transaction type');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-from-date (
+        name: Check from Date
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P51_DF_FROMDATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please enter from date');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-from-date-pdf (
+        name: Check from Date_pdf
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-pdf
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P51_DF_FROMDATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please enter from date');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-to-date (
+        name: Check To Date
+        execution {
+            sequence: 30
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P51_DF_TODATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please enter To date');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-to-date-pdf (
+        name: Check To Date_pdf
+        execution {
+            sequence: 40
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-pdf
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P51_DF_TODATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please enter To date');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction execute-procedure-and-refresh-excel (
+        name: Execute Procedure and Refresh Excel
+        execution {
+            sequence: 110
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    BEGIN
+                    proc_statement(:SESSION_COMPANY_CODE ,
+                                   :P51_VF_STORECODE ,
+                                             :P51_NF_ACCOUNTCODE ,
+                                             TO_DATE(:P51_DF_FROMDATE,'DD-MM-RRRR'),
+                                             TO_DATE(:P51_DF_TODATE,'DD-MM-RRRR'),
+                                             NVL(:P51_VF_AUTHFLAG,'A'),
+                                             'A');
+                                             END;
+                    ```
+                itemsToSubmit: [
+                    P51_DF_FROMDATE
+                    P51_DF_TODATE
+                    P51_NF_ACCOUNTCODE
+                    P51_VF_AUTHFLAG
+                    P51_VF_STORECODE
+                ]
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @account-ledger
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction hide-all-region (
+        name: Hide all region
+        execution {
+            sequence: 90
+        }
+        when {
+            event: ready
+        }
+    )
+
+    dynamicAction run-rdf (
+        name: Run rdf
+        execution {
+            sequence: 130
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-pdf
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                                                                  var v_accountcode=apex.item( "P51_NF_ACCOUNTCODE" ).getValue();
+                                                                  var v_fromdate=apex.item( "P51_DF_FROMDATE" ).getValue();
+                                                                  var v_todate=apex.item( "P51_DF_TODATE" ).getValue();
+                                                                  var v_authflag=apex.item( "P51_VF_AUTHFLAG" ).getValue();
+                                                                  var v_storecode=apex.item( "P51_VF_STORECODE" ).getValue();
+                                                                  var v_apexerp='E';
+                    
+                    
+                    javascript:window.open('HTTP://&SESSION_HOST_NAME.:9002/reports/rwservlet?report=&SESSION_SOURCEDIR.:/litelink/litelinkB/rpt/th_statement.rdf&destype=cache&desformat=pdf&userid=apib/apiB@orcl p_accountcode='+v_accountcode+' p_storecode='+v_storecode+' p_fromdate='+v_fromdate+' p_todate='+v_todate+' p_authflag='+v_authflag+' p_apexerp='+v_apexerp+' P_COMPANYCODE=&SESSION_COMPANY_CODE. P_LOCATIONCODE=01','_blank');
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-group-type (
+        name: Select Group Type
+        execution {
+            sequence: 120
+        }
+        when {
+            event: ready
+        }
+
+        action native-set-value (
+            action: setValue
+            settings {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select '%'
+                    from dual;
+                    ```
+            }
+            affectedElements {
+                selectionType: items
+                items: P51_VF_GROUPCODE
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction show-hide-region (
+        name: Show Hide Region
+        execution {
+            sequence: 100
+        }
+        when {
+            selectionType: items
+            items: P51_VF_EXLPDF
+        }
+        clientSideCondition {
+            type: item=value
+            item: P51_VF_EXLPDF
+            value: E
+        }
+    )
+
+    validation check-account-name (
+        name: Check Account name
+        execution {
+            sequence: 20
+        }
+        validation {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                if nvl(:p51_nf_accountcode,0)<=0 then 
+                   return('Please select account/ledger name');
+                end if;
+                ```
+        }
+        error {
+            associatedItem: @P51_NF_ACCOUNTCODE
+        }
+    )
+
+    validation check-dates (
+        name: Check Dates
+        execution {
+            sequence: 10
+        }
+        validation {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                if :p51_df_fromdate is null then 
+                   return('Please enter from date');
+                end if;
+                
+                if :p51_df_todate is null then 
+                   return('Please enter To date');
+                end if;
+                
+                if to_date(:p51_df_todate,'dd-mm-rrrr')< to_date(:p51_df_fromdate,'dd-mm-rrrr') then 
+                   return('Check dates. From date cannot be greater than To date');
+                end if;
+                ```
+            alwaysExecute: true
+        }
+        error {
+            associatedItem: @P51_DF_FROMDATE
+        }
+    )
+
+)
+

@@ -1,0 +1,509 @@
+page 73 (
+    name: Costin Print
+    title: Costin Print
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region page_plug (
+        name: .
+        type: plSqlDynamicContent
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                  i                 number:=0;
+                  v_suppliervalue   number:=0;
+                  v_othercharges    number:=0;
+                  v_importexpenses  number:=0;
+                  v_landedvalue     number:=0;
+                  v_baseamount      number:=0;
+                  v_orderamount     number:=0;
+                  
+                begin
+                  sys.htp.p('<div id="download">');
+                  sys.htp.p('<div class="compAndLogo" style="display: flex;">');
+                  sys.htp.p('<div class="compLogo">');
+                  sys.htp.p('<img id="TCL" src="r/triopexb/300/files/static/v4/Login_4.jpg" style="height: 50px;width: 86px;">');
+                  sys.htp.p('</div>');
+                  sys.htp.p('<div class="compHeader">');
+                  sys.htp.p('<strong>'||fun_masternames (:session_company_code,:session_company_code ,'COMPANY')||'</strong>');
+                  sys.htp.p('<br/>');
+                  sys.htp.p('<strong>'||FUN_COMPANYADDRESS(:session_company_code)||'</strong>');
+                  sys.htp.p('</div>');
+                  
+                  sys.htp.p('</div>');
+                  
+                  sys.htp.p('<br/>');
+                  sys.htp.p('<br/>');
+                  sys.htp.p('<div class="costingHeader">');
+                  for x in (select a.vf_suppliername,
+                            a.nf_suppliercode,a.vf_receiptno,
+                                   to_char(a.df_receiptdate,'dd-mon-rrrr')df_receiptdate,
+                                   a.vf_supplierbillno,
+                                   to_char(a.df_supplierbilLdate,'dd-mon-rrrr')df_supplierbilLdate  ,
+                                    a.vf_billoflandingno,
+                                   to_char(a.df_billoflandingdate,'dd-mon-rrrr')df_billoflandingdate  ,
+                                    a.vf_portentryno,
+                                   to_char(a.df_portentrydate,'dd-mon-rrrr')df_portentrydate  
+                            from   vw_goodsreceiptnotes a
+                            where  a.vf_companycode=:session_company_code 
+                            and   vf_receiptno=:P73_VF_RECEIPTNO
+                            and   to_date(df_receiptdate,'dd-mm-rrrr')=to_date(:P73_DF_RECEIPTDATE,'dd-mm-rrrr')
+                            and   rownum=1) 
+                    loop
+                    sys.htp.p('<table width="100%" cellspacing="0" cellpadding="1" border="0">');
+                    sys.htp.p('
+                       <tr>
+                         <th colspan="8" align="left" >'||apex_escape.html(x.vf_suppliername)||'</th>
+                     </tr>
+                     <tr>
+                         <th colspan="8" align="left" style="border: solid 1px; height: 82px;padding-top: 0px; margin-top: 0px; border-radius: 10px;">'||apex_escape.html(FUN_ACCOUNTSADDRESS(:session_company_code, x.nf_suppliercode, null))||'</th>   
+                     </tr>
+                       <tr>
+                         <th align="left" >Receipt No </th>
+                         <th align="left" >'||apex_escape.html(x.vf_receiptno)||'</th>
+                         <th align="left" >Receipt Date </th>
+                         <th align="left" >'||apex_escape.html(x.df_receiptdate)||'</th>  
+                         <th align="left" >Bill No </th>
+                         <th align="left" >'||apex_escape.html(x.vf_supplierbillno)||'</th>
+                         <th align="left" >Bill Date </th>
+                         <th align="left" >'||apex_escape.html(x.df_supplierbilldate)||'</th>
+                     </tr>
+                              
+                      <tr>
+                         <th align="left" >BL No </th>
+                         <th align="left" >'||apex_escape.html(x.vf_billoflandingno)||'</th>
+                         <th align="left" >BL Date </th>
+                         <th align="left" >'||apex_escape.html(x.df_billoflandingdate)||'</th>  
+                         <th align="left" >Port Entry No </th>
+                         <th align="left" >'||apex_escape.html(x.vf_portentryno)||'</th>
+                         <th align="left" >Port Entry Date</th>
+                         <th align="left" >'||apex_escape.html(x.df_portentrydate)||'</th>
+                     
+                      </tr>
+                                           
+                     </table>');
+                             
+                  end loop;
+                sys.htp.p('</div>');
+                sys.htp.p('<br />');
+                sys.htp.p('<div class="costingDetails">');
+                htp.p('<strong class="demoTitle">P R O D U C T S - D E T A I L S </strong>');
+                sys.htp.p('<table width="100%" cellspacing="0" cellpadding="0" border="1">');
+                for c1 in (select rownum ,
+                                  a.nf_serialno,
+                                  a.vf_itemcode, 
+                                  a.vf_barcode, 
+                                  a.vf_itemname,
+                                  a.vf_unitdescription,
+                                  a.nf_packing,
+                                  a.nf_recpackqty,
+                                  a.nf_reclooseqty,
+                                  a.nf_purchaseprice,
+                                  a.nf_purchaseamount,
+                                  nvl(a.nf_prevatcharges,0)+nvl(a.nf_postvatcharges,0) nf_charges,
+                                  a.nf_costingcharges,
+                                  a.nf_landedprice,
+                                  (nvl(a.nf_recpackqty,0)*a.nf_landedprice)+(nvl(a.nf_reclooseqty,0)*(a.nf_landedprice/a.nf_packing)) nf_landedvalue
+                                  --'<a href="javascript:productPopup(''' || a.vf_barcode || ''');">' || sys.htf.escape_sc(b.vf_itemname) || '</a>' product_name,  
+                                 
+                from vw_goodsreceiptnotes a
+                where  a.vf_companycode=:session_company_code
+                           and   vf_receiptno=:P73_VF_RECEIPTNO
+                            and   to_date(df_receiptdate,'dd-mm-rrrr')=to_date(:P73_DF_RECEIPTDATE,'dd-mm-rrrr')
+                           order by rownum asc
+                ) loop
+                
+                  v_suppliervalue     :=nvl(v_suppliervalue,0)+nvl(c1.nf_purchaseamount,0);
+                  v_othercharges      :=nvl(v_othercharges,0)+nvl(c1.nf_charges,0);
+                  v_importexpenses    :=nvl(v_importexpenses,0)+nvl(c1.nf_costingcharges,0);
+                  v_landedvalue       :=nvl(v_landedvalue,0)+nvl(c1.nf_landedvalue,0);
+                   
+                   
+                   sys.htp.p('<tr>');
+                            if i=0 then 
+                                 sys.htp.p('
+                                 <th class="left">Sr No</th>
+                                 <th class="left">SKU Code</th>
+                                 <th class="left">Barcode</th>
+                                 <th class="left">SKU Description</th>
+                                 <th class="left">Unit</th>
+                                 <th>Pack Qty</th>
+                                 <th>Loose Qty</th>
+                                  <th>Supplier Price</th>
+                                            <th>Supplier Value</th>
+                                            <th>Other Charges</th>
+                                            <th>Costing Expenses</th>
+                                            <th>Landed Price</th>
+                                            <th>Final Value </th>
+                                 </tr>');
+                   end if;
+                   sys.htp.p('<tr>
+                              <td align="center">'||c1.rownum||'</td>
+                              <td align="center">'||c1.vf_itemcode||'</td>
+                              <td align="center">'||c1.vf_barcode||'</td>
+                              <td class="left">'||c1.vf_itemname||'</td>
+                              <td class="left">'||c1.vf_unitdescription||'</td>
+                              <td align="right">'||trim(to_char(c1.nf_recpackqty,'999G999G990D00'))||'</td>
+                              <td align="right">'||trim(to_char(c1.nf_reclooseqty,'999G999G990D00'))||'</td>
+                             
+                             <td align="right">'||trim(to_char(c1.nf_purchaseprice,'999G999G990D00'))||'</td>
+                             <td align="right">'||trim(to_char(c1.nf_purchaseamount,'999G999G990D00'))||'</td>
+                             <td align="right">'||trim(to_char(c1.nf_charges,'999G999G990D00'))||'</td>
+                             <td align="right">'||trim(to_char(c1.nf_costingcharges,'999G999G990D00'))||'</td>
+                             <td align="right">'||trim(to_char(c1.nf_landedprice,'999G999G990D00'))||'</td>
+                             <td align="right">'||trim(to_char(c1.nf_landedvalue,'999G999G990D00'))||'</td>
+                             
+                          </tr>');
+                  i:=i+1;
+                  end loop;
+                  
+                      sys.htp.p('<tr>
+                              <td align="center">'||''||'</td>
+                              <td align="center">'||''||'</td>
+                              <td align="center">'||''||'</td>
+                              <td class="left">'||''||'</td>
+                              <td class="left">'||''||'</td>
+                              <td align="right">'||''||'</td>
+                              <td align="right">'||''||'</td>
+                             
+                             <td align="right">'||''||'</td>
+                             <td align="right">'||trim(to_char(v_suppliervalue,'999G999G990D00'))||'</td>
+                             <td align="right">'||trim(to_char(v_othercharges,'999G999G990D00'))||'</td>
+                             <td align="right">'||trim(to_char(v_importexpenses,'999G999G990D00'))||'</td>
+                             <td align="right">'||''||'</td>
+                             <td align="right">'||trim(to_char(v_landedvalue,'999G999G990D00'))||'</td>
+                             
+                          </tr>');
+                          
+                          
+                sys.htp.p('</table>');
+                sys.htp.p('</div>');
+                sys.htp.p('<br />');
+                
+                
+                /* Costing Expenses Details */
+                i:=0;
+                sys.htp.p('<div class="costingExpenses">');
+                htp.p('<strong class="demoTitle">E X P E N S E - D E T A I L S </strong>');
+                sys.htp.p('<table width="100%" cellspacing="0" cellpadding="0" border="1">');
+                for c1 in (select rownum ,
+                                  a.nf_serialno,
+                                  B.vf_accountname,
+                                  a.vf_currencycode,
+                                  a.nf_transamount,
+                                  a.nf_transrate,
+                                  a.nf_baseamount,
+                                  a.nf_ordercuramount
+                                 
+                from td_importexpenses a,
+                     tm_accounts b
+                where  a.vf_companycode=:session_company_code
+                and    a.vf_companycode=b.vf_companycode
+                           and a.nf_accountcode=b.nf_accountcode
+                           and   vf_receiptno=:P73_VF_RECEIPTNO
+                            and   to_date(df_receiptdate,'dd-mm-rrrr')=to_date(:P73_DF_RECEIPTDATE,'dd-mm-rrrr')
+                           order by a.nf_serialno asc
+                ) loop
+                   
+                   v_baseamount      :=nvl(v_baseamount,0)+nvl(c1.nf_baseamount,0);
+                  v_orderamount      :=nvl(v_orderamount,0)+nvl(c1.nf_ordercuramount,0);
+                   sys.htp.p('<tr>');
+                            if i=0 then 
+                                 sys.htp.p('
+                                 <th class="left">Sr No</th>
+                                 <th class="left">Expenase Account</th>
+                                 <th class="left">Currency</th>
+                                 <th class="left">Amount</th>
+                                 <th class="left">Rate</th>
+                                 <th>Base Amount</th>
+                                 <th>Order Currency Amount</th>
+                            
+                                 </tr>');
+                   end if;
+                   sys.htp.p('<tr>
+                              <td align="center">'||c1.nf_serialno||'</td>
+                              <td align="center">'||c1.vf_accountname||'</td>
+                              <td align="center">'||c1.vf_currencycode||'</td>
+                             
+                             <td align="right">'||trim(to_char(c1.nf_transamount,'999G999G990D00'))||'</td>
+                              <td align="right">'||trim(to_char(c1.nf_transrate,'999G999G990D00'))||'</td>
+                             
+                             
+                              <td align="right">'||trim(to_char(c1.nf_baseamount,'999G999G990D00'))||'</td>
+                              <td align="right">'||trim(to_char(c1.nf_ordercuramount,'999G999G990D00'))||'</td>
+                             
+                            
+                             
+                          </tr>');
+                  i:=i+1;
+                  end loop;
+                  
+                   sys.htp.p('<tr>
+                              <td align="center">'||''||'</td>
+                              <td align="center">'||''||'</td>
+                              <td align="center">'||''||'</td>
+                             
+                              <td align="right">'||''||'</td>
+                              <td align="right">'||''||'</td>
+                             
+                             
+                              <td align="right">'||trim(to_char(v_baseamount,'999G999G990D00'))||'</td>
+                              <td align="right">'||trim(to_char(v_orderamount,'999G999G990D00'))||'</td>
+                             
+                            
+                             
+                          </tr>');
+                          
+                          sys.htp.p('<tr>
+                              <td align="center">'||''||'</td>
+                              <td align="center">'||''||'</td>
+                              <td align="center">'||''||'</td>
+                             
+                              <td align="right">'||''||'</td>
+                              <td align="right">'||''||'</td>
+                             
+                             
+                              <td align="right">'||'Total Container Value'||'</td>
+                              <td align="right">'||trim(to_char((nvl(v_landedvalue,0)),'999G999G990D00'))||'</td>
+                             
+                            
+                             
+                          </tr>');
+                sys.htp.p('</table>');
+                sys.htp.p('</div>');
+                
+                /* End Costing Expenses detaile */
+                sys.htp.p('Print Date and Time'||to_CHAR(sysdate,'DD-MM-RRRR:HH24 MI:SS'));
+                sys.htp.p('</div>');
+                end;
+                
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    pageItem P73_DF_RECEIPTDATE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 20
+            region: @page_plug
+            slot: regionBody
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P73_VF_RECEIPTNO (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 10
+            region: @page_plug
+            slot: regionBody
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button downloadexcel (
+        buttonName: DownloadExcel
+        label: Download Excel
+        layout {
+            sequence: 20
+            region: @page_plug
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+            ]
+            icon: fa-file-excel-o
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button print (
+        buttonName: Print
+        label: Print
+        layout {
+            sequence: 10
+            region: @page_plug
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+            ]
+            icon: fa-print
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction download-excel (
+        name: Download Excel
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @downloadexcel
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    window.open('data:application/vnd.ms-excel,' + encodeURIComponent($('div[id=download]').html()));
+                                e.preventDefault();
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction print (
+        name: Print
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @print
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    //// Collapse Left Navigation Bar If It Was Expanded ////
+                    var navCollapsed = 0;
+                    if ($("body").hasClass("js-navExpanded")) {
+                        $("#t_Button_navControl").click();
+                        navCollapsed = 1;
+                    };
+                    setTimeout(3000);
+                    
+                    
+                    
+                    //////// Hide ////////
+                    
+                    //Hide Navigation Bar List
+                    $("#t_Header").hide();
+                    
+                    //Hide Navigation Menu
+                    $("#t_Body_nav").hide();
+                    
+                    //Hide Breadcrumb
+                    $("#t_Body_title").hide();
+                    
+                    //Hide Content Offset
+                    $("#t_Body_content_offset").hide();
+                    
+                    //Hide Report Column Edit Link
+                    $(".apex-edit-page").hide();
+                    
+                    //Hide Report Download Links
+                    $(".t-Report-links").hide();
+                    
+                    //Hide Buttons
+                    $(".t-Button").hide();
+                    
+                    //Hide Footer
+                    $(".t-Footer").hide();
+                    
+                    
+                    
+                    //////// Browser Print ////////
+                    window.print();
+                    //////// Show ////////
+                    
+                    //Show Navigation Bar List
+                    $("#t_Header").show();
+                    
+                    //Show Navigation Menu
+                    $("#t_Body_nav").show();
+                    
+                    //Show Breadcrumb
+                    $("#t_Body_title").show();
+                    
+                    //Show Content Offset
+                    $("#t_Body_content_offset").show();
+                    
+                    //Show Report Column Edit Link
+                    $(".apex-edit-page").show();
+                    
+                    //Show Report Download Links
+                    $(".t-Report-links").show();
+                    
+                    //Show Buttons
+                    $(".t-Button").show();
+                    
+                    //Show Footer
+                    $(".t-Footer").show();
+                    
+                    
+                    
+                    //// Expand Left Navigation Bar If It Was Colapsed ////
+                    if ( navCollapsed = 1 ) {
+                        $("#t_Button_navControl").click();
+                    }
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

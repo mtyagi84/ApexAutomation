@@ -1,0 +1,286 @@
+page 147 (
+    name: Update Profile
+    alias: UPDATE-PROFILE
+    title: Update Profile
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        resizable: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region update-profile-details (
+        name: Update Profile Details
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    pageItem P147_VF_ADDRESS (
+        type: textarea
+        label {
+            label: Address
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @update-profile-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 300
+            height: 5
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P147_VF_EMAIL (
+        type: textField
+        label {
+            label: Email
+            alignment: left
+        }
+        settings {
+            subtype: email
+        }
+        layout {
+            sequence: 10
+            region: @update-profile-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    pageItem P147_VF_MOBILENO (
+        type: textField
+        label {
+            label: Mobile No
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @update-profile-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 50
+            region: @update-profile-details
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--warning
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-circle-arrow-out-west
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Update Profile
+        layout {
+            sequence: 40
+            region: @update-profile-details
+            slot: change
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-save
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction close-dialog (
+        name: Close Dialog
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancel
+        }
+
+        action native-dialog-close (
+            action: closeDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction compare-password (
+        name: Compare Password
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: [
+                P147_VF_MOBILENO
+                P147_VF_ADDRESS
+            ]
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    declare
+                    V_result    vARCHAR2(200);
+                    BEGIN
+                    if :P147_VF_NEWPASSWORD IS NULL THEN 
+                       RETURN;
+                    END IF;
+                    IF :P147_VF_CONFIRMPASSWORD IS NULL THEN 
+                       RETURN;
+                    END IF;
+                    
+                    IF :P147_VF_CONFIRMPASSWORD <> :P147_VF_NEWPASSWORD THEN 
+                        PROC_SHOWERRORS (p_message =>'Password does not match', p_pageitem =>'P147_VF_CONFIRMPASSWORD', p_result =>V_RESULT);
+                    END IF;
+                    END;
+                    ```
+                itemsToSubmit: [
+                    P147_VF_MOBILENO
+                    P147_VF_ADDRESS
+                ]
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        settings {
+            showSuccessMessages: false
+        }
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 13306726349414880
+        }
+    )
+
+    process get-user-data (
+        name: Get User Data
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                select vf_email,vf_mobileno,vf_address
+                into   :P147_VF_EMAIL,:P147_VF_MOBILENO,:P147_VF_ADDRESS
+                from   TM_USERS
+                WHERE  VF_COMPANYCODE=:SESSION_COMPANY_CODE
+                AND    VF_USERCODE=:SESSION_USER_CODE;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 13289815648828013
+        }
+    )
+
+    process update-profile (
+        name: Update Profile
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                UPDATE TM_USERS
+                SET    VF_MOBILENO =:P147_VF_MOBILENO,
+                       VF_EMAIL    =:P147_VF_EMAIL,
+                       VF_ADDRESS  =:P147_VF_ADDRESS
+                WHERE  VF_COMPANYCODE    =:SESSION_COMPANY_CODE
+                AND    VF_USERCODE       =:SESSION_USER_CODE;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: Password Changed successfully.
+        }
+        advanced {
+            executionMappingIdentifier: 13306350010414879
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+    )
+
+)
+

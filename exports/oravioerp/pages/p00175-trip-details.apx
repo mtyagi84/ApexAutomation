@@ -1,0 +1,541 @@
+page 175 (
+    name: Trip Details
+    alias: TRIP-DETAILS
+    title: Trip Details
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region trip-details (
+        name: Trip Details
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select VF_CLIENTID,
+                       TRIP_NO,
+                       VF_TRIPNO,
+                       DF_TRIPDATE,
+                       VF_TRIPTIME,
+                       DF_STARTDATE,
+                       DF_ENDDATE,
+                       VF_ROUTE,
+                       VF_ORIGIN,
+                       VF_DESTINATION,
+                       VF_ISROUNDTRIP,
+                       VF_RETURNROUTE,
+                       VF_ISCOMPLETED,
+                       VF_REMARKS,
+                       VF_CREATEDBY,
+                       DF_CREATIONDATE,
+                       VF_MODIFIEDBY,
+                       DF_MODIFICATIONDATE,
+                       VF_TIMESTAMP
+                  from TH_TRIPS
+                  where VF_CLIENTID = :SESSION_COMPANY_CODE
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 176
+                items: {
+                    P176_VF_CLIENTID: \#VF_CLIENTID#\
+                    P176_VF_TRIPNO: #VF_TRIPNO##VF_TRIOPNO#\
+                }
+                action: resetPagination
+            }
+            linkIcon: <span role="img" aria-label="Edit"><span class="fa fa-edit" aria-hidden="true" title="Edit"></span></span>
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        advanced {
+            savedReportMappingIdentifier: 24136369815563265
+        }
+
+        column DF_CREATIONDATE (
+            type: plainText
+            heading {
+                heading: Creation Date
+            }
+            layout {
+                sequence: 150
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: O
+            }
+        )
+
+        column DF_ENDDATE (
+            type: plainText
+            heading {
+                heading: End Date
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column DF_MODIFICATIONDATE (
+            type: plainText
+            heading {
+                heading: Modification Date
+            }
+            layout {
+                sequence: 170
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: Q
+            }
+        )
+
+        column DF_STARTDATE (
+            type: plainText
+            heading {
+                heading: Start Date
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column DF_TRIPDATE (
+            type: plainText
+            heading {
+                heading: Trip Date
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column TRIP_NO (
+            type: plainText
+            heading {
+                heading: Trip No
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: T
+            }
+        )
+
+        column VF_CLIENTID (
+            type: hidden
+            heading {
+                heading: Vf Clientid
+            }
+            layout {
+                sequence: 0
+            }
+            source {
+                primaryKey: true
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column VF_CREATEDBY (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Created By
+            }
+            lov {
+                lov: @lov-username
+            }
+            layout {
+                sequence: 140
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column VF_DESTINATION (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Destination
+            }
+            lov {
+                lov: @lov-cities
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column VF_ISCOMPLETED (
+            type: plainTextBasedOnLov
+            heading {
+                heading: " Is Completed"
+            }
+            lov {
+                lov: @yes-no
+            }
+            layout {
+                sequence: 120
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column VF_ISROUNDTRIP (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Is Round Trip
+            }
+            lov {
+                lov: @yes-no
+            }
+            layout {
+                sequence: 100
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column VF_MODIFIEDBY (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Modified By
+            }
+            lov {
+                lov: @lov-username
+            }
+            layout {
+                sequence: 160
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column VF_ORIGIN (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Origin
+            }
+            lov {
+                lov: @lov-cities
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column VF_REMARKS (
+            type: plainText
+            heading {
+                heading: Remarks
+            }
+            layout {
+                sequence: 130
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column VF_RETURNROUTE (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Return Route
+            }
+            lov {
+                lov: @lov-routes
+            }
+            layout {
+                sequence: 110
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column VF_ROUTE (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Route
+            }
+            lov {
+                lov: @lov-routes
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column VF_TIMESTAMP (
+            type: plainText
+            heading {
+                heading: Timestamp
+            }
+            layout {
+                sequence: 180
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: R
+            }
+        )
+
+        column VF_TRIPNO (
+            type: hidden
+            heading {
+                heading: Trip No
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: S
+            }
+        )
+
+        column VF_TRIPTIME (
+            type: plainText
+            heading {
+                heading: Time
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Trip Details
+        }
+
+        savedReport 241508 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn DF_CREATIONDATE (
+                sequence: 14
+            )
+
+            displayColumn DF_ENDDATE (
+                sequence: 5
+            )
+
+            displayColumn DF_MODIFICATIONDATE (
+                sequence: 16
+            )
+
+            displayColumn DF_STARTDATE (
+                sequence: 4
+            )
+
+            displayColumn DF_TRIPDATE (
+                sequence: 2
+            )
+
+            displayColumn TRIP_NO (
+                sequence: 1
+            )
+
+            displayColumn VF_CREATEDBY (
+                sequence: 13
+            )
+
+            displayColumn VF_DESTINATION (
+                sequence: 8
+            )
+
+            displayColumn VF_ISCOMPLETED (
+                sequence: 11
+            )
+
+            displayColumn VF_ISROUNDTRIP (
+                sequence: 9
+            )
+
+            displayColumn VF_MODIFIEDBY (
+                sequence: 15
+            )
+
+            displayColumn VF_ORIGIN (
+                sequence: 7
+            )
+
+            displayColumn VF_REMARKS (
+                sequence: 12
+            )
+
+            displayColumn VF_RETURNROUTE (
+                sequence: 10
+            )
+
+            displayColumn VF_ROUTE (
+                sequence: 6
+            )
+
+            displayColumn VF_TIMESTAMP (
+                sequence: 17
+            )
+
+            displayColumn VF_TRIPTIME (
+                sequence: 3
+            )
+
+        )
+
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 10
+            region: @trip-details
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 176
+                clearCache: 176
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+)
+

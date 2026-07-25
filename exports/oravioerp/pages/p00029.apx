@@ -1,0 +1,353 @@
+page 29 (
+    name: Print Requisition
+    title: Print Requisition
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    css {
+        inline:
+            ```css
+            .t-Region{
+                border:none;
+            }
+            
+            .compHeader{
+            width: 75%;
+                float: left;
+                display: inline;
+            }
+            .compLogo
+            width: 25%;
+              
+                float: right
+                display: inline;
+                direction: rtl;
+            }
+            ```
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region requisition-print (
+        name: Requisition Print
+        type: plSqlDynamicContent
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                  i  number:=0;
+                  
+                begin
+                  
+                  
+                  sys.htp.p('<div class="compHeader">');
+                  sys.htp.p('<strong>COMPANY : '||fun_masternames (:session_company_code,:session_company_code ,'COMPANY')||'</strong>');
+                  sys.htp.p('<br/>');
+                  sys.htp.p('<strong>Address Line 1 : </strong>');
+                  sys.htp.p('<br/>');
+                  sys.htp.p('<strong>Address Line 2 : </strong>');
+                  sys.htp.p('<br/>');
+                  sys.htp.p('<strong>Address Line 3 : </strong>');
+                  sys.htp.p('</div>');
+                  sys.htp.p('<div class="compLogo">');
+                  sys.htp.p('<img id="TCL" src="r/triopexb/300/files/static/v4/TriopexBS.jpg" style="height: 50px;width: 86px;">');
+                  sys.htp.p('</div>');
+                  sys.htp.p('<br/>');
+                   sys.htp.p('<br/>');
+                  sys.htp.p('<div class="requestHeader">');
+                  for x in (select a.vf_requestno,
+                                   to_char(a.df_requestdate,'dd-mon-rrrr')df_requestdate,
+                                   b.vf_storename vf_fromstore,
+                                   c.vf_storename vf_tostore ,
+                                   a.vf_remarks
+                            from   th_stockrequisitions a,
+                                   tm_stores b,
+                                   tm_stores c
+                            where  a.vf_companycode=:session_company_code 
+                            and    a.vf_requestno=:P29_VF_REQUESTNO
+                            and    to_date(a.df_requestdate)=to_date(:P29_dF_REQUESTDATE,'DD-MM-RRRR')
+                            and    a.vf_companycode=b.vf_companycode
+                            and    a.vf_fromstore=b.vf_storecode
+                            and    a.vf_companycode=c.vf_companycode
+                            and    a.vf_tostore=c.vf_storecode) 
+                    loop
+                    sys.htp.p('<table width="100%" cellspacing="0" cellpadding="1" border="0">');
+                    sys.htp.p('
+                     <tr>
+                         <th align="left" width="25%">Request No </th>
+                         <th align="left">'||apex_escape.html(x.vf_requestno)||'</th>
+                         <th align="left" width="25%">Request Date </th>
+                         <th align="left">'||apex_escape.html(x.df_requestdate)||'</th>
+                     </tr>
+                      <tr>
+                      <th align="left" width="25%">From Store</th>
+                      <th align="left">'||apex_escape.html(x.vf_fromstore) || '</th>
+                      </tr>
+                      <tr>
+                      <th align="left" width="25%">To Store</th>
+                      <th align="left">'||apex_escape.html(x.vf_tostore) || '</th>
+                      </tr>
+                      <tr>
+                      <th align="left" width="25%">Remarks</th>
+                      <th align="left">'||apex_escape.html(x.vf_remarks) || '</th>
+                      </tr>
+                              
+                     </table>');
+                              
+                    --sys.htp.p('<strong>Request No:</strong>');
+                    --sys.htp.p(apex_escape.html(x.vf_requestno) || '<strong>  Request Date:</strong> ' ||  apex_escape.html(x.df_requestdate) || '<br />');
+                    --sys.htp.p('<strong>From Store:</strong> '||apex_escape.html(x.vf_fromstore) || '<br />');
+                    --sys.htp.p('<strong>To Store:</strong> '||apex_escape.html(x.vf_tostore) || '<br />');
+                    --sys.htp.p('<strong>Remarks:</strong> '||apex_escape.html(x.vf_remarks) );
+                  end loop;
+                sys.htp.p('</div>');
+                sys.htp.p('<br />');
+                sys.htp.p('<div class="requestDetails">');
+                htp.p('<strong class="demoTitle">P R O D U C T S - D E T A I L S </strong>');
+                sys.htp.p('<table width="100%" cellspacing="0" cellpadding="0" border="1">');
+                for c1 in (select rownum ,
+                                  a.vf_itemcode, 
+                                  a.vf_barcode, 
+                                  b.vf_itemname,
+                                  d.vf_description vf_unit,
+                                  --'<a href="javascript:productPopup(''' || a.vf_barcode || ''');">' || sys.htf.escape_sc(b.vf_itemname) || '</a>' product_name,  
+                                  nf_packqty, 
+                                  nf_looseqty  
+                from td_stockrequisitions a,
+                     tm_stockitems b,
+                     tm_multiplebarcodes c,
+                     tm_commonmasters d
+                where  a.vf_itemcode=b.vf_itemcode 
+                and    a.vf_companycode=b.vf_companycode
+                and    a.vf_itemcode=c.vf_itemcode
+                and    a.vf_barcode=c.vf_barcode
+                and    c.vf_companycode=d.vf_companycode
+                and    c.vf_packunit=d.vf_descriptioncode
+                and    a.vf_requestno=:P29_VF_REQUESTNO
+                and    to_date(a.df_requestdate)=to_date(:P29_DF_REQUESTDATE,'DD-MM-RRRR')
+                ) loop
+                
+                   sys.htp.p('<tr>');
+                            if i=0 then 
+                                 sys.htp.p('
+                                 <th class="left">Sr No</th>
+                                 <th class="left">SKU Code</th>
+                                 <th class="left">Barcode</th>
+                                 <th class="left">SKU Description</th>
+                                 <th class="left">Unit</th>
+                                 <th>Pack Qty</th>
+                                 <th>Loose Qty</th>
+                                 </tr>');
+                   end if;
+                   sys.htp.p('<tr>
+                              <td align="center">'||c1.rownum||'</td>
+                              <td align="center">'||c1.vf_itemcode||'</td>
+                              <td align="center">'||c1.vf_barcode||'</td>
+                              <td class="left">'||c1.vf_itemname||'</td>
+                              <td class="left">'||c1.vf_unit||'</td>
+                              <td align="right">'||trim(to_char(c1.nf_packqty,'999G999G990D00'))||'</td>
+                              <td align="right">'||trim(to_char(c1.nf_looseqty,'999G999G990D00'))||'</td>
+                             
+                          </tr>');
+                 --<td><a href="f?p=&APP_ID.:12:'||:app_session||':ADD:::P12_PRODUCT_ID:'||c1.vf_itemcode||'" class="demoAddtoCart">Add &gt;</a></td>
+                  i:=i+1;
+                  end loop;
+                sys.htp.p('</table>');
+                sys.htp.p('</div>');
+                sys.htp.p('<br />');
+                sys.htp.p('Print Date and Time'||to_CHAR(sysdate,'DD-MM-RRRR:HH24 MI:SS'));
+                end;
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+                t-Form--noPadding
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    pageItem P29_DF_REQUESTDATE (
+        type: hidden
+        layout {
+            sequence: 30
+            region: @requisition-print
+            slot: regionBody
+        }
+        appearance {
+            formatMask: DD-MM-RRRR
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P29_VF_REQUESTNO (
+        type: hidden
+        layout {
+            sequence: 20
+            region: @requisition-print
+            slot: regionBody
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button back (
+        buttonName: BACK
+        label: Return
+        layout {
+            sequence: 10
+            region: @requisition-print
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 32
+                action: resetPagination
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button print (
+        buttonName: PRINT
+        label: Print
+        layout {
+            sequence: 20
+            region: @requisition-print
+            slot: change
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction new (
+        name: New
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @print
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    //// Collapse Left Navigation Bar If It Was Expanded ////
+                    var navCollapsed = 0;
+                    if ($("body").hasClass("js-navExpanded")) {
+                        $("#t_Button_navControl").click();
+                        navCollapsed = 1;
+                    };
+                    setTimeout(3000);
+                    
+                    
+                    
+                    //////// Hide ////////
+                    
+                    //Hide Navigation Bar List
+                    $("#t_Header").hide();
+                    
+                    //Hide Navigation Menu
+                    $("#t_Body_nav").hide();
+                    
+                    //Hide Breadcrumb
+                    $("#t_Body_title").hide();
+                    
+                    //Hide Content Offset
+                    $("#t_Body_content_offset").hide();
+                    
+                    //Hide Report Column Edit Link
+                    $(".apex-edit-page").hide();
+                    
+                    //Hide Report Download Links
+                    $(".t-Report-links").hide();
+                    
+                    //Hide Buttons
+                    $(".t-Button").hide();
+                    
+                    //Hide Footer
+                    $(".t-Footer").hide();
+                    
+                    
+                    
+                    //////// Browser Print ////////
+                    window.print();
+                    //////// Show ////////
+                    
+                    //Show Navigation Bar List
+                    $("#t_Header").show();
+                    
+                    //Show Navigation Menu
+                    $("#t_Body_nav").show();
+                    
+                    //Show Breadcrumb
+                    $("#t_Body_title").show();
+                    
+                    //Show Content Offset
+                    $("#t_Body_content_offset").show();
+                    
+                    //Show Report Column Edit Link
+                    $(".apex-edit-page").show();
+                    
+                    //Show Report Download Links
+                    $(".t-Report-links").show();
+                    
+                    //Show Buttons
+                    $(".t-Button").show();
+                    
+                    //Show Footer
+                    $(".t-Footer").show();
+                    
+                    
+                    
+                    //// Expand Left Navigation Bar If It Was Colapsed ////
+                    if ( navCollapsed = 1 ) {
+                        $("#t_Button_navControl").click();
+                    }
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

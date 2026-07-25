@@ -1,0 +1,1461 @@
+page 65 (
+    name: Dashboard
+    alias: DASHBOARD
+    title: Dashboard
+    appearance {
+        pageTemplate: @/right-side-column
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        executeWhenPageLoads:
+            ```javascript-browser
+                // set toolbar : This function is in application level Js file
+                 funENabalDisableToolBar ((apex.item('P188_ACTION').getValue() ? apex.item('P188_ACTION').getValue(): 'A'));
+                // Set userwise button level access : This function is in application level Js file
+                funMenuButtonsaccess();
+                if (apex.item('P188_ACTION').getValue() == 'E'){
+            
+                disable_item('P188_DF_TRANSFERDATE')
+                }
+            disable_item('P188_VF_FROMPLANT')
+            ```
+    }
+    css {
+        fileUrls: #APP_IMAGES#App.css
+        inline:
+            ```css
+            .t-Form-checkboxLabel, .t-Form-inputContainer .checkbox_group label, .t-Form-inputContainer .radio_group label, .t-Form-label, .t-Form-radioLabel {
+                color: #262626;
+                color: blue;
+                font-weight: bolder;
+            }
+            
+            ```
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region bank-balance-ason (
+        name: Bank Balance  (Ason)
+        type: chart
+        layout {
+            sequence: 120
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                js-showMaximizeButton
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+        headerAndFooter {
+            footerText: Elapsed Time :#TIMING#
+        }
+        security {
+            escapeSpecialChars: false
+        }
+        chartLayout {
+            height: 400
+        }
+        legend {
+            show: false
+        }
+        messages {
+            whenNoDataFound:
+                ```
+                Information not found! 
+                
+                Please Change Filter criteria to view.
+                ```
+        }
+
+        series bank-balance-ason (
+            name: Bank Balance  (Ason)
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                     select lable,value
+                    from (
+                    select lable, value
+                    from 
+                    (
+                    select account_name||' ('||currency_id||')' lable,
+                    fun_accountbalancelocal ( p_companycode => :SESSION_COMPANY_CODE, 
+                                              p_accountcode => account_id,
+                                              p_asondate => TRUNC(SYSDATE), 
+                                              p_authflag =>'%',
+                                              p_storecode => null) value
+                    from  rim_ledgers where ACCOUNT_TYPE='Bank'
+                    ) 
+                    where value <> 0 
+                    order by value desc
+                    )
+                    where    rownum < 11;
+                        
+                        
+                        
+                        
+                    ```
+                pageItemsToSubmit: [
+                    P65_VF_DATATYPE
+                    P65_DF_FROMDATE
+                    P65_DF_TODATE
+                ]
+            }
+            columnMapping {
+                seriesName: LABLE
+                label: LABLE
+                value: VALUE
+            }
+            label {
+                show: true
+            }
+            performance {
+                maxRowsToProcess: 20
+            }
+        )
+
+        axis x (
+            name: x
+            minorTicks {
+                show: false
+            }
+        )
+
+        axis y (
+            name: y
+            value {
+                format: decimal
+                decimalPlaces: 0
+                formatScaling: none
+            }
+            minorTicks {
+                show: false
+            }
+        )
+
+    )
+
+    region cash-balance-ason (
+        name: Cash Balance  (Ason)
+        type: chart
+        layout {
+            sequence: 110
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                js-showMaximizeButton
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+        headerAndFooter {
+            footerText: Elapsed Time :#TIMING#
+        }
+        security {
+            escapeSpecialChars: false
+        }
+        chartLayout {
+            height: 400
+        }
+        legend {
+            show: false
+        }
+        messages {
+            whenNoDataFound:
+                ```
+                Information not found! 
+                
+                Please Change Filter criteria to view.
+                ```
+        }
+
+        series cash-balance-ason (
+            name: Cash Balance  (Ason)
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                     select lable,value
+                    from (
+                    select lable, value
+                    from 
+                    (
+                    select account_name||' ('||currency_id||')' lable,
+                    fun_accountbalancelocal ( p_companycode => :SESSION_COMPANY_CODE, 
+                                              p_accountcode => account_id,
+                                              p_asondate => TRUNC(SYSDATE), 
+                                              p_authflag =>'%',
+                                              p_storecode => null) value
+                    from  rim_ledgers where ACCOUNT_TYPE='Cash'
+                    ) 
+                    where value <> 0 
+                    order by value desc
+                    )
+                    where    rownum < 11;
+                        
+                        
+                        
+                    ```
+                pageItemsToSubmit: [
+                    P65_VF_DATATYPE
+                    P65_DF_FROMDATE
+                    P65_DF_TODATE
+                ]
+            }
+            columnMapping {
+                seriesName: LABLE
+                label: LABLE
+                value: VALUE
+            }
+            label {
+                show: true
+            }
+            performance {
+                maxRowsToProcess: 20
+            }
+        )
+
+        axis x (
+            name: x
+            minorTicks {
+                show: false
+            }
+        )
+
+        axis y (
+            name: y
+            value {
+                format: decimal
+                decimalPlaces: 0
+                formatScaling: none
+            }
+            minorTicks {
+                show: false
+            }
+        )
+
+    )
+
+    region customer-outstanding-ason (
+        name: Customer Outstanding (Ason)
+        type: chart
+        layout {
+            sequence: 100
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                js-showMaximizeButton
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+        headerAndFooter {
+            footerText: Elapsed Time :#TIMING#
+        }
+        security {
+            escapeSpecialChars: false
+        }
+        chartLayout {
+            height: 400
+        }
+        legend {
+            show: false
+        }
+        messages {
+            whenNoDataFound:
+                ```
+                Information not found! 
+                
+                Please Change Filter criteria to view.
+                ```
+        }
+
+        series customer-outstanding (
+            name: Customer Outstanding
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select lable,value
+                    from (
+                    select lable, value
+                    from 
+                    (
+                    select account_name||' ('||currency_id||')' lable,
+                    fun_accountbalancelocal ( p_companycode => :SESSION_COMPANY_CODE, 
+                                              p_accountcode => account_id,
+                                              p_asondate => TRUNC(SYSDATE), 
+                                              p_authflag =>'%',
+                                              p_storecode => null) value
+                    from  rim_ledgers where ACCOUNT_TYPE='Customer'
+                    ) 
+                    where value <> 0 
+                    order by value desc
+                    )
+                    where    rownum < 11;
+                        
+                        
+                        
+                    ```
+                pageItemsToSubmit: [
+                    P65_VF_DATATYPE
+                    P65_DF_FROMDATE
+                    P65_DF_TODATE
+                ]
+            }
+            columnMapping {
+                seriesName: LABLE
+                label: LABLE
+                value: VALUE
+            }
+            label {
+                show: true
+            }
+            performance {
+                maxRowsToProcess: 20
+            }
+        )
+
+        axis x (
+            name: x
+            minorTicks {
+                show: false
+            }
+        )
+
+        axis y (
+            name: y
+            value {
+                format: decimal
+                decimalPlaces: 0
+                formatScaling: none
+            }
+            minorTicks {
+                show: false
+            }
+        )
+
+    )
+
+    region data-filters (
+        name: Data Filters
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: rightColumn
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter1
+            regionDisplaySelector: true
+        }
+    )
+
+    region sales-by-product-group (
+        name: Sales By Product Group
+        type: chart
+        layout {
+            sequence: 70
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                js-showMaximizeButton
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+        headerAndFooter {
+            footerText: Elapsed Time :#TIMING#
+        }
+        security {
+            escapeSpecialChars: false
+        }
+        legend {
+            show: false
+        }
+        messages {
+            whenNoDataFound:
+                ```
+                Information not found! 
+                
+                Please Change Filter criteria to view.
+                ```
+        }
+
+        series group-wise-sales (
+            name: Group Wise Sales
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT LEVEL_ONE_DESCRIPTION AS LABEL,
+                           SUM(ITEM_FINAL_AMOUNT) AS VALUE
+                    FROM VW_SALES_DETAIL_LOCAL
+                    WHERE TRUNC(INVOICE_DATE) = TRUNC(SYSDATE)
+                      AND NVL(:P65_VF_DATATYPE,'D') = 'D'
+                    GROUP BY LEVEL_ONE_DESCRIPTION
+                    
+                    UNION ALL
+                    
+                    SELECT LEVEL_ONE_DESCRIPTION AS LABEL,
+                           SUM(ITEM_FINAL_AMOUNT) AS VALUE
+                    FROM VW_SALES_DETAIL_LOCAL
+                    WHERE TRUNC(INVOICE_DATE,'MM') = TRUNC(SYSDATE,'MM')
+                      AND NVL(:P65_VF_DATATYPE,'D') = 'M'
+                    GROUP BY LEVEL_ONE_DESCRIPTION
+                    
+                    UNION ALL
+                    
+                    SELECT LEVEL_ONE_DESCRIPTION AS LABEL,
+                           SUM(ITEM_FINAL_AMOUNT) AS VALUE
+                    FROM VW_SALES_DETAIL_LOCAL
+                    WHERE EXTRACT(YEAR FROM INVOICE_DATE) = EXTRACT(YEAR FROM SYSDATE)
+                      AND NVL(:P65_VF_DATATYPE,'D') = 'Y'
+                    GROUP BY LEVEL_ONE_DESCRIPTION
+                    
+                    UNION ALL
+                    
+                    SELECT LEVEL_ONE_DESCRIPTION AS LABEL,
+                           SUM(ITEM_FINAL_AMOUNT) AS VALUE
+                    FROM VW_SALES_DETAIL_LOCAL
+                    WHERE TRUNC(INVOICE_DATE)
+                          BETWEEN TRUNC(tO_DATE(:P65_DF_FROMDATE,'DD-MM-YYYY')) 
+                                  AND TRUNC(TO_DATE(:P65_DF_TODATE,'DD-MM-YYYY'))
+                      AND NVL(:P65_VF_DATATYPE,'D') = 'P'
+                    GROUP BY LEVEL_ONE_DESCRIPTION
+                    
+                    ORDER BY VALUE;
+                    ```
+                pageItemsToSubmit: [
+                    P65_VF_DATATYPE
+                    P65_DF_FROMDATE
+                    P65_DF_TODATE
+                ]
+            }
+            columnMapping {
+                label: LABEL
+                value: VALUE
+            }
+            performance {
+                maxRowsToProcess: 20
+            }
+        )
+
+        axis x (
+            name: x
+            majorTicks {
+                show: auto
+            }
+        )
+
+        axis y (
+            name: y
+            value {
+                formatScaling: thousand
+            }
+            majorTicks {
+                show: auto
+            }
+        )
+
+    )
+
+    region sales-by-store (
+        name: Sales by Store
+        type: chart
+        layout {
+            sequence: 40
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                js-showMaximizeButton
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+        headerAndFooter {
+            footerText: Elapsed Time :#TIMING#
+        }
+        security {
+            escapeSpecialChars: false
+        }
+        chart {
+            type: pie
+        }
+        legend {
+            show: false
+        }
+        messages {
+            whenNoDataFound:
+                ```
+                Information not found! 
+                
+                Please Change Filter criteria to view.
+                ```
+        }
+
+        series sales (
+            name: Sales
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT STORE_NAME AS LABEL,
+                           SUM(ITEM_FINAL_AMOUNT) AS VALUE
+                    FROM VW_SALES_DETAIL_LOCAL
+                    WHERE TRUNC(INVOICE_DATE) = TRUNC(SYSDATE)
+                      AND NVL(:P65_VF_DATATYPE,'D') = 'D'
+                    GROUP BY STORE_NAME
+                    
+                    UNION ALL
+                    
+                    SELECT STORE_NAME AS LABEL,
+                           SUM(ITEM_FINAL_AMOUNT) AS VALUE
+                    FROM VW_SALES_DETAIL_LOCAL
+                    WHERE TRUNC(INVOICE_DATE,'MM') = TRUNC(SYSDATE,'MM')
+                      AND NVL(:P65_VF_DATATYPE,'D') = 'M'
+                    GROUP BY STORE_NAME
+                    
+                    UNION ALL
+                    
+                    SELECT STORE_NAME AS LABEL,
+                           SUM(ITEM_FINAL_AMOUNT) AS VALUE
+                    FROM VW_SALES_DETAIL_LOCAL
+                    WHERE EXTRACT(YEAR FROM INVOICE_DATE) = EXTRACT(YEAR FROM SYSDATE)
+                      AND NVL(:P65_VF_DATATYPE,'D') = 'Y'
+                    GROUP BY STORE_NAME
+                    
+                    UNION ALL
+                    
+                    SELECT STORE_NAME AS LABEL,
+                           SUM(ITEM_FINAL_AMOUNT) AS VALUE
+                    FROM VW_SALES_DETAIL_LOCAL
+                    WHERE TRUNC(INVOICE_DATE)
+                          BETWEEN TRUNC(tO_DATE(:P65_DF_FROMDATE,'DD-MM-YYYY')) 
+                                  AND TRUNC(TO_DATE(:P65_DF_TODATE,'DD-MM-YYYY'))
+                      AND NVL(:P65_VF_DATATYPE,'D') = 'P'
+                    GROUP BY STORE_NAME;
+                    ```
+                pageItemsToSubmit: [
+                    P65_VF_DATATYPE
+                    P65_DF_FROMDATE
+                    P65_DF_TODATE
+                ]
+            }
+            columnMapping {
+                label: LABEL
+                value: VALUE
+            }
+            label {
+                show: true
+            }
+            performance {
+                maxRowsToProcess: 20
+            }
+        )
+
+    )
+
+    region sales-by-value (
+        name: Sales by Value
+        type: chart
+        layout {
+            sequence: 60
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                js-showMaximizeButton
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+        headerAndFooter {
+            footerText: Elapsed Time :#TIMING#
+        }
+        security {
+            escapeSpecialChars: false
+        }
+        chart {
+            type: line
+        }
+        legend {
+            show: false
+        }
+        messages {
+            whenNoDataFound:
+                ```
+                Information not found! 
+                
+                Please Change Filter criteria to view.
+                ```
+        }
+
+        series sales (
+            name: Sales
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT TO_CHAR(TIMESTAMP,'HH24') AS LABEL,
+                           SUM(ITEM_FINAL_AMOUNT) AS VALUE,
+                           TO_NUMBER(TO_CHAR(TIMESTAMP,'HH24')) AS SEQ
+                    FROM VW_SALES_DETAIL_LOCAL
+                    WHERE TRUNC(INVOICE_DATE) = TRUNC(SYSDATE)
+                      AND NVL(:P65_VF_DATATYPE,'D') = 'D'
+                    GROUP BY TO_CHAR(TIMESTAMP,'HH24'),
+                             TO_NUMBER(TO_CHAR(TIMESTAMP,'HH24'))
+                    
+                    UNION ALL
+                    
+                    SELECT TO_CHAR(INVOICE_DATE,'DD') AS LABEL,
+                           SUM(ITEM_FINAL_AMOUNT) AS VALUE,
+                           TO_NUMBER(TO_CHAR(INVOICE_DATE,'DD')) AS SEQ
+                    FROM VW_SALES_DETAIL_LOCAL
+                    WHERE TRUNC(INVOICE_DATE,'MM') = TRUNC(SYSDATE,'MM')
+                      AND NVL(:P65_VF_DATATYPE,'D') = 'M'
+                    GROUP BY TO_CHAR(INVOICE_DATE,'DD'),
+                             TO_NUMBER(TO_CHAR(INVOICE_DATE,'DD'))
+                    
+                    UNION ALL
+                    
+                    SELECT TO_CHAR(INVOICE_DATE,'Mon-YYYY') AS LABEL,
+                           SUM(ITEM_FINAL_AMOUNT) AS VALUE,
+                           TO_NUMBER(TO_CHAR(INVOICE_DATE,'YYYYMM')) AS SEQ
+                    FROM VW_SALES_DETAIL_LOCAL
+                    WHERE EXTRACT(YEAR FROM INVOICE_DATE) = EXTRACT(YEAR FROM SYSDATE)
+                      AND NVL(:P65_VF_DATATYPE,'D') = 'Y'
+                    GROUP BY TO_CHAR(INVOICE_DATE,'Mon-YYYY'),
+                             TO_NUMBER(TO_CHAR(INVOICE_DATE,'YYYYMM'))
+                    
+                    UNION ALL
+                    
+                    SELECT TO_CHAR(INVOICE_DATE,'DD-MM-YYYY') AS LABEL,
+                           SUM(ITEM_FINAL_AMOUNT) AS VALUE,
+                           0 AS SEQ
+                    FROM VW_SALES_DETAIL_LOCAL
+                    WHERE TRUNC(INVOICE_DATE)
+                          BETWEEN TRUNC(tO_DATE(:P65_DF_FROMDATE,'DD-MM-YYYY')) 
+                                  AND TRUNC(TO_DATE(:P65_DF_TODATE,'DD-MM-YYYY'))
+                      AND NVL(:P65_VF_DATATYPE,'D') = 'P'
+                    GROUP BY TO_CHAR(INVOICE_DATE,'DD-MM-YYYY')
+                    
+                    ORDER BY SEQ, LABEL;
+                    ```
+                pageItemsToSubmit: [
+                    P65_VF_DATATYPE
+                    P65_DF_FROMDATE
+                    P65_DF_TODATE
+                ]
+            }
+            columnMapping {
+                label: LABEL
+                value: VALUE
+            }
+            performance {
+                maxRowsToProcess: 20
+            }
+        )
+
+        axis x (
+            name: x
+            majorTicks {
+                show: auto
+            }
+        )
+
+        axis y (
+            name: y
+            majorTicks {
+                show: auto
+            }
+        )
+
+    )
+
+    region sales-vs-cost-of-sales (
+        name: Sales Vs Cost of Sales
+        type: chart
+        layout {
+            sequence: 50
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                js-showMaximizeButton
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+        headerAndFooter {
+            footerText: Elapsed Time :#TIMING#
+        }
+        security {
+            escapeSpecialChars: false
+        }
+        legend {
+            show: false
+        }
+        messages {
+            whenNoDataFound:
+                ```
+                Information not found! 
+                
+                Please Change Filter criteria to view.
+                ```
+        }
+
+        series cost-of-sales (
+            name: Cost of Sales
+            execution {
+                sequence: 20
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT TO_CHAR(TIMESTAMP, 'HH24') AS LABEL,
+                           SUM(COST_OF_SALES) AS VALUE,
+                           TO_NUMBER(TO_CHAR(TIMESTAMP, 'HH24')) AS SEQ
+                    FROM VW_SALES_DETAIL_LOCAL
+                    WHERE TRUNC(INVOICE_DATE) = TRUNC(SYSDATE)
+                      AND NVL(:P65_VF_DATATYPE, 'D') = 'D'
+                    GROUP BY TO_CHAR(TIMESTAMP, 'HH24'),
+                             TO_NUMBER(TO_CHAR(TIMESTAMP, 'HH24'))
+                    
+                    UNION ALL
+                    
+                    SELECT TO_CHAR(INVOICE_DATE, 'DD') AS LABEL,
+                           SUM(COST_OF_SALES) AS VALUE,
+                           TO_NUMBER(TO_CHAR(INVOICE_DATE, 'DD')) AS SEQ
+                    FROM VW_SALES_DETAIL_LOCAL
+                    WHERE TRUNC(INVOICE_DATE, 'MM') = TRUNC(SYSDATE, 'MM')
+                      AND NVL(:P65_VF_DATATYPE, 'D') = 'M'
+                    GROUP BY TO_CHAR(INVOICE_DATE, 'DD'),
+                             TO_NUMBER(TO_CHAR(INVOICE_DATE, 'DD'))
+                    
+                    UNION ALL
+                    
+                    SELECT TO_CHAR(INVOICE_DATE, 'Mon-YYYY') AS LABEL,
+                           SUM(COST_OF_SALES) AS VALUE,
+                           TO_NUMBER(TO_CHAR(INVOICE_DATE, 'YYYYMM')) AS SEQ
+                    FROM VW_SALES_DETAIL_LOCAL
+                    WHERE EXTRACT(YEAR FROM INVOICE_DATE) = EXTRACT(YEAR FROM SYSDATE)
+                      AND NVL(:P65_VF_DATATYPE, 'D') = 'Y'
+                    GROUP BY TO_CHAR(INVOICE_DATE, 'Mon-YYYY'),
+                             TO_NUMBER(TO_CHAR(INVOICE_DATE, 'YYYYMM'))
+                    
+                    UNION ALL
+                    
+                    SELECT TO_CHAR(INVOICE_DATE, 'DD-MM-YYYY') AS LABEL,
+                           SUM(COST_OF_SALES) AS VALUE,
+                           0 AS SEQ
+                    FROM VW_SALES_DETAIL_LOCAL
+                    WHERE TRUNC(INVOICE_DATE)
+                          BETWEEN TRUNC(tO_DATE(:P65_DF_FROMDATE,'DD-MM-YYYY')) 
+                                  AND TRUNC(TO_DATE(:P65_DF_TODATE,'DD-MM-YYYY'))
+                      AND NVL(:P65_VF_DATATYPE, 'D') = 'P'
+                    GROUP BY TO_CHAR(INVOICE_DATE, 'DD-MM-YYYY')
+                    
+                    ORDER BY SEQ;
+                    ```
+            }
+            columnMapping {
+                label: LABEL
+                value: VALUE
+            }
+            appearance {
+                color: #FF3B30
+            }
+            performance {
+                maxRowsToProcess: 20
+            }
+        )
+
+        series sales (
+            name: Sales
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT TO_CHAR(TIMESTAMP,'HH24') AS LABEL,
+                           SUM(ITEM_FINAL_AMOUNT) AS VALUE,
+                           TO_NUMBER(TO_CHAR(TIMESTAMP,'HH24')) AS SEQ
+                    FROM VW_SALES_DETAIL_LOCAL
+                    WHERE TRUNC(INVOICE_DATE) = TRUNC(SYSDATE)
+                      AND NVL(:P65_VF_DATATYPE,'D') = 'D'
+                    GROUP BY TO_CHAR(TIMESTAMP,'HH24'),
+                             TO_NUMBER(TO_CHAR(TIMESTAMP,'HH24'))
+                    
+                    UNION ALL
+                    
+                    SELECT TO_CHAR(INVOICE_DATE,'DD') AS LABEL,
+                           SUM(ITEM_FINAL_AMOUNT) AS VALUE,
+                           TO_NUMBER(TO_CHAR(INVOICE_DATE,'DD')) AS SEQ
+                    FROM VW_SALES_DETAIL_LOCAL
+                    WHERE TRUNC(INVOICE_DATE,'MM') = TRUNC(SYSDATE,'MM')
+                      AND NVL(:P65_VF_DATATYPE,'D') = 'M'
+                    GROUP BY TO_CHAR(INVOICE_DATE,'DD'),
+                             TO_NUMBER(TO_CHAR(INVOICE_DATE,'DD'))
+                    
+                    UNION ALL
+                    
+                    SELECT TO_CHAR(INVOICE_DATE,'Mon-YYYY') AS LABEL,
+                           SUM(ITEM_FINAL_AMOUNT) AS VALUE,
+                           TO_NUMBER(TO_CHAR(INVOICE_DATE,'YYYYMM')) AS SEQ
+                    FROM VW_SALES_DETAIL_LOCAL
+                    WHERE EXTRACT(YEAR FROM INVOICE_DATE) = EXTRACT(YEAR FROM SYSDATE)
+                      AND NVL(:P65_VF_DATATYPE,'D') = 'Y'
+                    GROUP BY TO_CHAR(INVOICE_DATE,'Mon-YYYY'),
+                             TO_NUMBER(TO_CHAR(INVOICE_DATE,'YYYYMM'))
+                    
+                    UNION ALL
+                    
+                    SELECT TO_CHAR(INVOICE_DATE,'DD-MM-YYYY') AS LABEL,
+                           SUM(ITEM_FINAL_AMOUNT) AS VALUE,
+                           0 AS SEQ
+                    FROM VW_SALES_DETAIL_LOCAL
+                    WHERE TRUNC(INVOICE_DATE)
+                          BETWEEN TRUNC(tO_DATE(:P65_DF_FROMDATE,'DD-MM-YYYY')) 
+                                  AND TRUNC(TO_DATE(:P65_DF_TODATE,'DD-MM-YYYY'))
+                      AND NVL(:P65_VF_DATATYPE,'D') = 'P'
+                    GROUP BY TO_CHAR(INVOICE_DATE,'DD-MM-YYYY')
+                    
+                    ORDER BY SEQ;
+                    ```
+                pageItemsToSubmit: [
+                    P65_VF_DATATYPE
+                    P65_DF_FROMDATE
+                    P65_DF_TODATE
+                ]
+            }
+            columnMapping {
+                label: LABEL
+                value: VALUE
+            }
+            appearance {
+                color: #4CD964
+            }
+            performance {
+                maxRowsToProcess: 20
+            }
+        )
+
+        axis x (
+            name: x
+            value {
+                format: currency
+                currency: $
+            }
+            majorTicks {
+                show: auto
+            }
+        )
+
+        axis y (
+            name: y
+            value {
+                format: currency
+                currency: $
+                formatScaling: thousand
+            }
+            majorTicks {
+                show: auto
+            }
+        )
+
+    )
+
+    region top-10-customers (
+        name: Top 10 Customers
+        type: chart
+        source {
+            pageItemsToSubmit: [
+                P65_VF_DATATYPE
+                P65_DF_FROMDATE
+                P65_DF_TODATE
+            ]
+        }
+        layout {
+            sequence: 80
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                js-showMaximizeButton
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+        headerAndFooter {
+            footerText: Elapsed Time :#TIMING#
+        }
+        security {
+            escapeSpecialChars: false
+        }
+        legend {
+            show: false
+        }
+        messages {
+            whenNoDataFound:
+                ```
+                Information not found! 
+                
+                Please Change Filter criteria to view.
+                ```
+        }
+
+        series customer-wise-sales (
+            name: Customer wise Sales
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT LABEL,
+                           VALUE
+                    FROM
+                    (
+                        SELECT CUSTOMER_NAME AS LABEL,
+                               SUM(FINAL_AMOUNT) AS VALUE
+                        FROM VW_SALES_DETAIL_LOCAL
+                        WHERE TRUNC(INVOICE_DATE) = TRUNC(SYSDATE)
+                          AND NVL(:P65_VF_DATATYPE,'D') = 'D'
+                        GROUP BY CUSTOMER_NAME
+                    
+                        UNION ALL
+                    
+                        SELECT CUSTOMER_NAME AS LABEL,
+                               SUM(FINAL_AMOUNT) AS VALUE
+                        FROM VW_SALES_DETAIL_LOCAL
+                        WHERE TRUNC(INVOICE_DATE,'MM') = TRUNC(SYSDATE,'MM')
+                          AND NVL(:P65_VF_DATATYPE,'D') = 'M'
+                        GROUP BY CUSTOMER_NAME
+                    
+                        UNION ALL
+                    
+                        SELECT CUSTOMER_NAME AS LABEL,
+                               SUM(FINAL_AMOUNT) AS VALUE
+                        FROM VW_SALES_DETAIL_LOCAL
+                        WHERE EXTRACT(YEAR FROM INVOICE_DATE) = EXTRACT(YEAR FROM SYSDATE)
+                          AND NVL(:P65_VF_DATATYPE,'D') = 'Y'
+                        GROUP BY CUSTOMER_NAME
+                    
+                        UNION ALL
+                    
+                        SELECT CUSTOMER_NAME AS LABEL,
+                               SUM(FINAL_AMOUNT) AS VALUE
+                        FROM VW_SALES_DETAIL_LOCAL
+                        WHERE TRUNC(INVOICE_DATE)
+                              BETWEEN TRUNC(tO_DATE(:P65_DF_FROMDATE,'DD-MM-YYYY')) 
+                                  AND TRUNC(TO_DATE(:P65_DF_TODATE,'DD-MM-YYYY'))
+                          AND NVL(:P65_VF_DATATYPE,'D') = 'P'
+                        GROUP BY CUSTOMER_NAME
+                    
+                        ORDER BY VALUE DESC
+                    )
+                    WHERE ROWNUM <= 10;
+                    ```
+                pageItemsToSubmit: [
+                    P65_VF_DATATYPE
+                    P65_DF_FROMDATE
+                    P65_DF_TODATE
+                ]
+            }
+            columnMapping {
+                label: LABEL
+                value: VALUE
+            }
+            performance {
+                maxRowsToProcess: 20
+            }
+        )
+
+        axis x (
+            name: x
+            minorTicks {
+                show: false
+            }
+        )
+
+        axis y (
+            name: y
+            minorTicks {
+                show: false
+            }
+        )
+
+    )
+
+    region top-10-products (
+        name: Top 10 Products
+        type: chart
+        layout {
+            sequence: 90
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                js-showMaximizeButton
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+        headerAndFooter {
+            footerText: Elapsed Time :#TIMING#
+        }
+        security {
+            escapeSpecialChars: false
+        }
+        chart {
+            type: pie
+        }
+        legend {
+            show: false
+        }
+        messages {
+            whenNoDataFound:
+                ```
+                Information not found! 
+                
+                Please Change Filter criteria to view.
+                ```
+        }
+
+        series product-wise-sales (
+            name: Product Wise Sales
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT LABEL,
+                           VALUE
+                    FROM
+                    (
+                        SELECT ITEM_NAME AS LABEL,
+                               SUM(ITEM_FINAL_AMOUNT) AS VALUE
+                        FROM VW_SALES_DETAIL_LOCAL
+                        WHERE TODATE(INVOICE_DATE) = TODATE(SYSDATE)
+                          AND NVL(:P65_VF_DATATYPE,'D') = 'D'
+                        GROUP BY ITEM_NAME
+                    
+                        UNION ALL
+                    
+                        SELECT ITEM_NAME AS LABEL,
+                               SUM(ITEM_FINAL_AMOUNT) AS VALUE
+                        FROM VW_SALES_DETAIL_LOCAL
+                        WHERE TRUNC(INVOICE_DATE,'MM') = TRUNC(SYSDATE,'MM')
+                          AND NVL(:P65_VF_DATATYPE,'D') = 'M'
+                        GROUP BY ITEM_NAME
+                    
+                        UNION ALL
+                    
+                        SELECT ITEM_NAME AS LABEL,
+                               SUM(ITEM_FINAL_AMOUNT) AS VALUE
+                        FROM VW_SALES_DETAIL_LOCAL
+                        WHERE EXTRACT(YEAR FROM INVOICE_DATE) = EXTRACT(YEAR FROM SYSDATE)
+                          AND NVL(:P65_VF_DATATYPE,'D') = 'Y'
+                        GROUP BY ITEM_NAME
+                    
+                        UNION ALL
+                    
+                        SELECT ITEM_NAME AS LABEL,
+                               SUM(ITEM_FINAL_AMOUNT) AS VALUE
+                        FROM VW_SALES_DETAIL_LOCAL
+                        WHERE TRUNC(INVOICE_DATE)
+                              BETWEEN TRUNC(TO_DATE(:P65_DF_FROMDATE,'DD-MM-YYYY')) 
+                                  AND TRUNC(TO_DATE(:P65_DF_TODATE,'DD-MM-YYYY'))
+                          AND NVL(:P65_VF_DATATYPE,'D') = 'P'
+                        GROUP BY ITEM_NAME
+                    
+                        ORDER BY VALUE DESC
+                    )
+                    WHERE ROWNUM <= 10;
+                    ```
+                pageItemsToSubmit: [
+                    P65_VF_DATATYPE
+                    P65_DF_FROMDATE
+                    P65_DF_TODATE
+                ]
+            }
+            columnMapping {
+                label: LABEL
+                value: VALUE
+            }
+            label {
+                show: true
+            }
+            performance {
+                maxRowsToProcess: 20
+            }
+        )
+
+    )
+
+    pageItem P65_DF_FROMDATE (
+        type: datePicker
+        label {
+            label: From Period
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @data-filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P65_DF_TODATE (
+        type: datePicker
+        label {
+            label: To
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @data-filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: DD-MON-YYYY
+            width: 30
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P65_VF_DATATYPE (
+        type: radioGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Today;D,Current Month;M,Current Year;Y,Period;P
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @data-filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    dynamicAction hide-dates (
+        name: Hide Dates
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P65_VF_DATATYPE
+        }
+        clientSideCondition {
+            type: item!=value
+            item: P65_VF_DATATYPE
+            value: P
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: items
+                items: [
+                    P65_DF_FROMDATE
+                    P65_DF_TODATE
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: items
+                items: [
+                    P65_DF_FROMDATE
+                    P65_DF_TODATE
+                ]
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-chart (
+        name: Refresh Chart
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P65_VF_DATATYPE
+        }
+        clientSideCondition {
+            type: item!=value
+            item: P65_VF_DATATYPE
+            value: P
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @sales-by-value
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh-2 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @sales-by-store
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh-3 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @sales-vs-cost-of-sales
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh-4 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @sales-by-product-group
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh-5 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @top-10-customers
+            }
+            execution {
+                sequence: 50
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh-6 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @top-10-products
+            }
+            execution {
+                sequence: 60
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-chart-by-period (
+        name: Refresh Chart by period
+        execution {
+            sequence: 30
+        }
+        when {
+            selectionType: items
+            items: P65_DF_TODATE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P65_VF_DATATYPE
+            value: P
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @sales-by-value
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh-2 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @sales-by-store
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh-3 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @sales-vs-cost-of-sales
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh-4 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @sales-by-product-group
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh-5 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @top-10-customers
+            }
+            execution {
+                sequence: 50
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh-6 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @top-10-products
+            }
+            execution {
+                sequence: 60
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

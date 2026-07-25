@@ -1,0 +1,1969 @@
+page 278 (
+    name: Break Down Ticket
+    alias: BREAK-DOWN-TICKET
+    title: Break Down Ticket
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            function selectiondelete(){
+                alert('ok')
+            }
+            
+            function toggleTooltip(icon,event) {
+                event.stopPropagation(); // prevent immediate closing
+            
+                // close all other tooltips
+                document.querySelectorAll('.tooltip').forEach(t => t.style.display = 'none');
+            
+                var tooltip = icon.nextElementSibling;
+                tooltip.style.display = tooltip.style.display === 'block' ? 'none' : 'block';
+            }
+            
+            // click anywhere → close tooltip
+            document.addEventListener('click', function () {
+                document.querySelectorAll('.tooltip').forEach(t => t.style.display = 'none');
+            });
+            
+            
+            ```
+        executeWhenPageLoads:
+            ```javascript-browser
+              
+              // Set form in ADD Mode
+             funENabalDisableToolBar ((apex.item('P278_ACTION').getValue() ? apex.item('P278_ACTION').getValue(): 'A'));
+            // Set button level access
+            funMenuButtonsaccess();
+            
+             
+            
+            
+            ```
+    }
+    css {
+        inline:
+            ```css
+            /* ══════════════════════════════════════════
+               BDT — Required & Optional Item Styling
+               ══════════════════════════════════════════ */
+            
+            /* 1. Required item — Empty state (Orange) */
+            .bdt-required input,
+            .bdt-required select,
+            .bdt-required textarea,
+            .bdt-required .apex-item-text,
+            .bdt-required .apex-item-select,
+            .bdt-required input:disabled,
+            .bdt-required select:disabled,
+            .bdt-required textarea:disabled,
+            .bdt-required.apex_disabled input,
+            .bdt-required span.display_only,
+            .bdt-required input[readonly],               /* ✅ Target read-only inputs */
+            .bdt-required input:read-only,               /* ✅ Target read-only inputs */
+            .bdt-required .popup-lov,                    /* ✅ Target Popup LOV elements */
+            .bdt-required .popup-lov[readonly] {          /* ✅ Target read-only Popup LOVs */
+                border-color: #f97316 !important;          /* Orange */
+                background-color: #fff7ed !important;       /* Soft orange tint */
+            }
+            
+            /* 2. Settled state (Green) — Applies to BOTH Required and Optional when filled */
+            .bdt-settled input,
+            .bdt-settled select,
+            .bdt-settled textarea,
+            .bdt-settled .apex-item-text,
+            .bdt-settled .apex-item-select,
+            .bdt-settled input:disabled,
+            .bdt-settled select:disabled,
+            .bdt-settled textarea:disabled,
+            .apex_disabled.bdt-settled input,
+            .bdt-settled span.display_only,
+            .bdt-settled input[readonly],                /* ✅ Target read-only inputs */
+            .bdt-settled input:read-only,                /* ✅ Target read-only inputs */
+            .bdt-settled .popup-lov,                     /* ✅ Target Popup LOV elements */
+            .bdt-settled .popup-lov[readonly] {           /* ✅ Target read-only Popup LOVs */
+                border-color: #10b981 !important;           /* Green */
+                background-color: #f0fdf4 !important;       /* Soft green tint */
+                color: #065f46 !important;
+            }
+            
+            /* 3. Optional item — Empty/Default state (Gray) */
+            .bdt-optional:not(.bdt-settled) input,
+            .bdt-optional:not(.bdt-settled) select,
+            .bdt-optional:not(.bdt-settled) textarea,
+            .bdt-optional:not(.bdt-settled) .apex-item-text,
+            .bdt-optional:not(.bdt-settled) .apex-item-select,
+            .bdt-optional:not(.bdt-settled) input:disabled,
+            .bdt-optional:not(.bdt-settled) input[readonly],
+            .bdt-optional:not(.bdt-settled) .popup-lov {
+                border-color: #cbd5e1 !important;           /* Normal gray border */
+                background-color: #ffffff !important;
+                color: #333333 !important;
+            }
+            
+            /* 4. Display-only span styling (Ensures they display borders like inputs) */
+            .bdt-required span.display_only,
+            .bdt-settled span.display_only {
+                display: inline-block;
+                padding: 4px 8px;
+                border: 1px solid;
+                border-radius: 4px;
+                min-height: 32px;
+                min-width: 140px;
+            }
+            /* Target your specific file upload container using its Static ID */
+            #my-custom-upload_dropzone {
+                background-color: #fff9e6 !important; /* Soft warm amber background */
+                border-color: #ffc107 !important;     /* Matching amber border */
+            }
+            
+            /* Optional: Change the upload icon or text color inside this specific item */
+            #my-custom-upload_dropzone .t-FileUpload-icon, 
+            #my-custom-upload_dropzone .t-FileUpload-label {
+                color: #b58100 !important;
+            }
+            
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region admin (
+        name: Admin
+        type: staticContent
+        layout {
+            sequence: 420
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region break-down-ticket (
+        name: Break Down Ticket
+        type: form
+        source {
+            location: localDatabase
+            tableName: RIH_BREAKDOWN_TICKET
+            includeRowidColumn: true
+            whereClause: CLIENT_ID=:session_company_code
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                js-showMaximizeButton
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: GTN
+        }
+    )
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: REGION_POSITION_03
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            outputAs: text
+        }
+    )
+
+    region gate-list-ir (
+        name: Gate List IR
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT DISTINCT TICKET_NO   TICKET_NO
+                                ,TICKET_DATE TICKET_DATE
+                               
+                                 ,:P278_ACTION vf_action
+                FROM   RIH_BREAKDOWN_TICKET a
+                WHERE  a.CLIENT_ID= :SESSION_COMPANY_CODE
+                and    nvl(auth_flag,'N') like decode(:P278_ACTION,'E','N','%')
+                order by 2 desc
+                  
+                
+                ```
+            pageItemsToSubmit: P278_ACTION
+        }
+        layout {
+            sequence: 10
+            parentRegion: @gate-no-list
+            slot: subRegions
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        advanced {
+            savedReportMappingIdentifier: 825922884104976391
+        }
+
+        column TICKET_DATE (
+            type: plainText
+            heading {
+                heading: Ticket Date
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: O
+            }
+        )
+
+        column TICKET_NO (
+            type: link
+            heading {
+                heading: Ticket No
+            }
+            layout {
+                sequence: 10
+            }
+            link {
+                target: {
+                    page: 278
+                    items: {
+                        P278_TICKET_NO: #TICKET_NO#
+                        P278_TICKET_TIME: #TICKET_DATE#
+                        P278_ACTION: #VF_ACTION#
+                    }
+                }
+                linkText: #TICKET_NO#
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column VF_ACTION (
+            type: plainText
+            heading {
+                heading: Action
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Invoice List IR
+        }
+
+        savedReport 97181 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn TICKET_DATE (
+                sequence: 2
+            )
+
+            displayColumn TICKET_NO (
+                sequence: 1
+            )
+
+            sort (
+                column: REQUEST_DATE
+                sort {
+                    direction: desc
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: REQUEST_NO
+                sort {
+                    direction: desc
+                    sequence: 2
+                }
+            )
+
+        )
+
+    )
+
+    region gate-no-list (
+        name: Gate No List
+        type: staticContent
+        layout {
+            sequence: 450
+            slot: body
+        }
+        appearance {
+            template: @/inline-dialog
+            templateOptions: [
+                #DEFAULT#
+                js-dialog-size720x480
+            ]
+        }
+        advanced {
+            htmlDomId: lovRegion
+        }
+    )
+
+    pageItem AI_DOWNLOAD_TICKET (
+        type: hidden
+        layout {
+            sequence: 420
+            region: @break-down-ticket
+            slot: regionBody
+        }
+        default {
+            type: item
+            item: P278_TICKET_NO
+        }
+    )
+
+    pageItem P278_ACTION (
+        type: textField
+        label {
+            label: New
+            alignment: left
+        }
+        layout {
+            sequence: 440
+            slot: body
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P278_AUTH_BY (
+        type: selectList
+        label {
+            label: Authorized By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 30
+            region: @admin
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            height: 1
+        }
+        source {
+            formRegion: @break-down-ticket
+            column: AUTH_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P278_AUTH_DATE (
+        type: datePicker
+        label {
+            label: Authorized Date
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @admin
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            width: 30
+        }
+        source {
+            formRegion: @break-down-ticket
+            column: AUTH_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P278_AUTH_FLAG (
+        type: textField
+        label {
+            label: Authorized Flag
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @admin
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            width: 30
+        }
+        validation {
+            maxLength: 1
+        }
+        source {
+            formRegion: @break-down-ticket
+            column: AUTH_FLAG
+            dataType: varchar2
+        }
+    )
+
+    pageItem P278_BREAKDOWN_REASON_ID (
+        type: selectList
+        label {
+            label: Breakdown Reason
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT DESCRIPTION,DESCRIPTION_ID
+                FROM RIM_COMMON_LOV
+                WHERE CLIENT_ID=:SESSION_COMPANY_CODE
+                AND   TYPE_ID=44
+                ORDER BY 1
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 530
+            region: @break-down-ticket
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            cssClasses: dynamic-input-item
+            height: 1
+        }
+        source {
+            formRegion: @break-down-ticket
+            column: BREAKDOWN_REASON_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P278_CLIENT_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @break-down-ticket
+            slot: regionBody
+        }
+        source {
+            formRegion: @break-down-ticket
+            column: CLIENT_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P278_COMPLAINT_BY (
+        type: popupLov
+        label {
+            label: Complaint By
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery: select DESCRIPTION d,DESCRIPTION_ID r from rim_common_lov where TYPE_ID='42'
+        }
+        layout {
+            sequence: 450
+            region: @break-down-ticket
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            cssClasses: dynamic-input-item
+            width: 30
+        }
+        validation {
+            maxLength: 10
+        }
+        source {
+            formRegion: @break-down-ticket
+            column: COMPLAINT_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P278_CREATED_BY (
+        type: selectList
+        label {
+            label: Created By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 10
+            region: @admin
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            height: 1
+        }
+        source {
+            formRegion: @break-down-ticket
+            column: CREATED_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P278_CREATION_DATE (
+        type: datePicker
+        label {
+            label: Creation Date
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @admin
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            width: 30
+        }
+        source {
+            formRegion: @break-down-ticket
+            column: CREATION_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P278_DIVISION_ID (
+        type: selectList
+        label {
+            label: Divison
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-departments
+        }
+        layout {
+            sequence: 460
+            region: @break-down-ticket
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            cssClasses: dynamic-input-item
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @break-down-ticket
+            column: DIVISION_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P278_DOWNLOAD_FILE_BTN (
+        type: displayOnly
+        label {
+            label: Download Image Btn
+            alignment: left
+        }
+        settings {
+            format: html
+        }
+        layout {
+            sequence: 570
+            region: @break-down-ticket
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/hidden
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+                t-Form-fieldContainer--slimPadding
+            ]
+        }
+        default {
+            type: static
+            staticValue:
+                ```
+                <a href="javascript:void(0);"
+                   class="t-Button t-Button--icon t-Button--warning t-Button--small bdt-download-file"
+                   style="margin-top:8px; margin-left:-505px; display:inline-flex; align-items:center; gap:6px; text-decoration:none;">
+                  <span class="t-Icon fa fa-file-download" aria-hidden="true"></span>
+                  Download File
+                </a>
+                ```
+        }
+    )
+
+    pageItem P278_DOWNLOAD_IMAGE_BTN (
+        type: displayOnly
+        label {
+            label: Download Image Btn
+            alignment: left
+        }
+        settings {
+            format: html
+        }
+        layout {
+            sequence: 590
+            region: @break-down-ticket
+            slot: regionBody
+            alignment: left
+            labelColumnSpan: 0
+        }
+        appearance {
+            template: @/hidden
+            templateOptions: #DEFAULT#
+        }
+        default {
+            type: static
+            staticValue:
+                ```
+                <a href="javascript:void(0);"
+                   class="t-Button t-Button--icon t-Button--success t-Button--small bdt-download-image"
+                   style="margin-top:1px; display:inline-flex; align-items:center; gap:6px; text-decoration:none;">
+                  <span class="t-Icon fa fa-image" aria-hidden="true"></span>
+                  Download Image
+                </a>
+                ```
+        }
+    )
+
+    pageItem P278_ERROR_MESSAGE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 430
+            slot: body
+        }
+    )
+
+    pageItem P278_FILENAME_IMAGE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 630
+            region: @break-down-ticket
+            slot: regionBody
+        }
+        source {
+            formRegion: @break-down-ticket
+            column: FILENAME_IMAGE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P278_FILENAME_VIDEO (
+        type: hidden
+        layout {
+            sequence: 640
+            region: @break-down-ticket
+            slot: regionBody
+        }
+        source {
+            formRegion: @break-down-ticket
+            column: FILENAME_VIDEO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P278_ITEM_CODE (
+        type: selectMany
+        label {
+            label: Item Code
+            alignment: left
+        }
+        settings {
+            infiniteScroll: false
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-all-items
+        }
+        layout {
+            sequence: 510
+            region: @break-down-ticket
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: dynamic-input-item
+            width: 30
+        }
+        validation {
+            valueRequired: true
+            maxLength: 500
+        }
+        source {
+            formRegion: @break-down-ticket
+            column: ITEM_CODE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P278_LOCATION_ID (
+        type: hidden
+        layout {
+            sequence: 400
+            region: @break-down-ticket
+            slot: regionBody
+        }
+        source {
+            formRegion: @break-down-ticket
+            column: LOCATION_ID
+            dataType: varchar2
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P278_MACHINE_ID (
+        type: popupLov
+        label {
+            label: Machine Name
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery: select MACHINE_DESCRIPTION,MACHINE_ID  from RIM_MACHINE where CLIENT_ID= :session_company_code
+        }
+        layout {
+            sequence: 500
+            region: @break-down-ticket
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            cssClasses: dynamic-input-item
+            width: 30
+        }
+        validation {
+            maxLength: 10
+        }
+        source {
+            formRegion: @break-down-ticket
+            column: MACHINE_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P278_MIME_TYPE_IMAGE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 610
+            region: @break-down-ticket
+            slot: regionBody
+        }
+        source {
+            formRegion: @break-down-ticket
+            column: MIME_TYPE_IMAGE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P278_MIME_TYPE_VIDEO (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 620
+            region: @break-down-ticket
+            slot: regionBody
+        }
+        source {
+            formRegion: @break-down-ticket
+            column: MIME_TYPE_VIDEO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P278_MOBILE_NO (
+        type: textField
+        label {
+            label: Mobile No
+            alignment: left
+        }
+        layout {
+            sequence: 490
+            region: @break-down-ticket
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: dynamic-input-item
+            width: 30
+        }
+        validation {
+            maxLength: 15
+        }
+        source {
+            formRegion: @break-down-ticket
+            column: MOBILE_NO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P278_MODIFICATION_DATE (
+        type: datePicker
+        label {
+            label: Modification Date
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @admin
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            width: 30
+        }
+        source {
+            formRegion: @break-down-ticket
+            column: MODIFICATION_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P278_MODIFIED_BY (
+        type: selectList
+        label {
+            label: Modified By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 10
+            region: @admin
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            height: 1
+        }
+        source {
+            formRegion: @break-down-ticket
+            column: MODIFIED_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P278_PRIORITY (
+        type: selectList
+        label {
+            label: Priority
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT column_value D ,column_value R 
+                FROM TABLE(apex_string.split('High,Medium,Low', ','));
+                ```
+        }
+        layout {
+            sequence: 480
+            region: @break-down-ticket
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: dynamic-input-item
+            height: 1
+        }
+        source {
+            formRegion: @break-down-ticket
+            column: PRIORITY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P278_PROBLEM_LOG_DETAIL (
+        type: textarea
+        label {
+            label: Problem Log Detail
+            alignment: left
+        }
+        layout {
+            sequence: 520
+            region: @break-down-ticket
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: dynamic-input-item
+            width: 30
+            height: 5
+        }
+        validation {
+            maxLength: 4000
+        }
+        source {
+            formRegion: @break-down-ticket
+            column: PROBLEM_LOG_DETAIL
+            dataType: varchar2
+        }
+    )
+
+    pageItem P278_REMARKS (
+        type: textarea
+        label {
+            label: Other Remarks
+            alignment: left
+        }
+        layout {
+            sequence: 540
+            region: @break-down-ticket
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            cssClasses: dynamic-input-item
+            width: 30
+            height: 5
+        }
+        validation {
+            maxLength: 4000
+        }
+        source {
+            formRegion: @break-down-ticket
+            column: REMARKS
+            dataType: varchar2
+        }
+    )
+
+    pageItem P278_ROWID (
+        type: hidden
+        layout {
+            sequence: 390
+            region: @break-down-ticket
+            slot: regionBody
+        }
+        source {
+            formRegion: @break-down-ticket
+            column: ROWID
+            dataType: rowid
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P278_SESSIONID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 380
+            slot: body
+        }
+    )
+
+    pageItem P278_SUB_DIVISION_ID (
+        type: selectList
+        label {
+            label: Sub Division
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT CONSUMPTION_AREA,CONSUMPTION_ID 
+                FROM   RIM_CONSUMPTION_AREA
+                WHERE  CLIENT_ID = :SESSION_COMPANY_CODE
+                AND    DEPT_ID   = :P278_DIVISION_ID
+                ```
+        }
+        cascadingLov {
+            parentItems: P278_DIVISION_ID
+            itemsToSubmit: P278_DIVISION_ID
+        }
+        layout {
+            sequence: 470
+            region: @break-down-ticket
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            cssClasses: dynamic-input-item
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @break-down-ticket
+            column: SUB_DIVISION_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P278_TICKET_DATE (
+        type: datePicker
+        label {
+            label: Ticket Date
+            alignment: left
+        }
+        layout {
+            sequence: 430
+            region: @break-down-ticket
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            cssClasses: dynamic-input-item
+            width: 30
+        }
+        source {
+            formRegion: @break-down-ticket
+            column: TICKET_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P278_TICKET_NO (
+        type: textField
+        label {
+            label: Ticket No
+            alignment: left
+        }
+        layout {
+            sequence: 410
+            region: @break-down-ticket
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                dynamic-input-item
+                apex_disabled
+            ]
+            width: 30
+        }
+        source {
+            formRegion: @break-down-ticket
+            column: TICKET_NO
+            dataType: varchar2
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P278_TICKET_TIME (
+        type: popupLov
+        label {
+            label: Ticket Time
+            alignment: left
+        }
+        settings {
+            fetchOnSearch: true
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT TO_CHAR(trunc(SYSDATE) + (LEVEL - 1) / 1440, 'HH24:MI') d , TO_CHAR(trunc(SYSDATE)+ (LEVEL - 1) / 1440, 'HH24:MI') r 
+                FROM DUAL
+                CONNECT BY LEVEL <= (12 * 60);
+                ```
+        }
+        layout {
+            sequence: 440
+            region: @break-down-ticket
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            cssClasses: dynamic-input-item
+            width: 30
+        }
+        advanced {
+            cssClasses: dynamic-input-item
+        }
+        source {
+            formRegion: @break-down-ticket
+            column: TICKET_TIME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P278_TIMESTAMP (
+        type: textField
+        label {
+            label: Timestamp
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @admin
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            width: 30
+        }
+        validation {
+            maxLength: 19
+        }
+        source {
+            formRegion: @break-down-ticket
+            column: TIMESTAMP
+            dataType: varchar2
+        }
+    )
+
+    pageItem P278_UPLOAD_IMAGE (
+        type: imageUpload
+        label {
+            label: Upload Image
+            alignment: left
+        }
+        storage {
+            type: appTempFiles
+        }
+        layout {
+            sequence: 550
+            region: @break-down-ticket
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @break-down-ticket
+            column: UPLOAD_IMAGE
+            dataType: blob
+        }
+    )
+
+    pageItem P278_UPLOAD_IMAGE_1 (
+        type: displayImage
+        label {
+            label: Upload Image
+            alignment: left
+        }
+        settings {
+            filenameColumn: FILENAME_IMAGE
+            mimeTypeColumn: MIME_TYPE_IMAGE
+        }
+        layout {
+            sequence: 580
+            region: @break-down-ticket
+            slot: regionBody
+            alignment: left
+            labelColumnSpan: 0
+        }
+        appearance {
+            template: @/hidden
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @break-down-ticket
+            column: UPLOAD_IMAGE
+            dataType: blob
+        }
+    )
+
+    pageItem P278_UPLOAD_VIDEO (
+        type: fileUpload
+        label {
+            label: Upload Video
+            alignment: left
+        }
+        storage {
+            type: appTempFiles
+        }
+        layout {
+            sequence: 560
+            region: @break-down-ticket
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @break-down-ticket
+            column: UPLOAD_VIDEO
+            dataType: blob
+        }
+    )
+
+    dynamicAction edit (
+        name: EDIT
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @/edit
+        }
+
+        action native-open-region (
+            action: openRegion
+            affectedElements {
+                selectionType: region
+                region: @gate-no-list
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @gate-list-ir
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: E
+            }
+            affectedElements {
+                selectionType: items
+                items: P278_ACTION
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction view (
+        name: VIEW
+        execution {
+            sequence: 30
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @/view
+        }
+
+        action native-open-region (
+            action: openRegion
+            affectedElements {
+                selectionType: region
+                region: @gate-no-list
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @gate-list-ir
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: V
+            }
+            affectedElements {
+                selectionType: items
+                items: P278_ACTION
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    validation validate-header (
+        name: "Validate_header "
+        execution {
+            sequence: 10
+        }
+        validation {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                     
+                      if :P278_COMPLAINT_BY is null then 
+                            RETURN('Complaint By cannot be blank !');  
+                   	   End if;
+                
+                     
+                      if :P278_DIVISION_ID is null then 
+                            RETURN('Division cannot be blank !');  
+                   	   End if;
+                
+                         if :P278_SUB_DIVISION_ID is null then 
+                            RETURN('Sub Division cannot be blank !');  
+                   	   End if;
+                ```
+        }
+    )
+
+    computation p278-client-id (
+        itemName: P278_CLIENT_ID
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_COMPANY_CODE
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P278_CLIENT_ID
+        }
+    )
+
+    computation p278-created-by (
+        itemName: P278_CREATED_BY
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_USER_CODE
+        }
+    )
+
+    computation p278-creation-date (
+        itemName: P278_CREATION_DATE
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: sysdate
+        }
+    )
+
+    computation p278-modification-date (
+        itemName: P278_MODIFICATION_DATE
+        execution {
+            sequence: 20
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: sysdate
+        }
+    )
+
+    computation p278-modified-by (
+        itemName: P278_MODIFIED_BY
+        execution {
+            sequence: 20
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_USER_CODE
+        }
+    )
+
+    computation p278-timestamp (
+        itemName: P278_TIMESTAMP
+        execution {
+            sequence: 30
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: TO_CHAR(SYSDATE,'DD-MM-RRRR HH24:MI:SS')
+        }
+    )
+
+    process clear-after-approve (
+        name: CLEAR_AFTER_APPROVE
+        type: clearSessionState
+        execution {
+            sequence: 50
+        }
+        advanced {
+            executionMappingIdentifier: 144381843877555655
+        }
+        serverSideCondition {
+            whenButtonPressed: @/approve
+        }
+    )
+
+    process clear-after-save (
+        name: CLEAR_AFTER_SAVE
+        type: clearSessionState
+        execution {
+            sequence: 30
+        }
+        advanced {
+            executionMappingIdentifier: 144380254039555653
+        }
+        serverSideCondition {
+            whenButtonPressed: @/save
+        }
+    )
+
+    process clear-btn (
+        name: CLEAR_btn
+        type: clearSessionState
+        execution {
+            sequence: 40
+        }
+        advanced {
+            executionMappingIdentifier: 144381444350555655
+        }
+        serverSideCondition {
+            whenButtonPressed: @/clear
+        }
+    )
+
+    process dml-form (
+        name: DML-Form
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE 
+                
+                l_blob BLOB;
+                 l_filename VARCHAR2(500);
+                  l_mime_type VARCHAR2(500);
+                
+                BEGIN
+                
+                
+                IF :P278_TICKET_NO IS NULL THEN
+                    -- Force the DML process to perform an INSERT
+                    apex_application.g_request := 'CREATE'; 
+                ELSE
+                    -- Force the DML process to perform a DELETE
+                    apex_application.g_request := 'SAVE';
+                END IF;
+                DECLARE
+                cnt    number(6);
+                code   varchar2(8);
+                BEGIN
+                  if :P278_ROWID IS NULL then 
+                					  begin
+                					  	 select nvl(max(to_number(nvl(substr(TICKET_NO,2),'0'))),0)+1
+                					  	 into  cnt
+                					  	 from  RIH_BREAKDOWN_TICKET
+                					  	 where CLIENT_ID=:SESSION_COMPANY_CODE;
+                					  exception when no_data_found then 
+                					  	cnt:=1;
+                					  when others then 
+                					  raise ;
+                					  end;
+                					  
+                			      :P278_TICKET_NO:='T'||lpad(to_char(cnt),7,'0');
+                			        
+                  End if;
+                END;
+                
+                
+                MERGE INTO RIH_BREAKDOWN_TICKET T
+                USING (
+                    SELECT
+                        :SESSION_COMPANY_CODE                   AS CLIENT_ID,
+                        :SESSION_LOCATION_CODE                  AS LOCATION_ID,
+                        :P278_TICKET_NO                         AS TICKET_NO,
+                        TO_DATE(:P278_TICKET_DATE, 'DD-MM-RRRR') AS TICKET_DATE,
+                        :P278_TICKET_TIME                       AS TICKET_TIME,
+                        :P278_COMPLAINT_BY                      AS COMPLAINT_BY,
+                        :P278_DIVISION_ID                       AS DIVISION_ID,
+                        :P278_SUB_DIVISION_ID                   AS SUB_DIVISION_ID,
+                        :P278_PRIORITY                          AS PRIORITY,
+                        :P278_MOBILE_NO                         AS MOBILE_NO,
+                        :P278_MACHINE_ID                        AS MACHINE_ID,
+                        :P278_ITEM_CODE                         AS ITEM_CODE,
+                        :P278_PROBLEM_LOG_DETAIL                AS PROBLEM_LOG_DETAIL,
+                        :P278_BREAKDOWN_REASON_ID               AS BREAKDOWN_REASON_ID,
+                        :P278_REMARKS                           AS REMARKS,
+                        :SESSION_USER_CODE                      AS APP_USER
+                    FROM DUAL
+                ) S
+                ON (
+                    T.CLIENT_ID   = S.CLIENT_ID
+                    AND T.LOCATION_ID = S.LOCATION_ID
+                    AND T.TICKET_NO   = S.TICKET_NO
+                )
+                ------------------------------------------
+                -- UPDATE  (record already exists)
+                ------------------------------------------
+                WHEN MATCHED THEN
+                    UPDATE SET
+                        T.TICKET_DATE               = S.TICKET_DATE,
+                        T.TICKET_TIME               = S.TICKET_TIME,
+                        T.COMPLAINT_BY              = S.COMPLAINT_BY,
+                        T.DIVISION_ID               = S.DIVISION_ID,
+                        T.SUB_DIVISION_ID           = S.SUB_DIVISION_ID,
+                        T.PRIORITY                  = S.PRIORITY,
+                        T.MOBILE_NO                 = S.MOBILE_NO,
+                        T.MACHINE_ID                = S.MACHINE_ID,
+                        T.ITEM_CODE                 = S.ITEM_CODE,
+                        T.PROBLEM_LOG_DETAIL        = S.PROBLEM_LOG_DETAIL,
+                        T.BREAKDOWN_REASON_ID       = S.BREAKDOWN_REASON_ID,
+                        T.REMARKS                   = S.REMARKS,
+                        T.MODIFIED_BY               = S.APP_USER,
+                        T.MODIFICATION_DATE         = SYSDATE,
+                        T.TIMESTAMP                 = TO_CHAR(SYSDATE, 'DD-MM-RRRR:HH24:MI:SS')
+                ------------------------------------------
+                -- INSERT  (new record)
+                ------------------------------------------
+                WHEN NOT MATCHED THEN
+                    INSERT (
+                        CLIENT_ID,
+                        LOCATION_ID,
+                        TICKET_NO,
+                        TICKET_DATE,
+                        TICKET_TIME,
+                        COMPLAINT_BY,
+                        DIVISION_ID,
+                        SUB_DIVISION_ID,
+                        PRIORITY,
+                        MOBILE_NO,
+                        MACHINE_ID,
+                        ITEM_CODE,
+                        PROBLEM_LOG_DETAIL,
+                        BREAKDOWN_REASON_ID,
+                        REMARKS,
+                       
+                        CREATED_BY,
+                        CREATION_DATE,
+                        TIMESTAMP
+                    ) VALUES (
+                        S.CLIENT_ID,
+                        S.LOCATION_ID,
+                        S.TICKET_NO,
+                        S.TICKET_DATE,
+                        S.TICKET_TIME,
+                        S.COMPLAINT_BY,
+                        S.DIVISION_ID,
+                        S.SUB_DIVISION_ID,
+                        S.PRIORITY,
+                        S.MOBILE_NO,
+                        S.MACHINE_ID,
+                        S.ITEM_CODE,
+                        S.PROBLEM_LOG_DETAIL,
+                        S.BREAKDOWN_REASON_ID,
+                        S.REMARKS,
+                   
+                        S.APP_USER,                                     -- CREATED_BY
+                        SYSDATE,                                        -- CREATION_DATE
+                        TO_CHAR(SYSDATE, 'DD-MM-RRRR:HH24:MI:SS')      -- TIMESTAMP
+                    );
+                
+                      IF :P278_UPLOAD_IMAGE IS NOT NULL THEN
+                        -- 1. Fetch the image data from the APEX temporary view
+                        SELECT blob_content, filename, mime_type
+                          INTO l_blob, l_filename, l_mime_type
+                          FROM apex_application_temp_files
+                         WHERE name = :P278_UPLOAD_IMAGE;
+                
+                         Update RIH_BREAKDOWN_TICKET set UPLOAD_IMAGE =l_blob,
+                         MIME_TYPE_IMAGE =l_mime_type,
+                         FILENAME_IMAGE =l_filename where 
+                         :P278_TICKET_NO=TICKET_NO and  CLIENT_ID =:SESSION_COMPANY_CODE;
+                     END if;
+                
+                
+                        IF :P278_UPLOAD_VIDEO IS NOT NULL THEN
+                        -- 1. Fetch Athe image data from the APEX temporary view
+                        SELECT blob_content, filename, mime_type
+                          INTO l_blob, l_filename, l_mime_type
+                          FROM apex_application_temp_files
+                         WHERE name = :P278_UPLOAD_VIDEO;
+                
+                         Update RIH_BREAKDOWN_TICKET set UPLOAD_VIDEO =l_blob,
+                         MIME_TYPE_VIDEO =l_mime_type,
+                         FILENAME_VIDEO =l_filename where 
+                         :P278_TICKET_NO=TICKET_NO and  CLIENT_ID =:SESSION_COMPANY_CODE;
+                     END if;
+                             
+                End;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: Gate No &P278_TICKET_NO. Created/Modified successfully.
+        }
+        advanced {
+            executionMappingIdentifier: 144380686048555654
+        }
+        serverSideCondition {
+            whenButtonPressed: @/save
+        }
+    )
+
+    process dml-form-aprove (
+        name: DML-Form_Aprove
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                iF :P278_TICKET_NO IS NOT NULL tHEN
+                    UPDATE  RIH_BREAKDOWN_TICKET t SET
+                        T.AUTH_FLAG                      = 'Y',
+                        T.AUTH_DATE                       = sysdate,
+                        T.AUTH_BY                       = :SESSION_USER_CODE
+                        WHERE    T.CLIENT_ID = :SESSION_COMPANY_CODE
+                       AND    T.TICKET_NO = :P278_TICKET_NO;
+                     
+                    END IF;
+                
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        successMessage {
+            successMessage: Gate No &P278_GE_NO. Approved successfully.
+        }
+        advanced {
+            executionMappingIdentifier: 144382234013555655
+        }
+        serverSideCondition {
+            whenButtonPressed: @/approve
+        }
+    )
+
+    process download-file (
+        name: DOWNLOAD_FILE
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                    l_blob     BLOB;
+                    l_mime     VARCHAR2(255);
+                    l_filename VARCHAR2(255);
+                    l_length   NUMBER;
+                BEGIN
+                    SELECT UPLOAD_VIDEO,
+                           MIME_TYPE_VIDEO,
+                           FILENAME_VIDEO
+                    INTO   l_blob,
+                           l_mime,
+                           l_filename
+                    FROM   RIH_BREAKDOWN_TICKET
+                    WHERE  TICKET_NO = :AI_DOWNLOAD_TICKET
+                    AND    CLIENT_ID = :SESSION_COMPANY_CODE;
+                
+                    IF l_blob IS NOT NULL THEN
+                        l_length := DBMS_LOB.getlength(l_blob);
+                
+                        OWA_UTIL.mime_header(
+                            ccontent_type => NVL(l_mime, 'application/octet-stream'),
+                            bclose_header => FALSE
+                        );
+                        HTP.p('Content-Length: ' || l_length);
+                        HTP.p('Content-Disposition: attachment; filename="' || l_filename || '"');
+                        OWA_UTIL.http_header_close;
+                
+                        WPG_DOCLOAD.download_file(l_blob);
+                        APEX_APPLICATION.stop_apex_engine;
+                    END IF;
+                
+                EXCEPTION
+                    WHEN NO_DATA_FOUND THEN
+                        apex_error.add_error(
+                            p_message          => 'No file found for this ticket.',
+                            p_display_location => apex_error.c_inline_in_notification
+                        );
+                    WHEN APEX_APPLICATION.e_stop_apex_engine THEN
+                        NULL;
+                END;
+                ```
+        }
+        execution {
+            sequence: 40
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 144390306550567937
+        }
+        serverSideCondition {
+            type: request=Value
+            value: DOWNLOAD_FILE
+        }
+    )
+
+    process download-image (
+        name: DOWNLOAD_IMAGE
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                    l_blob     BLOB;
+                    l_mime     VARCHAR2(255);
+                    l_filename VARCHAR2(255);
+                    l_length   NUMBER;
+                BEGIN
+                    SELECT UPLOAD_IMAGE,
+                           MIME_TYPE_IMAGE,
+                           FILENAME_IMAGE
+                    INTO   l_blob,
+                           l_mime,
+                           l_filename
+                    FROM   RIH_BREAKDOWN_TICKET
+                    WHERE  TICKET_NO = :AI_DOWNLOAD_TICKET
+                    AND    CLIENT_ID = :SESSION_COMPANY_CODE;
+                
+                    IF l_blob IS NOT NULL THEN
+                        l_length := DBMS_LOB.getlength(l_blob);
+                
+                        OWA_UTIL.mime_header(
+                            ccontent_type => NVL(l_mime, 'application/octet-stream'),
+                            bclose_header => FALSE
+                        );
+                        HTP.p('Content-Length: ' || l_length);
+                        HTP.p('Content-Disposition: attachment; filename="' || l_filename || '"');
+                        OWA_UTIL.http_header_close;
+                
+                        WPG_DOCLOAD.download_file(l_blob);
+                        APEX_APPLICATION.stop_apex_engine;
+                    END IF;
+                
+                EXCEPTION
+                    WHEN NO_DATA_FOUND THEN
+                        apex_error.add_error(
+                            p_message          => 'No image found for this ticket.',
+                            p_display_location => apex_error.c_inline_in_notification
+                        );
+                    WHEN APEX_APPLICATION.e_stop_apex_engine THEN
+                        NULL;
+                END;
+                ```
+        }
+        execution {
+            sequence: 30
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 144390231671567936
+        }
+        serverSideCondition {
+            type: request=Value
+            value: DOWNLOAD_IMAGE
+        }
+    )
+
+    process initialize-form-break (
+        name: Initialize form Break
+        type: formInitialization
+        formRegion: @break-down-ticket
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 144356317523555622
+        }
+    )
+
+    process new (
+        name: New
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                   
+                    :P278_SESSIONID := TO_CHAR(SYSDATE, 'DDMMRRRRHH24MISS');
+                  
+                :P278_ACTION          :=nvl(:P278_ACTION , 'A');
+                    
+                    -- Drop both collections so the page starts clean
+                   
+                
+                    -- If viewing or editing an existing Quotation Compare, load it into session / collections
+                  
+                    -- Default the Quotation Compare date to today in Add mode
+                    IF nvl(:P278_ACTION,'A') = 'A' THEN
+                         apex_util.set_session_state('P278_TICKET_DATE', TODATE(SYSDATE)); 
+                          apex_util.set_session_state('P278_TICKET_TIME', TO_CHAR(SYSDATE, 'HH24:MI')); 
+                         
+                    END IF;
+                
+                
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 144381015578555655
+        }
+    )
+
+)
+

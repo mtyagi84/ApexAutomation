@@ -1,0 +1,2589 @@
+page 248 (
+    name: Booking Details
+    alias: BOOKING-DETAILS
+    title: Booking Details
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region booking-details (
+        name: Booking Details
+        type: form
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select BOOKING_ID,
+                       PACKAGE_ID,
+                       CUSTOMER_ID,
+                       BOOKING_DATE,
+                       TRAVEL_START,
+                       TOTAL_DAYS,
+                       TOTAL_NIGHTS,
+                       TRAVEL_END,
+                       TOTAL_TRAVELERS,
+                       BASE_AMOUNT,
+                       ADDON_AMOUNT,
+                       DISCOUNT,
+                       TAX,
+                       TOTAL_AMOUNT,
+                       ADVANCE_AMOUNT,
+                       BALANCE_AMOUNT,
+                       STATUS,
+                       REMARKS,
+                       CREATED_AT
+                  from BOOKING_MASTER
+                ```
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            htmlDomId: BOOKING_DETAILS
+            regionDisplaySelector: true
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region customer-data (
+        name: Customer Data
+        type: form
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select TRAVELER_ID,
+                       BOOKING_ID,
+                       NAME,
+                       AGE,
+                       GENDER,
+                       PASSPORT,
+                       MEAL_PREF,
+                       SPECIAL_REQUEST
+                  from BOOKING_TRAVELERS
+                ```
+        }
+        layout {
+            sequence: 10
+            parentRegion: @booking-details
+            slot: subRegions
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region customer-documents (
+        name: Customer_Documents
+        type: staticContent
+        layout {
+            sequence: 110
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: Customer_Documents
+            regionDisplaySelector: true
+        }
+    )
+
+    region documents-details (
+        name: Documents Details
+        title: Documents
+        type: form
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select DOC_ID,
+                       BOOKING_ID,
+                       BOOKING_DATE,
+                       DOC_TYPE,
+                       FILE_NAME,
+                       MIME_TYPE,
+                       FILE_DATA,
+                       UPLOAD_DATE
+                  from BOOKING_DOCUMENTS
+                ```
+        }
+        layout {
+            sequence: 10
+            parentRegion: @customer-documents
+            slot: subRegions
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region package-expenses (
+        name: Package Expenses
+        type: staticContent
+        layout {
+            sequence: 120
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    region package-expenses-ig (
+        name: Package Expenses IG
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT 
+                  C001            CLIENT_ID
+                , C002            TRIP_NO
+                , TONUMBER(C003)  SERIAL_NO
+                , C004            EXPENSE_ID
+                , C005            EXPENSE_TYPE
+                , C006            ACTUAL_OR_ESTIMATE
+                , C007            DRIVER_ID
+                , C008            VEHICLE_ID
+                , C009            REMARKS
+                , C010            CURRENCY_ID
+                , TONUMBER(C011)  TRANS_AMOUNT
+                , TONUMBER(C012)  EXCHANGE_RATE
+                , TONUMBER(C013)  BASE_AMOUNT
+                , C014            CREATED_BY
+                , TODATE(C015)    CREATION_DATE
+                , C016            MODIFIED_BY
+                , TODATE(C017)    MODIFICATION_DATE
+                , C018            TIMESTAMP
+                , C050            SESSION_ID
+                , SEQ_ID
+                
+                FROM  apex_collections
+                WHERE collection_name='TRIP_EXPENSES'
+                AND   c050 = :P248_SESSION_ID
+                
+                ```
+            pageItemsToSubmit: P248_SESSION_ID
+        }
+        layout {
+            sequence: 10
+            parentRegion: @package-expenses
+            slot: subRegions
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            htmlDomId: TripExpensesIG
+        }
+        edit {
+            enabled: true
+            allowedOperations: update
+        }
+        toolbar {
+            show: false
+        }
+        enableUsersTo {
+            flashback: false
+            defineChartView: false
+        }
+        download {
+            formats: excel
+            sendAsEmail: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 202541003769523750
+        }
+
+        savedReport 242640 (
+            visibility: primary
+            view {
+                default: grid
+                settingsAreaExpanded: false
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @CLIENT_ID
+                layout {
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @SERIAL_NO
+                layout {
+                    width: 70
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @EXPENSE_TYPE
+                layout {
+                    width: 99
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @ACTUAL_OR_ESTIMATE
+                layout {
+                    width: 123
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @DRIVER_ID
+                layout {
+                    width: 180
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @VEHICLE_ID
+                layout {
+                    width: 204
+                    sequence: 8
+                }
+            )
+
+            displayColumn (
+                column: @REMARKS
+                layout {
+                    width: 192
+                    sequence: 9
+                }
+            )
+
+            displayColumn (
+                column: @CURRENCY_ID
+                layout {
+                    width: 203
+                    sequence: 10
+                }
+            )
+
+            displayColumn (
+                column: @TRANS_AMOUNT
+                layout {
+                    width: 175
+                    sequence: 11
+                }
+            )
+
+            displayColumn (
+                column: @EXCHANGE_RATE
+                layout {
+                    width: 170
+                    sequence: 12
+                }
+            )
+
+            displayColumn (
+                column: @BASE_AMOUNT
+                layout {
+                    width: 115
+                    sequence: 13
+                }
+            )
+
+            displayColumn (
+                column: @CREATED_BY
+                layout {
+                    width: 105
+                    sequence: 14
+                }
+            )
+
+            displayColumn (
+                column: @CREATION_DATE
+                layout {
+                    width: 84
+                    sequence: 15
+                }
+            )
+
+            displayColumn (
+                column: @MODIFIED_BY
+                layout {
+                    width: 88
+                    sequence: 16
+                }
+            )
+
+            displayColumn (
+                column: @MODIFICATION_DATE
+                layout {
+                    width: 129
+                    sequence: 17
+                }
+            )
+
+            displayColumn (
+                column: @TIMESTAMP
+                layout {
+                    width: 155
+                    sequence: 18
+                }
+            )
+
+            displayColumn (
+                column: @TRIP_NO
+                layout {
+                    show: false
+                    sequence: 19
+                }
+            )
+
+            displayColumn (
+                column: @EXPENSE_ID
+                layout {
+                    width: 290
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @APEX$ROW_ACTION
+                layout {
+                    frozen: true
+                    width: 71
+                    sequence: 1
+                }
+            )
+
+            displayColumn (
+                column: @SESSION_ID
+                layout {
+                    sequence: 20
+                }
+            )
+
+            displayColumn (
+                column: @SEQ_ID
+                layout {
+                    show: false
+                    sequence: 21
+                }
+            )
+
+            aggregate sum (
+                column: @BASE_AMOUNT
+            )
+
+        )
+
+        column ACTUAL_OR_ESTIMATE (
+            type: selectList
+            heading {
+                heading: Actual or Estimate
+            }
+            lov {
+                type: staticValues
+                staticValues: STATIC2:Actual;A,Estimated;E
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                databaseColumn: ACTUAL_OR_ESTIMATE
+                dataType: varchar2
+            }
+            default {
+                type: static
+                staticValue: A
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column APEX$ROW_ACTION (
+            type: actionsMenu
+            layout {
+                sequence: 20
+            }
+        )
+
+        column APEX$ROW_SELECTOR (
+            type: rowSelector
+            layout {
+                sequence: 10
+            }
+        )
+
+        column BASE_AMOUNT (
+            type: numberField
+            heading {
+                heading: Base Amount
+                alignment: end
+            }
+            layout {
+                sequence: 150
+                columnAlignment: end
+            }
+            appearance {
+                cssClasses: apex_disabled
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                databaseColumn: BASE_AMOUNT
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column CLIENT_ID (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: CLIENT_ID
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column CREATED_BY (
+            type: selectList
+            heading {
+                heading: Created By
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-username
+            }
+            layout {
+                sequence: 170
+            }
+            appearance {
+                cssClasses: apex_disabled
+            }
+            source {
+                databaseColumn: CREATED_BY
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column CREATION_DATE (
+            type: datePicker
+            heading {
+                heading: Creation Date
+            }
+            layout {
+                sequence: 180
+            }
+            appearance {
+                cssClasses: apex_disabled
+            }
+            source {
+                databaseColumn: CREATION_DATE
+                dataType: date
+            }
+        )
+
+        column CURRENCY_ID (
+            type: selectList
+            heading {
+                heading: Currency
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-active-currency
+            }
+            layout {
+                sequence: 120
+            }
+            source {
+                databaseColumn: CURRENCY_ID
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column DRIVER_ID (
+            type: selectList
+            heading {
+                heading: " Driver Name"
+            }
+            lov {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select DRIVER_NAME,DRIVER_ID
+                    from   RIM_DRIVER a
+                    where  CLIENT_ID  = :SESSION_COMPANY_CODE
+                    and    exists(select 1 
+                                  from   apex_collections b
+                                  where  collection_name = 'TRIP_DRIVERS'
+                                  and    c050            = :P248_SESSION_ID
+                                  and    a.DRIVER_ID   = b.c004)
+                    ```
+            }
+            cascadingLov {
+                parentColumns: SESSION_ID
+                itemsToSubmit: P248_SESSION_ID
+                parentRequired: false
+            }
+            layout {
+                sequence: 100
+            }
+            source {
+                databaseColumn: DRIVER_ID
+                dataType: varchar2
+            }
+        )
+
+        column EXCHANGE_RATE (
+            type: numberField
+            heading {
+                heading: Exchange Rate
+                alignment: end
+            }
+            layout {
+                sequence: 140
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                databaseColumn: EXCHANGE_RATE
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column EXPENSE_ID (
+            type: selectList
+            heading {
+                heading: Expense
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-accounts
+            }
+            layout {
+                sequence: 60
+            }
+            appearance {
+                cssClasses: apex_disabled
+            }
+            source {
+                databaseColumn: EXPENSE_ID
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column EXPENSE_TYPE (
+            type: selectList
+            heading {
+                heading: Expense Type
+            }
+            lov {
+                type: staticValues
+                staticValues: STATIC2:Fuel Expenses;F,Advance;A,Others;O
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                databaseColumn: EXPENSE_TYPE
+                dataType: varchar2
+            }
+            default {
+                type: static
+                staticValue: F
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column MODIFICATION_DATE (
+            type: datePicker
+            heading {
+                heading: Modification Date
+            }
+            layout {
+                sequence: 200
+            }
+            appearance {
+                cssClasses: apex_disabled
+            }
+            source {
+                databaseColumn: MODIFICATION_DATE
+                dataType: date
+            }
+        )
+
+        column MODIFIED_BY (
+            type: selectList
+            heading {
+                heading: Modified By
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-username
+            }
+            layout {
+                sequence: 190
+            }
+            appearance {
+                cssClasses: apex_disabled
+            }
+            source {
+                databaseColumn: MODIFIED_BY
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column REMARKS (
+            type: textField
+            heading {
+                heading: Remarks
+            }
+            layout {
+                sequence: 160
+            }
+            validation {
+                maxLength: 32767
+            }
+            source {
+                databaseColumn: REMARKS
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column SEQ_ID (
+            type: numberField
+            heading {
+                heading: Seq Id
+                alignment: end
+            }
+            layout {
+                sequence: 230
+                columnAlignment: end
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: SEQ_ID
+                dataType: number
+                primaryKey: true
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column SERIAL_NO (
+            type: numberField
+            heading {
+                heading: Sr No
+                alignment: end
+            }
+            layout {
+                sequence: 50
+                columnAlignment: end
+            }
+            appearance {
+                cssClasses: apex_disabled
+            }
+            source {
+                databaseColumn: SERIAL_NO
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column SESSION_ID (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 220
+            }
+            source {
+                databaseColumn: SESSION_ID
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column TIMESTAMP (
+            type: textField
+            heading {
+                heading: Timestamp
+            }
+            layout {
+                sequence: 210
+            }
+            appearance {
+                cssClasses: apex_disabled
+            }
+            validation {
+                maxLength: 32767
+            }
+            source {
+                databaseColumn: TIMESTAMP
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column TRANS_AMOUNT (
+            type: numberField
+            heading {
+                heading: Amount
+                alignment: end
+            }
+            layout {
+                sequence: 130
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                databaseColumn: TRANS_AMOUNT
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column TRIP_NO (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                databaseColumn: TRIP_NO
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column VEHICLE_ID (
+            type: popupLov
+            heading {
+                heading: Vehicle Name
+            }
+            lov {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select tv.REGISTRATION_NO||' '||tv.DESCRIPTION,tv.VEHICLE_ID
+                    from   RIM_VEHICLE tv
+                    where  tv.CLIENT_ID= :SESSION_COMPANY_CODE
+                    and    exists( select 1 
+                                   from   apex_collections ac
+                                   where  ac.collection_name = 'TRIP_DRIVERS'
+                                   and    ac.c050            = :P248_SESSION_ID
+                                   and    tv.VEHICLE_ID    = ac.c013  )
+                    order by 2;
+                    ```
+            }
+            cascadingLov {
+                parentColumns: SESSION_ID
+                itemsToSubmit: [
+                    P248_SESSION_ID
+                    SESSION_ID
+                ]
+                parentRequired: false
+            }
+            layout {
+                sequence: 110
+            }
+            validation {
+                maxLength: 32767
+            }
+            source {
+                databaseColumn: VEHICLE_ID
+                dataType: varchar2
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Trip Expenses IG
+        }
+    )
+
+    region package-services (
+        name: Package Services
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select SERVICE_ID,
+                       PACKAGE_ID,
+                       SERVICE_NAME,
+                       DEFAULT_COST,
+                       DEFAULT_PRICE,
+                       IS_OPTIONAL
+                  from RIM_PACKAGE_SERVICE
+                  WHERE PACKAGE_ID = :P248_PACKAGE_ID
+                ```
+            pageItemsToSubmit: P248_PACKAGE_ID
+        }
+        layout {
+            sequence: 90
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        advanced {
+            htmlDomId: PACKAGE_SERVICES
+            regionDisplaySelector: true
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        advanced {
+            savedReportMappingIdentifier: 70355054991382626
+        }
+
+        column DEFAULT_COST (
+            type: plainText
+            heading {
+                heading: Default Cost
+                alignment: end
+            }
+            layout {
+                sequence: 40
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column DEFAULT_PRICE (
+            type: plainText
+            heading {
+                heading: Default Price
+                alignment: end
+            }
+            layout {
+                sequence: 50
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column IS_OPTIONAL (
+            type: plainText
+            heading {
+                heading: Is Optional
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column PACKAGE_ID (
+            type: plainText
+            heading {
+                heading: Package Id
+                alignment: end
+            }
+            layout {
+                sequence: 20
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column SERVICE_ID (
+            type: plainText
+            heading {
+                heading: Service Id
+                alignment: end
+            }
+            layout {
+                sequence: 10
+                columnAlignment: end
+            }
+            source {
+                primaryKey: true
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column SERVICE_NAME (
+            type: plainText
+            heading {
+                heading: Service Name
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport 890387 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn DEFAULT_COST (
+                sequence: 4
+            )
+
+            displayColumn DEFAULT_PRICE (
+                sequence: 5
+            )
+
+            displayColumn IS_OPTIONAL (
+                sequence: 6
+            )
+
+            displayColumn PACKAGE_ID (
+                sequence: 2
+            )
+
+            displayColumn SERVICE_ID (
+                sequence: 1
+            )
+
+            displayColumn SERVICE_NAME (
+                sequence: 3
+            )
+
+        )
+
+    )
+
+    region region-display-selector (
+        name: Region Display Selector
+        type: regionDisplaySelector
+        layout {
+            sequence: 30
+            slot: breadcrumbBar
+        }
+        advanced {
+            htmlDomId: REGION_DISPLAY
+        }
+        settings {
+            mode: scrollWindow
+            displayRegionIcons: true
+        }
+    )
+
+    pageItem P248_ADDON_AMOUNT (
+        type: numberField
+        label {
+            label: Addon Amount
+            alignment: left
+        }
+        layout {
+            sequence: 150
+            region: @booking-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @booking-details
+            column: ADDON_AMOUNT
+            dataType: number
+        }
+    )
+
+    pageItem P248_ADVANCE_AMOUNT (
+        type: numberField
+        label {
+            label: Advance Amount
+            alignment: left
+        }
+        layout {
+            sequence: 190
+            region: @booking-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @booking-details
+            column: ADVANCE_AMOUNT
+            dataType: number
+        }
+    )
+
+    pageItem P248_AGE (
+        type: numberField
+        label {
+            label: Age
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @customer-data
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @customer-data
+            column: AGE
+            dataType: number
+        }
+    )
+
+    pageItem P248_BALANCE_AMOUNT (
+        type: numberField
+        label {
+            label: Balance Amount
+            alignment: left
+        }
+        layout {
+            sequence: 200
+            region: @booking-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @booking-details
+            column: BALANCE_AMOUNT
+            dataType: number
+        }
+    )
+
+    pageItem P248_BASE_AMOUNT (
+        type: numberField
+        label {
+            label: Base Amount
+            alignment: left
+        }
+        layout {
+            sequence: 140
+            region: @booking-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @booking-details
+            column: BASE_AMOUNT
+            dataType: number
+        }
+    )
+
+    pageItem P248_BOOKING_DATE (
+        type: datePicker
+        label {
+            label: Date
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            appearanceBehavior: [
+                monthPicker
+                yearPicker
+                showTodayButton
+            ]
+        }
+        layout {
+            sequence: 50
+            region: @booking-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @booking-details
+            column: BOOKING_DATE
+            dataType: date
+            primaryKey: true
+        }
+        default {
+            type: expression
+            plsqlExpression: SYSDATE
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P248_BOOKING_DATE_1 (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 20
+            region: @documents-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @documents-details
+            column: BOOKING_DATE
+            dataType: date
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P248_BOOKING_ID (
+        type: textField
+        label {
+            label: Booking No
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @booking-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @booking-details
+            column: BOOKING_ID
+            dataType: number
+            queryOnly: true
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P248_BOOKING_ID_1 (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 20
+            region: @customer-data
+            slot: regionBody
+        }
+        source {
+            formRegion: @customer-data
+            column: BOOKING_ID
+            dataType: number
+        }
+    )
+
+    pageItem P248_BOOKING_ID_2 (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 10
+            region: @documents-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @documents-details
+            column: BOOKING_ID
+            dataType: number
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P248_CREATED_AT (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 240
+            region: @booking-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @booking-details
+            column: CREATED_AT
+            dataType: date
+        }
+    )
+
+    pageItem P248_CUSTOMER_ID (
+        type: popupLov
+        label {
+            label: Customer Name
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-customers
+        }
+        layout {
+            sequence: 70
+            region: @booking-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @booking-details
+            column: CUSTOMER_ID
+            dataType: number
+        }
+    )
+
+    pageItem P248_DISCOUNT (
+        type: numberField
+        label {
+            label: Discount
+            alignment: left
+        }
+        layout {
+            sequence: 160
+            region: @booking-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @booking-details
+            column: DISCOUNT
+            dataType: number
+        }
+    )
+
+    pageItem P248_DOC_ID (
+        type: numberField
+        label {
+            label: Doc Id
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @documents-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @documents-details
+            column: DOC_ID
+            dataType: number
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P248_DOC_TYPE (
+        type: textField
+        label {
+            label: Doc Type
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @documents-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            maxLength: 50
+        }
+        source {
+            formRegion: @documents-details
+            column: DOC_TYPE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P248_EXPENSE_ID (
+        type: popupLov
+        label {
+            label: Expense Code
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-trip-expenses
+        }
+        layout {
+            sequence: 10
+            region: @package-expenses
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P248_FILE_DATA (
+        type: textField
+        label {
+            label: File Data
+            alignment: left
+        }
+        layout {
+            sequence: 80
+            region: @documents-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @documents-details
+            column: FILE_DATA
+            dataType: blob
+        }
+    )
+
+    pageItem P248_FILE_NAME (
+        type: textField
+        label {
+            label: File Name
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @documents-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @documents-details
+            column: FILE_NAME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P248_GENDER (
+        type: radioGroup
+        label {
+            label: Gender
+            alignment: left
+        }
+        settings {
+            noOfCols: 3
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:Male;M,Female;F,Others;O
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 50
+            region: @customer-data
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @customer-data
+            column: GENDER
+            dataType: varchar2
+        }
+    )
+
+    pageItem P248_MEAL_PREF (
+        type: popupLov
+        label {
+            label: Meal Pref
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:Veg;V,Non-Veg;N,Vegan;P,Eggs Only;O
+            nullDisplayValue: --Select--
+        }
+        layout {
+            sequence: 70
+            region: @customer-data
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            maxLength: 50
+        }
+        source {
+            formRegion: @customer-data
+            column: MEAL_PREF
+            dataType: varchar2
+        }
+    )
+
+    pageItem P248_MIME_TYPE (
+        type: textField
+        label {
+            label: Mime Type
+            alignment: left
+        }
+        layout {
+            sequence: 70
+            region: @documents-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            maxLength: 100
+        }
+        source {
+            formRegion: @documents-details
+            column: MIME_TYPE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P248_NAME (
+        type: textField
+        label {
+            label: Name
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @customer-data
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            maxLength: 150
+        }
+        source {
+            formRegion: @customer-data
+            column: NAME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P248_PACKAGE_ID (
+        type: popupLov
+        label {
+            label: Package Name
+            alignment: left
+        }
+        settings {
+            fetchOnSearch: true
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery: SELECT PACKAGE_NAME ,PACKAGE_ID FROM RIM_TOUR_PACKAGE_MASTER
+            nullDisplayValue: -Select Package--
+        }
+        layout {
+            sequence: 60
+            region: @booking-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @booking-details
+            column: PACKAGE_ID
+            dataType: number
+        }
+    )
+
+    pageItem P248_PASSPORT (
+        type: checkbox
+        label {
+            label: Passport
+            alignment: left
+        }
+        layout {
+            sequence: 80
+            region: @customer-data
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--large
+            ]
+        }
+        source {
+            formRegion: @customer-data
+            column: PASSPORT
+            dataType: varchar2
+        }
+    )
+
+    pageItem P248_REMARKS (
+        type: textarea
+        label {
+            label: Remarks
+            alignment: left
+        }
+        layout {
+            sequence: 230
+            region: @booking-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+            height: 5
+        }
+        validation {
+            maxLength: 300
+        }
+        source {
+            formRegion: @booking-details
+            column: REMARKS
+            dataType: varchar2
+        }
+    )
+
+    pageItem P248_SELECTED_EXPENSES (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 20
+            region: @package-expenses
+            slot: regionBody
+        }
+    )
+
+    pageItem P248_SESSION_ID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 250
+            region: @booking-details
+            slot: regionBody
+        }
+    )
+
+    pageItem P248_SPECIAL_REQUEST (
+        type: richTextEditor
+        label {
+            label: Special Request
+            alignment: left
+        }
+        settings {
+            minHeight: 90
+        }
+        layout {
+            sequence: 90
+            region: @customer-data
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @customer-data
+            column: SPECIAL_REQUEST
+            dataType: varchar2
+        }
+    )
+
+    pageItem P248_STATUS (
+        type: switch
+        label {
+            label: Status
+            alignment: left
+        }
+        layout {
+            sequence: 220
+            region: @booking-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            newColumn: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @booking-details
+            column: STATUS
+            dataType: varchar2
+        }
+    )
+
+    pageItem P248_TAX (
+        type: numberField
+        label {
+            label: Tax
+            alignment: left
+        }
+        layout {
+            sequence: 170
+            region: @booking-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @booking-details
+            column: TAX
+            dataType: number
+        }
+    )
+
+    pageItem P248_TOTAL_AMOUNT (
+        type: numberField
+        label {
+            label: Total Amount
+            alignment: left
+        }
+        layout {
+            sequence: 180
+            region: @booking-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @booking-details
+            column: TOTAL_AMOUNT
+            dataType: number
+        }
+    )
+
+    pageItem P248_TOTAL_DAYS (
+        type: numberField
+        label {
+            label: Total Days
+            alignment: left
+        }
+        layout {
+            sequence: 100
+            region: @booking-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @booking-details
+            column: TOTAL_DAYS
+            dataType: number
+        }
+    )
+
+    pageItem P248_TOTAL_NIGHTS (
+        type: numberField
+        label {
+            label: Total Nights
+            alignment: left
+        }
+        layout {
+            sequence: 110
+            region: @booking-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @booking-details
+            column: TOTAL_NIGHTS
+            dataType: number
+        }
+    )
+
+    pageItem P248_TOTAL_TRAVELERS (
+        type: popupLov
+        label {
+            label: Total Travelers
+            alignment: left
+        }
+        settings {
+            fetchOnSearch: true
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT LEVEL AS display_value,
+                       LEVEL AS return_value
+                FROM dual
+                CONNECT BY LEVEL <= 20;
+                ```
+            nullDisplayValue: --Select--
+        }
+        layout {
+            sequence: 210
+            region: @booking-details
+            slot: regionBody
+            alignment: left
+            columnSpan: 3
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @booking-details
+            column: TOTAL_TRAVELERS
+            dataType: number
+        }
+    )
+
+    pageItem P248_TRAVELER_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @customer-data
+            slot: regionBody
+        }
+        source {
+            formRegion: @customer-data
+            column: TRAVELER_ID
+            dataType: number
+            queryOnly: true
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P248_TRAVEL_END (
+        type: datePicker
+        label {
+            label: Travel End
+            alignment: left
+        }
+        layout {
+            sequence: 90
+            region: @booking-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @booking-details
+            column: TRAVEL_END
+            dataType: date
+        }
+    )
+
+    pageItem P248_TRAVEL_START (
+        type: datePicker
+        label {
+            label: Travel Start
+            alignment: left
+        }
+        layout {
+            sequence: 80
+            region: @booking-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @booking-details
+            column: TRAVEL_START
+            dataType: date
+        }
+        default {
+            type: expression
+            plsqlExpression: sysdate
+        }
+    )
+
+    pageItem P248_UPLOAD_DATE (
+        type: datePicker
+        label {
+            label: Upload Date
+            alignment: left
+        }
+        layout {
+            sequence: 90
+            region: @documents-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @documents-details
+            column: UPLOAD_DATE
+            dataType: date
+        }
+    )
+
+    button add-expense (
+        buttonName: ADD_EXPENSE
+        label: Add Expense
+        layout {
+            sequence: 30
+            region: @package-expenses
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+                t-Button--gapTop
+            ]
+            icon: fa-plus-square
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression:
+                ```plsql
+                TBS_UTIL.is_transaction_editable(   
+                   p_transactionstype   => 'TRIP_BOOKINGS'
+                  , p_transactionno     => :P248_BOOKING_ID
+                  , p_transactiondate   => TODATE(:P248_BOOKING_DATE)
+                ) = TRUE
+                ```
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 40
+            slot: afterNavigationBar
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-remove
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 247
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 20
+            slot: afterNavigationBar
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--primary
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-save
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: expression
+            language: sql
+            sqlExpression: :P248_BOOKING_ID is null or :P248_BOOKING_DATE is null
+        }
+    )
+
+    button delete-expense (
+        buttonName: DELETE_EXPENSE
+        label: Delete Expense
+        layout {
+            sequence: 50
+            region: @package-expenses
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+                t-Button--gapTop
+            ]
+            icon: fa-trash
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression:
+                ```plsql
+                TBS_UTIL.is_transaction_editable(   
+                   p_transactionstype   => 'TRIP_BOOKINGS'
+                  , p_transactionno     => :P248_BOOKING_ID
+                  , p_transactiondate   => TODATE(:P248_BOOKING_DATE)
+                ) = TRUE
+                ```
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Apply Changes
+        layout {
+            sequence: 10
+            slot: afterNavigationBar
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--primary
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-save
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: expression
+            language: sql
+            sqlExpression: :P248_BOOKING_ID is not null and :P248_BOOKING_DATE is not null
+        }
+    )
+
+    dynamicAction get-package-data (
+        name: Get Package data
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P248_PACKAGE_ID
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    SELECT DURATION_DAYS,DURATION_NIGHTS,PACKAGE_PRICE,START_DATE,END_DATE
+                    INTO :P248_TOTAL_DAYS,:P248_TOTAL_NIGHTS,:P248_BASE_AMOUNT,:P248_TRAVEL_START,:P248_TRAVEL_END
+                    FROM RIM_TOUR_PACKAGE_MASTER
+                    WHERE PACKAGE_ID = :P248_PACKAGE_ID;
+                    ```
+                itemsToSubmit: P248_PACKAGE_ID
+                itemsToReturn: [
+                    P248_TOTAL_DAYS
+                    P248_TOTAL_NIGHTS
+                    P248_BASE_AMOUNT
+                    P248_TRAVEL_START
+                    P248_TRAVEL_END
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    computation p248-booking-date (
+        itemName: P248_BOOKING_DATE_2
+        execution {
+            sequence: 40
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :P248_BOOKING_DATE
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE
+        }
+    )
+
+    computation p248-booking-date-2 (
+        itemName: P248_BOOKING_DATE_1
+        execution {
+            sequence: 50
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :P248_BOOKING_DATE
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE
+        }
+    )
+
+    computation p248-booking-id (
+        itemName: P248_BOOKING_ID
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            sqlQuery: SELECT NVL(MAX(BOOKING_ID),0)+1  FROM BOOKING_MASTER
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE
+        }
+    )
+
+    computation p248-booking-id-2 (
+        itemName: P248_BOOKING_ID_2
+        execution {
+            sequence: 20
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :P248_BOOKING_ID
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE
+        }
+    )
+
+    computation p248-booking-id-3 (
+        itemName: P248_BOOKING_ID_1
+        execution {
+            sequence: 30
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :P248_BOOKING_ID
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE
+        }
+    )
+
+    computation p248-doc-id (
+        itemName: P248_DOC_ID
+        execution {
+            sequence: 60
+            point: afterSubmit
+        }
+        computation {
+            type: staticValue
+            staticValue: 1
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        execution {
+            sequence: 30
+        }
+        advanced {
+            executionMappingIdentifier: 89020525851327470
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE,DELETE
+        }
+    )
+
+    process initialize-form-booking-details (
+        name: Initialize form Booking Details
+        type: formInitialization
+        formRegion: @booking-details
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 89019760536327471
+        }
+    )
+
+    process initialize-form-documents-details (
+        name: Initialize form Documents Details
+        type: formInitialization
+        formRegion: @documents-details
+        execution {
+            sequence: 30
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 70357069705382646
+        }
+    )
+
+    process initialize-form-travleres-details (
+        name: Initialize form Travleres Details
+        type: formInitialization
+        formRegion: @customer-data
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 70355815570382634
+        }
+    )
+
+    process process-form-booking-details (
+        name: Process form Booking Details
+        type: formAutoRowProcessing
+        formRegion: @booking-details
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 89020146787327470
+        }
+    )
+
+    process process-form-document-details (
+        name: Process form Document Details
+        type: formAutoRowProcessing
+        formRegion: @documents-details
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 89311105911034231
+        }
+    )
+
+    branch (
+        name: Go To Page 247
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: 247
+                clearCache: 247
+            }
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: SAVE,CREATE
+        }
+    )
+
+)
+

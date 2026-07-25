@@ -1,0 +1,2036 @@
+page 270 (
+    name: WeighBridge
+    alias: WEIGHBRIDGE
+    title: WeighBridge
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            function selectiondelete(){
+                alert('ok')
+            }
+            
+            function toggleTooltip(icon,event) {
+                event.stopPropagation(); // prevent immediate closing
+            
+                // close all other tooltips
+                document.querySelectorAll('.tooltip').forEach(t => t.style.display = 'none');
+            
+                var tooltip = icon.nextElementSibling;
+                tooltip.style.display = tooltip.style.display === 'block' ? 'none' : 'block';
+            }
+            
+            // click anywhere → close tooltip
+            document.addEventListener('click', function () {
+                document.querySelectorAll('.tooltip').forEach(t => t.style.display = 'none');
+            });
+            
+            
+            ```
+        executeWhenPageLoads:
+            ```javascript-browser
+            // Set form in ADD Mode
+            
+             disable_item ( 'P270_DOCUMENT_NO' ) ;
+            
+            
+            
+             
+            if (apex.item('P270_ACTION').getValue() === 'V'){
+               //$("#GTN :input").prop("disabled", true);
+                disable_date_item ( 'P270_GROSS_WEIGHT_DATE' ) ;
+                disable_date_item ( 'P270_DOCUMENT_DATE' ) ;
+                disable_lov_item ( 'P270_GROSS_WEIGHT_TIME' ) ;
+                disable_date_item ( 'P270_TAREWEIGHTDATE' ) ;
+                disable_lov_item ( 'P270_TAREWEIGHTTIME' ) ;
+                disable_item ( 'P270_GROSS_WEIGHT' ) ;
+                disable_item ( 'P270_TARE_WEIGHT' ) ;
+                disable_item ( 'P270_NET_WEIGHT' ) ;
+                disable_lov_item ( 'P270_VEHICLE_NO' ) ;
+                disable_lov_item ( 'P270_GE_NO' ) ;
+                disable_lov_item ( 'P270_TRANSACTION_TYPE' ) ;
+            
+            
+            
+            
+            
+            }
+             // console.log(apex.item('P270_ACTION').getValue());
+            
+            // Set form in ADD Mode
+            funENabalDisableToolBar ((apex.item('P270_ACTION').getValue() ? apex.item('P270_ACTION').getValue(): 'A'));
+            // Set button level access
+            funMenuButtonsaccess();
+            
+            
+            if (apex.item('P270_ACTION').getValue() === 'E'){
+            
+                disable_lov_item ( 'P270_GE_NO' ) ;
+                 disable_date_item ( 'P270_DOCUMENT_DATE' ) ;
+                 
+                
+            }
+            
+             // console.log(apex.item('P270_ACTION').getValue());
+            
+            
+            // Example – you can build the CSV string server‑side and place it in a hidden page item
+            var requiredCsv  = 'P270_SUB_DIVISION,P270_DIVISION,P270_DOCUMENT_DATE,P270_TRANSACTION_TYPE,P270_GE_NO,P270_GE_DATE,P270_VENDOR,P270_VEHICLE_NO,P270_GROSS_WEIGHT,P270_GROSS_WEIGHT_DATE,P270_GROSS_WEIGHT_TIME,P270_TARE_WEIGHT,P270_TAREWEIGHTDATE,P270_TAREWEIGHTTIME,P270_NET_WEIGHT';
+            var optionalCsv = '';
+            
+            
+            
+            
+            //bdtInit(requiredCsv, optionalCsv);
+            //bdtMarkFilledItems('P270_DOCUMENT_NO');
+            ```
+    }
+    css {
+        inline:
+            ```css
+            /* ══════════════════════════════════════════
+               BDT — Required & Optional Item Styling
+               ══════════════════════════════════════════ */
+            
+            /* 1. Required item — Empty state (Orange) */
+            .bdt-required input,
+            .bdt-required select,
+            .bdt-required textarea,
+            .bdt-required .apex-item-text,
+            .bdt-required .apex-item-select,
+            .bdt-required input:disabled,
+            .bdt-required select:disabled,
+            .bdt-required textarea:disabled,
+            .bdt-required.apex_disabled input,
+            .bdt-required span.display_only {
+                border-color: #f97316 !important;          /* Orange */
+                background-color: #fff7ed !important;       /* Soft orange tint */
+            }
+            
+            /* 2. Settled state (Green) — Applies to BOTH Required and Optional when filled */
+            .bdt-settled input,
+            .bdt-settled select,
+            .bdt-settled textarea,
+            .bdt-settled .apex-item-text,
+            .bdt-settled .apex-item-select,
+            .bdt-settled input:disabled,
+            .bdt-settled select:disabled,
+            .bdt-settled textarea:disabled,
+            .apex_disabled.bdt-settled input,
+            .bdt-settled span.display_only {
+                border-color: #10b981 !important;           /* Green */
+                background-color: #f0fdf4 !important;       /* Soft green tint */
+                color: #065f46 !important;
+            }
+            
+            /* 3. Optional item — Empty/Default state (Gray) */
+            /* ✅ ADDED :not(.bdt-settled) so it never overrides the green color */
+            .bdt-optional:not(.bdt-settled) input,
+            .bdt-optional:not(.bdt-settled) select,
+            .bdt-optional:not(.bdt-settled) textarea,
+            .bdt-optional:not(.bdt-settled) .apex-item-text,
+            .bdt-optional:not(.bdt-settled) .apex-item-select,
+            .bdt-optional:not(.bdt-settled) input:disabled {
+                border-color: #cbd5e1 !important;           /* Normal gray border */
+                background-color: #ffffff !important;
+                color: #333333 !important;
+            }
+            
+            /* 4. Display-only span styling (Ensures they display borders like inputs) */
+            .bdt-required span.display_only,
+            .bdt-settled span.display_only {
+                display: inline-block;
+                padding: 4px 8px;
+                border: 1px solid;
+                border-radius: 4px;
+                min-height: 32px;
+                min-width: 140px;
+            }
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region admin (
+        name: Admin
+        type: staticContent
+        layout {
+            sequence: 420
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                js-showMaximizeButton
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: REGION_POSITION_03
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            outputAs: text
+        }
+    )
+
+    region view-edit-weighbridge (
+        name: "View/Edit Weighbridge "
+        type: staticContent
+        layout {
+            sequence: 450
+            slot: body
+        }
+        appearance {
+            template: @/inline-dialog
+            templateOptions: [
+                #DEFAULT#
+                js-dialog-size720x480
+            ]
+        }
+        advanced {
+            htmlDomId: lovRegion
+        }
+    )
+
+    region weigh-bridge (
+        name: Weigh Bridge
+        title: Weigh Bridge
+        type: form
+        source {
+            location: localDatabase
+            tableName: RIM_WEIGHBRIDGE
+            includeRowidColumn: true
+            whereClause: client_id=:session_company_code
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                js-showMaximizeButton
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: GTN
+        }
+    )
+
+    region weighbridge-list-ir (
+        name: WeighBridge List IR
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT DISTINCT document_no   document_no
+                                ,document_date document_date
+                                ,a.GE_NO  Gate_no
+                     , (SELECT DEPT_NAME 
+                        FROM    RIM_DEPARTMENT s
+                        WHERE   b.CLIENT_ID=s.CLIENT_ID
+                        AND     b.DIVISION=s.DEPT_ID) BUSINESS_DIVISION
+                     , (SELECT CONSUMPTION_AREA
+                        FROM    RIM_CONSUMPTION_AREA s
+                        WHERE   b.CLIENT_ID=s.CLIENT_ID
+                        AND     b.SUB_DIVISION =S.CONSUMPTION_ID) SUB_BUSINESS_DIVISION 
+                                 ,:P270_ACTION vf_action
+                FROM   RIM_weighbridge  a ,RIM_GATE_ENTRY b
+                WHERE  a.CLIENT_ID= :SESSION_COMPANY_CODE
+                and a.GE_NO=b.GE_NO
+                and a.CLIENT_ID=b.CLIENT_ID
+                and    nvl(a.auth_flag,'N') like decode(:P270_ACTION,'E','N','%')
+                order by  document_no desc
+                
+                
+                 
+                ```
+            pageItemsToSubmit: P270_ACTION
+        }
+        layout {
+            sequence: 10
+            parentRegion: @view-edit-weighbridge
+            slot: subRegions
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        advanced {
+            savedReportMappingIdentifier: 818434199057312547
+        }
+
+        column BUSINESS_DIVISION (
+            type: plainText
+            heading {
+                heading: Business Division
+            }
+            layout {
+                sequence: 120
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: Q
+            }
+        )
+
+        column DOCUMENT_DATE (
+            type: plainText
+            heading {
+                heading: Document Date
+            }
+            layout {
+                sequence: 100
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: O
+            }
+        )
+
+        column DOCUMENT_NO (
+            type: link
+            heading {
+                heading: Document No
+            }
+            layout {
+                sequence: 90
+            }
+            link {
+                target: {
+                    page: 270
+                    items: {
+                        P270_DOCUMENT_NO: #DOCUMENT_NO#
+                        P270_ACTION: #VF_ACTION#
+                    }
+                }
+                linkText: #DOCUMENT_NO#
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column GATE_NO (
+            type: plainText
+            heading {
+                heading: Gate No
+            }
+            layout {
+                sequence: 110
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column SUB_BUSINESS_DIVISION (
+            type: plainText
+            heading {
+                heading: Sub Business Division
+            }
+            layout {
+                sequence: 130
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: R
+            }
+        )
+
+        column VF_ACTION (
+            type: plainText
+            heading {
+                heading: Action
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Invoice List IR
+        }
+
+        savedReport 97181 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn BUSINESS_DIVISION (
+                sequence: 4
+            )
+
+            displayColumn DOCUMENT_DATE (
+                sequence: 2
+            )
+
+            displayColumn DOCUMENT_NO (
+                sequence: 1
+            )
+
+            displayColumn GATE_NO (
+                sequence: 3
+            )
+
+            displayColumn SUB_BUSINESS_DIVISION (
+                sequence: 5
+            )
+
+            sort (
+                column: REQUEST_DATE
+                sort {
+                    direction: desc
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: REQUEST_NO
+                sort {
+                    direction: desc
+                    sequence: 2
+                }
+            )
+
+        )
+
+    )
+
+    pageItem P270_ACTION (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 440
+            slot: body
+        }
+    )
+
+    pageItem P270_AUTH_BY (
+        type: selectList
+        label {
+            label: Auth By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 30
+            region: @admin
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            height: 1
+        }
+        source {
+            formRegion: @weigh-bridge
+            column: AUTH_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P270_AUTH_DATE (
+        type: datePicker
+        label {
+            label: Auth Date
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @admin
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            width: 30
+        }
+        source {
+            formRegion: @weigh-bridge
+            column: AUTH_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P270_AUTH_FLAG (
+        type: textField
+        label {
+            label: Auth Flag
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @admin
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            width: 30
+        }
+        validation {
+            maxLength: 1
+        }
+        source {
+            formRegion: @weigh-bridge
+            column: AUTH_FLAG
+            dataType: varchar2
+        }
+    )
+
+    pageItem P270_CHALLAN_DATE (
+        type: datePicker
+        label {
+            label: Challan Date
+            alignment: left
+        }
+        layout {
+            sequence: 640
+            region: @weigh-bridge
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        advanced {
+            cssClasses: apex_disabled
+        }
+        source {
+            formRegion: @weigh-bridge
+            column: CHALLAN_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P270_CLIENT_ID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 480
+            region: @weigh-bridge
+            slot: regionBody
+        }
+        source {
+            formRegion: @weigh-bridge
+            column: CLIENT_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P270_CREATED_BY (
+        type: selectList
+        label {
+            label: Created By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 10
+            region: @admin
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            height: 1
+        }
+        source {
+            formRegion: @weigh-bridge
+            column: CREATED_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P270_CREATION_DATE (
+        type: datePicker
+        label {
+            label: Creation Date
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @admin
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            width: 30
+        }
+        source {
+            formRegion: @weigh-bridge
+            column: CREATION_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P270_DIVISION (
+        type: selectList
+        label {
+            label: Division
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-departments
+        }
+        layout {
+            sequence: 510
+            region: @weigh-bridge
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            height: 1
+        }
+        source {
+            formRegion: @/gate-entry-ge
+            column: DIVISION
+            dataType: varchar2
+        }
+    )
+
+    pageItem P270_DOCUMENT_DATE (
+        type: datePicker
+        label {
+            label: Document Date
+            alignment: left
+        }
+        layout {
+            sequence: 420
+            region: @weigh-bridge
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @weigh-bridge
+            column: DOCUMENT_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P270_DOCUMENT_NO (
+        type: textField
+        label {
+            label: Document No
+            alignment: left
+        }
+        layout {
+            sequence: 410
+            region: @weigh-bridge
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @weigh-bridge
+            column: DOCUMENT_NO
+            dataType: varchar2
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P270_ERROR_MESSAGE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 430
+            slot: body
+        }
+    )
+
+    pageItem P270_GE_DATE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 470
+            region: @weigh-bridge
+            slot: regionBody
+        }
+    )
+
+    pageItem P270_GE_NO (
+        type: popupLov
+        label {
+            label: Gate No
+            alignment: left
+        }
+        settings {
+            initialFetch: autoCurrentValue
+            fetchOnSearch: true
+            additionalOutputs: VENDOR_ID:P270_VENDOR,DIVISION:P270_DIVISION,SUB_DIVISION:P270_SUB_DIVISION,VEHICLE_NO:P270_VEHICLE_NO,TRANSPORTER_ID:P270_TRANSPORTER_ID,VENDOR_CHALLAN_NO:P270_VENDOR_CHALLAN_NO,CHALLAN_DATE:P270_CHALLAN_DATE
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-gate-no
+            displayNullValue: false
+        }
+        layout {
+            sequence: 460
+            region: @weigh-bridge
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @weigh-bridge
+            column: GE_NO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P270_GROSS_WEIGHT (
+        type: numberField
+        label {
+            label: Gross Weight
+            alignment: left
+        }
+        layout {
+            sequence: 530
+            region: @weigh-bridge
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @weigh-bridge
+            column: GROSS_WEIGHT
+            dataType: number
+        }
+    )
+
+    pageItem P270_GROSS_WEIGHT_DATE (
+        type: datePicker
+        label {
+            label: Gross Weight Date
+            alignment: left
+        }
+        layout {
+            sequence: 540
+            region: @weigh-bridge
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @weigh-bridge
+            column: GROSS_WEIGHT_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P270_GROSS_WEIGHT_TIME (
+        type: popupLov
+        label {
+            label: Gross Weight Time
+            alignment: left
+        }
+        settings {
+            fetchOnSearch: true
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT TO_CHAR(trunc(ESYSDATE) + (LEVEL - 1) / 1440, 'HH24:MI') d , TO_CHAR(trunc(ESYSDATE)+ (LEVEL - 1) / 1440, 'HH24:MI') r 
+                FROM DUAL
+                CONNECT BY LEVEL <= (12 * 60);
+                ```
+        }
+        layout {
+            sequence: 550
+            region: @weigh-bridge
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            maxLength: 20
+        }
+        source {
+            formRegion: @weigh-bridge
+            column: GROSS_WEIGHT_TIME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P270_MODIFICATION_DATE (
+        type: datePicker
+        label {
+            label: Modification Date
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @admin
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            width: 30
+        }
+        source {
+            formRegion: @weigh-bridge
+            column: MODIFICATION_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P270_MODIFIED_BY (
+        type: selectList
+        label {
+            label: Modified By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 10
+            region: @admin
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            height: 1
+        }
+        source {
+            formRegion: @weigh-bridge
+            column: MODIFIED_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P270_NET_WEIGHT (
+        type: textField
+        label {
+            label: Net Weight
+            alignment: left
+        }
+        layout {
+            sequence: 590
+            region: @weigh-bridge
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @weigh-bridge
+            column: NET_WEIGHT
+            dataType: number
+        }
+    )
+
+    pageItem P270_ROWID (
+        type: hidden
+        layout {
+            sequence: 390
+            region: @weigh-bridge
+            slot: regionBody
+        }
+        source {
+            formRegion: @weigh-bridge
+            column: ROWID
+            dataType: rowid
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P270_SESSIONID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 380
+            slot: body
+        }
+    )
+
+    pageItem P270_SUB_DIVISION (
+        type: selectList
+        label {
+            label: Sub Division
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select consumption_area,consumption_id
+                from   rim_consumption_area
+                where  client_id = :SESSION_COMPANY_CODE
+                ```
+        }
+        layout {
+            sequence: 500
+            region: @weigh-bridge
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            height: 1
+        }
+        source {
+            formRegion: @/gate-entry-ge
+            column: SUB_DIVISION
+            dataType: varchar2
+        }
+    )
+
+    pageItem P270_TAREWEIGHTDATE (
+        type: datePicker
+        label {
+            label: Tare Weight Date
+            alignment: left
+        }
+        layout {
+            sequence: 570
+            region: @weigh-bridge
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @weigh-bridge
+            column: TAREWEIGHTDATE
+            dataType: date
+        }
+    )
+
+    pageItem P270_TAREWEIGHTTIME (
+        type: popupLov
+        label {
+            label: Tare Weight Time
+            alignment: left
+        }
+        settings {
+            fetchOnSearch: true
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT TO_CHAR(trunc(ESYSDATE) + (LEVEL - 1) / 1440, 'HH24:MI') d , TO_CHAR(trunc(ESYSDATE)+ (LEVEL - 1) / 1440, 'HH24:MI') r 
+                FROM DUAL
+                CONNECT BY LEVEL <= (12 * 60);
+                ```
+        }
+        layout {
+            sequence: 580
+            region: @weigh-bridge
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            maxLength: 20
+        }
+        source {
+            formRegion: @weigh-bridge
+            column: TAREWEIGHTTIME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P270_TARE_WEIGHT (
+        type: textField
+        label {
+            label: Tare Weight
+            alignment: left
+        }
+        layout {
+            sequence: 560
+            region: @weigh-bridge
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @weigh-bridge
+            column: TARE_WEIGHT
+            dataType: number
+        }
+    )
+
+    pageItem P270_TIMESTAMP (
+        type: textField
+        label {
+            label: Timestamp
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @admin
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            width: 30
+        }
+        validation {
+            maxLength: 19
+        }
+        source {
+            formRegion: @weigh-bridge
+            column: TIMESTAMP
+            dataType: varchar2
+        }
+    )
+
+    pageItem P270_TRANSACTION_TYPE (
+        type: selectList
+        label {
+            label: Transaction Type
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:IN;I,OUT;O
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 440
+            region: @weigh-bridge
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @weigh-bridge
+            column: TRANSACTION_TYPE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P270_TRANSPORTER_ID (
+        type: selectList
+        label {
+            label: Transporter
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-transporter
+        }
+        layout {
+            sequence: 600
+            region: @weigh-bridge
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        advanced {
+            cssClasses: apex_disabled
+        }
+        source {
+            formRegion: @weigh-bridge
+            column: TRANSPORTER_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P270_VEHICLE_NO (
+        type: selectList
+        label {
+            label: Vehicle No
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT VEHICLE_NO,VEHICLE_ID
+                FROM   RIM_TRANSPORTER_VEHICLE
+                WHERE  CLIENT_ID = :SESSION_COMPANY_CODE
+                ```
+        }
+        layout {
+            sequence: 610
+            region: @weigh-bridge
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        advanced {
+            cssClasses: apex_disabled
+        }
+        source {
+            formRegion: @weigh-bridge
+            column: VEHICLE_NO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P270_VENDOR (
+        type: selectList
+        label {
+            label: Vendor
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-suppliers
+        }
+        layout {
+            sequence: 490
+            region: @weigh-bridge
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            height: 1
+        }
+    )
+
+    pageItem P270_VENDOR_CHALLAN_NO (
+        type: textField
+        label {
+            label: Vendor Challan No
+            alignment: left
+        }
+        layout {
+            sequence: 630
+            region: @weigh-bridge
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            maxLength: 30
+        }
+        advanced {
+            cssClasses: apex_disabled
+        }
+        source {
+            formRegion: @weigh-bridge
+            column: VENDOR_CHALLAN_NO
+            dataType: varchar2
+        }
+    )
+
+    dynamicAction edit (
+        name: EDIT
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @/edit
+        }
+
+        action native-open-region (
+            action: openRegion
+            affectedElements {
+                selectionType: region
+                region: @view-edit-weighbridge
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @weighbridge-list-ir
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: E
+            }
+            affectedElements {
+                selectionType: items
+                items: P270_ACTION
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction get-gate (
+        name: GET-GATE
+        execution {
+            sequence: 60
+        }
+        when {
+            selectionType: items
+            items: P270_VENDOR
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    BEGIN
+                    
+                    
+                      
+                       select TRANSPORTER_ID,VEHICLE_NO,CHALLAN_DATE,VENDOR_CHALLAN_NO into 
+                       :P270_TRANSPORTER_ID,:P270_VEHICLE_NO,:P270_CHALLAN_DATE,:P270_VENDOR_CHALLAN_NO
+                          from RIM_GATE_ENTRY where CLIENT_ID=:SESSION_COMPANY_CODE
+                          and GE_NO=:P270_GE_NO;
+                    
+                       exception when no_data_found then
+                       null;
+                       end;
+                    
+                    
+                    
+                    ```
+                itemsToSubmit: P270_GE_NO
+                itemsToReturn: [
+                    P270_VEHICLE_NO
+                    P270_TRANSPORTER_ID
+                    P270_VENDOR_CHALLAN_NO
+                    P270_CHALLAN_DATE
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction inout (
+        name: INOUT
+        execution {
+            sequence: 40
+        }
+        when {
+            selectionType: items
+            items: P270_TRANSACTION_TYPE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P270_TRANSACTION_TYPE
+            value: I
+        }
+
+        action native-add-class (
+            action: addClass
+            settings {
+                class: apex_disabled
+            }
+            affectedElements {
+                selectionType: items
+                items: [
+                    P270_TARE_WEIGHT
+                    P270_TAREWEIGHTDATE
+                    P270_TAREWEIGHTTIME
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-add-class-2 (
+            action: addClass
+            settings {
+                class: apex_disabled
+            }
+            affectedElements {
+                selectionType: items
+                items: [
+                    P270_GROSS_WEIGHT
+                    P270_GROSS_WEIGHT_DATE
+                    P270_GROSS_WEIGHT_TIME
+                ]
+            }
+            execution {
+                sequence: 20
+                fireWhenEventResultIs: false
+            }
+        )
+
+        action native-remove-class (
+            action: removeClass
+            settings {
+                class: apex_disabled
+            }
+            affectedElements {
+                selectionType: items
+                items: [
+                    P270_TARE_WEIGHT
+                    P270_TAREWEIGHTDATE
+                    P270_TAREWEIGHTTIME
+                ]
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+            }
+        )
+
+        action native-remove-class-2 (
+            action: removeClass
+            settings {
+                class: apex_disabled
+            }
+            affectedElements {
+                selectionType: items
+                items: [
+                    P270_GROSS_WEIGHT
+                    P270_GROSS_WEIGHT_DATE
+                    P270_GROSS_WEIGHT_TIME
+                ]
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+    )
+
+    dynamicAction update-net-weight (
+        name: "update-net-weight "
+        execution {
+            sequence: 50
+        }
+        when {
+            selectionType: items
+            items: [
+                P270_GROSS_WEIGHT
+                P270_TARE_WEIGHT
+            ]
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    var grossStr = $v('P270_GROSS_WEIGHT');
+                    var tareStr  = $v('P270_TARE_WEIGHT');
+                    
+                    // Clear any previous weight validation errors
+                    apex.message.clearErrors();
+                    
+                    // Ensure both fields have a value
+                    if (grossStr === '' || tareStr === '') {
+                        $s('P270_NET_WEIGHT', '');
+                        return;
+                    }
+                    
+                    var gross = parseFloat(grossStr) || 0;
+                    var tare  = parseFloat(tareStr) || 0;
+                    
+                    // Validation: Tare weight cannot be greater than Gross weight
+                    if (tare > gross) {
+                        $s('P270_NET_WEIGHT', ''); // Clear invalid net weight
+                        
+                        // Display inline error on the Tare Weight item and at the top of the page
+                        apex.message.showErrors([
+                            {
+                                type:       "error",
+                                location:   [ "page", "inline" ],
+                                pageItem:   "P270_TARE_WEIGHT",
+                                message:    "Tare Weight cannot be more than Gross Weight.",
+                                unsafe:     false
+                            }
+                        ]);
+                    } else {
+                        // Calculate and set net weight
+                        var net = gross - tare;
+                        $s('P270_NET_WEIGHT', net.toFixed(3)); // Formats to 3 decimal places
+                    }
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction view (
+        name: VIEW
+        execution {
+            sequence: 30
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @/view
+        }
+
+        action native-open-region (
+            action: openRegion
+            affectedElements {
+                selectionType: region
+                region: @view-edit-weighbridge
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @weighbridge-list-ir
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: V
+            }
+            affectedElements {
+                selectionType: items
+                items: P270_ACTION
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    validation validate-header (
+        name: Validate Header
+        execution {
+            sequence: 10
+        }
+        validation {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                DECLARE
+                  l_entrymode  VARCHAR2(1);
+                  l_approve    VARCHAR2(1);
+                  wrong_button EXCEPTION;
+                  cnt          NUMBER(6);
+                  code         VARCHAR2(8);
+                Count_items  number;
+                begin
+                  tbs_util.entry_mode (p_id => :P274_GE_NO, p_entrymode => l_entrymode, p_approve => l_approve);
+                  apex_debug.message('## l_entrymode while saving  ## ' || l_entrymode);
+                
+                
+                
+                if :P270_DOCUMENT_DATE is null then 
+                   return 'Please enter documant Date';
+                end if;
+                if to_date(:P270_DOCUMENT_DATE,'dd-mm-rrrr')>to_date(sysdate,'dd-mm-rrrr')  then 
+                   return 'You cannot make documant for future date';
+                end if;
+                
+                if to_date(:P270_DOCUMENT_DATE,'dd-mm-rrrr')<to_date(:P270_GE_DATE,'dd-mm-rrrr')  then 
+                   return 'You cannot make documant for lessthen gate date';
+                end if;
+                
+                If :P270_GE_NO is null THEN 
+                
+                 return 'You cannot left gate number empty.';
+                END if;
+                
+                IF :P270_TRANSACTION_TYPE='I' THEN 
+                 IF :P270_GROSS_WEIGHT IS nULL OR :P270_GROSS_WEIGHT_DATE IS nULL OR :P270_GROSS_WEIGHT_TIME IS nULL THEN 
+                  return 'Please ensure the gross weight, date , and time are recorded.';
+                  END IF;
+                
+                  Elsif :P270_TRANSACTION_TYPE='O' THEN 
+                   IF :P270_TARE_WEIGHT IS nULL OR :P270_TAREWEIGHTDATE IS nULL OR :P270_TAREWEIGHTTIME IS nULL THEN 
+                   return 'Please ensure the tare weight,  date, and time are recorded.';
+                  END IF;
+                  end if;
+                
+                
+                IF l_approve ='Y' THEN 
+                
+                IF :P270_TARE_WEIGHT IS nULL OR :P270_TAREWEIGHTDATE IS nULL OR :P270_TAREWEIGHTTIME IS nULL THEN 
+                return 'Please ensure the tare weight,  date, and time are recorded. You can not approve';
+                END IF;
+                End if;
+                
+                
+                return null;
+                end;
+                ```
+        }
+    )
+
+    computation p270-created-by (
+        itemName: P270_CREATED_BY
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_USER_CODE
+        }
+    )
+
+    computation p270-creation-date (
+        itemName: P270_CREATION_DATE
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: sysdate
+        }
+    )
+
+    computation p270-modification-date (
+        itemName: P270_MODIFICATION_DATE
+        execution {
+            sequence: 20
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: sysdate
+        }
+    )
+
+    computation p270-modified-by (
+        itemName: P270_MODIFIED_BY
+        execution {
+            sequence: 20
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_USER_CODE
+        }
+    )
+
+    computation p270-timestamp (
+        itemName: P270_TIMESTAMP
+        execution {
+            sequence: 30
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: TO_CHAR(SYSDATE,'DD-MM-RRRR HH24:MI:SS')
+        }
+    )
+
+    process clear (
+        name: CLEAR
+        type: clearSessionState
+        execution {
+            sequence: 30
+        }
+        advanced {
+            executionMappingIdentifier: 136889736382891793
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: SAVE,APPROVE
+        }
+    )
+
+    process clear-btn (
+        name: CLEAR_BTN
+        type: clearSessionState
+        execution {
+            sequence: 40
+        }
+        advanced {
+            executionMappingIdentifier: 136890990192891794
+        }
+        serverSideCondition {
+            whenButtonPressed: @/clear
+        }
+    )
+
+    process dml-form (
+        name: DML-Form
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                  l_entrymode  VARCHAR2(1);
+                  l_approve    VARCHAR2(1);
+                  wrong_button EXCEPTION;
+                  cnt          NUMBER(6);
+                  code         VARCHAR2(8);
+                BEGIN
+                  tbs_util.entry_mode (p_id => :P274_GE_NO, p_entrymode => l_entrymode, p_approve => l_approve);
+                  apex_debug.message('## l_entrymode while saving  ## ' || l_entrymode);
+                  
+                  if :P270_ROWID IS NULL AND :P270_DOCUMENT_NO IS NULL then 
+                					  begin
+                					  	 select nvl(max(to_number(nvl(substr(DOCUMENT_NO,2),'0'))),0)+1
+                					  	 into  cnt
+                					  	 from  RIM_WEIGHBRIDGE
+                					  	 where CLIENT_ID=:SESSION_COMPANY_CODE;
+                					  exception when no_data_found then 
+                					  	cnt:=1;
+                					  when others then 
+                					  raise ;
+                					  end;
+                					  
+                			      :P270_DOCUMENT_NO:='D'||lpad(to_char(cnt),7,'0');
+                			        
+                  End if;
+                
+                
+                MERGE INTO RIM_WEIGHBRIDGE T
+                USING (
+                    SELECT
+                        :SESSION_COMPANY_CODE       AS CLIENT_ID,
+                        :P270_DOCUMENT_NO              AS DOCUMENT_NO,
+                        TODATE(:P270_DOCUMENT_DATE)   AS DOCUMENT_DATE,
+                        :P270_TRANSACTION_TYPE         AS TRANSACTION_TYPE,
+                        :P270_GE_NO                    AS GE_NO,
+                        :SESSION_USER_CODE          AS APP_USER,
+                        :P270_GROSS_WEIGHT as GROSS_WEIGHT,
+                        :P270_GROSS_WEIGHT_DATE as GROSS_WEIGHT_DATE,
+                        :P270_GROSS_WEIGHT_TIME as  GROSS_WEIGHT_TIME,
+                        :P270_TARE_WEIGHT  as TARE_WEIGHT,
+                        :P270_TAREWEIGHTDATE as TAREWEIGHTDATE ,
+                        :P270_TAREWEIGHTTIME as TAREWEIGHTTIME,
+                        :P270_NET_WEIGHT as  NET_WEIGHT,
+                        :P270_VEHICLE_NO           as VEHICLE_NO,
+                        :P270_TRANSPORTER_ID       as TRANSPORTER_ID,
+                        :P270_VENDOR_CHALLAN_NO    as VENDOR_CHALLAN_NO,
+                        :P270_CHALLAN_DATE         as CHALLAN_DATE
+                    FROM DUAL
+                ) S
+                ON (
+                    T.CLIENT_ID = S.CLIENT_ID
+                    AND T.DOCUMENT_NO = S.DOCUMENT_NO
+                )
+                ------------------------------------------
+                -- UPDATE (record already exists)
+                ------------------------------------------
+                WHEN MATCHED THEN
+                    UPDATE SET
+                        T.DOCUMENT_DATE       = S.DOCUMENT_DATE,
+                        T.TRANSACTION_TYPE    = S.TRANSACTION_TYPE,
+                        T.GE_NO               = S.GE_NO,
+                        T.MODIFIED_BY         = S.APP_USER,
+                        T.MODIFICATION_DATE   = SYSDATE,
+                        T.TIMESTAMP           = TO_CHAR(SYSDATE, 'DD-MM-RRRR:HH:MI:SS'),
+                        T.GROSS_WEIGHT        =s.GROSS_WEIGHT,
+                        T.GROSS_WEIGHT_DATE   =s.GROSS_WEIGHT_DATE,
+                        T.GROSS_WEIGHT_TIME   =s.GROSS_WEIGHT_TIME,
+                        T.TARE_WEIGHT         =s.TARE_WEIGHT,
+                        T.TAREWEIGHTDATE      =s.TAREWEIGHTDATE ,
+                        T.TAREWEIGHTTIME      =s.TAREWEIGHTTIME,
+                        T.NET_WEIGHT          =s.NET_WEIGHT,
+                        t.VEHICLE_NO                     =s.VEHICLE_NO,
+                        t.TRANSPORTER_ID          =s.TRANSPORTER_ID,
+                        t.VENDOR_CHALLAN_NO          =s.VENDOR_CHALLAN_NO,
+                        t.CHALLAN_DATE          =s.CHALLAN_DATE
+                
+                ------------------------------------------
+                -- INSERT (new record)
+                ------------------------------------------
+                WHEN NOT MATCHED THEN
+                    INSERT (
+                        CLIENT_ID,
+                        DOCUMENT_NO,
+                        DOCUMENT_DATE,
+                        TRANSACTION_TYPE,
+                        GE_NO,
+                        CREATED_BY,
+                        CREATION_DATE,
+                        TIMESTAMP,
+                        GROSS_WEIGHT       ,    
+                        GROSS_WEIGHT_DATE,
+                        GROSS_WEIGHT_TIME,
+                        TARE_WEIGHT      ,
+                        TAREWEIGHTDATE   ,
+                        TAREWEIGHTTIME   ,
+                        NET_WEIGHT   ,
+                        VEHICLE_NO,
+                TRANSPORTER_ID,
+                VENDOR_CHALLAN_NO,
+                CHALLAN_DATE    
+                    ) VALUES (
+                        S.CLIENT_ID,
+                        S.DOCUMENT_NO,
+                        S.DOCUMENT_DATE,
+                        S.TRANSACTION_TYPE,
+                        S.GE_NO,
+                        S.APP_USER,    -- CREATED_BY
+                        SYSDATE,       -- CREATION_DATE
+                        TO_CHAR(SYSDATE, 'DD-MM-RRRR:HH:MI:SS'), -- TIMESTAMP,
+                        s.GROSS_WEIGHT       , 
+                        s.GROSS_WEIGHT_DATE,
+                        s.GROSS_WEIGHT_TIME,
+                        s.TARE_WEIGHT      ,
+                        s.TAREWEIGHTDATE   ,
+                        s.TAREWEIGHTTIME   ,
+                        s.NET_WEIGHT ,
+                        s.VEHICLE_NO,
+                        s.TRANSPORTER_ID,
+                        s.VENDOR_CHALLAN_NO,
+                        s.CHALLAN_DATE      
+                    );
+                
+                    IF l_approve = 'Y' THEN 
+                   iF :P270_DOCUMENT_NO IS NOT NULL tHEN
+                    UPDATE  RIM_WEIGHBRIDGE t SET
+                        T.AUTH_FLAG                      = 'Y',
+                        T.AUTH_DATE                       = sysdate,
+                        T.AUTH_BY                       = :SESSION_USER_CODE
+                        WHERE    T.CLIENT_ID = :SESSION_COMPANY_CODE
+                       AND    T.DOCUMENT_NO = :P270_DOCUMENT_NO;
+                     
+                    END IF;
+                end if;
+                EXCEPTION 
+                  WHEN wrong_button THEN
+                    RAISE;
+                  WHEN OTHERS THEN 
+                    RAISE;
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: Gate No &P270_DOCUMENT_NO. Created/Modified successfully.
+        }
+        advanced {
+            executionMappingIdentifier: 136890197643891793
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: SAVE,APPROVE
+        }
+    )
+
+    process dml-form-approve (
+        name: DML-Form_Approve
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                iF :P270_DOCUMENT_NO IS NOT NULL tHEN
+                    UPDATE  RIM_WEIGHBRIDGE t SET
+                        T.AUTH_FLAG                      = 'Y',
+                        T.AUTH_DATE                       = sysdate,
+                        T.AUTH_BY                       = :SESSION_USER_CODE
+                        WHERE    T.CLIENT_ID = :SESSION_COMPANY_CODE
+                       AND    T.DOCUMENT_NO = :P270_DOCUMENT_NO;
+                     
+                    END IF;
+                
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        successMessage {
+            successMessage: Gate No &P270_DOCUMENT_NO. Approved successfully.
+        }
+        advanced {
+            executionMappingIdentifier: 136810987055516245
+        }
+        serverSideCondition {
+            type: never
+        }
+    )
+
+    process fetch (
+        name: Fetch
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                IF :P270_GE_NO IS NOT NULL THEN
+                BEGIN
+                select 
+                       RIM_GATE_ENTRY.VENDOR_ID  ,
+                      division,
+                    sub_division INTO :P270_VENDOR,:P270_DIVISION,:P270_SUB_DIVISION
+                 from RIM_GATE_ENTRY RIM_GATE_ENTRY   where
+                  RIM_GATE_ENTRY.client_id=:session_company_code
+                   and GE_no=:P270_GE_NO;
+                EXCEPTION When others then
+                Null;
+                End; 
+                   END IF;
+                
+                ```
+        }
+        execution {
+            sequence: 40
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 147614750548648437
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P270_DOCUMENT_NO
+        }
+    )
+
+    process init (
+        name: INIT
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                   
+                    :P270_SESSIONID := TO_CHAR(SYSDATE, 'DDMMRRRRHH24MISS');
+                  
+                :P270_ACTION          :=nvl(:P270_ACTION , 'A');
+                    
+                    -- Drop both collections so the page starts clean
+                   
+                
+                    -- If viewing or editing an existing Quotation Compare, load it into session / collections
+                  
+                    -- Default the Quotation Compare date to today in Add mode
+                    IF nvl(:P270_ACTION,'A') = 'A' THEN
+                       APEX_UTIL.CLEAR_PAGE_CACHE(p_page_id => 270);
+                         apex_util.set_session_state('P270_DOCUMENT_DATE', TODATE(ESYSDATE)); 
+                          apex_util.set_session_state('P270_GROSS_WEIGHT_DATE', TODATE(ESYSDATE)); 
+                           apex_util.set_session_state('P270_TAREWEIGHTDATE', TODATE(ESYSDATE)); 
+                            apex_util.set_session_state('P270_TAREWEIGHTTIME', TO_CHAR(ESYSDATE, 'HH24:MI')); 
+                             apex_util.set_session_state('P270_GROSS_WEIGHT_TIME', TO_CHAR(ESYSDATE, 'HH24:MI')); 
+                          
+                         
+                    END IF;
+                
+                
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 136890532315891794
+        }
+    )
+
+    process initialize-form-gate-entry-ge (
+        name: Initialize form Gate Entry (GE)
+        type: formInitialization
+        formRegion: @weigh-bridge
+        execution {
+            sequence: 30
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 136867684861891769
+        }
+    )
+
+)
+

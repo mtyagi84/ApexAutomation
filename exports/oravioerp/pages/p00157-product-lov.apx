@@ -1,0 +1,665 @@
+page 157 (
+    name: Product List
+    alias: PRODUCT-LOV
+    title: Product List
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/drawer
+        templateOptions: [
+            #DEFAULT#
+            js-dialog-class-t-Drawer--pullOutEnd
+        ]
+    }
+    dialog {
+        resizable: false
+    }
+    navigationMenu {
+        overrideUserInterfaceLevel: true
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    css {
+        inline:
+            ```css
+            .ui-dialog-titlebar
+            {
+                display: none !important;
+            }
+            .ui-corner-all
+            {
+                display: none !important;
+            }
+            .ui-widget-header
+            {
+                display: none !important;
+            }
+            .ui-helper-clearfix
+            {
+                display: none !important;
+            }
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region products (
+        name: Products
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT A.ITEM_ID,B.BARCODE,A.ITEM_NAME||'-'||A.LONG_DESCRIPTION ITEM_NAME,B.PACK_UNIT,DESCRIPTION,B.PACKING,
+                APEX_ITEM.CHECKBOX(p_idx=>1,
+                                    p_value=>B.BARCODE,
+                                    p_attributes=>'id='||B.BARCODE||' Class=selectedProduct',
+                                    p_checked_values=>(select c001
+                                                       from   apex_collections
+                                                       where  colLection_name='COLLECTED_PRODUCTS'
+                                                       AND    C050=:P157_SESSION_ID
+                                                       AND    C001=B.BARCODE)
+                                    ) VF_SELECT
+                FROM  RIM_STOCK_ITEM A,
+                      RIM_MULTIPLE_BARCODE B,
+                      RIM_COMMON_LOV C
+                WHERE A.CLIENT_ID=B.CLIENT_ID
+                AND   A.ITEM_ID=B.ITEM_ID
+                AND   B.CLIENT_ID=C.CLIENT_ID
+                AND   B.PACK_UNIT=C.DESCRIPTION_ID
+                AND   A.CLIENT_ID = :SESSION_COMPANY_CODE
+                AND   A.LEVEL_ZERO LIKE NVL(:P157_LEVEL_ZERO,'%')
+                AND   (B.BARCODE LIKE '%'||UPPER(:P157_SEARCH_PRODUCT)||'%'
+                       OR B.ITEM_ID LIKE '%'||UPPER(:P157_SEARCH_PRODUCT)||'%'
+                       OR UPPER(A.ITEM_NAME) LIKE '%'||UPPER(:P157_SEARCH_PRODUCT)||'%')
+                ```
+            pageItemsToSubmit: P157_SEARCH_PRODUCT
+        }
+        layout {
+            sequence: 30
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        searchBar {
+            searchField: false
+            reportsSelectList: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 113733183984447730
+        }
+
+        column BARCODE (
+            type: plainText
+            heading {
+                heading: Part No
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column DESCRIPTION (
+            type: plainText
+            heading {
+                heading: UOM
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column ITEM_ID (
+            type: plainText
+            heading {
+                heading: Item Id
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column ITEM_NAME (
+            type: plainText
+            heading {
+                heading: Item Description
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column PACKING (
+            type: plainText
+            heading {
+                heading: Packing
+                alignment: end
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column PACK_UNIT (
+            type: hidden
+            heading {
+                heading: Pack Unit
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column VF_SELECT (
+            type: plainText
+            heading {
+                heading: Select
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport 1138323 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn BARCODE (
+                sequence: 2
+            )
+
+            displayColumn DESCRIPTION (
+                sequence: 5
+            )
+
+            displayColumn ITEM_ID (
+                sequence: 1
+            )
+
+            displayColumn ITEM_NAME (
+                sequence: 3
+            )
+
+            displayColumn PACKING (
+                sequence: 6
+            )
+
+            displayColumn PACK_UNIT (
+                sequence: 4
+            )
+
+            displayColumn VF_SELECT (
+                sequence: 7
+            )
+
+        )
+
+    )
+
+    region toolbar (
+        name: TOOLBAR
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: dialogHeader
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: [
+                #DEFAULT#
+                t-ButtonRegion--slimPadding
+            ]
+        }
+    )
+
+    pageItem P157_BARCODE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 50
+            slot: contentBody
+        }
+    )
+
+    pageItem P157_COLLECTION_COLUMN (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 70
+            slot: contentBody
+        }
+    )
+
+    pageItem P157_COLLECTION_NAME (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 60
+            slot: contentBody
+        }
+    )
+
+    pageItem P157_IS_SELECTED (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 40
+            slot: contentBody
+        }
+    )
+
+    pageItem P157_LEVEL_ZERO (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 100
+            slot: contentBody
+        }
+    )
+
+    pageItem P157_SEARCH_PRODUCT (
+        type: textField
+        label {
+            label: Search Product
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @toolbar
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            icon: fa-search
+            width: 30
+        }
+    )
+
+    pageItem P157_SESSION_ID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 80
+            slot: contentBody
+        }
+    )
+
+    button btn-cancel (
+        buttonName: BTN_CANCEL
+        label: Cancel
+        layout {
+            sequence: 40
+            region: @toolbar
+            slot: previous
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--warning
+                t-Button--iconLeft
+            ]
+            icon: fa-circle-arrow-out-west
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button btn-ok (
+        buttonName: BTN_OK
+        label: Add Selected Products
+        layout {
+            sequence: 30
+            region: @toolbar
+            slot: delete
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-square-selected-o
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction close (
+        name: CLOSE
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @btn-cancel
+        }
+
+        action delete-product-collection-on-close (
+            name: Delete Product Collection on Close
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    V_RESULT   VARCHAR2(200);
+                    BEGIN
+                    PROC_COLLECTION (P_COLLECTIONNAME => 'COLLECTED_PRODUCTS',
+                                    P_ACTION          => 'DC',
+                                    P_RESULT          => V_RESULT);
+                    END;
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction filter-product-list (
+        name: Filter Product List
+        execution {
+            sequence: 20
+        }
+        when {
+            event: keyup
+            selectionType: items
+            items: P157_SEARCH_PRODUCT
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @products
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction set-selected-barcode (
+        name: Set Selected Barcode
+        execution {
+            sequence: 30
+            eventScope: dynamic
+        }
+        when {
+            event: click
+            selectionType: jQuerySelector
+            jquerySelector: .selectedProduct
+        }
+
+        action add-or-delete-product-to-collection (
+            name: Add or Delete Product to Collection
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    V_RESULT    VARCHAR2(200);
+                    V_COUNT     NUMBER;
+                    V_ITEM_ID  RIM_MULTIPLE_BARCODE.ITEM_ID%TYPE;
+                    V_UNIT_ID  RIM_MULTIPLE_BARCODE.PACK_UNIT%TYPE;
+                    V_PACKING   RIM_MULTIPLE_BARCODE.PACKING%TYPE;
+                    BEGIN
+                    IF :P157_BARCODE IS NULL THEN 
+                       RETURN;
+                    END IF;
+                    IF :P157_IS_SELECTED IS NULL THEN 
+                       SELECT COUNT(*)
+                       INTO   V_COUNT
+                       FROM   APEX_COLLECTIONS
+                       WHERE  COLLECTION_NAME='COLLECTED_PRODUCTS'
+                       AND    C001=:P157_BARCODE
+                       AND    C050=:P157_SESSION_ID;
+                    
+                       IF V_COUNT=0 THEN 
+                          :P157_IS_SELECTED:='Y';
+                       ELSE
+                          :P157_IS_SELECTED:='N';
+                       END IF;
+                    END IF;
+                    
+                    IF :P157_IS_SELECTED='Y'THEN 
+                    
+                    BEGIN
+                        SELECT ITEM_ID,PACK_UNIT,PACKING
+                        INTO   V_ITEM_ID ,V_UNIT_ID,V_PACKING
+                        FROM   RIM_MULTIPLE_BARCODE
+                        WHERE  CLIENT_ID=:SESSION_COMPANY_CODE
+                        AND    BARCODE=:P157_BARCODE;
+                    EXCEPTION WHEN OTHERS THEN
+                        RETURN;
+                    END;
+                    
+                    PROC_COLLECTION (P_COLLECTIONNAME => 'COLLECTED_PRODUCTS',
+                                    P_ACTION          => 'AM',
+                                    P_RESULT          => V_RESULT,
+                                    P_PRIMARYKEY      => :P157_BARCODE,
+                                    P_C001            => :P157_BARCODE,
+                                    P_C002            => V_ITEM_ID,
+                                    P_C003            => V_UNIT_ID,
+                                    P_C004            => V_PACKING,
+                                    P_C050            => :P157_SESSION_ID);
+                    ELSE
+                       PROC_COLLECTION (P_COLLECTIONNAME => 'COLLECTED_PRODUCTS',
+                                    P_ACTION          => 'DM',
+                                    P_RESULT          => V_RESULT,
+                                    P_PRIMARYKEY      => :P157_BARCODE,
+                                    P_C001            => :P157_BARCODE,
+                                    P_C050            => :P157_SESSION_ID);
+                    END IF;
+                    END;
+                    
+                    
+                    ```
+                itemsToSubmit: [
+                    P157_BARCODE
+                    P157_SESSION_ID
+                    P157_IS_SELECTED
+                ]
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                type: jsExpression
+                jsExpression: this.triggeringElement.id
+            }
+            affectedElements {
+                selectionType: items
+                items: P157_BARCODE
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        settings {
+            showSuccessMessages: false
+        }
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 14453262726193938
+        }
+        serverSideCondition {
+            whenButtonPressed: @btn-ok
+        }
+    )
+
+    process create-product-collection (
+        name: Create Product Collection
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                V_RESULT   VARCHAR2(200);
+                CURSOR CUR_PRODUCTS IS 
+                SELECT DECODE(:P157_COLLECTION_COLUMN,'1',C001
+                                                     ,'2',C002
+                                                     ,'3',C003
+                                                     ,'4',C004
+                                                     ,'5',C005
+                                                     ,'6',C006
+                                                     ,'7',C007
+                                                     ,'8',C008
+                                                     ,'9',C009
+                                                     ,'10',C010
+                                                     ,'11',C011) VF_BARCODE
+                FROM   APEX_COLLECTIONS
+                WHERE  COLLECTION_NAME = :P157_COLLECTION_NAME
+                AND    C050            = :P157_SESSION_ID;
+                BEGIN
+                
+                --
+                IF :P157_LEVEL_ZERO = 'R' THEN 
+                      :P157_LEVEL_ZERO := '000002';
+                ELSIF :P157_LEVEL_ZERO = 'F' THEN  
+                      :P157_LEVEL_ZERO := '000001';
+                ELSE  
+                     :P157_LEVEL_ZERO := '%' ;
+                END IF;
+                
+                
+                
+                PROC_COLLECTION (P_COLLECTIONNAME => 'COLLECTED_PRODUCTS',
+                                P_ACTION          => 'DC',
+                                P_RESULT          => V_RESULT);
+                FOR R IN CUR_PRODUCTS
+                LOOP
+                PROC_COLLECTION (P_COLLECTIONNAME => 'COLLECTED_PRODUCTS',
+                                P_ACTION          => 'AM',
+                                P_RESULT          => V_RESULT,
+                                P_PRIMARYKEY      => R.VF_BARCODE,
+                                P_C001            => R.VF_BARCODE,
+                                P_C050            => :P157_SESSION_ID);
+                END LOOP;
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 14453658295193942
+        }
+    )
+
+)
+

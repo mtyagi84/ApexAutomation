@@ -1,0 +1,2805 @@
+page 144 (
+    name: Finished Product
+    alias: FINISHED-PRODUCT
+    title: Product Creation
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    css {
+        inline:
+            ```css
+            .OLD{
+            display: none;}
+            ```
+    }
+    security {
+        authorizationScheme: @page-access-rights
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region audit-details (
+        name: Audit Details
+        type: staticContent
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region barcode-list (
+        name: Barcode List
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                 SELECT 
+                             c001 CLIENT_ID,
+                             c002 ITEM_ID,
+                             c003 BARCODE,
+                             c004 PACK_UNIT,
+                             TO_NUMBER(c005) PACKING,
+                             c006 CREATED_BY,
+                             c007 CREATION_DATE,
+                             c008 MODIFIED_BY,
+                             c009 MODIFICATION_DATE,
+                             c010 TIMESTAMP,
+                             c011 ACTIVE_ON_INVOICE,
+                             DECODE(c012,'NEW',SEQ_ID,NULL) SEQ_ID,
+                             DECODE(c012,'NEW','NEW','OLD') DISPLAY_CLASS,
+                             c050 SESSIONID
+                 from  apex_collectionS
+                 where collection_name='MULTIPLE_BARCODES'
+                 and   c050=:P144_SESSIONID
+                 
+                ```
+            pageItemsToSubmit: [
+                P144_ITEM_ID
+                P144_SESSIONID
+            ]
+        }
+        layout {
+            sequence: 60
+            parentRegion: @multiple-barcode-units
+            slot: regionBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000010
+        }
+        advanced {
+            savedReportMappingIdentifier: 12596767364584810
+        }
+
+        column ACTIVE_ON_INVOICE (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Show in Invoice?
+            }
+            lov {
+                lov: @yes-no
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column BARCODE (
+            type: plainText
+            heading {
+                heading: Barcode
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column CLIENT_ID (
+            type: hidden
+            heading {
+                heading: Vf Companycode
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column CREATED_BY (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Created By
+            }
+            lov {
+                lov: @lov-username
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column CREATION_DATE (
+            type: plainText
+            heading {
+                heading: Created On
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column DISPLAY_CLASS (
+            type: hidden
+            heading {
+                heading: Display Class
+            }
+            layout {
+                sequence: 140
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column ITEM_ID (
+            type: hidden
+            heading {
+                heading: Vf Itemcode
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column MODIFICATION_DATE (
+            type: plainText
+            heading {
+                heading: Modified On
+            }
+            layout {
+                sequence: 110
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column MODIFIED_BY (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Modified By
+            }
+            lov {
+                lov: @lov-username
+            }
+            layout {
+                sequence: 100
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column PACKING (
+            type: plainText
+            heading {
+                heading: Packing
+                alignment: end
+            }
+            layout {
+                sequence: 50
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column PACK_UNIT (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Unit
+            }
+            lov {
+                lov: @lov-unit
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column SEQ_ID (
+            type: link
+            heading {
+                heading: Delete
+                alignment: end
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            link {
+                target: {
+                    type: url
+                    url: javascript:null(void)
+                }
+                linkText: <span style="color:red" class="t-Icon fa fa-trash delete-barcode #DISPLAY_CLASS#" aria-hidden="true"></span>
+                linkAttributes: data-id=#SEQ_ID#
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column SESSIONID (
+            type: hidden
+            heading {
+                heading: Sessionid
+            }
+            layout {
+                sequence: 130
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: O
+            }
+        )
+
+        column TIMESTAMP (
+            type: plainText
+            heading {
+                heading: Timestamp
+            }
+            layout {
+                sequence: 120
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Barcode List
+        }
+
+        savedReport 126381 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn ACTIVE_ON_INVOICE (
+                sequence: 4
+            )
+
+            displayColumn BARCODE (
+                sequence: 1
+            )
+
+            displayColumn CREATED_BY (
+                sequence: 6
+            )
+
+            displayColumn CREATION_DATE (
+                sequence: 7
+            )
+
+            displayColumn MODIFICATION_DATE (
+                sequence: 9
+            )
+
+            displayColumn MODIFIED_BY (
+                sequence: 8
+            )
+
+            displayColumn PACKING (
+                sequence: 3
+            )
+
+            displayColumn PACK_UNIT (
+                sequence: 2
+            )
+
+            displayColumn SEQ_ID (
+                sequence: 5
+            )
+
+            displayColumn TIMESTAMP (
+                sequence: 10
+            )
+
+        )
+
+    )
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region finished-product (
+        name: Finished Product
+        type: form
+        source {
+            location: localDatabase
+            tableName: RIM_STOCK_ITEM
+            includeRowidColumn: true
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    region multiple-barcode-units (
+        name: Multiple Barcode/Units
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P144_ITEM_ID
+        }
+    )
+
+    region tax-details (
+        name: Tax Details
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    pageItem P144_ALLOWED_COST_VARIANCE (
+        type: numberField
+        label {
+            label: Allowed Cost Variance
+            alignment: left
+        }
+        layout {
+            sequence: 340
+            region: @tax-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @finished-product
+            column: ALLOWED_COST_VARIANCE
+            dataType: number
+        }
+    )
+
+    pageItem P144_AVERAGE_COST (
+        type: numberField
+        label {
+            label: Average Cost
+            alignment: left
+        }
+        layout {
+            sequence: 190
+            region: @finished-product
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @finished-product
+            column: AVERAGE_COST
+            dataType: number
+        }
+    )
+
+    pageItem P144_BARCODE (
+        type: textField
+        label {
+            label: Barcode
+            alignment: left
+        }
+        settings {
+            trimSpaces: none
+        }
+        layout {
+            sequence: 30
+            region: @finished-product
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 25
+        }
+        advanced {
+            postText:
+                ```html
+                <button 
+                    type="button" id="GENERATE_BARCODE" class="generateBarcode" 
+                    style="height: 4em;
+                    border-radius: 8px;
+                    background-color:var(--ut-focus-outline-color,-webkit-focus-ring-color);
+                    color: white;
+                    font-weight: var(--a-base-font-weight-bold,700);
+                    font-style: bold;">
+                    Generate<br>Barcode
+                </button>
+                ```
+        }
+        source {
+            formRegion: @finished-product
+            column: BARCODE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P144_BRAND_ID (
+        type: selectMany
+        label {
+            label: Brand
+            alignment: left
+        }
+        settings {
+            infiniteScroll: false
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select DESCRIPTION,DESCRIPTION_ID
+                from   RIM_COMMON_LOV
+                where  CLIENT_ID  = :SESSION_COMPANY_CODE
+                and    TYPE_ID   = 1
+                AND    NVL(IS_ACTIVE,'N') = 'Y'
+                order by 1
+                ```
+        }
+        layout {
+            sequence: 150
+            region: @finished-product
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 6
+        }
+    )
+
+    pageItem P144_CLIENT_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @finished-product
+            slot: regionBody
+        }
+        source {
+            formRegion: @finished-product
+            column: CLIENT_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P144_CREATED_BY (
+        type: selectList
+        label {
+            label: Created By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 260
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @finished-product
+            column: CREATED_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P144_CREATION_DATE (
+        type: datePicker
+        label {
+            label: Created On
+            alignment: left
+        }
+        layout {
+            sequence: 270
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: fmDay, fmDD fmMonth, YYYY
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @finished-product
+            column: CREATION_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P144_ERROR_MESSAGE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 300
+            region: @finished-product
+            slot: regionBody
+        }
+    )
+
+    pageItem P144_IS_ACTIVE (
+        type: switch
+        label {
+            label: Active?
+            alignment: left
+        }
+        layout {
+            sequence: 220
+            region: @finished-product
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @finished-product
+            column: IS_ACTIVE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P144_IS_BATCH_REQUIRED (
+        type: switch
+        label {
+            label: Maintain Batch
+            alignment: left
+        }
+        layout {
+            sequence: 260
+            region: @finished-product
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @finished-product
+            column: IS_BATCH_REQUIRED
+            dataType: varchar2
+        }
+    )
+
+    pageItem P144_IS_DISCOUNTED (
+        type: switch
+        label {
+            label: Discounted?
+            alignment: left
+        }
+        layout {
+            sequence: 230
+            region: @finished-product
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @finished-product
+            column: IS_DISCOUNTED
+            dataType: varchar2
+        }
+    )
+
+    pageItem P144_IS_MARKETING (
+        type: switch
+        label {
+            label: Marketing Product
+            alignment: left
+        }
+        layout {
+            sequence: 270
+            region: @finished-product
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @finished-product
+            column: IS_MARKETING
+            dataType: varchar2
+        }
+    )
+
+    pageItem P144_IS_NEGATIVE (
+        type: switch
+        label {
+            label: Negative Stock?
+            alignment: left
+        }
+        layout {
+            sequence: 250
+            region: @finished-product
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @finished-product
+            column: IS_NEGATIVE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P144_IS_SCALABLE (
+        type: switch
+        label {
+            label: Scableble?
+            alignment: left
+        }
+        layout {
+            sequence: 240
+            region: @finished-product
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @finished-product
+            column: IS_SCALABLE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P144_IS_TAXABLE (
+        type: switch
+        label {
+            label: Taxable?
+            alignment: left
+        }
+        layout {
+            sequence: 210
+            region: @tax-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @finished-product
+            column: IS_TAXABLE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P144_ITEM_BRAND_ID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 140
+            region: @finished-product
+            slot: regionBody
+        }
+        source {
+            formRegion: @finished-product
+            column: BRAND_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P144_ITEM_ID (
+        type: textField
+        label {
+            label: Product Code
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @finished-product
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @finished-product
+            column: ITEM_ID
+            dataType: varchar2
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P144_ITEM_NAME (
+        type: textField
+        label {
+            label: Product Name
+            alignment: left
+        }
+        settings {
+            trimSpaces: none
+        }
+        layout {
+            sequence: 50
+            region: @finished-product
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 150
+        }
+        source {
+            formRegion: @finished-product
+            column: ITEM_NAME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P144_ITEM_SIZE (
+        type: selectList
+        label {
+            label: Item Size
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select DESCRIPTION,DESCRIPTION_ID
+                from RIM_COMMON_LOV
+                where CLIENT_ID=:SESSION_COMPANY_CODE
+                and   TYPE_ID=12
+                AND NVL(IS_ACTIVE,'N') = 'Y'
+                order by 1
+                ```
+        }
+        layout {
+            sequence: 170
+            region: @finished-product
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @finished-product
+            column: ITEM_SIZE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P144_ITEM_TYPE (
+        type: selectList
+        label {
+            label: Item Type
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select DESCRIPTION,DESCRIPTION_ID
+                from RIM_COMMON_LOV
+                where CLIENT_ID=:SESSION_COMPANY_CODE
+                and   TYPE_ID=14
+                AND NVL(IS_ACTIVE,'N') = 'Y'
+                order by 1
+                ```
+        }
+        layout {
+            sequence: 160
+            region: @finished-product
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @finished-product
+            column: ITEM_TYPE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P144_LEVEL_ONE (
+        type: popupLov
+        label {
+            label: Group
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select LEVEL_DESCRIPTION,LEVEL_ID
+                from RIM_ITEM_LEVEL_ONE
+                where CLIENT_ID=:SESSION_COMPANY_CODE
+                and   LEVEL_ZERO=:P144_LEVEL_ZERO
+                AND   NVL(IS_ACTIVE,'N') = 'Y'
+                order by 1
+                ```
+        }
+        cascadingLov {
+            parentItems: P144_LEVEL_ZERO
+            itemsToSubmit: P144_LEVEL_ZERO
+        }
+        layout {
+            sequence: 90
+            region: @finished-product
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 6
+        }
+        source {
+            formRegion: @finished-product
+            column: LEVEL_ONE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P144_LEVEL_THREE (
+        type: popupLov
+        label {
+            label: Sub Sub Group
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select LEVEL_DESCRIPTION,LEVEL_ID
+                from RIM_ITEM_LEVEL_THREE
+                where CLIENT_ID=:SESSION_COMPANY_CODE
+                and   LEVEL_TWO=:P144_LEVEL_TWO
+                AND NVL(IS_ACTIVE,'N') = 'Y'
+                order by 1
+                ```
+        }
+        cascadingLov {
+            parentItems: P144_LEVEL_TWO
+            itemsToSubmit: P144_LEVEL_TWO
+        }
+        layout {
+            sequence: 110
+            region: @finished-product
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 6
+        }
+        source {
+            formRegion: @finished-product
+            column: LEVEL_THREE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P144_LEVEL_TWO (
+        type: popupLov
+        label {
+            label: Sub Group
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select LEVEL_DESCRIPTION,LEVEL_ID
+                from RIM_ITEM_LEVEL_TWO
+                where CLIENT_ID=:SESSION_COMPANY_CODE
+                and   LEVEL_ONE=:P144_LEVEL_ONE
+                AND   NVL(IS_ACTIVE,'N') = 'Y'
+                order by 1
+                ```
+        }
+        cascadingLov {
+            parentItems: P144_LEVEL_ONE
+            itemsToSubmit: P144_LEVEL_ONE
+        }
+        layout {
+            sequence: 100
+            region: @finished-product
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 6
+        }
+        source {
+            formRegion: @finished-product
+            column: LEVEL_TWO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P144_LEVEL_ZERO (
+        type: popupLov
+        label {
+            label: Classification
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select LEVEL_DESCRIPTION,LEVEL_ID
+                from RIM_ITEM_LEVEL_ZERO
+                where CLIENT_ID=:SESSION_COMPANY_CODE
+                order by 1
+                ```
+        }
+        layout {
+            sequence: 80
+            region: @finished-product
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 6
+        }
+        source {
+            formRegion: @finished-product
+            column: LEVEL_ZERO
+            dataType: varchar2
+        }
+        readOnly {
+            type: itemIsNotNull
+            item: P144_ITEM_ID
+        }
+    )
+
+    pageItem P144_LONG_DESCRIPTION (
+        type: textField
+        label {
+            label: Product Description
+            alignment: left
+        }
+        settings {
+            trimSpaces: none
+        }
+        layout {
+            sequence: 60
+            region: @finished-product
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 250
+        }
+        source {
+            formRegion: @finished-product
+            column: LONG_DESCRIPTION
+            dataType: varchar2
+        }
+        serverSideCondition {
+            type: never
+        }
+    )
+
+    pageItem P144_MAIN_SUPPLIER_ID (
+        type: popupLov
+        label {
+            label: Main Supplier
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select DESCRIPTION,DESCRIPTION_ID
+                from RIM_COMMON_LOV
+                where CLIENT_ID=:SESSION_COMPANY_CODE
+                and   TYPE_ID=13
+                AND NVL(IS_ACTIVE,'N') = 'Y'
+                order by 1
+                ```
+        }
+        layout {
+            sequence: 180
+            region: @finished-product
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 6
+        }
+        source {
+            formRegion: @finished-product
+            column: MAIN_SUPPLIER_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P144_MODIFICATION_DATE (
+        type: datePicker
+        label {
+            label: Modified On
+            alignment: left
+        }
+        layout {
+            sequence: 290
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: fmDay, fmDD fmMonth, YYYY
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @finished-product
+            column: MODIFICATION_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P144_MODIFIED_BY (
+        type: selectList
+        label {
+            label: Modified By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 280
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @finished-product
+            column: MODIFIED_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P144_NF_MPACKING (
+        type: numberField
+        label {
+            label: Packing
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @multiple-barcode-units
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G999G990D00
+            width: 30
+        }
+    )
+
+    pageItem P144_OLD_UNIT_ID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 130
+            region: @finished-product
+            slot: regionBody
+        }
+    )
+
+    pageItem P144_ROWID (
+        type: hidden
+        layout {
+            sequence: 280
+            region: @finished-product
+            slot: regionBody
+        }
+        source {
+            formRegion: @finished-product
+            column: ROWID
+            dataType: rowid
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P144_SALES_TAX_ID (
+        type: selectList
+        label {
+            label: Sales Tax
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT TAX_DESCRIPTION, TAX_ID
+                  FROM RIM_TAX_TYPE
+                  WHERE CLIENT_ID = :SESSION_COMPANY_CODE  
+                AND NVL(ACTIVE,'N') = 'Y'
+                AND TAX_FOR='S'
+                ```
+        }
+        layout {
+            sequence: 330
+            region: @tax-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @finished-product
+            column: SALES_TAX_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P144_SESSIONID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 290
+            region: @finished-product
+            slot: regionBody
+        }
+    )
+
+    pageItem P144_SUPPLIER_ITEM_ID (
+        type: textField
+        label {
+            label: Supplieritem Code
+            alignment: left
+        }
+        settings {
+            trimSpaces: none
+        }
+        layout {
+            sequence: 40
+            region: @finished-product
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 25
+        }
+        source {
+            formRegion: @finished-product
+            column: SUPPLIER_ITEM_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P144_TAX_ID (
+        type: selectList
+        label {
+            label: Purchase Tax
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT TAX_DESCRIPTION, TAX_ID
+                FROM RIM_TAX_TYPE
+                WHERE CLIENT_ID = :SESSION_COMPANY_CODE
+                AND NVL(ACTIVE,'N') = 'Y'
+                AND TAX_FOR='P'
+                ```
+        }
+        layout {
+            sequence: 320
+            region: @tax-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @finished-product
+            column: TAX_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P144_TIMESTAMP (
+        type: textField
+        label {
+            label: Timestamp
+            alignment: left
+        }
+        settings {
+            trimSpaces: none
+        }
+        layout {
+            sequence: 300
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 19
+        }
+        source {
+            formRegion: @finished-product
+            column: TIMESTAMP
+            dataType: varchar2
+        }
+    )
+
+    pageItem P144_UNIT_ID (
+        type: selectList
+        label {
+            label: "Unit "
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select DESCRIPTION,DESCRIPTION_ID
+                from RIM_COMMON_LOV
+                where CLIENT_ID=:SESSION_COMPANY_CODE
+                and   TYPE_ID=2
+                AND NVL(IS_ACTIVE,'N') = 'Y'
+                order by 1
+                ```
+        }
+        layout {
+            sequence: 120
+            region: @finished-product
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @finished-product
+            column: UNIT_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P144_VF_MBARCODECODE (
+        type: textField
+        label {
+            label: Barcode
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @multiple-barcode-units
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P144_VF_MUNITCODE (
+        type: selectList
+        label {
+            label: Unit
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select DESCRIPTION,DESCRIPTION_ID
+                from RIM_COMMON_LOV
+                where CLIENT_ID=:SESSION_COMPANY_CODE
+                and   TYPE_ID=2
+                AND   NVL(IS_ACTIVE,'N') = 'Y'
+                AND   DESCRIPTION_ID<>:P144_UNIT_ID
+                order by 1
+                ```
+        }
+        cascadingLov {
+            parentItems: P144_UNIT_ID
+            itemsToSubmit: P144_UNIT_ID
+        }
+        layout {
+            sequence: 30
+            region: @multiple-barcode-units
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+    )
+
+    pageItem P144_VOLUME (
+        type: numberField
+        label {
+            label: Volume
+            alignment: left
+        }
+        layout {
+            sequence: 210
+            region: @finished-product
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @finished-product
+            column: VOLUME
+            dataType: number
+        }
+    )
+
+    pageItem P144_WEIGHT (
+        type: numberField
+        label {
+            label: Weight
+            alignment: left
+        }
+        layout {
+            sequence: 200
+            region: @finished-product
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @finished-product
+            column: WEIGHT
+            dataType: number
+        }
+    )
+
+    button add-barcode (
+        buttonName: ADD_BARCODE
+        label: Add Barcode
+        layout {
+            sequence: 50
+            region: @multiple-barcode-units
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+                t-Button--gapTop
+            ]
+            icon: fa-plus-square
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @breadcrumb
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--warning
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-circle-arrow-out-west
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 143
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 40
+            region: @breadcrumb
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-save
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P144_ITEM_ID
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Apply Changes
+        layout {
+            sequence: 30
+            region: @breadcrumb
+            slot: change
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-save
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P144_ITEM_ID
+        }
+    )
+
+    dynamicAction add-barcode (
+        name: Add Barcode
+        execution {
+            sequence: 30
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @add-barcode
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    V_COUNT    NUMBER;
+                    BEGIN
+                    
+                    IF :P144_VF_MBARCODECODE IS NULL THEN 
+                       RETURN;
+                    END IF;
+                    IF :P144_ITEM_ID  IS NULL THEN 
+                       RETURN;
+                    END IF;
+                    IF :P144_VF_MUNITCODE  IS NULL THEN 
+                       RETURN;
+                    END IF;
+                    IF :P144_NF_MPACKING  IS NULL THEN 
+                       RETURN;
+                    END IF;
+                    
+                    SELECT COUNT(*)
+                    INTO   V_COUNT
+                    FROM   RIM_MULTIPLE_BARCODE
+                    WHERE  BARCODE=:P144_VF_MBARCODECODE;
+                    
+                    IF NVL(V_COUNT,0)>0 THEN 
+                       :P144_ERROR_MESSAGE:='This Barcode is already exists. Please Check.';
+                      RETURN;
+                    END IF;
+                    
+                    SELECT COUNT(*)
+                    INTO   V_COUNT
+                    FROM   APEX_COLLECTIONS
+                    WHERE  COLLECTION_NAME='MULTIPLE_BARCODES'
+                    AND    C003=:P144_VF_MBARCODECODE;
+                    
+                    IF NVL(V_COUNT,0)>0 THEN 
+                       :P144_ERROR_MESSAGE:='This Barcode is already exists. Please Check.';
+                      RETURN;
+                    END IF;
+                    
+                    
+                    IF NOT APEX_COLLECTION.COLLECTION_EXISTS (p_collection_name => 'MULTIPLE_BARCODES') THEN
+                                APEX_COLLECTION.CREATE_COLLECTION (p_collection_name => 'MULTIPLE_BARCODES');
+                    END IF;
+                    
+                      apex_collection.add_member(
+                                 p_collection_name => 'MULTIPLE_BARCODES',
+                                 p_c001 => :SESSION_COMPANY_CODE,
+                                 p_c002 => :P144_ITEM_ID,
+                                 p_c003 => :P144_VF_MBARCODECODE,
+                                 p_c004 => :P144_VF_MUNITCODE,
+                                 p_c005 => :P144_NF_MPACKING,
+                                 p_c006 => :SESSION_USER_CODE,
+                                 p_c007 => TO_CHAR(SYSDATE,'Day, DD Month, RRRR'),
+                                 p_c008 => null,
+                                 p_c009 => null,
+                                 p_c010 => TO_CHAR(SYSDATE,'DD-MM-RRRR HH24:MI:SS'),
+                                 p_c011 => 'Y',
+                                 p_c012 => 'NEW',
+                                 p_c050 => :P144_SESSIONID
+                             );
+                       :P144_ERROR_MESSAGE:=null;
+                    END;
+                    ```
+                itemsToSubmit: [
+                    P144_VF_MBARCODECODE
+                    P144_ITEM_ID
+                    P144_VF_MUNITCODE
+                    P144_NF_MPACKING
+                    P144_SESSIONID
+                ]
+                itemsToReturn: P144_ERROR_MESSAGE
+                showProcessing: true
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @barcode-list
+            }
+            execution {
+                sequence: 50
+                fireOnInit: false
+            }
+        )
+
+        action plugin-be-ctb-alertify (
+            action: plugin/alertify
+            settings {
+                messageType: notification
+                notificationType: error
+                message: Please enter barcode
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+            clientSideCondition {
+                type: itemIsNull
+                item: P144_VF_MBARCODECODE
+            }
+        )
+
+        action plugin-be-ctb-alertify-2 (
+            action: plugin/alertify
+            settings {
+                messageType: notification
+                notificationType: error
+                message: Please Select Unit
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+            clientSideCondition {
+                type: itemIsNull
+                item: P144_VF_MUNITCODE
+            }
+        )
+
+        action plugin-be-ctb-alertify-3 (
+            action: plugin/alertify
+            settings {
+                messageType: notification
+                notificationType: error
+                message: Please enter Packing
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+            clientSideCondition {
+                type: itemIsNull
+                item: P144_NF_MPACKING
+            }
+        )
+
+    )
+
+    dynamicAction create-barcode-collection (
+        name: Create Barcode Collection
+        execution {
+            sequence: 20
+        }
+        when {
+            event: ready
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P144_ITEM_ID
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    CURSOR CUR_BARCODES IS 
+                    select 
+                    CLIENT_ID,
+                    ITEM_ID,
+                    BARCODE,
+                    PACK_UNIT,
+                    PACKING,
+                    CREATED_BY,
+                    TO_CHAR(CREATION_DATE,'Day, DD Month, RRRR') CREATION_DATE,
+                    MODIFIED_BY,
+                    TO_CHAR(MODIFICATION_DATE,'Day, DD Month, RRRR') MODIFICATION_DATE,
+                    TIMESTAMP,
+                    ACTIVE_ON_INVOICE 
+                    from RIM_MULTIPLE_BARCODE
+                    where CLIENT_ID  = :SESSION_COMPANY_CODE
+                    AND   ITEM_ID    = :P144_ITEM_ID
+                    ;
+                    BEGIN
+                    IF NOT APEX_COLLECTION.COLLECTION_EXISTS('MULTIPLE_BARCODES') THEN 
+                       APEX_COLLECTION.CREATE_COLLECTION('MULTIPLE_BARCODES');
+                    ELSE
+                       APEX_COLLECTION.TRUNCATE_COLLECTION('MULTIPLE_BARCODES');
+                    END IF;
+                    
+                    FOR R IN CUR_BARCODES
+                    LOOP
+                        apex_collection.add_member(
+                                 p_collection_name => 'MULTIPLE_BARCODES',
+                                 p_c001 => R.CLIENT_ID,
+                                 p_c002 => R.ITEM_ID,
+                                 p_c003 => R.BARCODE,
+                                 p_c004 => R.PACK_UNIT,
+                                 p_c005 => R.PACKING,
+                                 p_c006 => R.CREATED_BY,
+                                 p_c007 => R.CREATION_DATE,
+                                 p_c008 => R.MODIFIED_BY,
+                                 p_c009 => R.MODIFICATION_DATE,
+                                 p_c010 => R.TIMESTAMP,
+                                 p_c011 => R.ACTIVE_ON_INVOICE,
+                                 p_c012 => 'OLD',
+                                 p_c050 => :P144_SESSIONID
+                             );
+                    END LOOP;
+                    
+                    END;
+                    ```
+                itemsToSubmit: [
+                    P144_ITEM_ID
+                    P144_BARCODE
+                    P144_SESSIONID
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @barcode-list
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+    )
+
+    dynamicAction delete-barcode (
+        name: Delete Barcode
+        execution {
+            sequence: 50
+            eventScope: dynamic
+        }
+        when {
+            event: click
+            selectionType: jQuerySelector
+            jquerySelector: .delete-barcode
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    IF :P144_VF_MBARCODECODE IS NULL THEN 
+                       RETURN;
+                    END IF;
+                    
+                    APEX_COLLECTION.DELETE_MEMBER (
+                        p_collection_name=>'MULTIPLE_BARCODES',
+                        p_seq=>:P144_VF_MBARCODECODE);
+                    ```
+                itemsToSubmit: P144_VF_MBARCODECODE
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @barcode-list
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+            clientSideCondition {
+                type: itemIsNotNull
+                item: P144_VF_MBARCODECODE
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                type: jsExpression
+                jsExpression: $(this.triggeringElement).parent().data('id')
+            }
+            affectedElements {
+                selectionType: items
+                items: P144_VF_MBARCODECODE
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction display-error-message (
+        name: Display Error Message
+        execution {
+            sequence: 60
+        }
+        when {
+            selectionType: items
+            items: P144_ERROR_MESSAGE
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P144_ERROR_MESSAGE
+        }
+
+        action plugin-be-ctb-alertify (
+            action: plugin/alertify
+            settings {
+                messageType: notification
+                notificationType: error
+                message: #P144_ERROR_MESSAGE#
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction enable-disable-page-items (
+        name: Enable Disable Page Items
+        execution {
+            sequence: 30
+        }
+        when {
+            event: ready
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P144_ITEM_ID
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    //setUpdateFalse(p_pageItemname,p_itemType,p_EnableorDisable)
+                    
+                    setUpdateFalse('#P144_BARCODE','T','D');
+                    setUpdateFalse('#P144_ITEM_ID','T','D');
+                    //setUpdateFalse('#P144_LEVEL_ZERO','T','D');
+                    //setUpdateFalse('#P144_UNIT_ID','T','D');
+                    setUpdateFalse('#P144_IS_TAXABLE','T','D');
+                    setUpdateFalse('#GENERATE_BARCODE','B','D');
+                    
+                    
+                    setUpdateFalse('#P144_CREATED_BY','T','D');
+                    setUpdateFalse('#P144_CREATION_DATE','T','D');
+                    setUpdateFalse('#P144_MODIFIED_BY','T','D');
+                    setUpdateFalse('#P144_MODIFICATION_DATE','T','D');
+                    setUpdateFalse('#P144_TIMESTAMP','T','D');
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction generate-barcode (
+        name: Generate Barcode
+        execution {
+            sequence: 20
+            eventScope: dynamic
+        }
+        when {
+            event: click
+            selectionType: jQuerySelector
+            jquerySelector: .generateBarcode
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    CNT      NUMBER := 0;
+                    BARCODE	 VARCHAR2(20);
+                    BEGIN
+                    	BARCODE:=:P144_BARCODE;
+                        --- IF ITEM IS NOT CREATED -- OR ADD MODE
+                    	IF :P144_ROWID IS NULL THEN
+                    		
+                                BEGIN
+                            	     SELECT NVL(MAX(TO_NUMBER(NVL(BARCODE,'0'))),0)+1
+                            	     INTO   CNT
+                            	     FROM   RIM_MULTIPLE_BARCODE
+                            	     WHERE  CLIENT_ID  = :SESSION_COMPANY_CODE
+                            	     AND    LENGTH(BARCODE) <= 7;
+                                EXCEPTION WHEN NO_DATA_FOUND THEN 
+                                    CNT:=1;
+                                WHEN OTHERS THEN 
+                                	RAISE ;
+                                END;
+                                  
+                                BARCODE	:=	LPAD(TO_CHAR(CNT),7,'0');
+                    
+                                :P144_BARCODE:=	BARCODE; 
+                        -- ELSE RETURN SAME BARCODE            
+                        ELSE
+                          :P144_BARCODE:=	BARCODE; 
+                    	END IF;
+                    
+                    END;
+                    ```
+                itemsToSubmit: P144_BARCODE
+                itemsToReturn: P144_BARCODE
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction set-item-brand-first-value (
+        name: Set Item Brand First Value
+        execution {
+            sequence: 70
+        }
+        when {
+            selectionType: items
+            items: P144_BRAND_ID
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode: ":P144_ITEM_BRAND_ID := REGEXP_SUBSTR(:P144_BRAND_ID, '[^:]+', 1, 1);"
+                itemsToSubmit: P144_BRAND_ID
+                itemsToReturn: P144_ITEM_BRAND_ID
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    validation check-before-save (
+        name: Check Before Save
+        execution {
+            sequence: 10
+        }
+        validation {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                Declare
+                begin
+                
+                        if :P144_BARCODE is null then 
+                            RETURN('Item Bacode cannot be blank !');  
+                   	   End if;
+                       if :P144_ITEM_NAME is null then 
+                            RETURN('Item Name cannot be blank !');
+                       End if;
+                      /* if :P144_LONG_DESCRIPTION is null then 
+                            RETURN('Long Description cannot be blank !');
+                   	      
+                       End if;
+                       */
+                       if :P144_UNIT_ID is null then 
+                            RETURN('Please select Item Unit !');
+                       End if;
+                       
+                       if :P144_LEVEL_ZERO is null then 
+                            RETURN('Please select Item Level Zero !'); 
+                       End if;
+                       if :P144_LEVEL_ONE is null then 
+                            RETURN('Please select Item Level one !');
+                   	        
+                       End if;
+                       if :P144_LEVEL_TWO is null then 
+                            RETURN('Please select Item Level two !');
+                       End if;
+                       if :P144_LEVEL_THREE is null then 
+                            RETURN('Please select Item Level three !'); 
+                       End if;
+                       
+                       if :P144_BRAND_ID is null then 
+                            RETURN('Please select Item Brand !'); 
+                       End if;
+                       if :P144_ITEM_TYPE is null then 
+                            RETURN('Please select Item Type !');
+                   	      
+                       End if;
+                       if :P144_ITEM_SIZE is null then 
+                            RETURN('Please select Item Size !'); 
+                       End if;
+                       if :P144_MAIN_SUPPLIER_ID is null then 
+                            RETURN('Please select Item Principle/Supplier !');   
+                       End if;
+                
+                       /*if :P144_SALES_TAX_ID is null then 
+                            RETURN('Please select Sales Tax Type !');
+                       End if;
+                                   
+                        if :P144_TAX_ID is null then 
+                            RETURN('Please select Purchase Tax Type !'); 
+                        End if;
+                */
+                end;
+                ```
+        }
+    )
+
+    validation duplicate-product-name (
+        name: Duplicate Product Name
+        execution {
+            sequence: 20
+        }
+        validation {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                DECLARE
+                L_COUNT   NUMBER;
+                BEGIN
+                
+                SELECT COUNT(*)
+                INTO   L_COUNT
+                FROM   RIM_STOCK_ITEM
+                WHERE  CLIENT_ID             = :SESSION_COMPANY_CODE
+                AND    ITEM_ID               != NVL(:P144_ITEM_ID,0)
+                AND    UPPER(trim(ITEM_NAME)) = UPPER(TRIM(:P144_ITEM_NAME));
+                
+                IF L_COUNT >0 THEN
+                   RETURN 'Duplicate Product name. Please check' ;
+                END IF;
+                END;
+                ```
+        }
+        error {
+            associatedItem: @P144_ITEM_NAME
+        }
+    )
+
+    computation p144-client-id (
+        itemName: P144_CLIENT_ID
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_COMPANY_CODE
+        }
+        serverSideCondition {
+            type: request=Value
+            value: CREATE
+        }
+    )
+
+    computation p144-created-by (
+        itemName: P144_CREATED_BY
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_USER_CODE
+        }
+        serverSideCondition {
+            type: request=Value
+            value: CREATE
+        }
+    )
+
+    computation p144-creation-date (
+        itemName: P144_CREATION_DATE
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: to_char(SYSDATE,'Day, DD Mon, RRRR')
+        }
+        serverSideCondition {
+            type: request=Value
+            value: CREATE
+        }
+    )
+
+    computation p144-item-id (
+        itemName: P144_ITEM_ID
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                DECLARE
+                cnt    number(6);
+                code   varchar2(8);
+                BEGIN
+                  if :P144_ROWID IS NULL then 
+                					  begin
+                					  	 select nvl(max(to_number(nvl(substr(ITEM_ID,2),'0'))),0)+1
+                					  	 into  cnt
+                					  	 from  RIM_STOCK_ITEM
+                					  	 where CLIENT_ID=:SESSION_COMPANY_CODE;
+                					  exception when no_data_found then 
+                					  	cnt:=1;
+                					  when others then 
+                					  raise ;
+                					  end;
+                					  
+                			      code:='I'||lpad(to_char(cnt),7,'0');
+                			  
+                			      RETURN (code);
+                  
+                  End if;
+                END;
+                ```
+        }
+        error {
+            errorMessage: Error while Generating Item Code
+        }
+        serverSideCondition {
+            type: request=Value
+            value: CREATE
+        }
+    )
+
+    computation p144-modification-date (
+        itemName: P144_MODIFICATION_DATE
+        execution {
+            sequence: 20
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: to_char(SYSDATE,'Day, DD Mon, RRRR')
+        }
+        serverSideCondition {
+            type: request=Value
+            value: SAVE
+        }
+    )
+
+    computation p144-modified-by (
+        itemName: P144_MODIFIED_BY
+        execution {
+            sequence: 30
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_USER_CODE
+        }
+        serverSideCondition {
+            type: request=Value
+            value: SAVE
+        }
+    )
+
+    computation p144-timestamp (
+        itemName: P144_TIMESTAMP
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: TO_CHAR(SYSDATE,'DD-MM-RRRR HH24:MI:SS')
+        }
+    )
+
+    process create-session-id (
+        name: Create Session ID
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                :P144_SESSIONID:=:SESSION_COMPANY_CODE||:SESSION_USER_CODE||TO_CHAR(SYSDATE,'DDMMRRHH24MISS');
+                :P144_OLD_UNIT_ID := :P144_UNIT_ID ;
+                
+                begin
+                select LISTAGG(BRAND_ID, ':') WITHIN GROUP (ORDER BY BRAND_ID) 
+                INTO   :P144_BRAND_ID
+                from   RID_ITEM_BRAND
+                where  client_id = :SESSION_COMPANY_CODE
+                AND    ITEM_ID   = :P144_ITEM_ID;
+                exception when others then 
+                null;
+                end ;
+                
+                
+                ```
+        }
+        execution {
+            sequence: 30
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 12600276346584845
+        }
+    )
+
+    process initialize-form-finished-product (
+        name: Initialize form Finished Product
+        type: formInitialization
+        formRegion: @finished-product
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 12554293165666026
+        }
+    )
+
+    process insert-missing-barcode-in-multiple-barcode-table (
+        name: "Insert Missing Barcode In Multiple barcode table "
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                 update rim_stock_item
+                 set    barcode = substr(item_id,2)
+                 where  BARCODE != substr(item_id,2);
+                
+                insert into rim_multiple_barcode (CLIENT_ID	,ITEM_ID,	BARCODE,	PACK_UNIT,	PACKING,	CREATED_BY,	CREATION_DATE,	MODIFIED_BY,	MODIFICATION_DATE,	TIMESTAMP	,ACTIVE_ON_INVOICE)
+                select CLIENT_ID,ITEM_ID,BARCODE,UNIT_ID,1,CREATED_BY,CREATION_DATE,MODIFIED_BY,MODIFICATION_DATE,TIMESTAMP,'Y' 
+                from rim_stock_item msi 
+                where not exists (select 1 
+                                  from   rim_multiple_barcode mmb 
+                                  where  msi.client_id = mmb.client_id 
+                                  and    msi.item_id   = mmb.item_id
+                                  and    msi.barcode   = mmb.barcode );
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 134764656575806030
+        }
+    )
+
+    process insert-multiple-barcodes (
+        name: Insert Multiple Barcodes
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                V_ISEXISTS  NUMBER;
+                CURSOR CUR_BARCODES IS 
+                 SELECT 
+                             c001 CLIENT_ID,
+                             c002 ITEM_ID,
+                             c003 BARCODE,
+                             c004 PACK_UNIT,
+                             TO_NUMBER(c005) PACKING,
+                             c006 CREATED_BY,
+                             c007 CREATION_DATE,
+                             c008 MODIFIED_BY,
+                             c009 MODIFICATION_DATE,
+                             c010 TIMESTAMP,
+                             c011 ACTIVE_ON_INVOICE,
+                             DECODE(c012,'NEW',SEQ_ID,NULL) SEQ_ID
+                 from  apex_collectionS
+                 where collection_name = 'MULTIPLE_BARCODES'
+                 AND   c012 = 'NEW'
+                 AND   c050 = :P144_SESSIONID;
+                BEGIN
+                    ---INSERT MAIN BARCODE AT THE TIME OF ITEM CREATION
+                    V_ISEXISTS:=0;
+                    SELECT COUNT(*)
+                    INTO   V_ISEXISTS
+                    FROM   RIM_MULTIPLE_BARCODE
+                    WHERE  CLIENT_ID  = :P144_CLIENT_ID
+                    AND    BARCODE    = :P144_BARCODE;
+                
+                    IF NVL(V_ISEXISTS,0)<=0 THEN 
+                	insert into RIM_MULTIPLE_BARCODE(CLIENT_ID,  
+                  	                                         ITEM_ID,               
+                  	                                         BARCODE,                
+                  	                                         PACK_UNIT,                     
+                  	                                         PACKING,                     
+                  	                                         CREATED_BY,    
+                  	                                         CREATION_DATE,
+                  	                                         TIMESTAMP,
+                  	                                         ACTIVE_ON_INVOICE)
+                		  	                          values(:P144_CLIENT_ID,
+                		  	                                 :P144_ITEM_ID,
+                		  	                                 :P144_BARCODE, 
+                		  	                                 :P144_UNIT_ID,
+                		  	                                 1,
+                		  	                                 :SESSION_USER_CODE, 
+                		  	                                 sysdate,       
+                		  	                                 to_char(sysdate,'dd-mm-rrrr:hh24:mi:ss'),
+                		  	                                 'Y');
+                END IF;
+                FOR R IN CUR_BARCODES
+                LOOP
+                     V_ISEXISTS:=0;
+                    SELECT COUNT(*)
+                    INTO   V_ISEXISTS
+                    FROM   RIM_MULTIPLE_BARCODE
+                    WHERE  CLIENT_ID=R.CLIENT_ID
+                    AND    BARCODE    = R.BARCODE;
+                
+                    IF NVL(V_ISEXISTS,0)=0 THEN 
+                    insert into RIM_MULTIPLE_BARCODE(CLIENT_ID,  
+                  	                                         ITEM_ID,               
+                  	                                         BARCODE,                
+                  	                                         PACK_UNIT,                     
+                  	                                         PACKING,                     
+                  	                                         CREATED_BY,    
+                  	                                         CREATION_DATE,
+                  	                                         TIMESTAMP,
+                  	                                         ACTIVE_ON_INVOICE)
+                		  	                          values(R.CLIENT_ID,
+                		  	                                 R.ITEM_ID,
+                		  	                                 R.BARCODE, 
+                		  	                                 R.PACK_UNIT,
+                		  	                                 R.PACKING,
+                		  	                                 :SESSION_USER_CODE, 
+                		  	                                 sysdate,       
+                		  	                                 to_char(sysdate,'dd-mm-rrrr:hh24:mi:ss'),
+                		  	                                 'Y');
+                    END IF;
+                END LOOP;
+                
+                END;
+                ```
+        }
+        execution {
+            sequence: 30
+        }
+        error {
+            errorMessage: Error while inserting multiple barcodes.
+        }
+        advanced {
+            executionMappingIdentifier: 12599778849584840
+        }
+        serverSideCondition {
+            type: never
+        }
+    )
+
+    process process-form-finished-product (
+        name: Process form Finished Product
+        type: formAutoRowProcessing
+        formRegion: @finished-product
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: Item Code &P144_ITEM_ID. Created/Modified successfully.
+        }
+        advanced {
+            executionMappingIdentifier: 12554676602666026
+        }
+    )
+
+    process update-brand (
+        name: "Update Brand "
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                  v_client_id   RID_ITEM_BRAND.CLIENT_ID%TYPE := :SESSION_COMPANY_CODE;
+                  v_item_code   VARCHAR2(100) := :P144_ITEM_ID;
+                  v_serial      NUMBER := 0;
+                BEGIN
+                
+                  -- Step 1: Remove brands no longer selected
+                  DELETE FROM RID_ITEM_BRAND
+                  WHERE  CLIENT_ID = v_client_id
+                  AND    ITEM_ID = v_item_code
+                  AND    BRAND_ID NOT IN (
+                           SELECT COLUMN_VALUE
+                           FROM   TABLE(APEX_STRING.SPLIT(:P144_BRAND_ID, ':'))
+                           WHERE  COLUMN_VALUE IS NOT NULL
+                         );
+                
+                  -- Step 2: Merge remaining / new brands
+                  FOR r IN (
+                    SELECT COLUMN_VALUE  AS BRAND_ID,
+                           ROWNUM        AS RN
+                    FROM   TABLE(APEX_STRING.SPLIT(:P144_BRAND_ID, ':'))
+                    WHERE  COLUMN_VALUE IS NOT NULL
+                  )
+                  LOOP
+                    v_serial := v_serial + 1;
+                
+                    MERGE INTO RID_ITEM_BRAND  T
+                    USING (
+                            SELECT v_client_id  AS CLIENT_ID,
+                                   v_item_code  AS ITEM_CODE,
+                                   r.BRAND_ID   AS BRAND_ID,
+                                   v_serial     AS SERIAL_NO
+                            FROM   DUAL
+                          )  S
+                    ON  (
+                            T.CLIENT_ID = S.CLIENT_ID
+                        AND T.ITEM_ID = S.ITEM_CODE
+                        AND T.BRAND_ID  = S.BRAND_ID
+                        )
+                    WHEN MATCHED THEN
+                        UPDATE SET
+                            T.SERIAL_NO = S.SERIAL_NO
+                    WHEN NOT MATCHED THEN
+                        INSERT ( CLIENT_ID,  ITEM_ID,  BRAND_ID,  SERIAL_NO )
+                        VALUES ( S.CLIENT_ID, S.ITEM_CODE, S.BRAND_ID, S.SERIAL_NO );
+                
+                  END LOOP;
+                
+                  COMMIT;
+                
+                EXCEPTION
+                  WHEN OTHERS THEN
+                    ROLLBACK;
+                    APEX_ERROR.ADD_ERROR(
+                      P_MESSAGE          => 'Error saving brands: ' || SQLERRM,
+                      P_DISPLAY_LOCATION => APEX_ERROR.C_INLINE_IN_NOTIFICATION
+                    );
+                END;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 147612378910648413
+        }
+    )
+
+    process update-unit-in-barcode-table (
+        name: "Update Unit in Barcode Table "
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                IF :P144_OLD_UNIT_ID != :P144_UNIT_ID AND :P144_OLD_UNIT_ID IS NOT NULL THEN
+                   UPDATE RIM_MULTIPLE_BARCODE
+                   SET    PACK_UNIT = :P144_UNIT_ID
+                   WHERE  ITEM_ID   = :P144_ITEM_ID
+                   AND    BARCODE   = :P144_BARCODE
+                   AND    CLIENT_ID = :SESSION_COMPANY_CODE;
+                END IF;
+                ```
+        }
+        execution {
+            sequence: 40
+        }
+        advanced {
+            executionMappingIdentifier: 144841885880540230
+        }
+    )
+
+    branch (
+        execution {
+            sequence: 1
+        }
+        behavior {
+            target: {
+                page: 143
+            }
+        }
+    )
+
+)
+

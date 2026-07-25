@@ -1,0 +1,268 @@
+page 82 (
+    name: Supplier Item List
+    title: Supplier Item List
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    css {
+        fileUrls: #APP_IMAGES#TriopexBS.css
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region supplier-item-list (
+        name: Supplier Item List
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select b.vf_suppliername,b.vf_itemname,count(*) nf_purchasecounter,(sum(nf_landedvaluebase)/sum((nf_orderpackqty*nf_packing)+nvl(nf_orderlooseqty,0))) nf_averageprice
+                from    vw_goodsreceiptnotes b
+                where   vf_companycode=:session_company_code
+                and     (to_char(nf_suppliercode) like nvl(:P82_NF_SUPPLIERCODE,'%') 
+                         or    instr(':'||:P82_NF_SUPPLIERCODE||':',':'||to_char(nf_suppliercode)||':') > 0)
+                group by b.vf_suppliername,b.vf_itemname
+                order by 2;
+                ```
+            pageItemsToSubmit: P82_NF_SUPPLIERCODE
+        }
+        layout {
+            sequence: 20
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            htmlDomId: MYIR1
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToYOfZ
+            displayPosition: topAndBottomRight
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        actionsMenu {
+            subscription: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 6439800032249971
+        }
+
+        column NF_AVERAGEPRICE (
+            type: plainText
+            heading {
+                heading: Average Price (Base)
+                alignment: end
+            }
+            layout {
+                sequence: 22
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column NF_PURCHASECOUNTER (
+            type: plainText
+            heading {
+                heading: Purchase Counter
+                alignment: end
+            }
+            layout {
+                sequence: 12
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G999G999G990
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column VF_ITEMNAME (
+            type: plainText
+            heading {
+                heading: Item Name
+            }
+            layout {
+                sequence: 2
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column VF_SUPPLIERNAME (
+            type: plainText
+            heading {
+                heading: Supplier Name
+            }
+            layout {
+                sequence: 1
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport 64422 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn NF_AVERAGEPRICE (
+                sequence: 4
+            )
+
+            displayColumn NF_PURCHASECOUNTER (
+                sequence: 3
+            )
+
+            displayColumn VF_ITEMNAME (
+                sequence: 2
+            )
+
+            displayColumn VF_SUPPLIERNAME (
+                sequence: 1
+            )
+
+            controlBreak (
+                column: VF_SUPPLIERNAME
+                layout {
+                    sequence: 1
+                }
+            )
+
+        )
+
+    )
+
+    region supplier-selection (
+        name: Supplier Selection
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+            columnSpan: 2
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter1
+            regionDisplaySelector: true
+        }
+    )
+
+    pageItem P82_NF_SUPPLIERCODE (
+        type: popupLov
+        label {
+            label: Supplier Name
+            alignment: left
+        }
+        settings {
+            displayAs: modalDialog
+            title: Supplier List
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct vf_suppliername,nf_suppliercode
+                from vw_goodsreceiptnotes
+                order by 1
+                ```
+        }
+        multipleValues {
+            type: delimitedList
+        }
+        layout {
+            sequence: 10
+            region: @supplier-selection
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    dynamicAction refresh-report (
+        name: Refresh Report
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P82_NF_SUPPLIERCODE
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @supplier-item-list
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

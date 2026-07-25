@@ -1,0 +1,417 @@
+page 197 (
+    name: Transaction Audit Report
+    title: Transaction Audit Report
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region details (
+        name: Details
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT  VF_TRANSNO,trunc(DF_TRANSDATE)DF_TRANSDATE,VF_TYPEDESCRIPTION,SUM(NF_TRANSAMOUNTDEBIT)Amount,
+                VF_TRANSCURRENCYCODE,VF_CREATEDBY,trunc(DF_CREATIONDATE)DF_CREATIONDATE,VF_AUTHBY,trunc(DF_AUTHDATE)DF_AUTHDATE
+                FROM VW_FINANCETRANSACTIONS
+                WHERE VF_COMPANYCODE=:SESSION_COMPANY_CODE
+                AND TO_DATE(DF_TRANSDATE,'DD-MM-RRRR') <TO_DATE(DF_CREATIONDATE,'DD-MM-RRRR')
+                AND TRUNC(DF_TRANSDATE) BETWEEN TO_DATE(:P197_FROMDATE,'DD-MM-RRRR') AND TO_DATE(:P197_TODATE,'DD-MM-RRRR')
+                Group by VF_TRANSNO,trunc(DF_TRANSDATE),VF_TYPEDESCRIPTION,
+                VF_TRANSCURRENCYCODE,VF_CREATEDBY,trunc(DF_CREATIONDATE),VF_AUTHBY,trunc(DF_AUTHDATE)
+                UNION
+                SELECT  VF_TRANSNO,trunc(DF_TRANSDATE)DF_TRANSDATE,VF_TYPEDESCRIPTION,SUM(NF_TRANSAMOUNTDEBIT)Amount,
+                VF_TRANSCURRENCYCODE,VF_CREATEDBY,trunc(DF_CREATIONDATE)DF_CREATIONDATE,VF_AUTHBY,trunc(DF_AUTHDATE)DF_AUTHDATE
+                FROM VW_FINANCETRANSACTIONS
+                WHERE VF_COMPANYCODE=:SESSION_COMPANY_CODE
+                AND TO_DATE(DF_AUTHDATE,'DD-MM-RRRR') >TO_DATE(DF_CREATIONDATE,'DD-MM-RRRR')
+                AND TRUNC(DF_TRANSDATE) BETWEEN TO_DATE(:P197_FROMDATE,'DD-MM-RRRR') AND TO_DATE(:P197_TODATE,'DD-MM-RRRR')
+                Group by VF_TRANSNO,trunc(DF_TRANSDATE),VF_TYPEDESCRIPTION,
+                VF_TRANSCURRENCYCODE,VF_CREATEDBY,trunc(DF_CREATIONDATE),VF_AUTHBY,trunc(DF_AUTHDATE)
+                ```
+            pageItemsToSubmit: [
+                P197_FROMDATE
+                P197_TODATE
+            ]
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000010
+        }
+        advanced {
+            savedReportMappingIdentifier: 5595656281740230
+        }
+
+        column AMOUNT (
+            type: plainText
+            heading {
+                heading: Amount
+                alignment: center
+            }
+            layout {
+                sequence: 80
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column DF_AUTHDATE (
+            type: plainText
+            heading {
+                heading: Authorized On
+                alignment: center
+            }
+            layout {
+                sequence: 70
+                columnAlignment: center
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column DF_CREATIONDATE (
+            type: plainText
+            heading {
+                heading: Created On
+                alignment: center
+            }
+            layout {
+                sequence: 50
+                columnAlignment: center
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column DF_TRANSDATE (
+            type: plainText
+            heading {
+                heading: Voucher Date
+                alignment: center
+            }
+            layout {
+                sequence: 20
+                columnAlignment: center
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column VF_AUTHBY (
+            type: plainText
+            heading {
+                heading: Authorized By
+                alignment: center
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column VF_CREATEDBY (
+            type: plainText
+            heading {
+                heading: Created By
+                alignment: center
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column VF_TRANSCURRENCYCODE (
+            type: plainText
+            heading {
+                heading: "Currency "
+                alignment: center
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column VF_TRANSNO (
+            type: link
+            heading {
+                heading: Voucher Number
+                alignment: center
+            }
+            layout {
+                sequence: 10
+            }
+            link {
+                target: {
+                    page: 54
+                    items: {
+                        P54_DF_TRANSDATE: #DF_TRANSDATE#
+                        P54_VF_TRANSNO: #VF_TRANSNO#
+                    }
+                    action: resetPagination
+                }
+                linkText: #VF_TRANSNO#
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column VF_TYPEDESCRIPTION (
+            type: plainText
+            heading {
+                heading: Voucher Type
+                alignment: center
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        page {
+            width: 8.5
+            height: 11
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 30792 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn AMOUNT (
+                sequence: 8
+            )
+
+            displayColumn DF_AUTHDATE (
+                sequence: 7
+            )
+
+            displayColumn DF_CREATIONDATE (
+                sequence: 5
+            )
+
+            displayColumn DF_TRANSDATE (
+                sequence: 2
+            )
+
+            displayColumn VF_AUTHBY (
+                sequence: 6
+            )
+
+            displayColumn VF_CREATEDBY (
+                sequence: 4
+            )
+
+            displayColumn VF_TRANSCURRENCYCODE (
+                sequence: 9
+            )
+
+            displayColumn VF_TRANSNO (
+                sequence: 1
+            )
+
+            displayColumn VF_TYPEDESCRIPTION (
+                sequence: 3
+            )
+
+            sort (
+                column: DF_TRANSDATE
+                sort {
+                    sequence: 1
+                }
+            )
+
+        )
+
+    )
+
+    region new (
+        name: New
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    pageItem P197_FROMDATE (
+        type: datePickerJquery
+        label {
+            label: "Creation Date From "
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @new
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: DD-MM-RRRR
+            width: 30
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P197_TODATE (
+        type: datePickerJquery
+        label {
+            label: "Creation Date From "
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @new
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: DD-MM-RRRR
+            width: 30
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button refresh (
+        buttonName: Refresh
+        label: Refresh
+        layout {
+            sequence: 30
+            region: @new
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction new (
+        name: New
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @refresh
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @details
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

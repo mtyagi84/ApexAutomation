@@ -1,0 +1,1173 @@
+page 94 (
+    name: Cost Center Categories
+    alias: COST-CENTER-CATEGORIES1
+    title: Cost Center Categories
+    appearance {
+        pageTemplate: @/left-side-column
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    css {
+        inline:
+            ```css
+            /* Scroll Results Only in Side Column */
+            .t-Body-side {
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+            }
+            .search-results {
+                flex: 1;
+                overflow: auto;
+            }
+            /* Format Search Region */
+            .search-region {
+                border-bottom: 1px solid rgba(0,0,0,.1);
+                flex-shrink: 0;
+            }
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+        reloadOnSubmit: always
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region cost-center-categories (
+        name: Cost Center Categories
+        type: classicReport
+        source {
+            location: localDatabase
+            tableName: RIM_COST_CENTER_CATEGORY
+            includeRowidColumn: true
+            whereClause: ROWID=:P94_VF_ROWID
+            pageItemsToSubmit: P94_VF_ROWID
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--scrollBody
+            ]
+            cssClasses: js-master-region
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P94_CATEGORY_ID
+        }
+        componentAppearance {
+            template: @/value-attribute-pairs-column
+            templateOptions: [
+                #DEFAULT#
+                t-AVPList--leftAligned
+            ]
+        }
+        performance {
+            maxRowsToProcess: 500
+        }
+        messages {
+            whenNoDataFound: No Record Selected
+        }
+        componentAdvanced {
+            stripHtml: true
+        }
+
+        column CATEGORY_ID (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Category Code
+            }
+            layout {
+                sequence: 2
+            }
+            sorting {
+                sortable: false
+            }
+            serverSideCondition {
+                type: rowsReturned
+                sqlQuery:
+                    ```sql
+                    select 1 from "RIM_COST_CENTER_CATEGORY"
+                    where "CATEGORY_ID" is not null
+                    and "CATEGORY_ID" = :P94_CATEGORY_ID
+                    AND  "CLIENT_ID"=:SESSION_COMPANY_CODE
+                    ```
+            }
+        )
+
+        column CATEGORY_NAME (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Category Name
+            }
+            layout {
+                sequence: 3
+            }
+            sorting {
+                sortable: false
+            }
+            serverSideCondition {
+                type: rowsReturned
+                sqlQuery:
+                    ```sql
+                    select 1 from "RIM_COST_CENTER_CATEGORY"
+                    where "CATEGORY_NAME" is not null
+                    and "CLIENT_ID" =:SESSION_COMPANY_CODE
+                    AND "CATEGORY_ID" =:P94_CATEGORY_ID
+                    ```
+            }
+        )
+
+        column CLIENT_ID (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 1
+            }
+            serverSideCondition {
+                type: rowsReturned
+                sqlQuery:
+                    ```sql
+                    select 1 from "RIM_COST_CENTER_CATEGORY"
+                    where "CLIENT_ID" =:SESSION_COMPANY_CODE
+                    and   "CATEGORY_ID" = :P94_CATEGORY_ID
+                    ```
+            }
+        )
+
+        column CREATED_BY (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            heading {
+                heading: Created By
+            }
+            layout {
+                sequence: 5
+            }
+            sorting {
+                sortable: false
+            }
+            serverSideCondition {
+                type: rowsReturned
+                sqlQuery:
+                    ```sql
+                    select 1 from "RIM_COST_CENTER_CATEGORY"
+                    where "CREATED_BY" is not null
+                    and "CATEGORY_ID" = :P94_CATEGORY_ID
+                    ```
+            }
+        )
+
+        column CREATION_DATE (
+            reportColumnQueryId: 7
+            derivedColumn: N
+            heading {
+                heading: Created On
+            }
+            layout {
+                sequence: 6
+            }
+            sorting {
+                sortable: false
+            }
+            serverSideCondition {
+                type: rowsReturned
+                sqlQuery:
+                    ```sql
+                    select 1 from "RIM_COST_CENTER_CATEGORY"
+                    where "CREATION_DATE" is not null
+                    and "CLIENT_ID" = :SESSION_COMPANY_CODE
+                    AND  "CATEGORY_ID"=:P94_CATEGORY_ID
+                    ```
+            }
+        )
+
+        column IS_ACTIVE (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: Active?
+            }
+            layout {
+                sequence: 4
+            }
+            sorting {
+                sortable: false
+            }
+            serverSideCondition {
+                type: rowsReturned
+                sqlQuery:
+                    ```sql
+                    select 1 from "RIM_COST_CENTER_CATEGORY"
+                    where "IS_ACTIVE" is not null
+                    and "CATEGORY_ID" = :P94_CATEGORY_ID
+                    ```
+            }
+        )
+
+        column MODIFICATION_DATE (
+            reportColumnQueryId: 9
+            derivedColumn: N
+            heading {
+                heading: Modified On
+            }
+            layout {
+                sequence: 8
+            }
+            sorting {
+                sortable: false
+            }
+            serverSideCondition {
+                type: rowsReturned
+                sqlQuery:
+                    ```sql
+                    select 1 from "RIM_COST_CENTER_CATEGORY"
+                    where "MODIFICATION_DATE" is not null
+                    and "CLIENT_ID"  = :SESSION_COMPANY_CODE
+                    AND "CATEGORY_ID" =:P94_CATEGORY_ID
+                    ```
+            }
+        )
+
+        column MODIFIED_BY (
+            reportColumnQueryId: 8
+            derivedColumn: N
+            heading {
+                heading: Modified By
+            }
+            layout {
+                sequence: 7
+            }
+            sorting {
+                sortable: false
+            }
+            serverSideCondition {
+                type: rowsReturned
+                sqlQuery:
+                    ```sql
+                    select 1 from "RIM_COST_CENTER_CATEGORY"
+                    where  "MODIFIED_BY" is not null
+                    and    "CLIENT_ID" = :SESSION_COMPANY_CODE 
+                    AND     "CATEGORY_ID"=:P94_CATEGORY_ID
+                    ```
+            }
+        )
+
+        column ROWID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 20
+            }
+        )
+
+        column SERIAL_NO (
+            reportColumnQueryId: 11
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 10
+            }
+            serverSideCondition {
+                type: rowsReturned
+                sqlQuery:
+                    ```sql
+                    select 1 from "RIM_COST_CENTER_CATEGORY"
+                    where "SERIAL_NO" is not null
+                    and "CLIENT_ID" = :SESSION_COMPANY_CODE
+                    AND  "CATEGORY_ID"=:P94_CATEGORY_ID
+                    ```
+            }
+        )
+
+        column TIMESTAMP (
+            reportColumnQueryId: 10
+            derivedColumn: N
+            heading {
+                heading: Timestamp
+            }
+            layout {
+                sequence: 9
+            }
+            sorting {
+                sortable: false
+            }
+            serverSideCondition {
+                type: rowsReturned
+                sqlQuery:
+                    ```sql
+                    select 1 from "RIM_COST_CENTER_CATEGORY"
+                    where "TIMESTAMP" is not null
+                    and   "CLIENT_ID" = :SESSION_COMPANY_CODE 
+                    AND   "CATEGORY_ID"=:P94_CATEGORY_ID
+                    ```
+            }
+        )
+
+    )
+
+    region cost-centers (
+        name: Cost Centers
+        type: classicReport
+        source {
+            location: localDatabase
+            tableName: RIM_COST_CENTER
+            includeRowidColumn: true
+            whereClause: "CATEGORY_ID" = :P94_CATEGORY_ID
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--scrollBody
+            ]
+            cssClasses: js-detail-region
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P94_CATEGORY_ID
+        }
+        reportLayout {
+            numberOfRows: 100
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                t-Report--stretch
+                #DEFAULT#
+                t-Report--altRowsDefault
+                t-Report--rowHighlight
+                t-Report--inline
+            ]
+        }
+        pagination {
+            type: nextAndPreviousLinks
+        }
+        performance {
+            maxRowsToProcess: 5000
+        }
+        messages {
+            whenNoDataFound: No data found.
+        }
+        componentAdvanced {
+            stripHtml: true
+        }
+
+        column CATEGORY_ID (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 2
+            }
+        )
+
+        column CLIENT_ID (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 1
+            }
+        )
+
+        column COST_CENTER_ID (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            type: link
+            heading {
+                heading: <span class="u-VisuallyHidden">Edit</span>
+            }
+            layout {
+                sequence: 3
+            }
+            link {
+                target: {
+                    page: 155
+                    items: {
+                        P155_ROWID: #ROWID#
+                    }
+                    clearCache: 155
+                    action: resetPagination
+                }
+                linkText: <span role="img" aria-label="Edit"><span class="fa fa-edit" aria-hidden="true" title="Edit"></span></span>
+            }
+            sorting {
+                sortable: false
+            }
+            advanced {
+                cellWidth: 32
+            }
+        )
+
+        column COST_CENTER_NAME (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: Costcenter Name
+            }
+            layout {
+                sequence: 4
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column CREATED_BY (
+            reportColumnQueryId: 7
+            derivedColumn: N
+            heading {
+                heading: Created By
+            }
+            layout {
+                sequence: 6
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column CREATION_DATE (
+            reportColumnQueryId: 8
+            derivedColumn: N
+            heading {
+                heading: Created On
+            }
+            layout {
+                sequence: 7
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column IS_ACTIVE (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            heading {
+                heading: Active?
+            }
+            layout {
+                sequence: 5
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column MODIFICATION_DATE (
+            reportColumnQueryId: 10
+            derivedColumn: N
+            heading {
+                heading: Modified On
+            }
+            layout {
+                sequence: 9
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column MODIFIED_BY (
+            reportColumnQueryId: 9
+            derivedColumn: N
+            heading {
+                heading: Modified By
+            }
+            layout {
+                sequence: 8
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column ROWID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 21
+            }
+        )
+
+        column SERIAL_NO (
+            reportColumnQueryId: 12
+            derivedColumn: N
+            heading {
+                heading: Serial No
+            }
+            layout {
+                sequence: 11
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column TIMESTAMP (
+            reportColumnQueryId: 11
+            derivedColumn: N
+            heading {
+                heading: Timestamp
+            }
+            layout {
+                sequence: 10
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+    )
+
+    region master-records (
+        name: Master Records
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select "CLIENT_ID",
+                    null LINK_CLASS,
+                    apex_page.get_url(p_items => 'P94_VF_ROWID,P94_CATEGORY_ID', p_values => "ROWID"||','||"CATEGORY_ID") LINK,
+                    null ICON_CLASS,
+                    null LINK_ATTR,
+                    null ICON_COLOR_CLASS,
+                    case when coalesce(:P94_CATEGORY_ID,'0') = "CATEGORY_ID"
+                      then 'is-active' 
+                      else ' '
+                    end LIST_CLASS,
+                    (substr("CATEGORY_ID", 1, 50)||( case when length("CATEGORY_ID") > 50 then '...' else '' end )) LIST_TITLE,
+                    (substr("CATEGORY_NAME", 1, 50)||( case when length("CATEGORY_NAME") > 50 then '...' else '' end )) LIST_TEXT,
+                    null LIST_BADGE,
+                    ROWID
+                from "RIM_COST_CENTER_CATEGORY" x
+                where (:P94_SEARCH is null
+                        or upper(x."CATEGORY_ID") like '%'||upper(:P94_SEARCH)||'%'
+                        or upper(x."CATEGORY_NAME") like '%'||upper(:P94_SEARCH)||'%'
+                    )
+                order by "CATEGORY_ID"
+                ```
+            pageItemsToSubmit: P94_SEARCH
+        }
+        layout {
+            sequence: 20
+            slot: leftColumn
+        }
+        appearance {
+            template: @/blank-with-attributes-no-grid
+            templateOptions: #DEFAULT#
+            cssClasses: search-results
+        }
+        reportLayout {
+            numberOfRows: 1000
+        }
+        componentAppearance {
+            template: @/media-list
+            templateOptions: [
+                t-MediaList--showDesc
+                t-MediaList--stack
+            ]
+        }
+        performance {
+            maxRowsToProcess: 500
+        }
+        messages {
+            whenNoDataFound: <div class="u-tC">No data found.</div>
+        }
+
+        column CLIENT_ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: CLIENT_ID
+                alignment: center
+            }
+            layout {
+                sequence: 1
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column ICON_CLASS (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: ICON_CLASS
+                alignment: center
+            }
+            layout {
+                sequence: 4
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column ICON_COLOR_CLASS (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            heading {
+                heading: ICON_COLOR_CLASS
+                alignment: center
+            }
+            layout {
+                sequence: 6
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column LINK (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: LINK
+                alignment: center
+            }
+            layout {
+                sequence: 3
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column LINK_ATTR (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: LINK_ATTR
+                alignment: center
+            }
+            layout {
+                sequence: 5
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column LINK_CLASS (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: LINK_CLASS
+                alignment: center
+            }
+            layout {
+                sequence: 2
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column LIST_BADGE (
+            reportColumnQueryId: 10
+            derivedColumn: N
+            heading {
+                heading: LIST_BADGE
+                alignment: center
+            }
+            layout {
+                sequence: 10
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column LIST_CLASS (
+            reportColumnQueryId: 7
+            derivedColumn: N
+            heading {
+                heading: LIST_CLASS
+                alignment: center
+            }
+            layout {
+                sequence: 7
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column LIST_TEXT (
+            reportColumnQueryId: 9
+            derivedColumn: N
+            heading {
+                heading: LIST_TEXT
+                alignment: center
+            }
+            layout {
+                sequence: 9
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column LIST_TITLE (
+            reportColumnQueryId: 8
+            derivedColumn: N
+            heading {
+                heading: LIST_TITLE
+                alignment: center
+            }
+            layout {
+                sequence: 8
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column ROWID (
+            reportColumnQueryId: 11
+            derivedColumn: N
+            heading {
+                heading: Rowid
+            }
+            layout {
+                sequence: 20
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+    )
+
+    region no-record-selected (
+        name: No Record Selected
+        type: staticContent
+        source {
+            htmlCode: No Record Selected
+        }
+        layout {
+            sequence: 70
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P94_CATEGORY_ID
+        }
+    )
+
+    region region-display-selector (
+        name: Region Display Selector
+        type: regionDisplaySelector
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-bottom-md
+            ]
+            cssClasses: js-detail-rds
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P94_CATEGORY_ID
+        }
+        settings {
+            rememberSelection: false
+        }
+    )
+
+    region search (
+        name: Search
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: leftColumn
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                t-Form--stretchInputs
+            ]
+            cssClasses: [
+                search-region
+                padding-md
+            ]
+        }
+    )
+
+    pageItem P94_CATEGORY_ID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 40
+            region: @cost-center-categories
+            slot: regionBody
+        }
+    )
+
+    pageItem P94_SEARCH (
+        type: textField
+        label {
+            label: Search
+            alignment: right
+        }
+        layout {
+            sequence: 10
+            region: @search
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/hidden
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--large
+                t-Form-fieldContainer--postTextBlock
+            ]
+            icon: fa-search
+            width: 30
+            valuePlaceholder: Search...
+        }
+    )
+
+    pageItem P94_VF_ROWID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 50
+            region: @cost-center-categories
+            slot: regionBody
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create Category
+        layout {
+            sequence: 20
+            region: @breadcrumb
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-plus
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 149
+                clearCache: 149
+                action: resetPagination
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button edit (
+        buttonName: EDIT
+        label: Edit
+        layout {
+            sequence: 20
+            region: @cost-center-categories
+            slot: edit
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            templateOptions: [
+                #DEFAULT#
+                t-Button--noUI
+                t-Button--iconLeft
+            ]
+            icon: fa-pencil-square-o
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 149
+                items: {
+                    P149_ROWID: &P94_VF_ROWID.
+                }
+                clearCache: 149
+                action: resetPagination
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+        advanced {
+            htmlDomId: edit_master_btn
+        }
+    )
+
+    button link-account (
+        buttonName: LINK_ACCOUNT
+        label: Link Accounts and Cost Centters
+        layout {
+            sequence: 30
+            region: @breadcrumb
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-link
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 149
+                clearCache: 149
+                action: resetPagination
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button pop-tm-costcenters (
+        buttonName: POP_TM_COSTCENTERS
+        label: Add Cost Centers
+        layout {
+            sequence: 10
+            region: @cost-centers
+            slot: edit
+        }
+        appearance {
+            buttonTemplate: @/icon
+            templateOptions: [
+                #DEFAULT#
+                t-Button--noUI
+            ]
+            icon: fa-plus
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 155
+                items: {
+                    P155_CATEGORY_ID: &P94_CATEGORY_ID.
+                    P155_CLIENT_ID: &SESSION_COMPANY_CODE.
+                }
+                clearCache: 155
+                action: resetPagination
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button reset (
+        buttonName: RESET
+        label: Reset
+        layout {
+            sequence: 10
+            region: @breadcrumb
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            templateOptions: [
+                #DEFAULT#
+                t-Button--noUI
+                t-Button--iconLeft
+                t-Button--gapRight
+            ]
+            icon: fa-undo-alt
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 94
+                clearCache: 94
+                action: resetPagination
+                request: RESET
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction dialog-closed (
+        name: Dialog Closed
+        execution {
+            sequence: 40
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @cost-centers
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: apex.message.showPageSuccess('Cost Centers row(s) updated.');
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @cost-centers
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction dialog-closed-2 (
+        name: Dialog Closed
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @cost-center-categories
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: apex.message.showPageSuccess('Cost Center Categories row(s) updated.');
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @cost-center-categories
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction perform-search (
+        name: Perform Search
+        execution {
+            sequence: 150
+        }
+        when {
+            event: keypress
+            selectionType: items
+            items: P94_SEARCH
+        }
+        clientSideCondition {
+            type: jsExpression
+            javaScriptExpression: this.browserEvent.which === apex.jQuery.ui.keyCode.ENTER
+        }
+
+        action native-cancel-event (
+            action: cancelEvent
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @master-records
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

@@ -1,0 +1,470 @@
+page 237 (
+    name: Driver Vehicle link Details
+    alias: DRIVER-VEHICLE-LINK-DETAILS
+    title: Driver Vehicle link Details
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region driver-vehicle-link (
+        name: "Driver Vehicle link "
+        title: "Driver Vehicle link "
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                WITH DriverInfo AS (
+                    SELECT 
+                        DRIVER_ID, 
+                        DRIVER_NAME||'-'||NATIONAL_ID DRIVER_NAME 
+                
+                       
+                    FROM RIM_DRIVER
+                ),
+                VehicleInfo AS (
+                    SELECT_2 
+                        VEHICLE_ID, 
+                        REGISTRATION_NO||'-'||DESCRIPTION REGISTRATION_NO 
+                    FROM RIM_VEHICLE
+                )
+                SELECT 
+                    L.LINK_ID,
+                    L.CLIENT_ID,
+                    L.DRIVER_ID,
+                    D.DRIVER_NAME,    -- From RIM_DRIVER
+                    L.VEHICLE_ID,
+                    V.REGISTRATION_NO, -- From RIM_VEHICLE
+                    L.START_DATE,
+                    L.END_DATE,
+                    decode(L.STATUS,'Y','Current','Old')STATUS,
+                    L.CREATED_BY,
+                    L.CREATION_DATE,
+                    L.MODIFIED_BY,
+                    L.MODIFICATION_DATE,
+                    L.TIMESTAMP
+                FROM RIM_DRIVER_VEHICLE_LINK L
+                LEFT JOIN DriverInfo D ON L.DRIVER_ID = D.DRIVER_ID
+                LEFT JOIN VehicleInfo V ON L.VEHICLE_ID = V.VEHICLE_ID;
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 238
+                items: {
+                    P238_LINK_ID: \#LINK_ID#\
+                }
+                action: resetPagination
+            }
+            linkIcon: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        advanced {
+            savedReportMappingIdentifier: 69103569670472495
+        }
+
+        column CLIENT_ID (
+            type: hidden
+            heading {
+                heading: Vf CLIENT_ID
+            }
+            layout {
+                sequence: 2
+            }
+            source {
+                primaryKey: true
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column CREATED_BY (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Created by
+            }
+            lov {
+                lov: @lov-username
+            }
+            layout {
+                sequence: 8
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column CREATION_DATE (
+            type: plainText
+            heading {
+                heading: Creation Date
+            }
+            layout {
+                sequence: 9
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column DRIVER_ID (
+            type: hidden
+            heading {
+                heading: Vf Driverid
+            }
+            layout {
+                sequence: 3
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column DRIVER_NAME (
+            type: plainText
+            heading {
+                heading: Driver Name
+            }
+            layout {
+                sequence: 22
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column END_DATE (
+            type: plainText
+            heading {
+                heading: End Date
+            }
+            layout {
+                sequence: 52
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column LINK_ID (
+            type: hidden
+            heading {
+                heading: Vf Link ID
+            }
+            layout {
+                sequence: 0
+            }
+            source {
+                primaryKey: true
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column MODIFICATION_DATE (
+            type: plainText
+            heading {
+                heading: Modification Date
+            }
+            layout {
+                sequence: 11
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column MODIFIED_BY (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Modified by
+            }
+            lov {
+                lov: @lov-username
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column REGISTRATION_NO (
+            type: plainText
+            heading {
+                heading: Registration No.
+            }
+            layout {
+                sequence: 32
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column START_DATE (
+            type: plainText
+            heading {
+                heading: Start Date
+            }
+            layout {
+                sequence: 42
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: O
+            }
+        )
+
+        column STATUS (
+            type: plainText
+            heading {
+                heading: Status
+            }
+            layout {
+                sequence: 7
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column TIMESTAMP (
+            type: plainText
+            heading {
+                heading: Timestamp
+            }
+            layout {
+                sequence: 12
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column VEHICLE_ID (
+            type: hidden
+            heading {
+                heading: Vf Vehicleid
+            }
+            layout {
+                sequence: 4
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Driver Vehicle link Details
+        }
+
+        savedReport 691113 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn CREATED_BY (
+                sequence: 6
+            )
+
+            displayColumn CREATION_DATE (
+                sequence: 7
+            )
+
+            displayColumn DRIVER_NAME (
+                sequence: 1
+            )
+
+            displayColumn END_DATE (
+                sequence: 4
+            )
+
+            displayColumn MODIFICATION_DATE (
+                sequence: 9
+            )
+
+            displayColumn MODIFIED_BY (
+                sequence: 8
+            )
+
+            displayColumn REGISTRATION_NO (
+                sequence: 2
+            )
+
+            displayColumn START_DATE (
+                sequence: 5
+            )
+
+            displayColumn STATUS (
+                sequence: 3
+            )
+
+            displayColumn TIMESTAMP (
+                sequence: 10
+            )
+
+            sort (
+                column: DRIVER_NAME
+                sort {
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: START_DATE
+                sort {
+                    direction: desc
+                    sequence: 2
+                }
+            )
+
+        )
+
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 10
+            region: @driver-vehicle-link
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 238
+                clearCache: 238
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction edit-report-dialog-closed (
+        name: Edit Report - Dialog Closed
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @driver-vehicle-link
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @driver-vehicle-link
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

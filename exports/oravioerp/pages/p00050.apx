@@ -1,0 +1,1213 @@
+page 50 (
+    name: Invoice List
+    title: Invoice List
+    appearance {
+        pageTemplate: @apib-standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    css {
+        fileUrls: #APP_IMAGES#TriopexBS.css
+        inline:
+            ```css
+            #IR .t-fht-thead{
+              overflow: auto !important;
+            }
+            
+            .allinv{
+                margin-top: -128px;
+            }
+            
+            .pddelivery{
+                margin-top: -84px;
+            }
+            
+            .unauthinv{
+                margin-top: -41px;
+            }
+            ```
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region filters (
+        name: Filters
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter1
+            regionDisplaySelector: true
+        }
+    )
+
+    region invoice-list (
+        name: Invoice List
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 
+                       VF_INVOICENO,
+                       DF_INVOICEDATE,
+                       VF_STORENAME,
+                       VF_CUSTOMERNAME,
+                       VF_CATEGORYNAME,
+                       VF_COUNTRYNAMNE,
+                       VF_STATENAME,
+                       VF_CITYNAME,
+                       VF_ORDERNO,
+                       DF_ORDERDATE,
+                       VF_EXECUTIVENAME,
+                       NF_TOTSALESAMOUNT,
+                       NF_TOTDISCOUNTAMOUNT,
+                       NF_TOTAFTERDISCOUNTAMOUNT,
+                       NF_TOTPREVATCHARGES,
+                       NF_TOTPOSTVATCHARGES,
+                       NF_TOTVATAMOUNT,
+                       NF_FINALAMOUNT,
+                       VF_REMARKS,
+                       CREATEDBY,
+                       MODIFIEDBY,
+                       ISAUTHORIZED,
+                       AUTHORIZEDBY,
+                       VF_TIMESTAMP
+                  from VW_SALESSUMMARYBASE
+                  where vf_companycode=:session_company_code
+                  and   to_date(df_invoicedate,'dd-mm-rr') >=to_date(:P50_DF_FROMDATE,'DD-MM-RRRR')
+                  and   to_date(df_invoicedate,'dd-mm-rr') <=To_date(:P50_DF_TODATE,'DD-MM-RRRR')
+                  and   exists (select COLUMN_VALUE FROM TABLE(apex_string.split(:P50_VF_STORECODE,':'))
+                                WHERE vf_storecode=column_value
+                )
+                and isauthorized like nvl(:P50_UNAUTHORIZED,'%')
+                AND (Instr(':'||:P50_NF_CUSTOMER||':',':'||NF_CUSTOMERCODE||':')>0
+                     or nvl(:P50_SELECTEDCUSTOMERS,'N')='N')
+                  order by df_transdate
+                ```
+            pageItemsToSubmit: [
+                P50_DF_FROMDATE
+                P50_DF_TODATE
+                P50_VF_STORECODE
+                P50_ALLINVOICES
+                P50_PENDINGFORDELIVERY
+                P50_UNAUTHORIZED
+                P50_SELECTEDCUSTOMERS
+                P50_NF_CUSTOMER
+            ]
+        }
+        layout {
+            sequence: 20
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            htmlDomId: MYIR1
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        actionsMenu {
+            subscription: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 1616532105758615
+        }
+
+        column AUTHORIZEDBY (
+            type: plainText
+            heading {
+                heading: Authorized By
+            }
+            layout {
+                sequence: 38
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AL
+            }
+        )
+
+        column CREATEDBY (
+            type: plainText
+            heading {
+                heading: Created By
+            }
+            layout {
+                sequence: 33
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AG
+            }
+        )
+
+        column DF_INVOICEDATE (
+            type: plainText
+            heading {
+                heading: Invoice Date
+            }
+            layout {
+                sequence: 6
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column DF_ORDERDATE (
+            type: plainText
+            heading {
+                heading: Order Date
+            }
+            layout {
+                sequence: 21
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: U
+            }
+        )
+
+        column ISAUTHORIZED (
+            type: plainText
+            heading {
+                heading: Authorized ?
+            }
+            layout {
+                sequence: 36
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AJ
+            }
+        )
+
+        column MODIFIEDBY (
+            type: plainText
+            heading {
+                heading: Modified By
+            }
+            layout {
+                sequence: 35
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AI
+            }
+        )
+
+        column NF_FINALAMOUNT (
+            type: plainText
+            heading {
+                heading: Net Sales
+                alignment: end
+            }
+            layout {
+                sequence: 30
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AD
+            }
+        )
+
+        column NF_TOTAFTERDISCOUNTAMOUNT (
+            type: plainText
+            heading {
+                heading: After Discount
+                alignment: end
+            }
+            layout {
+                sequence: 26
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: Z
+            }
+        )
+
+        column NF_TOTDISCOUNTAMOUNT (
+            type: plainText
+            heading {
+                heading: Discount
+                alignment: end
+            }
+            layout {
+                sequence: 25
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: Y
+            }
+        )
+
+        column NF_TOTPOSTVATCHARGES (
+            type: plainText
+            heading {
+                heading: Post Vat Charges
+                alignment: end
+            }
+            layout {
+                sequence: 28
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AB
+            }
+        )
+
+        column NF_TOTPREVATCHARGES (
+            type: plainText
+            heading {
+                heading: Pre Vat Charges
+                alignment: end
+            }
+            layout {
+                sequence: 27
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AA
+            }
+        )
+
+        column NF_TOTSALESAMOUNT (
+            type: plainText
+            heading {
+                heading: Sales Amount
+                alignment: end
+            }
+            layout {
+                sequence: 24
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: X
+            }
+        )
+
+        column NF_TOTVATAMOUNT (
+            type: plainText
+            heading {
+                heading: VAT Amount
+                alignment: end
+            }
+            layout {
+                sequence: 29
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AC
+            }
+        )
+
+        column VF_CATEGORYNAME (
+            type: plainText
+            heading {
+                heading: Customer Category
+            }
+            layout {
+                sequence: 13
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column VF_CITYNAME (
+            type: plainText
+            heading {
+                heading: City
+            }
+            layout {
+                sequence: 19
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: S
+            }
+        )
+
+        column VF_COUNTRYNAMNE (
+            type: plainText
+            heading {
+                heading: Country
+            }
+            layout {
+                sequence: 15
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: O
+            }
+        )
+
+        column VF_CUSTOMERNAME (
+            type: plainText
+            heading {
+                heading: Customer Name
+            }
+            layout {
+                sequence: 11
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column VF_EXECUTIVENAME (
+            type: plainText
+            heading {
+                heading: Sales Executive Name
+            }
+            layout {
+                sequence: 23
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: W
+            }
+        )
+
+        column VF_INVOICENO (
+            type: plainText
+            heading {
+                heading: Invoice No
+            }
+            layout {
+                sequence: 5
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column VF_ORDERNO (
+            type: plainText
+            heading {
+                heading: order No
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: T
+            }
+        )
+
+        column VF_REMARKS (
+            type: plainText
+            heading {
+                heading: Remarks
+            }
+            layout {
+                sequence: 31
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AE
+            }
+        )
+
+        column VF_STATENAME (
+            type: plainText
+            heading {
+                heading: State
+            }
+            layout {
+                sequence: 17
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: Q
+            }
+        )
+
+        column VF_STORENAME (
+            type: plainText
+            heading {
+                heading: Store
+            }
+            layout {
+                sequence: 9
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column VF_TIMESTAMP (
+            type: plainText
+            heading {
+                heading: Timestamp
+            }
+            layout {
+                sequence: 39
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AM
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport 16331 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn AUTHORIZEDBY (
+                sequence: 23
+            )
+
+            displayColumn CREATEDBY (
+                sequence: 20
+            )
+
+            displayColumn DF_INVOICEDATE (
+                sequence: 2
+            )
+
+            displayColumn DF_ORDERDATE (
+                sequence: 10
+            )
+
+            displayColumn ISAUTHORIZED (
+                sequence: 22
+            )
+
+            displayColumn MODIFIEDBY (
+                sequence: 21
+            )
+
+            displayColumn NF_FINALAMOUNT (
+                sequence: 18
+            )
+
+            displayColumn NF_TOTAFTERDISCOUNTAMOUNT (
+                sequence: 14
+            )
+
+            displayColumn NF_TOTDISCOUNTAMOUNT (
+                sequence: 13
+            )
+
+            displayColumn NF_TOTPOSTVATCHARGES (
+                sequence: 16
+            )
+
+            displayColumn NF_TOTPREVATCHARGES (
+                sequence: 15
+            )
+
+            displayColumn NF_TOTSALESAMOUNT (
+                sequence: 12
+            )
+
+            displayColumn NF_TOTVATAMOUNT (
+                sequence: 17
+            )
+
+            displayColumn VF_CATEGORYNAME (
+                sequence: 5
+            )
+
+            displayColumn VF_CITYNAME (
+                sequence: 8
+            )
+
+            displayColumn VF_COUNTRYNAMNE (
+                sequence: 6
+            )
+
+            displayColumn VF_CUSTOMERNAME (
+                sequence: 4
+            )
+
+            displayColumn VF_EXECUTIVENAME (
+                sequence: 11
+            )
+
+            displayColumn VF_INVOICENO (
+                sequence: 1
+            )
+
+            displayColumn VF_ORDERNO (
+                sequence: 9
+            )
+
+            displayColumn VF_REMARKS (
+                sequence: 19
+            )
+
+            displayColumn VF_STATENAME (
+                sequence: 7
+            )
+
+            displayColumn VF_STORENAME (
+                sequence: 3
+            )
+
+            displayColumn VF_TIMESTAMP (
+                sequence: 24
+            )
+
+            sort (
+                column: NF_TOTSALESAMOUNT
+                sort {
+                    direction: desc
+                    sequence: 1
+                }
+            )
+
+            aggregate (
+                column: NF_TOTSALESAMOUNT
+            )
+
+            aggregate (
+                column: NF_TOTDISCOUNTAMOUNT
+            )
+
+            aggregate (
+                column: NF_TOTAFTERDISCOUNTAMOUNT
+            )
+
+            aggregate (
+                column: NF_TOTPREVATCHARGES
+            )
+
+            aggregate (
+                column: NF_TOTPOSTVATCHARGES
+            )
+
+            aggregate (
+                column: NF_TOTVATAMOUNT
+            )
+
+            aggregate (
+                column: NF_FINALAMOUNT
+            )
+
+        )
+
+    )
+
+    pageItem P50_ALLINVOICES (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:All Invoices;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 50
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: allinv
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P50_DF_FROMDATE (
+        type: datePickerJquery
+        label {
+            label: From Date
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @filters
+            slot: regionBody
+            alignment: left
+            columnSpan: 2
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P50_DF_TODATE (
+        type: datePickerJquery
+        label {
+            label: To Date
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @filters
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 2
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P50_NF_CUSTOMER (
+        type: listManager
+        label {
+            label: Customer
+            alignment: left
+        }
+        settings {
+            fetch: firstRowsetFilter
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct vf_customername,nf_customercode
+                from   vw_salessummarybase
+                where vf_companycode=:session_company_code;
+                ```
+            displayExtraValues: false
+        }
+        cascadingLov {
+            parentItems: [
+                P50_DF_FROMDATE
+                P50_DF_TODATE
+            ]
+            itemsToSubmit: [
+                P50_DF_FROMDATE
+                P50_DF_TODATE
+            ]
+        }
+        layout {
+            sequence: 90
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P50_PENDINGFORDELIVERY (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:Pending for Delivery;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 60
+            region: @filters
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: pddelivery
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P50_SELECTEDCUSTOMERS (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:Selected Customers;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 80
+            region: @filters
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: unauthinv
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P50_UNAUTHORIZED (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:Un Authorized Invoices;No
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 70
+            region: @filters
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: unauthinv
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P50_VF_STORECODE (
+        type: shuttle
+        label {
+            label: Store
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select vf_storename,vf_storecode
+                from vw_usersstores
+                where vf_companycode=:session_company_code
+                and vf_usercode=:session_user_code
+                order by 1
+                ```
+        }
+        layout {
+            sequence: 30
+            region: @filters
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-top-none
+            ]
+            height: 5
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button refresh (
+        buttonName: Refresh
+        label: Refresh
+        layout {
+            sequence: 100
+            region: @filters
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction refresh-invoice-list (
+        name: Refresh Invoice List
+        execution {
+            sequence: 70
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @refresh
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @invoice-list
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-report (
+        name: Refresh Report
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P50_VF_STORECODE
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @invoice-list
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction set-all (
+        name: "Set All "
+        execution {
+            sequence: 60
+        }
+        when {
+            selectionType: items
+            items: P50_UNAUTHORIZED
+        }
+        clientSideCondition {
+            type: item=value
+            item: P50_UNAUTHORIZED
+            value: No
+        }
+
+        action native-set-value (
+            action: setValue
+            affectedElements {
+                selectionType: items
+                items: [
+                    P50_ALLINVOICES
+                    P50_PENDINGFORDELIVERY
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction set-filters (
+        name: SET FILTERS
+        execution {
+            sequence: 20
+        }
+        when {
+            event: ready
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: items
+                items: P50_NF_CUSTOMER
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            affectedElements {
+                selectionType: items
+                items: [
+                    P50_DF_FROMDATE
+                    P50_DF_TODATE
+                    P50_VF_STORECODE
+                    P50_PENDINGFORDELIVERY
+                    P50_UNAUTHORIZED
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-set-value-2 (
+            action: setValue
+            settings {
+                value: Y
+            }
+            affectedElements {
+                selectionType: items
+                items: P50_ALLINVOICES
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+    )
+
+    dynamicAction set-others (
+        name: set Others
+        execution {
+            sequence: 40
+        }
+        when {
+            selectionType: items
+            items: P50_ALLINVOICES
+        }
+        clientSideCondition {
+            type: item=value
+            item: P50_ALLINVOICES
+            value: Y
+        }
+
+        action native-set-value (
+            action: setValue
+            affectedElements {
+                selectionType: items
+                items: [
+                    P50_PENDINGFORDELIVERY
+                    P50_UNAUTHORIZED
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction set-others-2 (
+        name: Set Others
+        execution {
+            sequence: 50
+        }
+        when {
+            selectionType: items
+            items: P50_PENDINGFORDELIVERY
+        }
+        clientSideCondition {
+            type: item=value
+            item: P50_PENDINGFORDELIVERY
+            value: Y
+        }
+
+        action native-set-value (
+            action: setValue
+            affectedElements {
+                selectionType: items
+                items: [
+                    P50_ALLINVOICES
+                    P50_UNAUTHORIZED
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction show-hide-selected-customers (
+        name: Show Hide Selected Customers
+        execution {
+            sequence: 30
+        }
+        when {
+            selectionType: items
+            items: P50_SELECTEDCUSTOMERS
+        }
+        clientSideCondition {
+            type: item=value
+            item: P50_SELECTEDCUSTOMERS
+            value: Y
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: items
+                items: P50_NF_CUSTOMER
+            }
+            execution {
+                sequence: 30
+                fireWhenEventResultIs: false
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            affectedElements {
+                selectionType: items
+                items: P50_NF_CUSTOMER
+            }
+            execution {
+                sequence: 20
+                fireWhenEventResultIs: false
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: items
+                items: P50_NF_CUSTOMER
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+)
+

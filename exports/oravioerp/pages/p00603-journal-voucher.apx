@@ -1,0 +1,4187 @@
+page 603 (
+    name: Journal Voucher
+    alias: JOURNAL-VOUCHER
+    title: Journal Voucher
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    javaScript {
+        fileUrls: [
+            #APP_FILES#alertify#MIN#.js
+            #APP_FILES#apex-document-print-pdf-engine.js
+            #APP_FILES#jspdf_print_utility#MIN#.js
+        ]
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            function printVoucher(){
+                console.log('printing')
+                apex.server.process('PRINT_VOUCHER',
+                  { x01: $v('P603_TRANS_NO') ,
+                   pageItems: '#P603_TRANS_NO,#P603_TRANS_DATE'},
+                  {
+                    dataType: "text",
+                   
+                    success: function(pdata) {
+                       console.log(pdata)
+                       pdata = JSON.parse(pdata);
+                       console.log(pdata)
+                      console.log('printing success')
+                      generatePdfReportV3(pdata);
+                    },
+                    error: function(xhr) {
+                       console.log('printing failed')
+                     
+                    }
+                  }
+                );
+                console.log('printing comleted')
+            }
+            
+            ```
+        executeWhenPageLoads:
+            ```javascript-browser
+                // set toolbar : This function is in application level Js file
+                 funENabalDisableToolBar ((apex.item('P603_ACTION').getValue() ? apex.item('P603_ACTION').getValue(): 'A'));
+            
+                // Set userwise button level access : This function is in application level Js file
+                funMenuButtonsaccess();
+            
+            
+                disable_item ( 'P603_TRANS_NO' ) 
+                disable_item ( 'P603_SUM_DR' ) 
+                disable_item ( 'P603_SUM_CR' ) 
+            
+            if (apex.item('P603_ACTION').getValue() ==='V' ||apex.item('P603_ACTION').getValue() ==='E'){
+                disable_item ( 'P603_STORE_ID' )
+                disable_item ( 'P603_TRANS_DATE' )
+                disable_item ( 'P603_ACCOUNT_ID' )
+            }
+            
+            
+            
+            ```
+    }
+    readOnly {
+        type: item=value
+        item: P603_ACTION
+        value: V
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region audit-details (
+        name: Audit Details
+        type: staticContent
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    region expense-details (
+        name: Expense Details
+        type: staticContent
+        layout {
+            sequence: 70
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                js-showMaximizeButton
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region expense-ig (
+        name: Expense IG
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                  SELECT 
+                  TO_CHAR(SEQ_ID)       SEQ_ID
+                , C001                  CLIENT_ID
+                , C002                  LOCATION_ID
+                , C003                  STORE_ID
+                , C004                  TRANS_NO
+                , TODATE(C005)         TRANS_DATE
+                , C006                 TRANS_TYPE
+                , C007                 TRANS_DESC
+                , C008                 PRE_PAYMENT
+                , C009                 REFERENCE_NO
+                , TODATE(C010)         REFERENCE_DATE
+                , TONUMBER(C011)       SERIAL_NO
+                , TONUMBER(C012)       ACCOUNT_ID
+                , C013                 TRANS_NATURE
+                , C014                 TRANS_CURRENCY_ID
+                , TONUMBER(C015)       TRANS_SYSTEM_RATE
+                , TONUMBER(C016)       TRANS_RATE
+                , TONUMBER(C017)       TRANS_AMOUNT
+                , TONUMBER(C018)       BASE_AMOUNT
+                , TONUMBER(C019)       LOCAL_AMOUNT
+                , TONUMBER(C020)       PARTY_AMOUNT
+                , C021                 PARTY_CURRENCY_ID
+                , TONUMBER(C022)       PARTY_SYSTEM_RATE
+                , TONUMBER(C023)       PARTY_TRANS_RATE
+                , TONUMBER(C024)       SETTLED_AMOUNT
+                , C025                 REMARKS
+                , C026                INV_BILL_NO
+                , TODATE(C027)        INV_BILL_DATE
+                , C028                CHEQUE_NO
+                , TODATE(C029)        CHEQUE_DATE
+                , C030                IS_RECONCILED
+                , TODATE(C031)        RECONCILIATION_DATE
+                , C032                CREATED_BY
+                , TODATE(C033)        CREATION_DATE
+                , C034                MODIFIED_BY
+                , TODATE(C035)        MODIFICATION_DATE
+                , C036                AUTH_BY
+                , TODATE(C037)        AUTH_DATE
+                , C038                TIMESTAMP
+                , C039                AUTH_FLAG
+                , C040                PAY_NOW
+                , C041                MAIN_TRANS_NO
+                , TODATE(C042)        MAIN_TRANS_DATE
+                FROM  apex_collections a, 
+                      RIM_LEDGERS b
+                WHERE collection_name   = 'EXPENSE_VOUCHER'
+                AND   c050              = :P603_SESSIONID
+                AND   TONUMBER(a.C012)  = b.ACCOUNT_ID
+                AND   A.C001            = b.CLIENT_ID
+                AND   UPPER(ACCOUNT_NAME) LIKE '%'||UPPER(NVL(:P603_VF_SEARCHACCOUNT,'%'))||'%'
+                ```
+            pageItemsToSubmit: [
+                P603_SESSIONID
+                P603_VF_SEARCHACCOUNT
+            ]
+        }
+        layout {
+            sequence: 80
+            parentRegion: @expense-details
+            slot: subRegions
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                margin-top-sm
+            ]
+        }
+        advanced {
+            htmlDomId: GRID1
+        }
+        readOnly {
+            type: item=value
+            item: P603_ACTION
+            value: V
+        }
+        edit {
+            enabled: true
+            allowedOperations: update
+        }
+        toolbar {
+            show: false
+        }
+        enableUsersTo {
+            flashback: false
+            defineChartView: false
+            download: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 31309243047893753
+        }
+
+        savedReport 150468 (
+            visibility: primary
+            view {
+                default: grid
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @CLIENT_ID
+                layout {
+                    sequence: 1
+                }
+            )
+
+            displayColumn (
+                column: @LOCATION_ID
+                layout {
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @STORE_ID
+                layout {
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @TRANS_NO
+                layout {
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @TRANS_DATE
+                layout {
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @TRANS_TYPE
+                layout {
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @TRANS_DESC
+                layout {
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @PRE_PAYMENT
+                layout {
+                    sequence: 8
+                }
+            )
+
+            displayColumn (
+                column: @REFERENCE_NO
+                layout {
+                    sequence: 9
+                }
+            )
+
+            displayColumn (
+                column: @REFERENCE_DATE
+                layout {
+                    sequence: 10
+                }
+            )
+
+            displayColumn (
+                column: @SERIAL_NO
+                layout {
+                    width: 68
+                    sequence: 11
+                }
+            )
+
+            displayColumn (
+                column: @ACCOUNT_ID
+                layout {
+                    width: 350
+                    sequence: 12
+                }
+            )
+
+            displayColumn (
+                column: @TRANS_NATURE
+                layout {
+                    sequence: 23
+                }
+            )
+
+            displayColumn (
+                column: @TRANS_CURRENCY_ID
+                layout {
+                    sequence: 14
+                }
+            )
+
+            displayColumn (
+                column: @TRANS_SYSTEM_RATE
+                layout {
+                    sequence: 15
+                }
+            )
+
+            displayColumn (
+                column: @TRANS_RATE
+                layout {
+                    sequence: 16
+                }
+            )
+
+            displayColumn (
+                column: @TRANS_AMOUNT
+                layout {
+                    sequence: 21
+                }
+            )
+
+            displayColumn (
+                column: @BASE_AMOUNT
+                layout {
+                    sequence: 18
+                }
+            )
+
+            displayColumn (
+                column: @LOCAL_AMOUNT
+                layout {
+                    sequence: 19
+                }
+            )
+
+            displayColumn (
+                column: @PARTY_AMOUNT
+                layout {
+                    sequence: 20
+                }
+            )
+
+            displayColumn (
+                column: @PARTY_CURRENCY_ID
+                layout {
+                    sequence: 13
+                }
+            )
+
+            displayColumn (
+                column: @PARTY_SYSTEM_RATE
+                layout {
+                    sequence: 22
+                }
+            )
+
+            displayColumn (
+                column: @PARTY_TRANS_RATE
+                layout {
+                    sequence: 17
+                }
+            )
+
+            displayColumn (
+                column: @SETTLED_AMOUNT
+                layout {
+                    sequence: 24
+                }
+            )
+
+            displayColumn (
+                column: @REMARKS
+                layout {
+                    sequence: 25
+                }
+            )
+
+            displayColumn (
+                column: @INV_BILL_NO
+                layout {
+                    sequence: 26
+                }
+            )
+
+            displayColumn (
+                column: @INV_BILL_DATE
+                layout {
+                    sequence: 27
+                }
+            )
+
+            displayColumn (
+                column: @CHEQUE_NO
+                layout {
+                    sequence: 28
+                }
+            )
+
+            displayColumn (
+                column: @CHEQUE_DATE
+                layout {
+                    sequence: 29
+                }
+            )
+
+            displayColumn (
+                column: @IS_RECONCILED
+                layout {
+                    sequence: 30
+                }
+            )
+
+            displayColumn (
+                column: @RECONCILIATION_DATE
+                layout {
+                    sequence: 31
+                }
+            )
+
+            displayColumn (
+                column: @CREATED_BY
+                layout {
+                    sequence: 32
+                }
+            )
+
+            displayColumn (
+                column: @CREATION_DATE
+                layout {
+                    sequence: 33
+                }
+            )
+
+            displayColumn (
+                column: @MODIFIED_BY
+                layout {
+                    sequence: 34
+                }
+            )
+
+            displayColumn (
+                column: @MODIFICATION_DATE
+                layout {
+                    sequence: 35
+                }
+            )
+
+            displayColumn (
+                column: @AUTH_BY
+                layout {
+                    sequence: 36
+                }
+            )
+
+            displayColumn (
+                column: @AUTH_DATE
+                layout {
+                    sequence: 37
+                }
+            )
+
+            displayColumn (
+                column: @TIMESTAMP
+                layout {
+                    sequence: 38
+                }
+            )
+
+            displayColumn (
+                column: @AUTH_FLAG
+                layout {
+                    sequence: 39
+                }
+            )
+
+            displayColumn (
+                column: @PAY_NOW
+                layout {
+                    sequence: 40
+                }
+            )
+
+            displayColumn (
+                column: @MAIN_TRANS_NO
+                layout {
+                    sequence: 41
+                }
+            )
+
+            displayColumn (
+                column: @MAIN_TRANS_DATE
+                layout {
+                    sequence: 42
+                }
+            )
+
+            displayColumn (
+                column: @SEQ_ID
+                layout {
+                    show: false
+                    sequence: 43
+                }
+            )
+
+            sort (
+                column: @SERIAL_NO
+                sort {
+                    nulls: last
+                    sequence: 1
+                }
+            )
+
+        )
+
+        column ACCOUNT_ID (
+            type: popupLov
+            heading {
+                heading: Account Name
+            }
+            settings {
+                displayAs: modalDialog
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-accounts
+            }
+            layout {
+                sequence: 40
+            }
+            appearance {
+                cssClasses: [
+                    tbs_display_field
+                    apex_disabled
+                ]
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: ACCOUNT_ID
+                dataType: number
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+            enableUsersTo {
+                sort: false
+            }
+            readOnly {
+                type: always
+                execute: forEachRow
+            }
+        )
+
+        column APEX$ROW_SELECTOR (
+            type: rowSelector
+            layout {
+                sequence: 10
+            }
+        )
+
+        column AUTH_BY (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 390
+            }
+            source {
+                databaseColumn: AUTH_BY
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column AUTH_DATE (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 400
+            }
+            source {
+                databaseColumn: AUTH_DATE
+                dataType: date
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column AUTH_FLAG (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 420
+            }
+            source {
+                databaseColumn: AUTH_FLAG
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column BASE_AMOUNT (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 240
+            }
+            source {
+                databaseColumn: BASE_AMOUNT
+                dataType: number
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column CHEQUE_DATE (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 320
+            }
+            source {
+                databaseColumn: CHEQUE_DATE
+                dataType: date
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column CHEQUE_NO (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 310
+            }
+            source {
+                databaseColumn: CHEQUE_NO
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column CLIENT_ID (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 100
+            }
+            source {
+                databaseColumn: CLIENT_ID
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column CREATED_BY (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 350
+            }
+            source {
+                databaseColumn: CREATED_BY
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column CREATION_DATE (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 360
+            }
+            source {
+                databaseColumn: CREATION_DATE
+                dataType: date
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column INV_BILL_DATE (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 300
+            }
+            source {
+                databaseColumn: INV_BILL_DATE
+                dataType: date
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column INV_BILL_NO (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 290
+            }
+            source {
+                databaseColumn: INV_BILL_NO
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column IS_RECONCILED (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 330
+            }
+            source {
+                databaseColumn: IS_RECONCILED
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column LOCAL_AMOUNT (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 250
+            }
+            source {
+                databaseColumn: LOCAL_AMOUNT
+                dataType: number
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column LOCATION_ID (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 120
+            }
+            source {
+                databaseColumn: LOCATION_ID
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column MAIN_TRANS_DATE (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 450
+            }
+            source {
+                databaseColumn: MAIN_TRANS_DATE
+                dataType: date
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column MAIN_TRANS_NO (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 440
+            }
+            source {
+                databaseColumn: MAIN_TRANS_NO
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column MODIFICATION_DATE (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 380
+            }
+            source {
+                databaseColumn: MODIFICATION_DATE
+                dataType: date
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column MODIFIED_BY (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 370
+            }
+            source {
+                databaseColumn: MODIFIED_BY
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column PARTY_AMOUNT (
+            type: numberField
+            heading {
+                heading: Amount (Party)
+                alignment: end
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            appearance {
+                cssClasses: tbs_text_field
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: PARTY_AMOUNT
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column PARTY_CURRENCY_ID (
+            type: selectList
+            heading {
+                heading: Currency
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-active-currency
+            }
+            layout {
+                sequence: 50
+            }
+            appearance {
+                cssClasses: [
+                    apex_disabled
+                    tbs_display_field
+                ]
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: PARTY_CURRENCY_ID
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+            readOnly {
+                type: always
+                execute: forEachRow
+            }
+        )
+
+        column PARTY_SYSTEM_RATE (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 260
+            }
+            source {
+                databaseColumn: PARTY_SYSTEM_RATE
+                dataType: number
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column PARTY_TRANS_RATE (
+            type: numberField
+            heading {
+                heading: Exchange Rate
+                alignment: end
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            appearance {
+                cssClasses: [
+                    tbs_display_field
+                    apex_disabled
+                ]
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: PARTY_TRANS_RATE
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+            readOnly {
+                type: always
+                execute: forEachRow
+            }
+        )
+
+        column PAY_NOW (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 430
+            }
+            source {
+                databaseColumn: PAY_NOW
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column PRE_PAYMENT (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 180
+            }
+            source {
+                databaseColumn: PRE_PAYMENT
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column RECONCILIATION_DATE (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 340
+            }
+            source {
+                databaseColumn: RECONCILIATION_DATE
+                dataType: date
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column REFERENCE_DATE (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 200
+            }
+            source {
+                databaseColumn: REFERENCE_DATE
+                dataType: date
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column REFERENCE_NO (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 190
+            }
+            source {
+                databaseColumn: REFERENCE_NO
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column REMARKS (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 280
+            }
+            source {
+                databaseColumn: REMARKS
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column SEQ_ID (
+            type: numberField
+            heading {
+                heading: Sr No
+                alignment: end
+            }
+            layout {
+                sequence: 20
+                columnAlignment: end
+            }
+            source {
+                databaseColumn: SEQ_ID
+                dataType: varchar2
+                primaryKey: true
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column SERIAL_NO (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 110
+            }
+            source {
+                databaseColumn: SERIAL_NO
+                dataType: number
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column SETTLED_AMOUNT (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 270
+            }
+            source {
+                databaseColumn: SETTLED_AMOUNT
+                dataType: number
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column STORE_ID (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 130
+            }
+            source {
+                databaseColumn: STORE_ID
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column TIMESTAMP (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 410
+            }
+            source {
+                databaseColumn: TIMESTAMP
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column TRANS_AMOUNT (
+            type: numberField
+            heading {
+                heading: Amount
+                alignment: end
+            }
+            layout {
+                sequence: 80
+                columnAlignment: end
+            }
+            appearance {
+                cssClasses: tbs_text_field
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: TRANS_AMOUNT
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column TRANS_CURRENCY_ID (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 210
+            }
+            source {
+                databaseColumn: TRANS_CURRENCY_ID
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column TRANS_DATE (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 150
+            }
+            source {
+                databaseColumn: TRANS_DATE
+                dataType: date
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column TRANS_DESC (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 170
+            }
+            source {
+                databaseColumn: TRANS_DESC
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column TRANS_NATURE (
+            type: selectList
+            heading {
+                heading: Dr/Cr
+            }
+            lov {
+                type: staticValues
+                staticValues: STATIC:Dr;Dr,Cr;Cr
+                displayExtraValues: false
+            }
+            layout {
+                sequence: 90
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D0000
+            }
+            source {
+                databaseColumn: TRANS_NATURE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column TRANS_NO (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 140
+            }
+            source {
+                databaseColumn: TRANS_NO
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column TRANS_RATE (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 230
+            }
+            source {
+                databaseColumn: TRANS_RATE
+                dataType: number
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column TRANS_SYSTEM_RATE (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 220
+            }
+            source {
+                databaseColumn: TRANS_SYSTEM_RATE
+                dataType: number
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column TRANS_TYPE (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 160
+            }
+            source {
+                databaseColumn: TRANS_TYPE
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+    )
+
+    region please-select-voucher-no (
+        name: Please select Voucher No
+        type: staticContent
+        layout {
+            sequence: 60
+            slot: body
+        }
+        appearance {
+            template: @/inline-dialog
+            templateOptions: [
+                #DEFAULT#
+                js-dialog-size600x400
+            ]
+        }
+    )
+
+    region region-display-selector (
+        name: Region Display Selector
+        type: regionDisplaySelector
+        layout {
+            sequence: 30
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            htmlDomId: Display_Selector
+        }
+        settings {
+            includeShowAll: false
+            rememberSelection: false
+        }
+    )
+
+    region voucher-details (
+        name: Voucher Details
+        type: form
+        source {
+            location: localDatabase
+            tableName: RID_FINANCE_ENTRY
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    region voucher-ir (
+        name: Voucher IR
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT TRANS_NO,TRANS_DATE,B.ACCOUNT_NAME,A.TRANS_AMOUNT,A.TRANS_CURRENCY_ID,A.REMARKS,:P603_ACTION PACTION
+                FROM   RID_FINANCE_ENTRY  A,
+                       RIM_LEDGERS B
+                WHERE A.CLIENT_ID=B.CLIENT_ID
+                AND   A.ACCOUNT_ID = B.ACCOUNT_ID
+                AND   A.CLIENT_ID = :SESSION_COMPANY_CODE
+                AND   A.SERIAL_NO    = 1
+                AND   A.TRANS_TYPE   = 'JNV'
+                AND   NVL(A.AUTH_FLAG,'N') LIKE DECODE(NVL(:P603_ACTION,'A'),'E','N','V','%','XXXX')
+                ```
+            pageItemsToSubmit: P603_ACTION
+        }
+        layout {
+            sequence: 10
+            parentRegion: @please-select-voucher-no
+            slot: subRegions
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        advanced {
+            savedReportMappingIdentifier: 32542837677774218
+        }
+
+        column ACCOUNT_NAME (
+            type: plainText
+            heading {
+                heading: Supplier Name
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column PACTION (
+            type: hidden
+            heading {
+                heading: Paction
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column REMARKS (
+            type: plainText
+            heading {
+                heading: Remarks
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column TRANS_AMOUNT (
+            type: plainText
+            heading {
+                heading: Amount
+                alignment: end
+            }
+            layout {
+                sequence: 40
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column TRANS_CURRENCY_ID (
+            type: plainText
+            heading {
+                heading: Currency
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column TRANS_DATE (
+            type: plainText
+            heading {
+                heading: Voucher Date
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column TRANS_NO (
+            type: link
+            heading {
+                heading: Voucher No
+            }
+            layout {
+                sequence: 10
+            }
+            link {
+                target: {
+                    page: 603
+                    items: {
+                        P603_TRANS_NO: #TRANS_NO#
+                        P603_TRANS_DATE: #TRANS_DATE#
+                        P603_ACTION: #PACTION#
+                    }
+                    clearCache: 603
+                }
+                linkText: #TRANS_NO#
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Voucher IR
+        }
+
+        savedReport 161472 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn ACCOUNT_NAME (
+                sequence: 3
+            )
+
+            displayColumn PACTION (
+                sequence: 7
+            )
+
+            displayColumn REMARKS (
+                sequence: 6
+            )
+
+            displayColumn TRANS_AMOUNT (
+                sequence: 4
+            )
+
+            displayColumn TRANS_CURRENCY_ID (
+                sequence: 5
+            )
+
+            displayColumn TRANS_DATE (
+                sequence: 2
+            )
+
+            displayColumn TRANS_NO (
+                sequence: 1
+            )
+
+        )
+
+    )
+
+    pageItem P603_ACCOUNT_ID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 100
+            region: @voucher-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @voucher-details
+            column: ACCOUNT_ID
+            dataType: number
+            primaryKey: true
+        }
+    )
+
+    pageItem P603_ACTION (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 420
+            region: @audit-details
+            slot: regionBody
+        }
+        default {
+            type: static
+            staticValue: A
+        }
+    )
+
+    pageItem P603_AUTH_BY (
+        type: selectList
+        label {
+            label: Approved By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 380
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--boldDisplay
+            ]
+            height: 1
+        }
+        source {
+            formRegion: @voucher-details
+            column: AUTH_BY
+            dataType: varchar2
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P603_AUTH_DATE (
+        type: textField
+        label {
+            label: Approved on
+            alignment: left
+        }
+        layout {
+            sequence: 390
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--boldDisplay
+            ]
+            width: 30
+        }
+        source {
+            formRegion: @voucher-details
+            column: AUTH_DATE
+            dataType: date
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P603_AUTH_FLAG (
+        type: selectList
+        label {
+            label: Approved?
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @yes-no
+        }
+        layout {
+            sequence: 410
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--boldDisplay
+            ]
+            height: 1
+        }
+        source {
+            formRegion: @voucher-details
+            column: AUTH_FLAG
+            dataType: varchar2
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P603_BASE_AMOUNT (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 230
+            region: @voucher-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @voucher-details
+            column: BASE_AMOUNT
+            dataType: number
+        }
+    )
+
+    pageItem P603_CHEQUE_DATE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 310
+            region: @voucher-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @voucher-details
+            column: CHEQUE_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P603_CHEQUE_NO (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 300
+            region: @voucher-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @voucher-details
+            column: CHEQUE_NO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P603_CLIENT_ID (
+        type: hidden
+        layout {
+            sequence: 140
+            region: @voucher-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @voucher-details
+            column: CLIENT_ID
+            dataType: varchar2
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P603_CREATED_BY (
+        type: selectList
+        label {
+            label: Created By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 340
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--boldDisplay
+            ]
+            height: 1
+        }
+        source {
+            formRegion: @voucher-details
+            column: CREATED_BY
+            dataType: varchar2
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P603_CREATION_DATE (
+        type: textField
+        label {
+            label: Created on
+            alignment: left
+        }
+        layout {
+            sequence: 350
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--boldDisplay
+            ]
+            width: 30
+        }
+        source {
+            formRegion: @voucher-details
+            column: CREATION_DATE
+            dataType: date
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P603_ERROR_MESSAGE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 370
+            region: @/toolbar
+            slot: next
+        }
+    )
+
+    pageItem P603_FIRE_TRIGGER (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 430
+            region: @audit-details
+            slot: regionBody
+        }
+        default {
+            type: static
+            staticValue: A
+        }
+    )
+
+    pageItem P603_INV_BILL_DATE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 120
+            region: @voucher-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @voucher-details
+            column: INV_BILL_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P603_INV_BILL_NO (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 110
+            region: @voucher-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @voucher-details
+            column: INV_BILL_NO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P603_IS_RECONCILED (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 320
+            region: @voucher-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @voucher-details
+            column: IS_RECONCILED
+            dataType: varchar2
+        }
+    )
+
+    pageItem P603_LOCAL_AMOUNT (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 240
+            region: @voucher-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @voucher-details
+            column: LOCAL_AMOUNT
+            dataType: number
+        }
+    )
+
+    pageItem P603_LOCATION_ID (
+        type: hidden
+        layout {
+            sequence: 150
+            region: @voucher-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @voucher-details
+            column: LOCATION_ID
+            dataType: varchar2
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P603_MAIN_TRANS_DATE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 360
+            region: @voucher-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @voucher-details
+            column: MAIN_TRANS_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P603_MAIN_TRANS_NO (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 350
+            region: @voucher-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @voucher-details
+            column: MAIN_TRANS_NO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P603_MODIFICATION_DATE (
+        type: textField
+        label {
+            label: Modified on
+            alignment: left
+        }
+        layout {
+            sequence: 370
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--boldDisplay
+            ]
+            width: 30
+        }
+        source {
+            formRegion: @voucher-details
+            column: MODIFICATION_DATE
+            dataType: date
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P603_MODIFIED_BY (
+        type: selectList
+        label {
+            label: Modified By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 360
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--boldDisplay
+            ]
+            height: 1
+        }
+        source {
+            formRegion: @voucher-details
+            column: MODIFIED_BY
+            dataType: varchar2
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P603_NF_ACCOUNT_LOV (
+        type: popupLov
+        label {
+            alignment: left
+        }
+        settings {
+            displayAs: modalDialog
+            fetchOnSearch: true
+            title: Product List
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-accounts
+        }
+        layout {
+            sequence: 40
+            region: @expense-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-top-none
+                margin-bottom-none
+                t-Form-fieldContainer--boldDisplay
+            ]
+            cssClasses: medium-text-field
+            icon: fa-plus-square
+            width: 30
+            valuePlaceholder: Select Account from List
+        }
+        advanced {
+            cssClasses: medium-text-field
+            customAttributes: sKey-Id="scan-barcode"
+        }
+    )
+
+    pageItem P603_NF_TRANSREVRATE (
+        type: numberField
+        label {
+            label: Reverse Exchange Rate
+            alignment: left
+        }
+        layout {
+            sequence: 90
+            region: @voucher-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--boldDisplay
+            ]
+            formatMask: 999G999G999G999G990D0000
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @voucher-details
+            column: TRANS_RATE
+            dataType: number
+        }
+    )
+
+    pageItem P603_PARTY_AMOUNT (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 250
+            region: @voucher-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @voucher-details
+            column: PARTY_AMOUNT
+            dataType: number
+        }
+    )
+
+    pageItem P603_PARTY_CURRENCY_ID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 260
+            region: @voucher-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @voucher-details
+            column: PARTY_CURRENCY_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P603_PARTY_SYSTEM_RATE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 270
+            region: @voucher-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @voucher-details
+            column: PARTY_SYSTEM_RATE
+            dataType: number
+        }
+    )
+
+    pageItem P603_PARTY_TRANS_RATE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 280
+            region: @voucher-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @voucher-details
+            column: PARTY_TRANS_RATE
+            dataType: number
+        }
+    )
+
+    pageItem P603_PAY_NOW (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 340
+            region: @voucher-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @voucher-details
+            column: PAY_NOW
+            dataType: varchar2
+        }
+    )
+
+    pageItem P603_PRE_PAYMENT (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 180
+            region: @voucher-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @voucher-details
+            column: PRE_PAYMENT
+            dataType: varchar2
+        }
+    )
+
+    pageItem P603_RECONCILIATION_DATE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 330
+            region: @voucher-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @voucher-details
+            column: RECONCILIATION_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P603_REFERENCE_DATE (
+        type: datePicker
+        label {
+            label: Reference Date
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @voucher-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--boldDisplay
+            ]
+            width: 30
+        }
+        source {
+            formRegion: @voucher-details
+            column: REFERENCE_DATE
+            dataType: date
+        }
+    )
+
+    pageItem P603_REFERENCE_NO (
+        type: textField
+        label {
+            label: Reference No
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @voucher-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--boldDisplay
+            ]
+            width: 30
+        }
+        source {
+            formRegion: @voucher-details
+            column: REFERENCE_NO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P603_REMARKS (
+        type: textField
+        label {
+            label: Remarks
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @voucher-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--boldDisplay
+            ]
+            width: 30
+        }
+        validation {
+            valueRequired: true
+            maxLength: 500
+        }
+        source {
+            formRegion: @voucher-details
+            column: REMARKS
+            dataType: varchar2
+        }
+    )
+
+    pageItem P603_SERIAL_NO (
+        type: hidden
+        layout {
+            sequence: 190
+            region: @voucher-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @voucher-details
+            column: SERIAL_NO
+            dataType: number
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P603_SESSIONID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 440
+            region: @audit-details
+            slot: regionBody
+        }
+        default {
+            type: static
+            staticValue: A
+        }
+    )
+
+    pageItem P603_SETTLED_AMOUNT (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 290
+            region: @voucher-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @voucher-details
+            column: SETTLED_AMOUNT
+            dataType: number
+        }
+    )
+
+    pageItem P603_STORE_ID (
+        type: selectList
+        label {
+            label: Store
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-users-stores
+        }
+        layout {
+            sequence: 10
+            region: @voucher-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--boldDisplay
+            ]
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @voucher-details
+            column: STORE_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P603_SUM_CR (
+        type: numberField
+        label {
+            label: Total Credit
+            alignment: left
+        }
+        layout {
+            sequence: 90
+            region: @expense-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            labelColumnSpan: 1
+        }
+        appearance {
+            template: @/optional
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+            ]
+            formatMask: &SESSION_NUMBER_FORMAT.
+            width: 30
+        }
+    )
+
+    pageItem P603_SUM_DR (
+        type: numberField
+        label {
+            label: Total Debit
+            alignment: left
+        }
+        layout {
+            sequence: 80
+            region: @expense-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            labelColumnSpan: 1
+        }
+        appearance {
+            template: @/optional
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+            ]
+            formatMask: &SESSION_NUMBER_FORMAT.
+            width: 30
+        }
+    )
+
+    pageItem P603_TIMESTAMP (
+        type: textField
+        label {
+            label: Timestamp
+            alignment: left
+        }
+        layout {
+            sequence: 400
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--boldDisplay
+            ]
+            width: 30
+        }
+        source {
+            formRegion: @voucher-details
+            column: TIMESTAMP
+            dataType: varchar2
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P603_TRANS_AMOUNT (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 220
+            region: @voucher-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @voucher-details
+            column: TRANS_AMOUNT
+            dataType: number
+        }
+    )
+
+    pageItem P603_TRANS_CURRENCY_ID (
+        type: selectList
+        label {
+            label: Currency
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-active-currency
+        }
+        layout {
+            sequence: 70
+            region: @voucher-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--boldDisplay
+            ]
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @voucher-details
+            column: TRANS_CURRENCY_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P603_TRANS_DATE (
+        type: datePicker
+        label {
+            label: Voucher Date
+            alignment: left
+        }
+        settings {
+            maxDate: static
+            maxStatic: +0d
+        }
+        layout {
+            sequence: 30
+            region: @voucher-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--boldDisplay
+            ]
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @voucher-details
+            column: TRANS_DATE
+            dataType: date
+            primaryKey: true
+        }
+    )
+
+    pageItem P603_TRANS_DESC (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 170
+            region: @voucher-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @voucher-details
+            column: TRANS_DESC
+            dataType: varchar2
+        }
+    )
+
+    pageItem P603_TRANS_NATURE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 200
+            region: @voucher-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @voucher-details
+            column: TRANS_NATURE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P603_TRANS_NO (
+        type: textField
+        label {
+            label: Voucher No
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @voucher-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--boldDisplay
+            ]
+            width: 30
+        }
+        source {
+            formRegion: @voucher-details
+            column: TRANS_NO
+            dataType: varchar2
+            primaryKey: true
+        }
+    )
+
+    pageItem P603_TRANS_RATE (
+        type: numberField
+        label {
+            label: Exchange Rate
+            alignment: left
+        }
+        layout {
+            sequence: 80
+            region: @voucher-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--boldDisplay
+            ]
+            formatMask: 999G999G999G999G990D0000
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @voucher-details
+            column: TRANS_RATE
+            dataType: number
+        }
+    )
+
+    pageItem P603_TRANS_SYSTEM_RATE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 210
+            region: @voucher-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @voucher-details
+            column: TRANS_SYSTEM_RATE
+            dataType: number
+        }
+    )
+
+    pageItem P603_TRANS_TYPE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 160
+            region: @voucher-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @voucher-details
+            column: TRANS_TYPE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P603_VF_SEARCHACCOUNT (
+        type: textField
+        label {
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @expense-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: [
+                #DEFAULT#
+                margin-top-none
+                margin-bottom-none
+            ]
+            cssClasses: medium-text-field
+            icon: fa-search
+            width: 30
+            valuePlaceholder: Type here to Search Account
+        }
+        advanced {
+            cssClasses: medium-text-field
+        }
+    )
+
+    pageItem P603_VF_SELECTEDACCOUNTS (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 50
+            region: @expense-details
+            slot: regionBody
+        }
+    )
+
+    button delete-row (
+        buttonName: DELETE_ROW
+        label: Delete Selected Row(s)
+        layout {
+            sequence: 70
+            region: @expense-details
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-trash
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+        advanced {
+            htmlDomId: deleterows
+        }
+        serverSideCondition {
+            type: item!=value
+            item: P603_ACTION
+            value: V
+        }
+    )
+
+    dynamicAction add-account-to-collection (
+        name: Add Account to Collection
+        execution {
+            sequence: 100
+        }
+        when {
+            selectionType: items
+            items: P603_NF_ACCOUNT_LOV
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P603_NF_ACCOUNT_LOV
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    l_currencycode VARCHAR2(4);
+                    l_partyamount  NUMBER;
+                    l_transrate    NUMBER;
+                    l_partytransrate    NUMBER;
+                    l_response     VARCHAR2(250);
+                    l_serialno     NUMBER;
+                    l_seqid        NUMBER;
+                    BEGIN
+                    
+                    
+                    IF :P603_TRANS_DATE IS NULL THEN 
+                       :P603_ERROR_MESSAGE := 'P603_TRANS_DATE//Please enter voucher date.';
+                       RETURN;
+                    END IF;
+                    
+                    IF :P603_TRANS_CURRENCY_ID IS NULL THEN 
+                       :P603_ERROR_MESSAGE := 'P603_TRANS_CURRENCY_ID//Please select transaction currency in header.';
+                       RETURN;
+                    END IF;
+                    
+                    IF :P603_TRANS_RATE IS NULL THEN 
+                       :P603_ERROR_MESSAGE := 'P603_TRANS_RATE//Please enter exchange rate in header.';
+                       RETURN;
+                    END IF;
+                    
+                    BEGIN
+                    SELECT CURRENCY_ID
+                    INTO   l_currencycode
+                    FROM   RIM_LEDGERS
+                    WHERE  CLIENT_ID = :SESSION_COMPANY_CODE
+                    AND    ACCOUNT_ID = :P603_NF_ACCOUNT_LOV;
+                    EXCEPTION WHEN OTHERS THEN 
+                       :P603_ERROR_MESSAGE := 'P603_NF_ACCOUNT_LOV//Unable to find currency for selected account.';
+                       RETURN;
+                    END ;
+                    
+                    
+                    IF l_currencycode = :P603_TRANS_CURRENCY_ID THEN 
+                       l_partytransrate         := 1;
+                    ELSIF l_currencycode = :SESSION_BASECURRENCY_CODE THEN 
+                       l_partytransrate         := :P603_TRANS_RATE;
+                    ELSE
+                    l_partytransrate := fun_exchangerate(  p_companycode  => :SESSION_COMPANY_CODE
+                                                           , p_asondate => TODATE(:P603_TRANS_DATE)
+                                                           , p_fromcurrency => :P603_TRANS_CURRENCY_ID
+                                                           , p_tocurrency   => l_currencycode
+                                                           , p_ratetype     => 'BS'
+                                                           , p_storecode    => :P603_STORE_ID) ;
+                    END IF;
+                    IF NVL(l_partytransrate,0) <=0 THEN 
+                       :P603_ERROR_MESSAGE := 'P603_ERROR_MESSAGE//Exchange Rate is not defined for selected store and date.';
+                       RETURN;
+                    END IF;
+                    
+                    
+                    
+                    ---=============================
+                    BEGIN
+                    SELECT seq_id
+                    INTO   l_seqid
+                    FROM   apex_collections 
+                    WHERE  collection_name = 'EXPENSE_VOUCHER'
+                    AND    C049            = :P603_NF_ACCOUNT_LOV
+                    AND    C050            = :P603_SESSIONID;
+                    EXCEPTION WHEN NO_DATA_FOUND THEN 
+                     l_seqid  :=0;
+                    END ;
+                    
+                    IF l_seqid = 0 THEN 
+                    
+                        BEGIN
+                            SELECT NVL(MAX(TONUMBER(c011)),0)+1
+                            INTO   l_serialno
+                            FROM   apex_collections 
+                            WHERE  collection_name = 'EXPENSE_VOUCHER'
+                            AND    C050            = :P603_SESSIONID;
+                        EXCEPTION WHEN NO_DATA_FOUND THEN 
+                           l_serialno  := 1 ;
+                        END ;
+                    
+                    PROC_COLLECTION ( P_COLLECTIONNAME  => 'EXPENSE_VOUCHER'
+                                                    , P_ACTION       =>  'AM'
+                                                    , P_RESULT       =>  l_response
+                                                    , P_PRIMARYKEY   =>  :P603_NF_ACCOUNT_LOV
+                                                    , p_c001         =>  :SESSION_COMPANY_CODE
+                                                    , p_c002         =>  :SESSION_LOCATION_CODE
+                                                    , p_c003         =>  :P603_STORE_ID
+                                                    , p_c011         =>  l_serialno
+                                                    , p_c012         =>  :P603_NF_ACCOUNT_LOV
+                                                    , p_c021         =>  l_currencycode
+                                                    , p_c023         =>  l_partytransrate
+                                                    , p_c050         =>  :P603_SESSIONID
+                        );
+                    ELSE 
+                       :P603_ERROR_MESSAGE := 'P603_NF_ACCOUNT_LOV//This account is already selected.';
+                       RETURN;
+                    END IF;
+                    --==============================
+                    :P603_ERROR_MESSAGE         := NULL;
+                    
+                    
+                    
+                    END;
+                    ```
+                itemsToSubmit: [
+                    P603_NF_ACCOUNT_LOV
+                    ACCOUNT_ID
+                    P603_TRANS_DATE
+                    P603_TRANS_CURRENCY_ID
+                    P603_TRANS_RATE
+                    P603_SESSIONID
+                ]
+                itemsToReturn: P603_ERROR_MESSAGE
+                showProcessing: true
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: apex.region('GRID1').widget().interactiveGrid("getViews", "grid").model.clearChanges();
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @expense-ig
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction delete-selected-rows (
+        name: Delete Selected Rows
+        execution {
+            sequence: 120
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @delete-row
+        }
+
+        action delete-accounts-from-collection-if-user-pressed-ok (
+            name: Delete Accounts from Collection if user Pressed OK
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                      v_SEQIDs       apex_t_varchar2;
+                      v_SEQID        RIM_MULTIPLE_BARCODE.BARCODE%TYPE;
+                      V_RESULT       varchar2(200);
+                      l_mainbarcode  RIM_STOCK_ITEM.BARCODE%type;
+                    BEGIN
+                      -- Turn the ':' delimeted string into a PL/SQL Array.
+                      v_SEQIDs := apex_string.split(:P603_VF_SELECTEDACCOUNTS,':');
+                      
+                      -- Loop through the PL/SQL Array.
+                      FOR i IN 1..v_SEQIDs.COUNT() LOOP
+                        
+                        -- Get the barcode for the current iteration.
+                        v_SEQID := v_SEQIDs(i);
+                    
+                        -- delete from collection is seq id is not like  t001
+                        IF UPPER(v_SEQID) NOT LIKE '%T%' THEN 
+                        PROC_COLLECTION (P_COLLECTIONNAME => 'EXPENSE_VOUCHER',
+                                    P_ACTION          => 'DM',
+                                    P_RESULT          => V_RESULT,
+                                    P_SEQID           => v_SEQID,
+                                    P_C050            => :P603_SESSIONID);
+                        END IF;
+                      END LOOP;
+                    END;
+                    ```
+                itemsToSubmit: [
+                    P603_SESSIONID
+                    P603_VF_SELECTEDACCOUNTS
+                ]
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    //igUtil.selectedPKs function is in javascript source file.
+                    if (!igUtil.selectedPKs("GRID1", "P603_VF_SELECTEDACCOUNTS", "Please select at least one row to delete."))
+                      {
+                        // The function will return FALSE if the user does not select at least one entity. 
+                        //apex.da.cancel() will stop the subsequent steps in the Dynamic Action from running.
+                        apex.da.cancel();
+                      }
+                    
+                      // Match a string that starts with t, lke t001 (grid primary key)
+                    var theString= apex.item("P603_VF_SELECTEDACCOUNTS").getValue();
+                    //alert(theString);
+                    if (theString.match(/^t.*$/)) 
+                    { 
+                        apex.da.cancel();
+                    }
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @expense-ig
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+        action plugin-be-ctb-alertify (
+            action: plugin/alertify
+            settings {
+                dialogType: confirm
+                message: Sure you want to delete ?
+                okButtonLabel: Yes
+                cancelButtonLabel: No
+                buttonOrder: okCancel
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action plugin-be-ctb-alertify-2 (
+            action: plugin/alertify
+            settings {
+                messageType: notification
+                notificationType: success
+                message: Selected Row(s) deleted
+            }
+            execution {
+                sequence: 50
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction edit (
+        name: EDIT
+        execution {
+            sequence: 80
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @/edit
+        }
+
+        action native-open-region (
+            action: openRegion
+            affectedElements {
+                selectionType: region
+                region: @please-select-voucher-no
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @voucher-ir
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: E
+            }
+            affectedElements {
+                selectionType: items
+                items: P603_ACTION
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction fetch-exchange-rate (
+        name: Fetch Exchange Rate
+        execution {
+            sequence: 130
+        }
+        when {
+            selectionType: items
+            items: P603_TRANS_CURRENCY_ID
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    
+                    BEGIN
+                    
+                    IF :P603_STORE_ID IS NULL THEN 
+                       :P603_ERROR_MESSAGE := 'P603_STORE_ID//Please select store name.';
+                       RETURN;
+                    END IF;
+                    
+                    IF :P603_TRANS_DATE IS NULL THEN 
+                       :P603_ERROR_MESSAGE := 'P603_TRANS_DATE//Please enter voucher date.';
+                       RETURN;
+                    END IF;
+                    
+                    IF :P603_TRANS_CURRENCY_ID IS NULL THEN 
+                       :P603_TRANS_RATE            := NULL;
+                       :P603_NF_TRANSREVRATE         := NULL;
+                       RETURN;
+                    
+                    END IF;
+                    
+                    
+                    :P603_TRANS_RATE := fun_exchangerate(  p_companycode  => :SESSION_COMPANY_CODE
+                                                           , p_asondate     => TODATE(:P603_TRANS_DATE)
+                                                           , p_fromcurrency => :P603_TRANS_CURRENCY_ID
+                                                           , p_tocurrency   => :SESSION_BASECURRENCY_CODE
+                                                           , p_ratetype     => 'BS'
+                                                           , p_storecode    => :P603_STORE_ID) ;
+                    IF  NVL(:P603_TRANS_RATE,0) <=0 THEN 
+                        :P603_ERROR_MESSAGE := 'P603_TRANS_CURRENCY_ID//Exchange Rate is not defined for selected store and date.';
+                        RETURN;
+                    END IF;
+                    
+                    :P603_NF_TRANSREVRATE       := 1/:P603_TRANS_RATE;
+                    :P603_TRANS_SYSTEM_RATE    := :P603_TRANS_RATE;
+                    :P603_ERROR_MESSAGE         := NULL;
+                    
+                    END;
+                    ```
+                itemsToSubmit: [
+                    P603_STORE_ID
+                    P603_TRANS_DATE
+                    P603_TRANS_CURRENCY_ID
+                ]
+                itemsToReturn: [
+                    P603_TRANS_RATE
+                    P603_NF_TRANSREVRATE
+                    P603_ERROR_MESSAGE
+                    P603_TRANS_SYSTEM_RATE
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction print (
+        name: PRINT
+        execution {
+            sequence: 160
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @/print
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: printVoucher()
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction search-item-in-grid (
+        name: Search Item in GRID
+        execution {
+            sequence: 110
+        }
+        when {
+            event: keyup
+            selectionType: items
+            items: P603_VF_SEARCHACCOUNT
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: apex.region('GRID1').widget().interactiveGrid("getViews", "grid").model.clearChanges();
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @expense-ig
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction set-grid-in-edit-mode (
+        name: Set Grid in Edit Mode
+        execution {
+            sequence: 40
+        }
+        when {
+            event: ready
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    if (apex.item('P603_ACTION').getValue() != 'V'){
+                       apex.region("GRID1").call("getActions").set("edit", true);
+                    }
+                    ```
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction set-party-amount (
+        name: Set PARTY_AMOUNT
+        execution {
+            sequence: 60
+        }
+        when {
+            selectionType: columns
+            interactiveGrid: @expense-ig
+            columns: TRANS_AMOUNT
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE 
+                    l_seqid     NUMBER;
+                    l_response  VARCHAR2(250);
+                    BEGIN 
+                    :PARTY_AMOUNT := TONUMBER(:TRANS_AMOUNT)*TONUMBER(:PARTY_TRANS_RATE);
+                    BEGIN
+                    SELECT seq_id
+                    INTO   l_seqid
+                    FROM   apex_collections 
+                    WHERE  collection_name = 'EXPENSE_VOUCHER'
+                    AND    C049 = :ACCOUNT_ID;
+                    EXCEPTION WHEN NO_DATA_FOUND THEN 
+                     l_seqid  :=0;
+                    END ;
+                    
+                    IF l_seqid > 0 THEN 
+                    PROC_COLLECTION ( P_COLLECTIONNAME  => 'EXPENSE_VOUCHER'
+                                                    , P_ACTION       =>  'UM'
+                                                    , P_RESULT       =>  l_response
+                                                    , P_PRIMARYKEY   =>  :ACCOUNT_ID
+                                                    , p_c017         =>  :TRANS_AMOUNT
+                                                    , p_c020         =>  :PARTY_AMOUNT
+                                                    , p_c023         =>  :PARTY_TRANS_RATE
+                        );
+                    
+                        SELECT   SUM(DECODE(c013,'Dr',TONUMBER(TONUMBER(C017)),0))
+                               , SUM(DECODE(c013,'Cr',TONUMBER(TONUMBER(C017)),0))
+                        INTO     :P603_SUM_DR
+                               , :P603_SUM_CR
+                        FROM   apex_collections 
+                        WHERE  collection_name ='EXPENSE_VOUCHER'
+                        AND    C050            = :P603_SESSIONID;
+                    
+                    ELSE 
+                    :P603_ERROR_MESSAGE   := 'Invalid Row. Please select account first.';
+                    END IF;
+                    
+                    END;
+                    
+                    ```
+                itemsToSubmit: [
+                    TRANS_AMOUNT
+                    PARTY_TRANS_RATE
+                    ACCOUNT_ID
+                    P603_SESSIONID
+                ]
+                itemsToReturn: [
+                    PARTY_AMOUNT
+                    P603_ERROR_MESSAGE
+                    P603_SUM_DR
+                    P603_SUM_CR
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction set-trans-amount (
+        name: Set TRANS_AMOUNT
+        execution {
+            sequence: 50
+        }
+        when {
+            selectionType: columns
+            interactiveGrid: @expense-ig
+            columns: PARTY_AMOUNT
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE 
+                    l_seqid     NUMBER;
+                    l_response  VARCHAR2(250);
+                    BEGIN 
+                    IF NVL(TONUMBER(:PARTY_TRANS_RATE),0) <>0 THEN 
+                    :TRANS_AMOUNT := TONUMBER(:PARTY_AMOUNT)/TONUMBER(:PARTY_TRANS_RATE);
+                    ELSE 
+                    :TRANS_AMOUNT := 0;
+                    END IF;
+                    
+                    
+                    BEGIN
+                    SELECT seq_id
+                    INTO   l_seqid
+                    FROM   apex_collections 
+                    WHERE  collection_name = 'EXPENSE_VOUCHER'
+                    AND    C049            = :ACCOUNT_ID;
+                    EXCEPTION WHEN NO_DATA_FOUND THEN 
+                     l_seqid  :=0;
+                    END ;
+                    
+                    --Commented by Rav 
+                    IF l_seqid = 1  THEN 
+                    --IF NVL(l_seqid,0) > 0 THEN
+                    PROC_COLLECTION ( P_COLLECTIONNAME  => 'EXPENSE_VOUCHER'
+                                                    , P_ACTION       =>  'UM'
+                                                    , P_RESULT       =>  l_response
+                                                    , P_PRIMARYKEY   =>  :ACCOUNT_ID
+                                                    , p_c017         =>  :TRANS_AMOUNT
+                                                    , p_c020         =>  :PARTY_AMOUNT
+                                                    , p_c023         =>  :PARTY_TRANS_RATE
+                        );
+                    
+                        SELECT   SUM(DECODE(c013,'Dr',TONUMBER(TONUMBER(C017)),0))
+                               , SUM(DECODE(c013,'Cr',TONUMBER(TONUMBER(C017)),0))
+                        INTO     :P603_SUM_DR
+                               , :P603_SUM_CR
+                        FROM   apex_collections 
+                        WHERE  collection_name ='EXPENSE_VOUCHER'
+                        AND    C050            = :P603_SESSIONID;
+                    
+                    ELSE 
+                    :P603_ERROR_MESSAGE   := 'Invalid Row. Please select account first.';
+                    END IF;
+                    
+                    END;
+                    ```
+                itemsToSubmit: [
+                    PARTY_AMOUNT
+                    PARTY_TRANS_RATE
+                    ACCOUNT_ID
+                    P603_SESSIONID
+                ]
+                itemsToReturn: [
+                    TRANS_AMOUNT
+                    P603_ERROR_MESSAGE
+                    P603_SUM_DR
+                    P603_SUM_CR
+                ]
+                suppressChangeEvent: true
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction show-error (
+        name: Show Error
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P603_ERROR_MESSAGE
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P603_ERROR_MESSAGE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: apex.message.clearErrors();
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    funShowError(apex.item('P603_ERROR_MESSAGE').getValue());
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction update-collection-if-rate-changed (
+        name: Update Collection if Rate changed
+        execution {
+            sequence: 150
+        }
+        when {
+            selectionType: items
+            items: P603_TRANS_RATE
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    l_response          VARCHAR2(250);
+                    l_partytransrate    NUMBER;
+                    CURSOR cur_accounts IS
+                      SELECT 
+                      TO_CHAR(SEQ_ID)       SEQ_ID
+                    , TONUMBER(C012)       ACCOUNT_ID
+                    , C014                 TRANS_CURRENCY_ID
+                    , TONUMBER(C015)       TRANS_SYSTEM_RATE
+                    , TONUMBER(C016)       TRANS_RATE
+                    , TONUMBER(C017)       TRANS_AMOUNT
+                    , TONUMBER(C018)       BASE_AMOUNT
+                    , TONUMBER(C019)       LOCAL_AMOUNT
+                    , TONUMBER(C020)       PARTY_AMOUNT
+                    , C021                 PARTY_CURRENCY_ID
+                    , TONUMBER(C022)       PARTY_SYSTEM_RATE
+                    , TONUMBER(C023)       PARTY_TRANS_RATE
+                    
+                    FROM  apex_collections a, 
+                          RIM_LEDGERS b
+                    WHERE collection_name   = 'EXPENSE_VOUCHER'
+                    AND   c050              = :P603_SESSIONID
+                    AND   TONUMBER(a.C012)  = b.ACCOUNT_ID
+                    AND   A.C001            = b.CLIENT_ID;
+                    
+                    BEGIN
+                    IF TONUMBER(:P603_TRANS_RATE) > 0 THEN 
+                        :P603_NF_TRANSREVRATE    :=  1/:P603_TRANS_RATE;
+                    ELSE 
+                        :P603_NF_TRANSREVRATE    :=  0;
+                    END IF;
+                    
+                    FOR r IN cur_accounts
+                    LOOP
+                    
+                    IF r.PARTY_CURRENCY_ID = :P603_TRANS_CURRENCY_ID  THEN 
+                       l_partytransrate    := 1;
+                    ELSIF r.PARTY_CURRENCY_ID = :SESSION_BASECURRENCY_CODE THEN 
+                       l_partytransrate     :=   :P603_TRANS_RATE;
+                    ELSE
+                       l_partytransrate := fun_exchangerate(  p_companycode  => :SESSION_COMPANY_CODE
+                                                           , p_asondate     => TODATE(:P603_TRANS_DATE)
+                                                           , p_fromcurrency => :P603_TRANS_CURRENCY_ID
+                                                           , p_tocurrency   => r.PARTY_CURRENCY_ID
+                                                           , p_ratetype     => 'BS'
+                                                           , p_storecode    => :P603_STORE_ID) ;
+                    END IF;
+                    PROC_COLLECTION ( P_COLLECTIONNAME  => 'EXPENSE_VOUCHER'
+                                    , P_ACTION          =>  'UM'
+                                    , P_RESULT          =>  l_response
+                                    , P_SEQID           =>  r.SEQ_ID
+                                    , p_c020            =>  R.TRANS_AMOUNT*l_partytransrate
+                                    , p_c023            =>  l_partytransrate
+                        );
+                    END LOOP;
+                    
+                    END ;
+                    ```
+                itemsToSubmit: [
+                    P603_TRANS_RATE
+                    P603_SESSIONID
+                    P603_TRANS_CURRENCY_ID
+                    P603_STORE_ID
+                    P603_TRANS_DATE
+                ]
+                itemsToReturn: P603_NF_TRANSREVRATE
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: apex.region('GRID1').widget().interactiveGrid("getViews", "grid").model.clearChanges();
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @expense-ig
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction update-dr-cr-in-collection (
+        name: Update Dr Cr In Collection
+        execution {
+            sequence: 140
+        }
+        when {
+            selectionType: columns
+            interactiveGrid: @expense-ig
+            columns: TRANS_NATURE
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    l_response     VARCHAR2(250);
+                    BEGIN
+                    
+                    PROC_COLLECTION ( P_COLLECTIONNAME  => 'EXPENSE_VOUCHER'
+                                    , P_ACTION          =>  'UM'
+                                    , P_RESULT          =>  l_response
+                                    , P_SEQID           =>  :SEQ_ID
+                                    , p_c013            =>  :TRANS_NATURE
+                        );
+                    
+                    IF l_response <> 'OK' THEN 
+                       :P603_ERROR_MESSAGE   := l_response;
+                    END IF;
+                    
+                    SELECT   SUM(DECODE(c013,'Dr',TONUMBER(TONUMBER(C017)),0))
+                           , SUM(DECODE(c013,'Cr',TONUMBER(TONUMBER(C017)),0))
+                    INTO     :P603_SUM_DR
+                           , :P603_SUM_CR
+                    FROM   apex_collections 
+                    WHERE  collection_name ='EXPENSE_VOUCHER'
+                    AND    C050            = :P603_SESSIONID;
+                    END ;
+                    ```
+                itemsToSubmit: [
+                    SEQ_ID
+                    TRANS_NATURE
+                    P603_SESSIONID
+                ]
+                itemsToReturn: [
+                    P603_ERROR_MESSAGE
+                    P603_SUM_DR
+                    P603_SUM_CR
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction view (
+        name: VIEW
+        execution {
+            sequence: 70
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @/view
+        }
+
+        action native-open-region (
+            action: openRegion
+            affectedElements {
+                selectionType: region
+                region: @please-select-voucher-no
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @voucher-ir
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: V
+            }
+            affectedElements {
+                selectionType: items
+                items: P603_ACTION
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    validation check-detail (
+        name: Check Detail
+        execution {
+            sequence: 20
+        }
+        validation {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                DECLARE
+                l_has_errors boolean := false;
+                l_entrymode  varchar2(1);
+                l_approve    varchar2(1);
+                BEGIN
+                
+                tbs_util.entry_mode (p_id =>:P603_TRANS_NO,p_entrymode =>l_entrymode, p_approve =>l_approve);
+                
+                apex_debug.message( '## l_entrymode while check header  ## '||l_entrymode);
+                
+                pkg_a300_p603.validate_detail( p_entrymode=> l_entrymode ,p_has_errors => l_has_errors );
+                IF l_has_errors THEN 
+                   RETURN 'Errors.. Please correct';
+                END IF;
+                END;
+                ```
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: SAVE,APPROVE
+        }
+    )
+
+    validation check-header (
+        name: Check Header
+        execution {
+            sequence: 10
+        }
+        validation {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                DECLARE
+                l_has_errors boolean := false;
+                l_entrymode  varchar2(1);
+                l_approve    varchar2(1);
+                BEGIN
+                
+                tbs_util.entry_mode (p_id =>:P603_TRANS_NO,p_entrymode =>l_entrymode, p_approve =>l_approve);
+                
+                apex_debug.message( '## l_entrymode while check header  ## '||l_entrymode);
+                
+                pkg_a300_p603.validate_header( p_entrymode=> l_entrymode ,p_has_errors => l_has_errors );
+                IF l_has_errors THEN 
+                   RETURN 'Errors.. Please correct';
+                END IF;
+                END;
+                ```
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: SAVE,APPROVE
+        }
+    )
+
+    computation p603-auth-by (
+        itemName: P603_AUTH_BY
+        execution {
+            sequence: 30
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_USER_CODE
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: APPROVE
+        }
+    )
+
+    computation p603-auth-date (
+        itemName: P603_AUTH_DATE
+        execution {
+            sequence: 70
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: TRUNC(SYSDATE)
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: APPROVE
+        }
+    )
+
+    computation p603-auth-flag (
+        itemName: P603_AUTH_FLAG
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: staticValue
+            staticValue: Y
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: APPROVE
+        }
+    )
+
+    computation p603-created-by (
+        itemName: P603_CREATED_BY
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_USER_CODE
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P603_TRANS_NO
+        }
+    )
+
+    computation p603-creation-date (
+        itemName: P603_CREATION_DATE
+        execution {
+            sequence: 60
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: TRUNC(SYSDATE)
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P603_TRANS_NO
+        }
+    )
+
+    computation p603-modification-date (
+        itemName: P603_MODIFICATION_DATE
+        execution {
+            sequence: 80
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: TRUNC(SYSDATE)
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P603_TRANS_NO
+        }
+    )
+
+    computation p603-modified-by (
+        itemName: P603_MODIFIED_BY
+        execution {
+            sequence: 50
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_USER_CODE
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P603_TRANS_NO
+        }
+    )
+
+    computation p603-pre-payment (
+        itemName: P603_PRE_PAYMENT
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: staticValue
+            staticValue: A
+        }
+    )
+
+    computation p603-timestamp (
+        itemName: P603_TIMESTAMP
+        execution {
+            sequence: 40
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: TO_CHAR(SYSDATE,'DD-MM-RRRR HH24:MI:SS')
+        }
+    )
+
+    computation p603-trans-desc (
+        itemName: P603_TRANS_DESC
+        execution {
+            sequence: 20
+            point: afterSubmit
+        }
+        computation {
+            type: staticValue
+            staticValue: JNV
+        }
+    )
+
+    computation p603-trans-nature (
+        itemName: P603_TRANS_NATURE
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: staticValue
+            staticValue: Cr
+        }
+    )
+
+    computation p603-trans-type (
+        itemName: P603_TRANS_TYPE
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: 'JNV'
+        }
+    )
+
+    process clear-page-after-save (
+        name: CLEAR_PAGE_AFTER_SAVE
+        type: clearSessionState
+        execution {
+            sequence: 30
+        }
+        advanced {
+            executionMappingIdentifier: 16466995714113987
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: SAVE,APPROVE,CLEAR
+        }
+    )
+
+    process data-save (
+        name: DATA_SAVE
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                l_entrymode  varchar2(1);
+                l_approve    varchar2(1);
+                wrong_button exception;
+                BEGIN
+                
+                
+                tbs_util.entry_mode (p_id =>:P603_TRANS_NO,p_entrymode =>l_entrymode, p_approve =>l_approve);
+                apex_debug.message( '## l_entrymode while saving  ## '||l_entrymode);
+                pkg_a300_p603.data_save(p_entrymode=>l_entrymode,p_approve => l_approve);
+                
+                EXCEPTION WHEN wrong_button THEN
+                RAISE;
+                WHEN OTHERS THEN 
+                RAISE;
+                END;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        successMessage {
+            successMessage: Voucher No &P603_TRANS_NO. Saved successfully.
+        }
+        advanced {
+            executionMappingIdentifier: 16466586852113987
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: SAVE,APPROVE
+        }
+    )
+
+    process print-voucher (
+        name: PRINT_VOUCHER
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                    l_json            CLOB;
+                    l_len             INTEGER;
+                    l_chunk           VARCHAR2(32767);
+                    l_pos             INTEGER := 1;
+                    c_size            CONSTANT INTEGER := 4000;   -- safe chunk size for htp.prn
+                BEGIN
+                    l_json := PKG_PRINT_voucher.print_voucher(
+                                                              p_client_id        => :SESSION_COMPANY_CODE
+                                                            , p_trans_no         => :P603_TRANS_NO
+                                                            , P_trans_date       => TO_DATE(:P603_TRANS_DATE)
+                                                            , P_report_file_name => :P603_TRANS_NO
+                                                             );
+                
+                    l_len := dbms_lob.getlength(l_json);
+                
+                    WHILE l_pos <= l_len LOOP
+                        l_chunk := dbms_lob.substr(l_json, c_size, l_pos);
+                        htp.prn(l_chunk);
+                        l_pos := l_pos + c_size;
+                    END LOOP;
+                END;
+                
+                ```
+        }
+        execution {
+            sequence: 10
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 159361364904773024
+        }
+    )
+
+    process set-page-mode (
+        name: Set Page Mode
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                
+                BEGIN
+                
+                PKG_A300_P603.set_page_mode(  p_action             => :P603_ACTION
+                                , p_location_reload  => 'N'
+                                , p_transno          => :P603_TRANS_NO 
+                                , p_transdate        => :P603_TRANS_DATE
+                                        );
+                END;
+                ```
+        }
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 16466115496113987
+        }
+    )
+
+)
+

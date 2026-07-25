@@ -1,0 +1,1023 @@
+page 236 (
+    name: Map
+    alias: MAP
+    title: Map
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            let map;
+            let directionsService;
+            let directionsRenderer;
+            
+            function initMap() {
+            
+                const defaultLocation = { lat: -15.4167, lng: 28.2833 };
+            
+                map = new google.maps.Map(document.getElementById("map"), {
+                    zoom: 6,
+                    center: defaultLocation
+                });
+            
+                directionsService = new google.maps.DirectionsService();
+                directionsRenderer = new google.maps.DirectionsRenderer({
+                    draggable: false
+                });
+            
+                directionsRenderer.setMap(map);
+            
+                const fromInput = document.getElementById("fromBox");
+                const toInput = document.getElementById("toBox");
+            
+                const fromAuto = new google.maps.places.Autocomplete(fromInput);
+                const toAuto = new google.maps.places.Autocomplete(toInput);
+            
+                fromAuto.addListener("place_changed", function () {
+                    const place = fromAuto.getPlace();
+                    if (!place.geometry) return;
+            
+                    $s("P236_FROM_PLACE", place.formatted_address);
+                    $s("P236_FROM_LAT", place.geometry.location.lat());
+                    $s("P236_FROM_LNG", place.geometry.location.lng());
+                });
+            
+                toAuto.addListener("place_changed", function () {
+                    const place = toAuto.getPlace();
+                    if (!place.geometry) return;
+            
+                    $s("P236_TO_PLACE", place.formatted_address);
+                    $s("P236_TO_LAT", place.geometry.location.lat());
+                    $s("P236_TO_LNG", place.geometry.location.lng());
+                });
+            }
+            
+            // calculate route
+            function calculateRoute() {
+            
+                const origin = {
+                    lat: parseFloat($v("P236_FROM_LAT")),
+                    lng: parseFloat($v("P236_FROM_LNG"))
+                };
+            
+                const destination = {
+                    lat: parseFloat($v("P236_TO_LAT")),
+                    lng: parseFloat($v("P236_TO_LNG"))
+                };
+            
+                directionsService.route({
+                    origin: origin,
+                    destination: destination,
+                    travelMode: google.maps.TravelMode.DRIVING
+                }, function (result, status) {
+            
+                    if (status === "OK") {
+            
+                        directionsRenderer.setDirections(result);
+            
+                        const leg = result.routes[0].legs[0];
+            
+                        // distance in KM
+                        const km = leg.distance.value / 1000;
+            
+                        $s("P236_DISTANCE", km.toFixed(2));
+                        $s("P236_DURATION", leg.duration.text);
+                    }
+                });
+            }
+            
+            ```
+        executeWhenPageLoads:
+            ```javascript-browser
+            var script = document.createElement("script");
+            script.src = "https://maps.googleapis.com/maps/api/js?key=AIzaSyAsXGIWKzpqJwl_nIpA9C3Vt8Sn9qVuq6M&libraries=places&callback=initMap";
+            script.async = true;
+            document.head.appendChild(script);
+            
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region map (
+        name: Map
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <input id="fromBox" type="text" placeholder="From location" value="&P236_FROM_PLACE."
+                style="width:300px;height:35px;margin:5px;">
+                
+                <input id="toBox" type="text" placeholder="To location" value="&P236_TO_PLACE."
+                style="width:300px;height:35px;margin:5px;">
+                
+                <button type="button" id="btnRoute" onclick="calculateRoute()">Get Route</button>
+                
+                <div id="map" style="height:500px;width:100%;margin-top:10px;"></div>
+                
+                ```
+        }
+        layout {
+            sequence: 40
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: mapRegion
+        }
+    )
+
+    region route-details (
+        name: Route Details
+        type: form
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select CLIENT_ID,
+                       ROUTE_ID,
+                       ROUTE_DESCRIPTION,
+                       ORIGIN,
+                       ORIGIN_LATITUDE,
+                       ORIGIN_LONGITUDE,
+                       DESTINATION,
+                       DESTINATION_LATITUDE,
+                       DESTINATION_LONGITUDE,
+                       KM,
+                       DURATION,
+                       FIXED_CHARGES,
+                       CURRENCY_ID,
+                       IS_ACTIVE,
+                       DEACTIVE_DATE,
+                       CREATED_BY,
+                       CREATION_DATE,
+                       MODIFIED_BY,
+                       MODIFICATION_DATE,
+                       TIMESTAMP
+                  from RIM_ROUTE
+                ```
+        }
+        layout {
+            sequence: 30
+            slot: body
+            columnSpan: 2
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    pageItem P236_CLIENT_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @route-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @route-details
+            column: CLIENT_ID
+            dataType: varchar2
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P236_CREATED_BY (
+        type: selectList
+        label {
+            label: Created By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 210
+            region: @route-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @route-details
+            column: CREATED_BY
+            dataType: varchar2
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P236_CREATION_DATE (
+        type: datePicker
+        label {
+            label: Created On
+            alignment: left
+        }
+        layout {
+            sequence: 220
+            region: @route-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @route-details
+            column: CREATION_DATE
+            dataType: date
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P236_CURRENCY_ID (
+        type: selectList
+        label {
+            label: Currency
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-active-currency
+        }
+        layout {
+            sequence: 70
+            region: @route-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @route-details
+            column: CURRENCY_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P236_DEACTIVE_DATE (
+        type: datePicker
+        label {
+            label: "Deactivated on "
+            alignment: left
+        }
+        layout {
+            sequence: 200
+            region: @route-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @route-details
+            column: DEACTIVE_DATE
+            dataType: date
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P236_DISTANCE (
+        type: textField
+        label {
+            label: Distance
+            alignment: left
+        }
+        layout {
+            sequence: 170
+            region: @route-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @route-details
+            column: KM
+            dataType: number
+        }
+    )
+
+    pageItem P236_DURATION (
+        type: textField
+        label {
+            label: Duration
+            alignment: left
+        }
+        layout {
+            sequence: 180
+            region: @route-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+            maxLength: 100
+        }
+        source {
+            formRegion: @route-details
+            column: DURATION
+            dataType: varchar2
+        }
+    )
+
+    pageItem P236_FIXED_CHARGES (
+        type: numberField
+        label {
+            label: Fixed Charges
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @route-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @route-details
+            column: FIXED_CHARGES
+            dataType: number
+        }
+    )
+
+    pageItem P236_FROM_LAT (
+        type: textField
+        label {
+            label: Source Latitude
+            alignment: left
+        }
+        layout {
+            sequence: 100
+            region: @route-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+            maxLength: 30
+        }
+        source {
+            formRegion: @route-details
+            column: ORIGIN_LATITUDE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P236_FROM_LNG (
+        type: textField
+        label {
+            label: Source Longitude
+            alignment: left
+        }
+        layout {
+            sequence: 120
+            region: @route-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+            maxLength: 30
+        }
+        source {
+            formRegion: @route-details
+            column: ORIGIN_LONGITUDE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P236_FROM_PLACE (
+        type: textField
+        label {
+            label: From Place (Source)
+            alignment: left
+        }
+        layout {
+            sequence: 80
+            region: @route-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+            maxLength: 300
+        }
+        source {
+            formRegion: @route-details
+            column: ORIGIN
+            dataType: varchar2
+        }
+    )
+
+    pageItem P236_IS_ACTIVE (
+        type: switch
+        label {
+            label: Active?
+            alignment: left
+        }
+        layout {
+            sequence: 190
+            region: @route-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @route-details
+            column: IS_ACTIVE
+            dataType: varchar2
+        }
+        default {
+            type: static
+            staticValue: Y
+        }
+    )
+
+    pageItem P236_MODIFICATION_DATE (
+        type: datePicker
+        label {
+            label: Modified on
+            alignment: left
+        }
+        layout {
+            sequence: 240
+            region: @route-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @route-details
+            column: MODIFICATION_DATE
+            dataType: date
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P236_MODIFIED_BY (
+        type: selectList
+        label {
+            label: Modified By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 230
+            region: @route-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @route-details
+            column: MODIFIED_BY
+            dataType: varchar2
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P236_ROUTE_DESCRIPTION (
+        type: textField
+        label {
+            label: Route Name
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @route-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+            maxLength: 50
+        }
+        source {
+            formRegion: @route-details
+            column: ROUTE_DESCRIPTION
+            dataType: varchar2
+        }
+    )
+
+    pageItem P236_ROUTE_ID (
+        type: hidden
+        layout {
+            sequence: 20
+            region: @route-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @route-details
+            column: ROUTE_ID
+            dataType: varchar2
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P236_TIMESTAMP (
+        type: textField
+        label {
+            label: Timestamp
+            alignment: left
+        }
+        layout {
+            sequence: 250
+            region: @route-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            maxLength: 19
+        }
+        source {
+            formRegion: @route-details
+            column: TIMESTAMP
+            dataType: varchar2
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P236_TO_LAT (
+        type: textField
+        label {
+            label: Destination Latitude
+            alignment: left
+        }
+        layout {
+            sequence: 150
+            region: @route-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+            maxLength: 30
+        }
+        source {
+            formRegion: @route-details
+            column: DESTINATION_LATITUDE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P236_TO_LNG (
+        type: textField
+        label {
+            label: Destination Longitude
+            alignment: left
+        }
+        layout {
+            sequence: 160
+            region: @route-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+            maxLength: 30
+        }
+        source {
+            formRegion: @route-details
+            column: DESTINATION_LONGITUDE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P236_TO_PLACE (
+        type: textField
+        label {
+            label: To Place (Destination)
+            alignment: left
+        }
+        layout {
+            sequence: 140
+            region: @route-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+            maxLength: 300
+        }
+        source {
+            formRegion: @route-details
+            column: DESTINATION
+            dataType: varchar2
+        }
+    )
+
+    button apply-changes (
+        buttonName: APPLY_CHANGES
+        label: Apply Changes
+        layout {
+            sequence: 20
+            region: @breadcrumb
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-save
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P236_ROUTE_ID
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 20
+            region: @breadcrumb
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-refresh
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 171
+                clearCache: 236
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 10
+            region: @breadcrumb
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-save
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P236_ROUTE_ID
+        }
+    )
+
+    dynamicAction calculate-route (
+        name: Calculate Route
+        execution {
+            sequence: 10
+        }
+        when {
+            event: ready
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P236_ROUTE_ID
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    setTimeout(function() {
+                        document.getElementById("btnRoute").click();
+                    }, 3000);
+                    ```
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    computation p236-client-id (
+        itemName: P236_CLIENT_ID
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_COMPANY_CODE
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P236_ROUTE_ID
+        }
+    )
+
+    computation p236-created-by (
+        itemName: P236_CREATED_BY
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_USER_CODE
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P236_ROUTE_ID
+        }
+    )
+
+    computation p236-creation-date (
+        itemName: P236_CREATION_DATE
+        execution {
+            sequence: 30
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: SYSDATE
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P236_ROUTE_ID
+        }
+    )
+
+    computation p236-modification-date (
+        itemName: P236_MODIFICATION_DATE
+        execution {
+            sequence: 40
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: SYSDATE
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P236_ROUTE_ID
+        }
+    )
+
+    computation p236-modified-by (
+        itemName: P236_MODIFIED_BY
+        execution {
+            sequence: 20
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_USER_CODE
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P236_ROUTE_ID
+        }
+    )
+
+    computation p236-route-id (
+        itemName: P236_ROUTE_ID
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                DECLARE
+                l_count  NUMBER;
+                BEGIN
+                SELECT NVL(MAX(TO_NUMBER(ROUTE_ID)),0)+1
+                INTO   l_count
+                FROM   RIM_ROUTE
+                WHERE  CLIENT_ID = :SESSION_COMPANY_CODE;
+                RETURN l_count;
+                END;
+                ```
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P236_ROUTE_ID
+        }
+    )
+
+    computation p236-timestamp (
+        itemName: P236_TIMESTAMP
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: TO_CHAR(SYSDATE,'DD-MM-RRRR HH24:MI:SS')
+        }
+    )
+
+    process initialize-form-map (
+        name: Initialize form Map
+        type: formInitialization
+        formRegion: @route-details
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 66879988373533229
+        }
+    )
+
+    process save-route-details (
+        name: Save Route Details
+        type: formAutoRowProcessing
+        formRegion: @route-details
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: Route detail saved succesfully.
+        }
+        advanced {
+            executionMappingIdentifier: 69054106646416406
+        }
+    )
+
+    branch (
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: 171
+            }
+        }
+    )
+
+)
+

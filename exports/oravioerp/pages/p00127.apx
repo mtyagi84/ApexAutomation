@@ -1,0 +1,1657 @@
+page 127 (
+    name: Internal Stock Transfer Report
+    title: Internal Stock Transfer Report
+    appearance {
+        pageTemplate: @apib-standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    css {
+        fileUrls: #APP_IMAGES#TriopexBS.css
+        inline:
+            ```css
+            #refbutton{
+                margin-top: 9px;
+                height: 46px;
+            }
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region date-range (
+        name: Date Range
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+            columnSpan: 3
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter1
+            regionDisplaySelector: true
+        }
+    )
+
+    region receipt-summary (
+        name: Receipt Summary
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT VF_RECEIPTNO,
+                              TO_DATE(SUBSTR(VF_RECEIPTNO,14)) DF_RECEIPTDATE,
+                VF_TRANSFERNO,
+                DF_TRANSFERDATE,
+                SUM(NF_TRANSPACKQTY)NF_TRANSPACKQTY,
+                SUM(NF_PREDISCOUNTVALUE)NF_PREDISCOUNTVALUE,
+                SUM(NF_DISCOUNTAMOUNT)NF_DISCOUNTAMOUNT,
+                SUM(NF_FINALVALUE) NF_FINALVALUE
+                from VW_INTERNALSTOCKTRANSFERS  A
+                WHERE A.VF_RECEIPTNO IS NOT NULL
+                and a.vf_companycode=:session_company_code
+                and   a.vf_transferfrom like nvl(:P127_vf_fromstore,'%')
+                and   a.vf_transferto like nvl(:P127_vf_tostore,'%')
+                AND TO_DATE(SUBSTR(VF_RECEIPTNO,14)) >=TO_DATE(:P127_DF_FROMDATE,'DD-MM-RRRR')
+                AND TO_DATE(SUBSTR(VF_RECEIPTNO,14))<=TO_DATE(:P127_DF_TODATE,'DD-MM-RRRR')
+                AND  NVL(VF_AUTHFLAG,'N')='Y'
+                GROUP BY VF_RECEIPTNO,
+                TO_DATE(SUBSTR(VF_RECEIPTNO,14)),VF_TRANSFERNO,
+                DF_TRANSFERDATE
+                ORDER BY TO_DATE(SUBSTR(VF_RECEIPTNO,14))
+                ```
+            pageItemsToSubmit: [
+                P127_VF_FROMSTORE
+                P127_VF_TOSTORE
+                P127_DF_FROMDATE
+                P127_DF_TODATE
+            ]
+        }
+        layout {
+            sequence: 60
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            htmlDomId: MYIR3
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        actionsMenu {
+            subscription: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 21713699874952413
+        }
+
+        column DF_RECEIPTDATE (
+            type: plainText
+            heading {
+                heading: Receipt Date
+                alignment: center
+            }
+            layout {
+                sequence: 80
+                columnAlignment: center
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column DF_TRANSFERDATE (
+            type: plainText
+            heading {
+                heading: Transfer Date
+                alignment: center
+            }
+            layout {
+                sequence: 20
+                columnAlignment: center
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column NF_DISCOUNTAMOUNT (
+            type: plainText
+            heading {
+                heading: Discount
+                alignment: center
+            }
+            layout {
+                sequence: 50
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column NF_FINALVALUE (
+            type: plainText
+            heading {
+                heading: Net Value
+                alignment: center
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column NF_PREDISCOUNTVALUE (
+            type: plainText
+            heading {
+                heading: Vaue
+                alignment: center
+            }
+            layout {
+                sequence: 40
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column NF_TRANSPACKQTY (
+            type: plainText
+            heading {
+                heading: Receipt Qty
+                alignment: center
+            }
+            layout {
+                sequence: 30
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column VF_RECEIPTNO (
+            type: plainText
+            heading {
+                heading: Receipt No
+                alignment: center
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column VF_TRANSFERNO (
+            type: plainText
+            heading {
+                heading: Transfer No
+                alignment: center
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 217335 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 100001
+            }
+
+            displayColumn DF_RECEIPTDATE (
+                sequence: 2
+            )
+
+            displayColumn DF_TRANSFERDATE (
+                sequence: 4
+            )
+
+            displayColumn NF_DISCOUNTAMOUNT (
+                sequence: 7
+            )
+
+            displayColumn NF_FINALVALUE (
+                sequence: 8
+            )
+
+            displayColumn NF_PREDISCOUNTVALUE (
+                sequence: 6
+            )
+
+            displayColumn NF_TRANSPACKQTY (
+                sequence: 5
+            )
+
+            displayColumn VF_RECEIPTNO (
+                sequence: 1
+            )
+
+            displayColumn VF_TRANSFERNO (
+                sequence: 3
+            )
+
+            aggregate (
+                column: NF_TRANSPACKQTY
+            )
+
+            aggregate (
+                column: NF_PREDISCOUNTVALUE
+            )
+
+            aggregate (
+                column: NF_DISCOUNTAMOUNT
+            )
+
+            aggregate (
+                column: NF_FINALVALUE
+            )
+
+        )
+
+    )
+
+    region report-types (
+        name: Report Types
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: contentBody
+            startNewRow: false
+            column: 11
+            columnSpan: 2
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter3
+            regionDisplaySelector: true
+        }
+    )
+
+    region stores (
+        name: Stores
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: contentBody
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter2
+            regionDisplaySelector: true
+        }
+    )
+
+    region transfer-details (
+        name: Transfer Details
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT    
+                VF_TRANSFERNO,
+                DF_TRANSFERDATE,
+                VF_FROMSTORENAME,
+                VF_TOSTORENAME,
+                VF_RECEIPTNO,
+                NF_SERIALNO,
+                VF_ITEMCODE,
+                VF_ITEMNAME,
+                VF_UNITNANE,
+                NF_PACKING,
+                NF_TRANSPACKQTY,
+                NF_RECEIPTPACKQTY,
+                NF_DISCOUNTEDPRICE NF_COSTPRICE,
+                NF_FINALVALUE NF_VALUE,
+                VF_REMARKS
+                FROM 
+                VW_INTERNALSTOCKTRANSFERS A
+                where a.vf_companycode=:session_company_code
+                and a.vf_transferfrom like nvl(:P127_vf_fromstore,'%')
+                and a.vf_transferto like nvl(:P127_vf_tostore,'%')
+                and   to_date(df_transferdate,'DD-MM-RRRR')>=TO_DATE(:P127_DF_FROMDATE,'DD-MM-RRRR')
+                and   to_date(df_transferdate,'DD-MM-RRRR')<=TO_DATE(:P127_DF_TODATE,'DD-MM-RRRR')
+                AND  NVL(VF_AUTHFLAG,'N')='Y'
+                ORDER BY A.DF_TRANSFERDATE,VF_TRANSFERNO,NF_SERIALNO
+                ```
+            pageItemsToSubmit: [
+                P127_VF_FROMSTORE
+                P127_VF_TOSTORE
+                P127_DF_FROMDATE
+                P127_DF_TODATE
+            ]
+        }
+        layout {
+            sequence: 40
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            htmlDomId: MYIR1
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        actionsMenu {
+            subscription: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 54511837200105233
+        }
+
+        column DF_TRANSFERDATE (
+            type: plainText
+            heading {
+                heading: Transfer Date
+                alignment: center
+            }
+            layout {
+                sequence: 22
+                columnAlignment: center
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column NF_COSTPRICE (
+            type: plainText
+            heading {
+                heading: Nf Costprice
+                alignment: center
+            }
+            layout {
+                sequence: 182
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AE
+            }
+        )
+
+        column NF_PACKING (
+            type: plainText
+            heading {
+                heading: Nf Packing
+                alignment: center
+            }
+            layout {
+                sequence: 152
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AB
+            }
+        )
+
+        column NF_RECEIPTPACKQTY (
+            type: plainText
+            heading {
+                heading: Nf Receiptpackqty
+                alignment: center
+            }
+            layout {
+                sequence: 172
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AD
+            }
+        )
+
+        column NF_SERIALNO (
+            type: plainText
+            heading {
+                heading: Nf Serialno
+                alignment: center
+            }
+            layout {
+                sequence: 112
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: X
+            }
+        )
+
+        column NF_TRANSPACKQTY (
+            type: plainText
+            heading {
+                heading: Nf Transpackqty
+                alignment: center
+            }
+            layout {
+                sequence: 162
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AC
+            }
+        )
+
+        column NF_VALUE (
+            type: plainText
+            heading {
+                heading: Nf Value
+                alignment: center
+            }
+            layout {
+                sequence: 192
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AF
+            }
+        )
+
+        column VF_FROMSTORENAME (
+            type: plainText
+            heading {
+                heading: Vf Fromstorename
+                alignment: center
+            }
+            layout {
+                sequence: 82
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: U
+            }
+        )
+
+        column VF_ITEMCODE (
+            type: plainText
+            heading {
+                heading: Vf Itemcode
+                alignment: center
+            }
+            layout {
+                sequence: 122
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: Y
+            }
+        )
+
+        column VF_ITEMNAME (
+            type: plainText
+            heading {
+                heading: Vf Itemname
+                alignment: center
+            }
+            layout {
+                sequence: 132
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: Z
+            }
+        )
+
+        column VF_RECEIPTNO (
+            type: plainText
+            heading {
+                heading: Vf Receiptno
+                alignment: center
+            }
+            layout {
+                sequence: 102
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: W
+            }
+        )
+
+        column VF_REMARKS (
+            type: plainText
+            heading {
+                heading: Remarks
+            }
+            layout {
+                sequence: 72
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column VF_TOSTORENAME (
+            type: plainText
+            heading {
+                heading: Vf Tostorename
+                alignment: center
+            }
+            layout {
+                sequence: 92
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: V
+            }
+        )
+
+        column VF_TRANSFERNO (
+            type: plainText
+            heading {
+                heading: Transfer No
+                alignment: center
+            }
+            layout {
+                sequence: 12
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: O
+            }
+        )
+
+        column VF_UNITNANE (
+            type: plainText
+            heading {
+                heading: Vf Unitnane
+                alignment: center
+            }
+            layout {
+                sequence: 142
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AA
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport 216793 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn DF_TRANSFERDATE (
+                sequence: 2
+            )
+
+            displayColumn NF_COSTPRICE (
+                sequence: 14
+            )
+
+            displayColumn NF_PACKING (
+                sequence: 11
+            )
+
+            displayColumn NF_RECEIPTPACKQTY (
+                sequence: 13
+            )
+
+            displayColumn NF_SERIALNO (
+                sequence: 7
+            )
+
+            displayColumn NF_TRANSPACKQTY (
+                sequence: 12
+            )
+
+            displayColumn NF_VALUE (
+                sequence: 15
+            )
+
+            displayColumn VF_FROMSTORENAME (
+                sequence: 4
+            )
+
+            displayColumn VF_ITEMCODE (
+                sequence: 8
+            )
+
+            displayColumn VF_ITEMNAME (
+                sequence: 9
+            )
+
+            displayColumn VF_RECEIPTNO (
+                sequence: 6
+            )
+
+            displayColumn VF_REMARKS (
+                sequence: 3
+            )
+
+            displayColumn VF_TOSTORENAME (
+                sequence: 5
+            )
+
+            displayColumn VF_TRANSFERNO (
+                sequence: 1
+            )
+
+            displayColumn VF_UNITNANE (
+                sequence: 10
+            )
+
+        )
+
+    )
+
+    region transfer-summary (
+        name: Transfer Summary
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT VF_TRANSFERNO,
+                DF_TRANSFERDATE,
+                SUM(NF_TRANSPACKQTY)NF_TRANSPACKQTY,
+                SUM(NF_PREDISCOUNTVALUE)NF_PREDISCOUNTVALUE,
+                SUM(NF_DISCOUNTAMOUNT)NF_DISCOUNTAMOUNT,
+                SUM(NF_FINALVALUE) NF_FINALVALUE
+                from VW_INTERNALSTOCKTRANSFERS  A
+                where a.vf_companycode=:session_company_code
+                and a.vf_transferfrom like nvl(:P127_vf_fromstore,'%')
+                and a.vf_transferto like nvl(:P127_vf_tostore,'%')
+                and   to_date(df_transferdate,'DD-MM-RRRR')>=TO_DATE(:P127_DF_FROMDATE,'DD-MM-RRRR')
+                and   to_date(df_transferdate,'DD-MM-RRRR')<=TO_DATE(:P127_DF_TODATE,'DD-MM-RRRR')
+                AND  NVL(VF_AUTHFLAG,'N')='Y'
+                GROUP BY VF_TRANSFERNO,
+                DF_TRANSFERDATE
+                ORDER BY A.DF_TRANSFERDATE,VF_TRANSFERNO
+                ```
+            pageItemsToSubmit: [
+                P127_VF_FROMSTORE
+                P127_VF_TOSTORE
+                P127_DF_FROMDATE
+                P127_DF_TODATE
+            ]
+        }
+        layout {
+            sequence: 50
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            htmlDomId: MYIR2
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        actionsMenu {
+            subscription: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 16355854158907743
+        }
+
+        column DF_TRANSFERDATE (
+            type: plainText
+            heading {
+                heading: Transfer Date
+                alignment: center
+            }
+            layout {
+                sequence: 30
+                columnAlignment: center
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column NF_DISCOUNTAMOUNT (
+            type: plainText
+            heading {
+                heading: Discount
+                alignment: center
+            }
+            layout {
+                sequence: 140
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: Q
+            }
+        )
+
+        column NF_FINALVALUE (
+            type: plainText
+            heading {
+                heading: Net Value
+                alignment: center
+            }
+            layout {
+                sequence: 150
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: R
+            }
+        )
+
+        column NF_PREDISCOUNTVALUE (
+            type: plainText
+            heading {
+                heading: Value
+                alignment: center
+            }
+            layout {
+                sequence: 130
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column NF_TRANSPACKQTY (
+            type: plainText
+            heading {
+                heading: Transfer Qty
+                alignment: center
+            }
+            layout {
+                sequence: 120
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column VF_TRANSFERNO (
+            type: plainText
+            heading {
+                heading: Transfer No
+                alignment: center
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 217329 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 100001
+            }
+
+            displayColumn DF_TRANSFERDATE (
+                sequence: 2
+            )
+
+            displayColumn NF_DISCOUNTAMOUNT (
+                sequence: 5
+            )
+
+            displayColumn NF_FINALVALUE (
+                sequence: 6
+            )
+
+            displayColumn NF_PREDISCOUNTVALUE (
+                sequence: 4
+            )
+
+            displayColumn NF_TRANSPACKQTY (
+                sequence: 3
+            )
+
+            displayColumn VF_TRANSFERNO (
+                sequence: 1
+            )
+
+            aggregate (
+                column: NF_TRANSPACKQTY
+            )
+
+            aggregate (
+                column: NF_PREDISCOUNTVALUE
+            )
+
+            aggregate (
+                column: NF_DISCOUNTAMOUNT
+            )
+
+            aggregate (
+                column: NF_FINALVALUE
+            )
+
+        )
+
+    )
+
+    pageItem P127_DF_FROMDATE (
+        type: datePickerJquery
+        label {
+            label: From
+            alignment: left
+        }
+        settings {
+            show: both
+            navigationListFor: monthAndYear
+        }
+        layout {
+            sequence: 10
+            region: @date-range
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: DD-MM-RRRR
+            width: 10
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P127_DF_TODATE (
+        type: datePickerJquery
+        label {
+            label: To
+            alignment: left
+        }
+        settings {
+            show: both
+            navigationListFor: monthAndYear
+        }
+        layout {
+            sequence: 40
+            region: @date-range
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: DD-MM-RRRR
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P127_REPORTTYPES (
+        type: radioGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Transfer Summary;S,Transfer Details;D,Receipt Summary;R
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @report-types
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        default {
+            type: static
+            staticValue: S
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P127_VF_FROMSTORE (
+        type: popupLov
+        label {
+            label: From Store
+            alignment: left
+        }
+        settings {
+            displayAs: modalDialog
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-stores
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 20
+            region: @stores
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+            ]
+            width: 30
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P127_VF_TOSTORE (
+        type: popupLov
+        label {
+            label: To Store
+            alignment: left
+        }
+        settings {
+            displayAs: modalDialog
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-stores
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 30
+            region: @stores
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button call-rdf (
+        buttonName: Call_Rdf
+        label: Print
+        layout {
+            sequence: 70
+            region: @date-range
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+            ]
+            icon: fa-file-pdf-o
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+        serverSideCondition {
+            type: never
+        }
+    )
+
+    button refresh (
+        buttonName: REFRESH_1
+        label: Call
+        layout {
+            sequence: 60
+            region: @date-range
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+            ]
+            icon: fa-file-excel-o
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 40
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button refresh-2 (
+        buttonName: REFRESH
+        label: Refresh
+        layout {
+            sequence: 50
+            region: @date-range
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+            ]
+            icon: fa-file-excel-o
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction call-rdf (
+        name: Call Rdf
+        execution {
+            sequence: 80
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @call-rdf
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                     var v_transferfrom=apex.item( "P127_VF_FROMSTORE" ).getValue();
+                     var v_transferto =apex.item( "P127_VF_TOSTORE" ).getValue();
+                     var v_fromdate=apex.item( "P127_DF_FROMDATE" ).getValue();
+                     var v_todate=apex.item( "P127_DF_TODATE" ).getValue();
+                     var v_reportselected=apex.item( "P127_REPORTTYPES" ).getValue();
+                     var v_reportname ='th_internalstockreceiptsummary';
+                    
+                                                                 
+                    if (v_reportselected=='S') {
+                       v_reportname ='th_internalstocktransfersummary';
+                    } else if (v_reportselected=='D') {
+                      v_reportname ='th_internalstocktransferdetails';
+                    } else {
+                      v_reportname ='th_internalstockreceiptsummary';
+                    }
+                    
+                    
+                    
+                    javascript:window.open('HTTP://&SESSION_HOST_NAME.:9002/reports/rwservlet?report=&SESSION_SOURCEDIR.:/litelink/litelinkB/rpt/'+v_reportname+'.rdf&destype=cache&desformat=pdf&userid=apib/apiB@orcl p_fromdate='+v_fromdate+' p_todate='+v_todate+' P_TRANSFERFROM='+v_transferfrom+' P_TRANSFERTO='+v_transferto+' P_COMPANYCODE=&SESSION_COMPANY_CODE. P_LOCATIONCODE=01','_blank');
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-from-date (
+        name: Check from Date
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @call-rdf
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P127_DF_FROMDATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please enter from date');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-to-date (
+        name: Check to Date
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @call-rdf
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P127_DF_TODATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please enter To date');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction edit-report-dialog-closed (
+        name: Edit Report - Dialog Closed
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @transfer-details
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @transfer-details
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction hide-and-show-receipt-summary (
+        name: Hide and Show Receipt Summary
+        execution {
+            sequence: 110
+        }
+        when {
+            selectionType: items
+            items: P127_REPORTTYPES
+        }
+        clientSideCondition {
+            type: item=value
+            item: P127_REPORTTYPES
+            value: R
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @transfer-details
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action native-hide-2 (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @transfer-summary
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @receipt-summary
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @receipt-summary
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction hide-and-show-transfer-details (
+        name: Hide and Show Transfer Details
+        execution {
+            sequence: 100
+        }
+        when {
+            selectionType: items
+            items: P127_REPORTTYPES
+        }
+        clientSideCondition {
+            type: item=value
+            item: P127_REPORTTYPES
+            value: D
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @receipt-summary
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action native-hide-2 (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @transfer-summary
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @transfer-details
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @transfer-details
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction hide-and-show-transfer-summary (
+        name: Hide and Show Transfer Summary
+        execution {
+            sequence: 90
+        }
+        when {
+            selectionType: items
+            items: P127_REPORTTYPES
+        }
+        clientSideCondition {
+            type: item=value
+            item: P127_REPORTTYPES
+            value: S
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @receipt-summary
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action native-hide-2 (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @transfer-details
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @transfer-summary
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @transfer-summary
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction refresh (
+        name: REFRESH
+        execution {
+            sequence: 30
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @refresh-2
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    
+                    var fromDate = apex.item('P127_DF_FROMDATE').getValue();
+                    var toDate   = apex.item('P127_DF_TODATE').getValue();
+                    
+                    
+                    
+                    str = fromDate;
+                    d = str.substr(0,2 ); 
+                    m = str.substr(3,2 );
+                    y = str.substr(6,4 );
+                    
+                    jsdate=m+'-'+d+'-'+y;
+                    
+                    fromDate =new Date(jsdate);
+                    
+                    str = toDate;
+                    d = str.substr(0,2 ); 
+                    m = str.substr(3,2 );
+                    y = str.substr(6,4 );
+                    
+                    jsdate=m+'-'+d+'-'+y;
+                    toDate   =new Date(jsdate);
+                    
+                    if (fromDate>toDate){
+                       
+                        apex.message.alert('Please check from date and to date : From date is  '+fromDate+' and todate is '+toDate);
+                        apex.da.cancelEvent.call(this);
+                        }
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @transfer-details
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

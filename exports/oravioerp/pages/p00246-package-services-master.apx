@@ -1,0 +1,630 @@
+page 246 (
+    name: Package Services Master
+    alias: PACKAGE-SERVICES-MASTER
+    title: Package Services Master
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/drawer
+        templateOptions: [
+            #DEFAULT#
+            js-dialog-class-t-Drawer--pullOutEnd
+        ]
+    }
+    dialog {
+        chained: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region already-added-service-list (
+        name: Already Added Service List
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select SERVICE_ID,
+                       PACKAGE_ID,
+                       SERVICE_NAME,
+                       DEFAULT_COST,
+                       DEFAULT_PRICE,
+                       IS_OPTIONAL
+                  from RIM_PACKAGE_SERVICE
+                  WHERE PACKAGE_ID = :P246_PACKAGE_ID;
+                ```
+            pageItemsToSubmit: P246_PACKAGE_ID
+        }
+        layout {
+            sequence: 10
+            parentRegion: @package-services-master
+            slot: subRegions
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        advanced {
+            savedReportMappingIdentifier: 70354067581382616
+        }
+
+        column DEFAULT_COST (
+            type: plainText
+            heading {
+                heading: Default Cost
+                alignment: end
+            }
+            layout {
+                sequence: 40
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column DEFAULT_PRICE (
+            type: plainText
+            heading {
+                heading: Default Price
+                alignment: end
+            }
+            layout {
+                sequence: 50
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column IS_OPTIONAL (
+            type: plainText
+            heading {
+                heading: Is Optional
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column PACKAGE_ID (
+            type: plainText
+            heading {
+                heading: Package Id
+                alignment: end
+            }
+            layout {
+                sequence: 20
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column SERVICE_ID (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Service
+                alignment: end
+            }
+            lov {
+                lov: @lov-package-services
+            }
+            layout {
+                sequence: 10
+                columnAlignment: end
+            }
+            source {
+                primaryKey: true
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column SERVICE_NAME (
+            type: plainText
+            heading {
+                heading: Service Name
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport 890016 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn DEFAULT_COST (
+                sequence: 4
+            )
+
+            displayColumn DEFAULT_PRICE (
+                sequence: 5
+            )
+
+            displayColumn IS_OPTIONAL (
+                sequence: 6
+            )
+
+            displayColumn PACKAGE_ID (
+                sequence: 2
+            )
+
+            displayColumn SERVICE_ID (
+                sequence: 1
+            )
+
+            displayColumn SERVICE_NAME (
+                sequence: 3
+            )
+
+        )
+
+    )
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            outputAs: text
+        }
+    )
+
+    region package-services-master (
+        name: Package Services Master
+        type: form
+        source {
+            location: localDatabase
+            tableName: RIM_PACKAGE_SERVICE
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    pageItem P246_DEFAULT_COST (
+        type: numberField
+        label {
+            label: Default Cost
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @package-services-master
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @package-services-master
+            column: DEFAULT_COST
+            dataType: number
+        }
+    )
+
+    pageItem P246_DEFAULT_PRICE (
+        type: numberField
+        label {
+            label: Default Price
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @package-services-master
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @package-services-master
+            column: DEFAULT_PRICE
+            dataType: number
+        }
+    )
+
+    pageItem P246_IS_OPTIONAL (
+        type: checkbox
+        label {
+            label: Is Optional
+            alignment: left
+        }
+        settings {
+            useDefaults: false
+            checkedValue: Y
+            uncheckedValue: N
+        }
+        layout {
+            sequence: 60
+            region: @package-services-master
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @package-services-master
+            column: IS_OPTIONAL
+            dataType: varchar2
+        }
+    )
+
+    pageItem P246_PACKAGE_ID (
+        type: popupLov
+        label {
+            label: Package Name
+            alignment: left
+        }
+        settings {
+            fetchOnSearch: true
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery: Select PACKAGE_NAME,package_id From RIM_TOUR_PACKAGE_MASTER
+        }
+        layout {
+            sequence: 20
+            region: @package-services-master
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @package-services-master
+            column: PACKAGE_ID
+            dataType: number
+            primaryKey: true
+        }
+    )
+
+    pageItem P246_SERVICE_ID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 10
+            region: @package-services-master
+            slot: regionBody
+        }
+        source {
+            formRegion: @package-services-master
+            column: SERVICE_ID
+            dataType: number
+            queryOnly: true
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P246_SERVICE_NAME (
+        type: popupLov
+        label {
+            label: Service Name
+            alignment: left
+        }
+        settings {
+            fetchOnSearch: true
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT DESCRIPTION,DESCRIPTION_ID
+                FROM RIM_COMMON_LOV 
+                WHERE TYPE_ID = '38'
+                ```
+            nullDisplayValue: ---select--
+        }
+        layout {
+            sequence: 30
+            region: @package-services-master
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 200
+        }
+        source {
+            formRegion: @package-services-master
+            column: SERVICE_NAME
+            dataType: varchar2
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 40
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: expression
+            language: sql
+            sqlExpression: :P246_SERVICE_ID is null or :P246_PACKAGE_ID is null
+        }
+    )
+
+    button delete (
+        buttonName: DELETE
+        label: Delete
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: delete
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: delete
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: &APP_TEXT$DELETE_MSG!RAW.
+            style: danger
+        }
+        serverSideCondition {
+            type: expression
+            language: sql
+            sqlExpression: :P246_SERVICE_ID is not null and :P246_PACKAGE_ID is not null
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Apply Changes
+        layout {
+            sequence: 30
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: expression
+            language: sql
+            sqlExpression: :P246_SERVICE_ID is not null and :P246_PACKAGE_ID is not null
+        }
+    )
+
+    dynamicAction cancel-dialog (
+        name: Cancel Dialog
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancel
+        }
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh (
+        name: Refresh
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P246_PACKAGE_ID
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @already-added-service-list
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    computation p246-service-id (
+        itemName: P246_SERVICE_ID
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            sqlQuery:
+                ```sql
+                SELECT NVL(MAX(SERVICE_ID),0)+1 FROM RIM_PACKAGE_SERVICE
+                
+                ```
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        execution {
+            sequence: 50
+        }
+        advanced {
+            executionMappingIdentifier: 88987015359544205
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE,DELETE
+        }
+    )
+
+    process initialize-form-package-services-master (
+        name: Initialize form Package Services Master
+        type: formInitialization
+        formRegion: @package-services-master
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 88986256650544205
+        }
+    )
+
+    process process-form-package-services-master (
+        name: Process form Package Services Master
+        type: formAutoRowProcessing
+        formRegion: @package-services-master
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 88986643497544205
+        }
+    )
+
+)
+

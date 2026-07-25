@@ -1,0 +1,671 @@
+page 132 (
+    name: Non Moving Items
+    title: Non Moving Items
+    appearance {
+        pageTemplate: @apib-standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    css {
+        fileUrls: #APP_IMAGES#TriopexBS.css
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region filters (
+        name: Filters
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                is-expanded
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter1
+            regionDisplaySelector: true
+        }
+    )
+
+    region non-moving-items (
+        name: Non Moving Items
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT i.vf_itemcode,
+                       i.vf_itemname,
+                       i.vf_unitdescription,
+                       i.vf_levelonedescription,
+                       i.vf_mainsuppliername ,
+                       (select sum(nf_currentqty)
+                        from   tm_currentstock s
+                       where   i.vf_companycode=s.vf_companycode
+                       and     i.vf_itemcode=s.vf_itemcode
+                       and     instr(':'||:P132_VF_STORECODE||':',':'||s.vf_storecode||':') > 0) nf_currentqty
+                  FROM VW_STOCKITEMS I 
+                  WHERE vf_companycode=:session_company_code
+                  and     instr(':'||:P132_VF_MAINSUPPLIERCODE||':',':'||i.vf_mainsuppliercode||':') > 0
+                  and   NOT EXISTS (SELECT 1 
+                                                                FROM TH_SALESINVOICES A,
+                                                                     TD_SALESINVOICES B
+                WHERE A.VF_COMPANYCODE=B.VF_COMPANYCODE
+                AND   A.VF_INVOICENO=B.VF_INVOICENO
+                AND   A.DF_INVOICEDATE=B.DF_INVOICEDATE
+                and     instr(':'||:P132_VF_STORECODE||':',':'||a.vf_storecode||':') > 0
+                AND   I.VF_ITEMCODE=B.VF_ITEMCODE
+                /*group by b.vf_itemcode
+                having sum(nvl(nf_invpackqty,0))>0
+                                   */)
+                ```
+            pageItemsToSubmit: [
+                P132_VF_STORECODE
+                P132_VF_MAINSUPPLIERCODE
+            ]
+        }
+        layout {
+            sequence: 20
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            htmlDomId: MYIR1
+            regionDisplaySelector: true
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000010
+        }
+        download {
+            formats: [
+                csv
+                html
+                excel
+            ]
+            sendAsEmail: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 20049080533154532
+        }
+
+        column NF_CURRENTQTY (
+            type: plainText
+            heading {
+                heading: Current Stock
+                alignment: center
+            }
+            layout {
+                sequence: 290
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AK
+            }
+        )
+
+        column VF_ITEMCODE (
+            type: plainText
+            heading {
+                heading: Item Code
+                alignment: center
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column VF_ITEMNAME (
+            type: plainText
+            heading {
+                heading: Item Name
+                alignment: center
+            }
+            layout {
+                sequence: 90
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:200px">#VF_ITEMNAME#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column VF_LEVELONEDESCRIPTION (
+            type: plainText
+            heading {
+                heading: Group
+                alignment: center
+            }
+            layout {
+                sequence: 280
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AJ
+            }
+        )
+
+        column VF_MAINSUPPLIERNAME (
+            type: plainText
+            heading {
+                heading: Supplier Name
+                alignment: center
+            }
+            layout {
+                sequence: 260
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:200px">#VF_MAINSUPPLIERNAME#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AH
+            }
+        )
+
+        column VF_UNITDESCRIPTION (
+            type: plainText
+            heading {
+                heading: Unit
+                alignment: center
+            }
+            layout {
+                sequence: 270
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AI
+            }
+        )
+
+        page {
+            width: 8.5
+            height: 11
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 137843 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 100001
+            }
+
+            displayColumn NF_CURRENTQTY (
+                sequence: 6
+            )
+
+            displayColumn VF_ITEMCODE (
+                sequence: 2
+            )
+
+            displayColumn VF_ITEMNAME (
+                sequence: 3
+            )
+
+            displayColumn VF_LEVELONEDESCRIPTION (
+                sequence: 5
+            )
+
+            displayColumn VF_MAINSUPPLIERNAME (
+                sequence: 1
+            )
+
+            displayColumn VF_UNITDESCRIPTION (
+                sequence: 4
+            )
+
+        )
+
+    )
+
+    pageItem P132_CHECKALLSUPPLIER (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:Select All Supplier;Y
+        }
+        layout {
+            sequence: 20
+            region: @filters
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 2
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P132_VF_MAINSUPPLIERCODE (
+        type: checkboxGroup
+        label {
+            label: Supplier
+            alignment: left
+        }
+        settings {
+            noOfCols: 12
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct vf_mainsuppliername,vf_mainsuppliercode
+                from vw_stockitems 
+                where vf_companycode=:SESSION_COMPANY_CODE
+                order by 1
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 30
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P132_VF_STORECODE (
+        type: popupLov
+        label {
+            label: Store Name
+            alignment: left
+        }
+        settings {
+            fetchOnSearch: true
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct b.vf_storename,a.vf_storecode
+                from tm_sellingprice a,
+                     tm_stores b
+                where a.vf_companycode=b.vf_companycode
+                and   a.vf_storecode=b.vf_storecode
+                and   a.vf_companycode=:SESSION_COMPANY_CODE
+                and    exists (select 1 from vw_usersstores c
+                              where a.vf_companycode=c.vf_companycode
+                              and   a.vf_storecode=c.vf_storecode
+                              and   c.vf_usercode=:SESSION_USER_CODE)
+                order by 1
+                ```
+            displayExtraValues: false
+        }
+        multipleValues {
+            type: delimitedList
+        }
+        layout {
+            sequence: 10
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button print (
+        buttonName: Print
+        label: Print
+        layout {
+            sequence: 50
+            region: @filters
+            slot: regionBody
+            startNewRow: false
+            newColumn: false
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+            ]
+            icon: fa-file-pdf-o
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+        serverSideCondition {
+            type: never
+        }
+    )
+
+    button refreshscreen (
+        buttonName: RefreshScreen
+        label: Refresh Screen
+        layout {
+            sequence: 40
+            region: @filters
+            slot: regionBody
+            startNewRow: false
+            newColumn: false
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+            icon: fa-file-pdf-o
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction call-rdf (
+        name: Call Rdf
+        execution {
+            sequence: 50
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @print
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P132_VF_STORECODE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    var v_storecode=apex.item("P132_VF_STORECODE").getValue();
+                    
+                    var v_suppliercode=apex.item("P132_VF_MAINSUPPLIERCODE").getValue();
+                    
+                    javascript:window.open('HTTP://&SESSION_HOST_NAME.:9002/reports/rwservlet?report=&SESSION_SOURCEDIR.:/litelink/litelinkB/rpt/th_nonmovingitems.rdf&destype=cache&desformat=pdf&userid=apib/apiB@orcl p_storecode='+v_storecode+' p_suppliercode='+v_suppliercode+' P_COMPANYCODE=&SESSION_COMPANY_CODE. P_LOCATIONCODE=01','_blank');
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-all-supplier (
+        name: check all supplier
+        execution {
+            sequence: 60
+        }
+        when {
+            selectionType: items
+            items: P132_CHECKALLSUPPLIER
+        }
+        clientSideCondition {
+            type: item=value
+            item: P132_CHECKALLSUPPLIER
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P132_VF_MAINSUPPLIERCODE',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P132_VF_MAINSUPPLIERCODE',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-store (
+        name: Check Store_1
+        execution {
+            sequence: 40
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @refreshscreen
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P132_VF_STORECODE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select store.')
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-store-2 (
+        name: Check Store
+        execution {
+            sequence: 30
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @print
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P132_VF_STORECODE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select store.')
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction new (
+        name: New
+        execution {
+            sequence: 70
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @refreshscreen
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @non-moving-items
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-report (
+        name: Refresh Report
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P132_VF_SCHEMECODE
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @non-moving-items
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction set-values (
+        name: Set Values
+        execution {
+            sequence: 80
+        }
+        when {
+            event: ready
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P132_VF_MAINSUPPLIERCODE',true);
+                    ```
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: Y
+                suppressChangeEvent: true
+            }
+            affectedElements {
+                selectionType: items
+                items: [
+                    P132_CHECKALLSUPPLIER
+                    P132_VF_MAINSUPPLIERCODE
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+)
+

@@ -1,0 +1,243 @@
+page 59 (
+    name: Voucher Printing Parameter
+    title: Voucher Printing Parameter
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region select-voucher (
+        name: Select Voucher
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    pageItem P59_DF_TRANSDATE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 20
+            region: @select-voucher
+            slot: regionBody
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P59_VF_TRANSNO (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 10
+            region: @select-voucher
+            slot: regionBody
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P59_VF_VOUCHER (
+        type: popupLov
+        label {
+            label: Select Voucher No
+            alignment: left
+        }
+        settings {
+            displayAs: modalDialog
+            fetchOnSearch: true
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select vf_transno||'       '||upper(to_char(df_transdate,'dd-mon-rrrr')) dis ,vf_transno||to_char(df_transdate,'dd-mm-rrrr') ret
+                from   td_financetransactions
+                where  vf_companycode=:session_company_code
+                and    vf_transtype=:P59_VOUCHERTYPE
+                order by 2 desc
+                ```
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        cascadingLov {
+            parentItems: P59_VOUCHERTYPE
+        }
+        layout {
+            sequence: 40
+            region: @select-voucher
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P59_VOUCHERTYPE (
+        type: selectList
+        label {
+            label: Voucher Type
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select vf_typedescription ,vf_vouchertype
+                from tc_vouchersetup
+                order by 1
+                ```
+        }
+        layout {
+            sequence: 30
+            region: @select-voucher
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button print (
+        buttonName: Print
+        label: Print
+        layout {
+            sequence: 50
+            region: @select-voucher
+            slot: regionBody
+            columnSpan: 2
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+            ]
+            icon: far fa-print
+        }
+        behavior {
+            action: redirectUrl
+            targetUrl: javascript:window.open('f?p=&APP_ID.:54:&APP_SESSION.::NO:RP:P54_DF_TRANSDATE,P54_VF_TRANSNO,:&P59_DF_TRANSDATE.,&P59_VF_TRANSNO.','_blank');
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction select-voucher-date (
+        name: Select voucher DATE
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P59_VF_VOUCHER
+        }
+
+        action native-set-value (
+            action: setValue
+            settings {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select DF_TRANSDATE
+                    from td_financetransactions 
+                                               where vf_companycode=:session_company_code
+                                               and vf_transno||to_char(df_transdate,'dd-mm-rrrr')=:P59_VF_VOUCHER
+                                               AND  ROWNUM<=1;
+                    ```
+                itemsToSubmit: P59_VF_VOUCHER
+            }
+            affectedElements {
+                selectionType: items
+                items: P59_DF_TRANSDATE
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-submit-page (
+            action: submitPage
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-voucher-no (
+        name: "Select voucher no "
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P59_VF_VOUCHER
+        }
+
+        action native-set-value (
+            action: setValue
+            settings {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select VF_TRANSNO
+                    from td_financetransactions 
+                                               where vf_companycode=:session_company_code
+                                               and vf_transno||to_char(df_transdate,'dd-mm-rrrr')=:P59_VF_VOUCHER
+                                               AND  ROWNUM<=1;
+                    ```
+                itemsToSubmit: P59_VF_VOUCHER
+            }
+            affectedElements {
+                selectionType: items
+                items: P59_VF_TRANSNO
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+)
+

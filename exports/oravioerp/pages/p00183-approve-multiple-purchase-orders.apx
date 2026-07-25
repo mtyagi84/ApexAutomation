@@ -1,0 +1,883 @@
+page 183 (
+    name: Approve Multiple Purchase Orders
+    alias: APPROVE-MULTIPLE-PURCHASE-ORDERS
+    title: Approve Multiple Purchase Orders
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            //function to select and deselect all orders
+            function selectDeselectAll(p_select){ 
+                var hasErrors =false ;
+                apex.item("P183_ERROR_MESSAGE").setValue('');
+            apex.server.process( 'SELECT_DESELECT_ALL', {
+                x01: '',
+                f01: [],
+                PAGE_ITEMS: '#P183_SELECT_ALL,#P183_SESSIONID'
+            },
+            {
+                dataType: "text", // default is json
+                success: function( pdata )  {
+                 // handle success
+                },
+                error: function( jqXHR, textStatus, errorThrown ) {
+                    // handle error
+                }
+            } );
+            }
+            ```
+    }
+    security {
+        authorizationScheme: @page-access-rights
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region pending-orders (
+        name: Pending Orders
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 
+                APEX_ITEM.CHECKBOX2(
+                    p_idx                      => 1,
+                    p_value                    => NVL(:P183_SELECT_ALL,'N'),
+                    p_attributes               => 'class="selected"',
+                    p_checked_values           => 'Y',
+                    p_checked_values_delimiter => ':',
+                    p_item_id                  => a.ORDER_NO||'/'||to_char(a.ORDER_DATE,'DD-MM-RRRR'),
+                    p_item_label               => NULL) check_box
+                 ,a.ORDER_NO
+                 ,a.ORDER_DATE
+                 ,a.STORE_ID
+                 ,b.STORE_NAME
+                 ,a.SUPPLIER_ID
+                 ,c.ACCOUNT_NAME
+                 ,a.SUPP_REF_NO
+                 ,a.SUPP_REF_DATE
+                 ,a.CURRENCY_ID
+                 ,a.FINAL_AMOUNT
+                FROM RIH_PURCHASE_ORDER a,
+                         RIM_STORE b,
+                         RIM_LEDGERS c
+                WHERE a.STORE_ID    = b.STORE_ID
+                AND   a.CLIENT_ID  = b.CLIENT_ID
+                AND   a.CLIENT_ID  = c.CLIENT_ID
+                AND   a.SUPPLIER_ID = c.ACCOUNT_ID
+                AND   a.CLIENT_ID  = :SESSION_COMPANY_CODE
+                AND   EXISTS (SELECT 1 FROM RIM_STORE_ACCESS d
+                              WHERE a.CLIENT_ID = d.CLIENT_ID
+                              AND   a.STORE_ID   = d.STORE_ID
+                              AND   d.USER_ID    = :SESSION_USER_CODE
+                )
+                AND   NVL(a.AUTH_FLAG, 'N') ='N'
+                AND   NVL(a.CLOSE_FLAG, 'N') ='N'
+                AND   NVL(a.IS_CANCELED, 'N') ='N'
+                ```
+            pageItemsToSubmit: [
+                P183_SELECT_ALL
+                P183_CHECKED_HEADING
+            ]
+        }
+        layout {
+            sequence: 70
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        advanced {
+            savedReportMappingIdentifier: 8152747226306726
+        }
+
+        column ACCOUNT_NAME (
+            type: plainText
+            heading {
+                heading: Supplier Name
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column CHECK_BOX (
+            type: plainText
+            heading {
+                heading: <input type="checkbox" id="selectAll" name="Select All" value="Y" &P183_CHECKED_HEADING.>
+                alignment: center
+            }
+            layout {
+                sequence: 10
+                columnAlignment: center
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: K
+            }
+            enableUsersTo {
+                hide: false
+                sort: false
+                filter: false
+                highlight: false
+                controlBreak: false
+                aggregate: false
+                compute: false
+                chart: false
+                groupBy: false
+                pivot: false
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column CURRENCY_ID (
+            type: plainText
+            heading {
+                heading: Currency
+            }
+            layout {
+                sequence: 100
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column FINAL_AMOUNT (
+            type: plainText
+            heading {
+                heading: Final Amount
+                alignment: end
+            }
+            layout {
+                sequence: 110
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column ORDER_DATE (
+            type: plainText
+            heading {
+                heading: Order Date
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column ORDER_NO (
+            type: plainText
+            heading {
+                heading: Order No
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column STORE_ID (
+            type: plainText
+            heading {
+                heading: Store Code
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column STORE_NAME (
+            type: plainText
+            heading {
+                heading: Store Name
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column SUPPLIER_ID (
+            type: plainText
+            heading {
+                heading: Supplier Code
+                alignment: end
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column SUPP_REF_DATE (
+            type: plainText
+            heading {
+                heading: Reference Date
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column SUPP_REF_NO (
+            type: plainText
+            heading {
+                heading: Reference No
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Pending Orders
+        }
+
+        savedReport 82640 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn ACCOUNT_NAME (
+                sequence: 5
+            )
+
+            displayColumn CHECK_BOX (
+                sequence: 1
+            )
+
+            displayColumn CURRENCY_ID (
+                sequence: 8
+            )
+
+            displayColumn FINAL_AMOUNT (
+                sequence: 9
+            )
+
+            displayColumn ORDER_DATE (
+                sequence: 3
+            )
+
+            displayColumn ORDER_NO (
+                sequence: 2
+            )
+
+            displayColumn STORE_NAME (
+                sequence: 4
+            )
+
+            displayColumn SUPP_REF_DATE (
+                sequence: 7
+            )
+
+            displayColumn SUPP_REF_NO (
+                sequence: 6
+            )
+
+        )
+
+    )
+
+    pageItem P183_CHECKED_HEADING (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+    )
+
+    pageItem P183_ERROR_MESSAGE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 60
+            slot: body
+        }
+    )
+
+    pageItem P183_SELECTED_ORDER (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 50
+            slot: body
+        }
+    )
+
+    pageItem P183_SELECT_ALL (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+    )
+
+    pageItem P183_SESSIONID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 40
+            slot: body
+        }
+    )
+
+    button approve (
+        buttonName: APPROVE
+        label: Approve
+        layout {
+            sequence: 10
+            region: @breadcrumb
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--primary
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-file-signature
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Sure you want to Approve selected Order(s).
+            style: information
+        }
+    )
+
+    button close (
+        buttonName: CLOSE
+        label: Close
+        layout {
+            sequence: 20
+            region: @breadcrumb
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-circle-arrow-out-west
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 1
+                clearCache: 183
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction select-all (
+        name: Select All
+        execution {
+            sequence: 20
+            eventScope: dynamic
+        }
+        when {
+            event: click
+            selectionType: jQuerySelector
+            jquerySelector: #selectAll
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    if ($('#selectAll').is(":checked")) {
+                    apex.item("P183_SELECT_ALL").setValue('Y');
+                    apex.item("P183_CHECKED_HEADING").setValue('checked');
+                    selectDeselectAll('Y');
+                    
+                    } else {
+                        apex.item("P183_SELECT_ALL").setValue('N');
+                        apex.item("P183_CHECKED_HEADING").setValue('un-checked');
+                        selectDeselectAll('N');
+                    }
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @pending-orders
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-order (
+        name: Select Order
+        execution {
+            sequence: 30
+            eventScope: dynamic
+        }
+        when {
+            event: click
+            selectionType: jQuerySelector
+            jquerySelector: .selected
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    l_orderno     RIH_PURCHASE_ORDER.ORDER_NO%TYPE;
+                    l_orderdate   RIH_PURCHASE_ORDER.ORDER_DATE%TYPE;
+                    l_count       NUMBER;
+                    l_result      VARCHAR2(250);
+                    BEGIN
+                    IF :P183_SELECTED_ORDER IS NULL THEN 
+                       :P183_ERROR_MESSAGE :='Please select Order No.';
+                       RETURN;
+                    END IF;
+                        BEGIN
+                             SELECT SUBSTR(:P183_SELECTED_ORDER,1,(INSTR(:P183_SELECTED_ORDER,'/')-1)),
+                                    SUBSTR(:P183_SELECTED_ORDER,(INSTR(:P183_SELECTED_ORDER,'/'))+1)
+                             INTO    l_orderno
+                                   , l_orderdate
+                             FROM DUAL;
+                        EXCEPTION WHEN OTHERS THEN 
+                        :P183_ERROR_MESSAGE :='Error While spliting Order No and Date';
+                        RETURN;
+                        END;
+                    
+                    BEGIN
+                    SELECT SEQ_ID
+                    INTO   l_count  
+                    FROM   apex_collections
+                    WHERE  collection_name = 'APPROVE_PO'
+                    AND    c050            = :P183_SESSIONID
+                    AND    c001            = l_orderno
+                    AND    TODATE(c002)    = TODATE(l_orderdate);
+                    EXCEPTION WHEN NO_DATA_FOUND THEN 
+                    l_count := 0;
+                    END ;
+                    
+                    IF l_count >0 THEN 
+                        PROC_COLLECTION (P_COLLECTIONNAME => 'APPROVE_PO',
+                                      P_ACTION          => 'DM',
+                                      P_SEQID           => l_count,
+                                      P_RESULT          => l_result);
+                    ELSE
+                      PROC_COLLECTION ( P_COLLECTIONNAME =>  'APPROVE_PO'
+                                         , P_ACTION          =>  'AM'
+                                         , P_RESULT          =>  l_result
+                                         , P_PRIMARYKEY      =>  :P183_SELECTED_ORDER
+                                         , p_c050            =>  :P183_SESSIONID
+                                         , p_c001            =>  l_orderno
+                                         , p_c002             =>  l_orderdate
+                      );
+                    END IF;
+                    
+                    IF NVL(l_result ,'OK') <>'OK' THEN 
+                       :P183_ERROR_MESSAGE :='Unexpected error occured while selecting order.';
+                       RETURN;
+                    END IF;
+                    
+                    :P183_ERROR_MESSAGE  := NULL;
+                    
+                    END;
+                    ```
+                itemsToSubmit: [
+                    P183_SELECTED_ORDER
+                    P183_SESSIONID
+                ]
+                itemsToReturn: P183_ERROR_MESSAGE
+                showProcessing: true
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                type: jsExpression
+                jsExpression: this.triggeringElement.id
+            }
+            affectedElements {
+                selectionType: items
+                items: P183_SELECTED_ORDER
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction set-select-all-to-n (
+        name: Set Select All to N
+        execution {
+            sequence: 10
+        }
+        when {
+            event: ready
+        }
+
+        action create-collections (
+            name: Create Collections
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                     DECLARE
+                     v_result    VARCHAR2(250);
+                     BEGIN
+                     PROC_COLLECTION (P_COLLECTIONNAME => 'APPROVE_PO',
+                                      P_ACTION          => 'CC',
+                                      P_RESULT          => v_result);
+                     END ;
+                    ```
+            }
+            execution {
+                sequence: 40
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: N
+            }
+            affectedElements {
+                selectionType: items
+                items: P183_SELECT_ALL
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-set-value-2 (
+            action: setValue
+            settings {
+                value: un-checked
+            }
+            affectedElements {
+                selectionType: items
+                items: P183_CHECKED_HEADING
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action native-set-value-3 (
+            action: setValue
+            settings {
+                type: plsqlExpression
+                plsqlExpression: :SESSION_COMPANY_CODE||:SESSION_USER_CODE||TO_CHAR(SYSDATE,'DDMMRRRRHH24MISS')
+            }
+            affectedElements {
+                selectionType: items
+                items: P183_SESSIONID
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+    )
+
+    dynamicAction show-error (
+        name: Show Error
+        execution {
+            sequence: 40
+        }
+        when {
+            selectionType: items
+            items: P183_ERROR_MESSAGE
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P183_ERROR_MESSAGE
+        }
+
+        action plugin-be-ctb-alertify (
+            action: plugin/alertify
+            settings {
+                messageType: notification
+                message: &P183_ERROR_MESSAGE.
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    validation check-selected-po (
+        name: Check Selected PO
+        execution {
+            sequence: 10
+        }
+        validation {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                DECLARE
+                l_count     NUMBER :=0;
+                BEGIN
+                
+                SELECT  COUNT(*)
+                INTO    l_count
+                from    apex_collections
+                WHERE   collection_name = 'APPROVE_PO'
+                AND     c050            = :P183_SESSIONID;
+                
+                IF l_count =0 THEN 
+                   RETURN 'Please select at least one order(s) to Approve.';
+                END IF;
+                END;
+                ```
+        }
+    )
+
+    process approve-purchase-orders (
+        name: Approve Purchase Orders
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                
+                CURSOR cur_orders IS 
+                select  c001         ORDER_NO
+                      , TODATE(c002) ORDER_DATE
+                from  apex_collections
+                WHERE collection_name = 'APPROVE_PO'
+                AND   c050            = :P183_SESSIONID;
+                
+                l_count      NUMBER;
+                
+                BEGIN
+                FOR r IN cur_orders
+                LOOP
+                    l_count:= 0;
+                    SELECT COUNT(*)
+                    INTO   l_count
+                    FROM   RIH_PURCHASE_ORDER
+                    WHERE  CLIENT_ID       = :SESSION_COMPANY_CODE
+                    AND    ORDER_NO           = r.ORDER_NO
+                    AND    TODATE(ORDER_DATE) = r.ORDER_DATE
+                    AND    AUTH_FLAG = 'N';
+                
+                    IF l_count >0 THEN 
+                       PKG_A300_P182.approve(p_companycode => :SESSION_COMPANY_CODE, p_orderno => r.ORDER_NO, p_orderdate => r.ORDER_DATE);
+                    END IF;
+                END LOOP;
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: Select Order(s) Approved Successfully.
+        }
+        advanced {
+            executionMappingIdentifier: 8154782768306746
+        }
+        serverSideCondition {
+            whenButtonPressed: @approve
+        }
+    )
+
+    process select-deselect-all (
+        name: SELECT_DESELECT_ALL
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                l_result    VARCHAR2(250);
+                
+                CURSOR cur_orders IS 
+                select 
+                  a.ORDER_NO
+                 ,a.ORDER_DATE
+                FROM RIH_PURCHASE_ORDER a
+                WHERE a.CLIENT_ID  = :SESSION_COMPANY_CODE
+                AND   EXISTS (SELECT 1 FROM RIM_STORE_ACCESS d
+                              WHERE a.CLIENT_ID=d.CLIENT_ID
+                              AND   a.STORE_ID = d.STORE_ID
+                              AND   d.USER_ID = :SESSION_USER_CODE
+                )
+                AND   NVL(a.AUTH_FLAG, 'N') ='N';
+                
+                BEGIN
+                IF :P183_SELECT_ALL ='Y' THEN 
+                   FOR r in cur_orders
+                   LOOP
+                       PROC_COLLECTION ( P_COLLECTIONNAME =>  'APPROVE_PO'
+                                     , P_ACTION          =>  'AM'
+                                     , P_RESULT          =>  l_result
+                                     , P_PRIMARYKEY      => r.ORDER_NO||'/'||TODATE(r.ORDER_DATE)
+                                     , P_C001            => r.ORDER_NO
+                                     , P_C002            => r.ORDER_DATE
+                                     , P_C050            => :P183_SESSIONID
+                    );
+                   END LOOP;
+                ELSE
+                    PROC_COLLECTION ( P_COLLECTIONNAME =>  'APPROVE_PO'
+                                     , P_ACTION          =>  'DC'
+                                     , P_RESULT          =>  l_result
+                    );
+                
+                END IF;
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 8279744126181010
+        }
+    )
+
+)
+

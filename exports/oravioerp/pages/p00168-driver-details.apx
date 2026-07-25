@@ -1,0 +1,1309 @@
+page 168 (
+    name: Driver Details
+    alias: DRIVER-DETAILS
+    title: Driver Details
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: [
+            #DEFAULT#
+            ui-dialog--stretch
+        ]
+    }
+    dialog {
+        chained: false
+        resizable: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region audit-details (
+        name: Audit Details
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            outputAs: text
+        }
+    )
+
+    region driver-details (
+        name: Driver Details
+        type: form
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select VF_CLIENTID,
+                       VF_DRIVERID,
+                       VF_DRIVERNAME,
+                       VF_MOBILENO,
+                       DF_DATEOFJOINING,
+                       VF_NATIONALID,
+                       VF_LICENSENO,
+                       DF_ISSUEDATE,
+                       DF_EXPIRYDATE,
+                       VF_ADDRESS,
+                       VF_PHOTOPATH,
+                       VF_ISACTIVE,
+                       DF_DEACTIVEDATE,
+                       VF_CREATEDBY,
+                       DF_CREATIONDATE,
+                       VF_MODIFIEDBY,
+                       DF_MODIFICATIONDATE,
+                       VF_TIMESTAMP,
+                       NF_ACCOUNTCODE,
+                       NF_TOTALSALARY,
+                       BF_PHOTOPATH,
+                       MIME_TYPE,
+                       FILE_NAME
+                       
+                  from TM_DRIVERS 
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    region vehicle-details (
+        name: Vehicle Details
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select VF_LINK_ID,
+                       VF_CLIENTID,
+                       VF_DRIVERID,
+                       VF_VEHICLEID,
+                       DF_STARTDATE,
+                       DF_ENDDATE,
+                       decode(VF_STATUS,'Y','Current','Old')VF_STATUS,
+                       VF_CREATEDBY,
+                       DF_CREATIONDATE,
+                       VF_MODIFIEDBY,
+                       DF_MODIFICATIONDATE,
+                       VF_TIMESTAMP
+                  from TM_DRIVERVEHICLELINK
+                  where VF_CLIENTID = :SESSION_COMPANY_CODE
+                  and   VF_DRIVERID = :P168_VF_DRIVERID
+                ```
+            pageItemsToSubmit: [
+                P168_VF_CLIENTID
+                P168_VF_DRIVERID
+            ]
+        }
+        layout {
+            sequence: 190
+            parentRegion: @driver-details
+            slot: regionBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        advanced {
+            savedReportMappingIdentifier: 68061343406857826
+        }
+
+        column DF_CREATIONDATE (
+            type: plainText
+            heading {
+                heading: Creation Date
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column DF_ENDDATE (
+            type: plainText
+            heading {
+                heading: End Date
+            }
+            layout {
+                sequence: 140
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column DF_MODIFICATIONDATE (
+            type: plainText
+            heading {
+                heading: Modified on
+            }
+            layout {
+                sequence: 110
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column DF_STARTDATE (
+            type: plainText
+            heading {
+                heading: Start Date
+            }
+            layout {
+                sequence: 130
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column VF_CLIENTID (
+            type: hidden
+            heading {
+                heading: Vf Clientid
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column VF_CREATEDBY (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Created By
+            }
+            lov {
+                lov: @lov-username
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column VF_DRIVERID (
+            type: hidden
+            heading {
+                heading: Vf Driverid
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column VF_LINK_ID (
+            type: hidden
+            heading {
+                heading: Vf Link Id
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column VF_MODIFIEDBY (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Modified By
+            }
+            lov {
+                lov: @lov-username
+            }
+            layout {
+                sequence: 100
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column VF_STATUS (
+            type: plainText
+            heading {
+                heading: Status
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column VF_TIMESTAMP (
+            type: plainText
+            heading {
+                heading: Timestamp
+            }
+            layout {
+                sequence: 120
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column VF_VEHICLEID (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Vehicle
+            }
+            lov {
+                lov: @lov-vehicles
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport 692862 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn DF_CREATIONDATE (
+                sequence: 6
+            )
+
+            displayColumn DF_ENDDATE (
+                sequence: 4
+            )
+
+            displayColumn DF_MODIFICATIONDATE (
+                sequence: 8
+            )
+
+            displayColumn DF_STARTDATE (
+                sequence: 3
+            )
+
+            displayColumn VF_CREATEDBY (
+                sequence: 5
+            )
+
+            displayColumn VF_MODIFIEDBY (
+                sequence: 7
+            )
+
+            displayColumn VF_STATUS (
+                sequence: 2
+            )
+
+            displayColumn VF_TIMESTAMP (
+                sequence: 9
+            )
+
+            displayColumn VF_VEHICLEID (
+                sequence: 1
+            )
+
+            sort (
+                column: DF_STARTDATE
+                sort {
+                    direction: desc
+                    sequence: 1
+                }
+            )
+
+        )
+
+    )
+
+    pageItem P168_BF_PHOTOPATH (
+        type: fileUpload
+        label {
+            label: Photopath
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @driver-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @driver-details
+            column: BF_PHOTOPATH
+            dataType: blob
+        }
+    )
+
+    pageItem P168_DF_CREATIONDATE (
+        type: datePicker
+        label {
+            label: Creation Date
+            alignment: left
+        }
+        layout {
+            sequence: 190
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @driver-details
+            column: DF_CREATIONDATE
+            dataType: date
+        }
+    )
+
+    pageItem P168_DF_DATEOFJOINING (
+        type: datePicker
+        label {
+            label: Date of Joining
+            alignment: left
+        }
+        layout {
+            sequence: 80
+            region: @driver-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @driver-details
+            column: DF_DATEOFJOINING
+            dataType: date
+        }
+    )
+
+    pageItem P168_DF_DEACTIVEDATE (
+        type: datePicker
+        label {
+            label: Deactive Date
+            alignment: left
+        }
+        layout {
+            sequence: 160
+            region: @driver-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @driver-details
+            column: DF_DEACTIVEDATE
+            dataType: date
+        }
+    )
+
+    pageItem P168_DF_EXPIRYDATE (
+        type: datePicker
+        label {
+            label: Expiry Date
+            alignment: left
+        }
+        layout {
+            sequence: 120
+            region: @driver-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @driver-details
+            column: DF_EXPIRYDATE
+            dataType: date
+        }
+    )
+
+    pageItem P168_DF_ISSUEDATE (
+        type: datePicker
+        label {
+            label: Issue Date
+            alignment: left
+        }
+        layout {
+            sequence: 110
+            region: @driver-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @driver-details
+            column: DF_ISSUEDATE
+            dataType: date
+        }
+    )
+
+    pageItem P168_DF_MODIFICATIONDATE (
+        type: datePicker
+        label {
+            label: Modification Date
+            alignment: left
+        }
+        layout {
+            sequence: 210
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @driver-details
+            column: DF_MODIFICATIONDATE
+            dataType: date
+        }
+    )
+
+    pageItem P168_FILE_NAME (
+        type: textField
+        label {
+            label: File Name
+            alignment: left
+        }
+        layout {
+            sequence: 180
+            region: @driver-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            maxLength: 250
+        }
+        source {
+            formRegion: @driver-details
+            column: FILE_NAME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P168_MIME_TYPE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 170
+            region: @driver-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @driver-details
+            column: MIME_TYPE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P168_NF_ACCOUNTCODE (
+        type: popupLov
+        label {
+            label: Account Code
+            alignment: left
+        }
+        settings {
+            displayAs: modalDialog
+            fetchOnSearch: true
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select VF_ACCOUNTNAME as d, 
+                       NF_ACCOUNTCODE as r
+                  from  TM_ACCOUNTS 
+                  Where VF_COMPANYCODE=:SESSION_COMPANY_CODE
+                 order by 1
+                ```
+        }
+        layout {
+            sequence: 130
+            region: @driver-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @driver-details
+            column: NF_ACCOUNTCODE
+            dataType: number
+        }
+    )
+
+    pageItem P168_NF_TOTALSALARY (
+        type: numberField
+        label {
+            label: Total Salary
+            alignment: left
+        }
+        layout {
+            sequence: 140
+            region: @driver-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @driver-details
+            column: NF_TOTALSALARY
+            dataType: number
+        }
+    )
+
+    pageItem P168_VF_ADDRESS (
+        type: textField
+        label {
+            label: Address
+            alignment: left
+        }
+        settings {
+            trimSpaces: none
+        }
+        layout {
+            sequence: 50
+            region: @driver-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 250
+        }
+        source {
+            formRegion: @driver-details
+            column: VF_ADDRESS
+            dataType: varchar2
+        }
+    )
+
+    pageItem P168_VF_CLIENTID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @driver-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @driver-details
+            column: VF_CLIENTID
+            dataType: varchar2
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P168_VF_CREATEDBY (
+        type: selectList
+        label {
+            label: Created By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 180
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            height: 1
+        }
+        source {
+            formRegion: @driver-details
+            column: VF_CREATEDBY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P168_VF_DRIVERID (
+        type: hidden
+        layout {
+            sequence: 20
+            region: @driver-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @driver-details
+            column: VF_DRIVERID
+            dataType: varchar2
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P168_VF_DRIVERNAME (
+        type: textField
+        label {
+            label: Driver Name
+            alignment: left
+        }
+        settings {
+            trimSpaces: none
+        }
+        layout {
+            sequence: 30
+            region: @driver-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 50
+        }
+        source {
+            formRegion: @driver-details
+            column: VF_DRIVERNAME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P168_VF_ISACTIVE (
+        type: switch
+        label {
+            label: " Is Active"
+            alignment: left
+        }
+        layout {
+            sequence: 150
+            region: @driver-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @driver-details
+            column: VF_ISACTIVE
+            dataType: varchar2
+        }
+        default {
+            type: static
+            staticValue: Y
+        }
+    )
+
+    pageItem P168_VF_LICENSENO (
+        type: textField
+        label {
+            label: Driving License No
+            alignment: left
+        }
+        settings {
+            trimSpaces: none
+        }
+        layout {
+            sequence: 100
+            region: @driver-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 50
+        }
+        source {
+            formRegion: @driver-details
+            column: VF_LICENSENO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P168_VF_MOBILENO (
+        type: textField
+        label {
+            label: Mobile No (Whatsapp)
+            alignment: left
+        }
+        settings {
+            trimSpaces: none
+        }
+        layout {
+            sequence: 60
+            region: @driver-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 30
+        }
+        source {
+            formRegion: @driver-details
+            column: VF_MOBILENO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P168_VF_MODIFIEDBY (
+        type: selectList
+        label {
+            label: Modified By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 200
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            height: 1
+        }
+        source {
+            formRegion: @driver-details
+            column: VF_MODIFIEDBY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P168_VF_NATIONALID (
+        type: textField
+        label {
+            label: National ID
+            alignment: left
+        }
+        settings {
+            trimSpaces: none
+        }
+        layout {
+            sequence: 90
+            region: @driver-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 50
+        }
+        source {
+            formRegion: @driver-details
+            column: VF_NATIONALID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P168_VF_TIMESTAMP (
+        type: textField
+        label {
+            label: Timestamp
+            alignment: left
+        }
+        settings {
+            trimSpaces: none
+        }
+        layout {
+            sequence: 220
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            width: 32
+        }
+        validation {
+            maxLength: 19
+        }
+        source {
+            formRegion: @driver-details
+            column: VF_TIMESTAMP
+            dataType: varchar2
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 40
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P168_VF_CLIENTID
+        }
+    )
+
+    button delete (
+        buttonName: DELETE
+        label: Delete
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: delete
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: delete
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: &APP_TEXT$DELETE_MSG!RAW.
+            style: danger
+        }
+        serverSideCondition {
+            type: never
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Apply Changes
+        layout {
+            sequence: 30
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P168_VF_CLIENTID
+        }
+    )
+
+    dynamicAction cancel-dialog (
+        name: Cancel Dialog
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancel
+        }
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    computation p168-df-creationdate (
+        itemName: P168_DF_CREATIONDATE
+        execution {
+            sequence: 30
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: TRUNC(SYSDATE)
+        }
+        serverSideCondition {
+            type: request=Value
+            value: CREATE
+        }
+    )
+
+    computation p168-df-modificationdate (
+        itemName: P168_DF_MODIFICATIONDATE
+        execution {
+            sequence: 40
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: TRUNC(SYSDATE)
+        }
+        serverSideCondition {
+            type: request=Value
+            value: SAVE
+        }
+    )
+
+    computation p168-vf-clientid (
+        itemName: P168_VF_CLIENTID
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_COMPANY_CODE
+        }
+        serverSideCondition {
+            type: request=Value
+            value: CREATE
+        }
+    )
+
+    computation p168-vf-createdby (
+        itemName: P168_VF_CREATEDBY
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_USER_CODE
+        }
+        serverSideCondition {
+            type: request=Value
+            value: CREATE
+        }
+    )
+
+    computation p168-vf-driverid (
+        itemName: P168_VF_DRIVERID
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                DECLARE
+                l_count     NUMBER;
+                l_driverid  VARCHAR2(8);
+                BEGIN
+                    select NVL(MAX(TO_NUMBER(vf_driverid)),0)+1
+                    INTO   l_count
+                    FROM   tm_drivers
+                    WHERE  vf_clientid=:SESSION_COMPANY_CODE;
+                
+                    RETURN l_count;
+                END;
+                ```
+        }
+        serverSideCondition {
+            type: request=Value
+            value: CREATE
+        }
+    )
+
+    computation p168-vf-modifiedby (
+        itemName: P168_VF_MODIFIEDBY
+        execution {
+            sequence: 20
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_USER_CODE
+        }
+        serverSideCondition {
+            type: request=Value
+            value: SAVE
+        }
+    )
+
+    computation p168-vf-timestamp (
+        itemName: P168_VF_TIMESTAMP
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: TO_CHAR(SYSDATE,'DD-MM-RRRR HH24:MI:SS')
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        settings {
+            showSuccessMessages: false
+        }
+        execution {
+            sequence: 50
+        }
+        advanced {
+            executionMappingIdentifier: 23771176811920379
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE,DELETE
+        }
+    )
+
+    process initialize-form-driver-details (
+        name: Initialize form Driver Details
+        type: formInitialization
+        formRegion: @driver-details
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 23770349497920378
+        }
+    )
+
+    process process-form-driver-details (
+        name: Process form Driver Details
+        type: formAutoRowProcessing
+        formRegion: @driver-details
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 23770709370920378
+        }
+    )
+
+)
+

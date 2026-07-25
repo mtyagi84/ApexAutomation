@@ -1,0 +1,675 @@
+page 322 (
+    name: Fermenter Log Entry
+    alias: FERMENTER-LOG-ENTRY
+    title: Fermenter Log Entry
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            "use strict";
+            
+            /*====================================================
+              Global Variables
+            ====================================================*/
+            
+            var TIME_SLOTS = [
+                {seq:1, t:"00:00", shift:1, shiftId:"S1"},
+                {seq:2, t:"02:00", shift:1, shiftId:"S1"},
+                {seq:3, t:"04:00", shift:1, shiftId:"S1"},
+                {seq:4, t:"06:00", shift:1, shiftId:"S1"},
+                {seq:5, t:"08:00", shift:2, shiftId:"S2"},
+                {seq:6, t:"10:00", shift:2, shiftId:"S2"},
+                {seq:7, t:"12:00", shift:2, shiftId:"S2"},
+                {seq:8, t:"14:00", shift:2, shiftId:"S2"},
+                {seq:9, t:"16:00", shift:3, shiftId:"S3"},
+                {seq:10, t:"18:00", shift:3, shiftId:"S3"},
+                {seq:11, t:"20:00", shift:3, shiftId:"S3"},
+                {seq:12, t:"22:00", shift:3, shiftId:"S3"}
+            ];
+            
+            var currentParams = [];
+            var currentReadings = {};
+            
+            
+            /*====================================================
+              Utility Functions
+            ====================================================*/
+            
+            function todayIso() {
+            
+                var d = new Date();
+            
+                return d.getFullYear() + "-" +
+                    String(d.getMonth()+1).padStart(2,"0") + "-" +
+                    String(d.getDate()).padStart(2,"0");
+            }
+            
+            
+            function showMsg(text,isError){
+            
+                var el = document.getElementById("mfgMsg");
+            
+                el.textContent = text;
+            
+                el.className = "mfg-msg " +
+                    (isError ? "mfg-msg-error":"mfg-msg-ok");
+            
+                el.style.display = text ? "" : "none";
+            
+            }
+            
+            
+            function selectedFermenterType(){
+            
+                var sel = document.getElementById("mfgFermenterSel");
+            
+                var opt = sel.options[sel.selectedIndex];
+            
+                return opt ? opt.getAttribute("data-type") : null;
+            
+            }
+            
+            
+            /*====================================================
+              Render Grid
+            ====================================================*/
+            
+            function renderGrid(){
+            
+                var table = document.getElementById("mfgMatrixTable");
+            
+                if(!currentParams.length){
+                    table.innerHTML="";
+                    return;
+                }
+            
+                var html="<thead><tr><th>Time</th>";
+            
+                currentParams.forEach(function(p){
+            
+                    html+="<th>"+p.parameter_name+"</th>";
+            
+                });
+            
+                html+="</tr></thead><tbody>";
+            
+                var lastShift=null;
+            
+                TIME_SLOTS.forEach(function(slot){
+            
+                    var rowClass=(slot.shift%2===0)
+                        ? "mfg-shift-b"
+                        : "mfg-shift-a";
+            
+                    if(slot.shift!==lastShift){
+                        rowClass+=" mfg-shift-divider";
+                    }
+            
+                    lastShift=slot.shift;
+            
+                    html+='<tr class="'+rowClass+'">';
+            
+                    html+='<th><span class="mfg-t">'+slot.t+
+                          '</span><span class="mfg-s">Shift '+slot.shift+
+                          '</span></th>';
+            
+                    currentParams.forEach(function(p){
+            
+                        var key=slot.seq+"|"+p.parameter_id;
+            
+                        var val=currentReadings[key];
+            
+                        var display=(val===undefined || val===null)
+                            ? ""
+                            : val;
+            
+                        var cellClass=(display!=="")
+                            ? "mfg-filled"
+                            : "mfg-empty-req";
+            
+                        html+='<td class="'+cellClass+'">'+
+                            '<input type="number" step="0.01"' +
+                            ' value="'+display+'"' +
+                            ' data-seq="'+slot.seq+'"' +
+                            ' data-time="'+slot.t+'"' +
+                            ' data-shift="'+slot.shiftId+'"' +
+                            ' data-param="'+p.parameter_id+'">' +
+                            '</td>';
+            
+                    });
+            
+                    html+="</tr>";
+            
+                });
+            
+                html+="</tbody>";
+            
+                table.innerHTML=html;
+            
+            }
+            
+            
+            /*====================================================
+              Load Grid
+            ====================================================*/
+            
+            function loadGrid(){
+            
+                var fermenterId=document.getElementById("mfgFermenterSel").value;
+            
+                var fermenterType=selectedFermenterType();
+            
+                var logDate=document.getElementById("mfgLogDate").value;
+            
+                document.getElementById("mfgTypeBadge").textContent=
+                    fermenterType
+                    ? "TYPE : "+fermenterType
+                    : "";
+            
+                if(!fermenterId || !fermenterType || !logDate){
+                    return;
+                }
+            
+                showMsg("",false);
+            
+                apex.server.process(
+                    "MFG_LOAD_HOURLY_GRID",
+                    {
+                        x01:fermenterType,
+                        x02:fermenterId,
+                        x03:logDate
+                    },
+                    {
+                        dataType:"json",
+                        success:function(data){
+            
+                            currentParams=data.parameters || [];
+            
+                            currentReadings={};
+            
+                            (data.readings || []).forEach(function(r){
+            
+                                currentReadings[
+                                    r.reading_seq+"|"+r.parameter_id
+                                ]=r.reading_value;
+            
+                            });
+            
+                            renderGrid();
+            
+                        },
+                        error:function(xhr){
+            
+                            showMsg(
+                                "Could not load readings.",
+                                true
+                            );
+            
+                        }
+                    }
+                );
+            
+            }
+            
+            
+            /*====================================================
+              Save Grid
+            ====================================================*/
+            
+            function saveGrid(){
+            
+                var fermenterId=document.getElementById("mfgFermenterSel").value;
+            
+                var logDate=document.getElementById("mfgLogDate").value;
+            
+                if(!fermenterId || !logDate){
+                    return;
+                }
+            
+                var cells=[];
+            
+                document.querySelectorAll("#mfgMatrixTable tbody input")
+                .forEach(function(input){
+            
+                    var v=input.value.trim();
+            
+                    cells.push({
+            
+                        reading_seq:Number(input.dataset.seq),
+            
+                        reading_time:input.dataset.time,
+            
+                        shift_id:input.dataset.shift,
+            
+                        parameter_id:input.dataset.param,
+            
+                        reading_value:
+                            v===""
+                            ? null
+                            : Number(v)
+            
+                    });
+            
+                });
+            
+                $("#mfgSaveBtn").prop("disabled",true);
+            
+                $("#mfgSaveMsg").text("Saving...");
+            
+                apex.server.process(
+            
+                    "MFG_SAVE_HOURLY_GRID",
+            
+                    {
+            
+                        x01:logDate,
+            
+                        x02:fermenterId,
+            
+                        x03:JSON.stringify(cells)
+            
+                    },
+            
+                    {
+            
+                        dataType:"json",
+            
+                        success:function(data){
+            
+                            $("#mfgSaveBtn").prop("disabled",false);
+            
+                            if(data.result==="SUCCESS"){
+            
+                                $("#mfgSaveMsg")
+                                    .text("Saved successfully.");
+            
+                                loadGrid();
+            
+                            }
+                            else{
+            
+                                $("#mfgSaveMsg").text("");
+            
+                                showMsg(data.result,true);
+            
+                            }
+            
+                        },
+            
+                        error:function(){
+            
+                            $("#mfgSaveBtn").prop("disabled",false);
+            
+                            $("#mfgSaveMsg").text("");
+            
+                            showMsg("Save failed.",true);
+            
+                        }
+            
+                    }
+            
+                );
+            
+            }
+            
+            
+            /*====================================================
+              Initialization
+            ====================================================*/
+            
+            function initFermenterPage(){
+            
+                $("#mfgLogDate").val(todayIso());
+            
+                apex.server.process(
+            
+                    "MFG_GET_FERMENTERS",
+            
+                    {},
+            
+                    {
+            
+                        dataType:"json",
+            
+                        success:function(data){
+            
+                            var html="";
+            
+                            (data.fermenters || []).forEach(function(f){
+            
+                                html+='<option value="'+
+                                    f.fermenter_id+
+                                    '" data-type="'+
+                                    f.fermenter_type+
+                                    '">'+
+                                    f.fermenter_name+
+                                    '</option>';
+            
+                            });
+            
+                            $("#mfgFermenterSel").html(html);
+            
+                            loadGrid();
+            
+                        },
+            
+                        error:function(){
+            
+                            showMsg(
+                                "Could not load fermenters.",
+                                true
+                            );
+            
+                        }
+            
+                    }
+            
+                );
+            
+            }
+            ```
+        executeWhenPageLoads:
+            ```javascript-browser
+            initFermenterPage();
+            
+            $("#mfgFermenterSel").on("change", function () {
+                loadGrid();
+            });
+            
+            $("#mfgLogDate").on("change", function () {
+                loadGrid();
+            });
+            
+            $("#mfgSaveBtn").on("click", function () {
+                saveGrid();
+            });
+            ```
+    }
+    css {
+        inline:
+            ```css
+            /* Fermenter Hourly Reading Entry — page-level CSS. Attach as a JavaScript
+               File URL's CSS counterpart, or paste into the page's Inline CSS attribute. */
+            
+            .mfg-card{background:#fff; border:1px solid #e1e6eb; border-radius:12px; padding:20px;}
+            .mfg-card h1{font-size:19px; margin:0 0 4px;}
+            .mfg-sub{color:#5b6b7c; font-size:13px; margin-bottom:18px;}
+            
+            .mfg-header-row{display:flex; gap:16px; flex-wrap:wrap; align-items:end; margin-bottom:18px; padding-bottom:18px; border-bottom:1px solid #e1e6eb;}
+            .mfg-field{display:flex; flex-direction:column; gap:5px;}
+            .mfg-field label{font-size:12px; font-weight:600; color:#5b6b7c; text-transform:uppercase; letter-spacing:.02em;}
+            .mfg-field input, .mfg-field select{border:1px solid #e1e6eb; border-radius:8px; padding:9px 11px; font-size:14px; min-width:190px;}
+            .mfg-field select{min-width:230px;}
+            .mfg-badge{font-size:11px; padding:3px 9px; border-radius:999px; background:#eef2f7; color:#5b6b7c; font-weight:600; align-self:center; margin-left:auto;}
+            
+            .mfg-msg{border-radius:8px; padding:10px 14px; font-size:13px; margin-bottom:14px;}
+            .mfg-msg.mfg-msg-error{background:#fdecec; color:#b3261e; border:1px solid #f3c7c4;}
+            .mfg-msg.mfg-msg-ok{background:#e7f6ec; color:#1d6b3a; border:1px solid #bfe6cc;}
+            
+            .mfg-grid-scroll{overflow:auto; border:1px solid #e1e6eb; border-radius:10px; max-height:65vh;}
+            table.mfg-matrix{border-collapse:separate; border-spacing:0; width:100%; font-size:13.5px;}
+            table.mfg-matrix thead th{position:sticky; top:0; background:#eef2f7; font-weight:700; padding:10px 8px; border-bottom:1px solid #e1e6eb; border-right:1px solid #e1e6eb; white-space:nowrap; z-index:2; text-align:center;}
+            table.mfg-matrix thead th:first-child{left:0; z-index:3;}
+            table.mfg-matrix tbody th{position:sticky; left:0; background:#fff; text-align:left; font-weight:600; padding:8px 10px; border-right:1px solid #e1e6eb; border-bottom:1px solid #e1e6eb; white-space:nowrap; z-index:1;}
+            table.mfg-matrix tbody th .mfg-t{display:block; font-weight:700; font-size:13.5px;}
+            table.mfg-matrix tbody th .mfg-s{display:block; font-size:10.5px; color:#5b6b7c; font-weight:600; text-transform:uppercase; margin-top:1px;}
+            table.mfg-matrix td{border-bottom:1px solid #e1e6eb; border-right:1px solid #e1e6eb; padding:0; text-align:center;}
+            table.mfg-matrix td input{width:100%; box-sizing:border-box; border:none; background:transparent; text-align:center; padding:9px 4px; font-size:13.5px; font-variant-numeric:tabular-nums;}
+            table.mfg-matrix td input:focus{outline:2px solid #2563eb; outline-offset:-2px; background:#fff;}
+            td.mfg-filled{background:#eaf3ff;}
+            td.mfg-empty-req{background:#fffdf5;}
+            tr.mfg-shift-a td, tr.mfg-shift-a th{background-color:#fbfdff;}
+            tr.mfg-shift-b td, tr.mfg-shift-b th{background-color:#f6f9fc;}
+            tr.mfg-shift-a td.mfg-filled, tr.mfg-shift-b td.mfg-filled{background-color:#eaf3ff;}
+            tr.mfg-shift-divider td, tr.mfg-shift-divider th{border-top:2px solid #2563eb;}
+            
+            .mfg-legend{display:flex; gap:18px; align-items:center; margin-top:12px; font-size:12px; color:#5b6b7c; flex-wrap:wrap;}
+            .mfg-legend .mfg-sw{width:12px; height:12px; border-radius:3px; display:inline-block; margin-right:6px; vertical-align:-2px; border:1px solid #e1e6eb;}
+            .mfg-sw.mfg-filled{background:#eaf3ff;}
+            .mfg-sw.mfg-empty{background:#fffdf5;}
+            
+            .mfg-actions{display:flex; justify-content:space-between; align-items:center; margin-top:18px;}
+            .mfg-btn{border:none; border-radius:8px; padding:10px 18px; font-size:13.5px; font-weight:600; cursor:pointer;}
+            .mfg-btn-primary{background:#2563eb; color:#fff;}
+            .mfg-btn-primary[disabled]{opacity:.6; cursor:default;}
+            .mfg-save-msg{font-size:12.5px; color:#5b6b7c;}
+            
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region log-entry (
+        name: Log Entry
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <div class="mfg-card">
+                  <h1>Fermenter Hourly Reading Entry</h1>
+                  <div class="mfg-sub">Manufacturing &rarr; Production Log &rarr; Hourly Readings</div>
+                
+                  <div class="mfg-header-row">
+                    <div class="mfg-field">
+                      <label for="mfgLogDate">Log Date</label>
+                      <input type="date" id="mfgLogDate">
+                    </div>
+                    <div class="mfg-field">
+                      <label for="mfgFermenterSel">Fermenter</label>
+                      <select id="mfgFermenterSel">
+                        <option value="">Loading&hellip;</option>
+                      </select>
+                    </div>
+                    <div class="mfg-badge" id="mfgTypeBadge">&nbsp;</div>
+                  </div>
+                
+                  <div class="mfg-msg" id="mfgMsg" style="display:none"></div>
+                
+                  <div class="mfg-grid-scroll">
+                    <table class="mfg-matrix" id="mfgMatrixTable"></table>
+                  </div>
+                
+                  <div class="mfg-legend">
+                    <span><span class="mfg-sw mfg-filled"></span>Saved value</span>
+                    <span><span class="mfg-sw mfg-empty"></span>Not yet entered</span>
+                    <span>Row shading = shift grouping (Shift 1 / Shift 2 / Shift 3)</span>
+                  </div>
+                
+                  <div class="mfg-actions">
+                    <div></div>
+                    <div style="display:flex; align-items:center; gap:14px;">
+                      <span class="mfg-save-msg" id="mfgSaveMsg"></span>
+                      <button class="mfg-btn mfg-btn-primary" type="button" id="mfgSaveBtn">Save Readings</button>
+                    </div>
+                  </div>
+                </div>
+                ```
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    process mfg-get-fermenters (
+        name: MFG_GET_FERMENTERS
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                -- =====================================================================
+                -- 1) Ajax Identifier: MFG_GET_FERMENTERS
+                --    Called once when the page loads. No inputs.
+                -- =====================================================================
+                DECLARE
+                  l_cursor SYS_REFCURSOR;
+                  l_fermenter_id   VARCHAR2(6);
+                  l_fermenter_name VARCHAR2(100);
+                  l_fermenter_type VARCHAR2(20);
+                BEGIN
+                  l_cursor := pkg_manufacturing.get_fermenters(
+                                p_client_id => :SESSION_COMPANY_CODE,
+                                p_plant_id  => :SESSION_PLANT_CODE
+                              );
+                
+                  APEX_JSON.open_object;
+                  APEX_JSON.open_array('fermenters');
+                  LOOP
+                    FETCH l_cursor INTO l_fermenter_id, l_fermenter_name, l_fermenter_type;
+                    EXIT WHEN l_cursor%NOTFOUND;
+                    APEX_JSON.open_object;
+                    APEX_JSON.write('fermenter_id',   l_fermenter_id);
+                    APEX_JSON.write('fermenter_name', l_fermenter_name);
+                    APEX_JSON.write('fermenter_type', l_fermenter_type);
+                    APEX_JSON.close_object;
+                  END LOOP;
+                  CLOSE l_cursor;
+                  APEX_JSON.close_array;
+                  APEX_JSON.close_object;
+                END;
+                
+                ```
+        }
+        execution {
+            sequence: 30
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 169822631698900122
+        }
+    )
+
+    process mfg-load-hourly-grid (
+        name: MFG_LOAD_HOURLY_GRID
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                -- =====================================================================
+                -- 2) Ajax Identifier: MFG_LOAD_HOURLY_GRID
+                --    Inputs (set by the JS call): x01 = fermenter_type, x02 = fermenter_id,
+                --    x03 = log_date (YYYY-MM-DD)
+                -- =====================================================================
+                DECLARE
+                  l_param_cursor    SYS_REFCURSOR;
+                  l_reading_cursor  SYS_REFCURSOR;
+                
+                  l_parameter_id    VARCHAR2(6);
+                  l_parameter_name  VARCHAR2(100);
+                  l_display_seq     NUMBER;
+                
+                  l_reading_seq     NUMBER;
+                  l_shift_id        VARCHAR2(6);
+                  l_r_parameter_id  VARCHAR2(6);
+                  l_reading_value   NUMBER;
+                  l_reading_time    VARCHAR2(5);
+                
+                  l_log_date        DATE := TO_DATE(APEX_APPLICATION.G_X03, 'YYYY-MM-DD');
+                BEGIN
+                  APEX_JSON.open_object;
+                
+                  l_param_cursor := pkg_manufacturing.get_fermenter_parameters(
+                                       p_client_id      => :SESSION_COMPANY_CODE,
+                                       p_fermenter_type => APEX_APPLICATION.G_X01
+                                     );
+                  APEX_JSON.open_array('parameters');
+                  LOOP
+                    FETCH l_param_cursor INTO l_parameter_id, l_parameter_name, l_display_seq;
+                    EXIT WHEN l_param_cursor%NOTFOUND;
+                    APEX_JSON.open_object;
+                    APEX_JSON.write('parameter_id',   l_parameter_id);
+                    APEX_JSON.write('parameter_name', l_parameter_name);
+                    APEX_JSON.write('display_seq',    l_display_seq);
+                    APEX_JSON.close_object;
+                  END LOOP;
+                  CLOSE l_param_cursor;
+                  APEX_JSON.close_array;
+                
+                  l_reading_cursor := pkg_manufacturing.get_hourly_readings(
+                                         p_client_id    => :SESSION_COMPANY_CODE,
+                                         p_plant_id     => :SESSION_PLANT_CODE,
+                                         p_log_date     => l_log_date,
+                                         p_fermenter_id => APEX_APPLICATION.G_X02
+                                       );
+                  APEX_JSON.open_array('readings');
+                  LOOP
+                    FETCH l_reading_cursor INTO l_reading_seq, l_shift_id, l_r_parameter_id, l_reading_value, l_reading_time;
+                    EXIT WHEN l_reading_cursor%NOTFOUND;
+                    APEX_JSON.open_object;
+                    APEX_JSON.write('reading_seq',    l_reading_seq);
+                    APEX_JSON.write('shift_id',       l_shift_id);
+                    APEX_JSON.write('parameter_id',   l_r_parameter_id);
+                    APEX_JSON.write('reading_value',  l_reading_value);
+                    APEX_JSON.write('reading_time',   l_reading_time);
+                    APEX_JSON.close_object;
+                  END LOOP;
+                  CLOSE l_reading_cursor;
+                  APEX_JSON.close_array;
+                
+                  APEX_JSON.close_object;
+                END;
+                ```
+        }
+        execution {
+            sequence: 20
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 169822558308900121
+        }
+    )
+
+    process mfg-save-hourly-grid (
+        name: MFG_SAVE_HOURLY_GRID
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                -- =====================================================================
+                -- 3) Ajax Identifier: MFG_SAVE_HOURLY_GRID
+                --    Inputs: x01 = log_date (YYYY-MM-DD), x02 = fermenter_id,
+                --    x03 = JSON array of cells (the whole grid, one batch)
+                -- =====================================================================
+                DECLARE
+                  l_result VARCHAR2(200);
+                BEGIN
+                  pkg_manufacturing.save_hourly_readings(
+                    p_client_id     => :SESSION_COMPANY_CODE,
+                    p_plant_id      => :SESSION_PLANT_CODE,
+                    p_log_date      => TO_DATE(APEX_APPLICATION.G_X01, 'YYYY-MM-DD'),
+                    p_fermenter_id  => APEX_APPLICATION.G_X02,
+                    p_recorded_by   => :SESSION_USER_CODE,
+                    p_readings_json => APEX_APPLICATION.G_X03,
+                    p_result        => l_result
+                  );
+                
+                  APEX_JSON.open_object;
+                  APEX_JSON.write('result', l_result);
+                  APEX_JSON.close_object;
+                END;
+                
+                ```
+        }
+        execution {
+            sequence: 10
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 169822448064900120
+        }
+    )
+
+)
+

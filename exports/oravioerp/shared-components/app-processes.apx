@@ -1,0 +1,169 @@
+appProcess getaccessrights (
+    name: getAccessRights
+    type: executeCode
+    source {
+        plsqlCode:
+            ```plsql
+            Declare
+            l_access_rights varchar2(2000);
+            Begin
+            select '{"Access" : {'||'"is_excel_allowed" :'||'"'||a.is_excel_allowed||'"'
+                                  ||',"is_copy_allowed" :'||'"'||a.is_copy_allowed||'"'
+                                  ||',"is_auth_allowed" :'||'"'||a.is_auth_allowed||'"'
+                                  ||',"add_allowed"    :'||'"'||b.add_allowed||'"'
+                                  ||',"edit_allowed"   :'||'"'||b.edit_allowed||'"'
+                                  ||',"post_allowed"   :'||'"'||b.post_allowed||'"'
+                                  ||',"view_allowed"   :'||'"'||b.view_allowed||'"'
+                                  ||',"print_allowed"  :'||'"'||b.print_allowed||'"'||'}}' access_rights
+            into l_access_rights
+            from RIC_MASTER_MENU a,
+                 RIC_USER_MENU b
+            where a.department_id=b.department_id
+            and   a.option_id=b.option_id
+            and   a.app_no=b.app_no
+            and   a.page_no=b.page_no
+            and   a.app_no IN(131,133)
+            and   a.page_no=nv('APP_PAGE_ID')
+            and   b.user_id=v('SESSION_USER_CODE')
+            and   b.client_id=V('SESSION_COMPANY_CODE')
+            and   rownum<=1;
+            
+            apex_util.set_session_state('SESSION_ACCESS_RIGHTS',l_access_rights);
+            apex_util.set_session_state('P0_ACCESS_RIGHTS',l_access_rights);
+            exception when others then
+            l_access_rights :='{
+            	"Access": {
+            		"is_excel_allowed": "N",
+            		"is_copy_allowed": "N",
+            		"is_auth_allowed": "N",
+            		"add_allowed": "N",
+            		"edit_allowed": "N",
+            		"post_allowed": "N",
+            		"view_allowed": "N",
+            		"print_allowed": "N"
+            	}
+            }';
+            apex_util.set_session_state('SESSION_ACCESS_RIGHTS',l_access_rights);
+            apex_util.set_session_state('P0_ACCESS_RIGHTS',l_access_rights);
+            end;
+            ```
+    }
+    execution {
+        sequence: 1
+        point: afterHeader
+    }
+)
+
+appProcess getjson (
+    name: getJSON
+    type: executeCode
+    source {
+        plsqlCode:
+            ```plsql
+            begin
+                htp.p(SQL2JSON(apex_application.g_x01));
+            end;
+            ```
+    }
+    execution {
+        sequence: 1
+        point: ajaxCallback
+    }
+    security {
+        authorizationScheme: mustNotBePublicUser
+    }
+)
+
+appProcess show-application-message (
+    name: SHOW_APPLICATION_MESSAGE
+    type: executeCode
+    source {
+        plsqlCode:
+            ```plsql
+            -- APPLICATION PROCESS
+            -- Execute when On Load: After Footer
+            
+            declare
+                v_msg varchar2(1000);
+                v_js_str varchar2(1000);
+            begin
+              v_js_str := '<script> apex.message.alert("#MSG#"); </script>';
+            
+              -- save to local
+              v_msg := apex_util.get_session_state(
+                    p_item => 'APPLICATION_MESSAGE'
+              );
+            
+              apex_debug.info(
+                    p_message => 'Msg Value: %s'
+                  , p0 => v_msg
+              );
+            
+              -- clear the application item
+              apex_util.set_session_state(
+                    p_name => 'APPLICATION_MESSAGE'
+                  , p_value => ''
+              );
+            
+              -- make the js code.
+              v_js_str := replace(v_js_str, '#MSG#', v_msg);
+              
+              apex_debug.info(
+                    p_message => 'JS code: %s'
+                  , p0 => v_js_str
+              );
+              -- response the js code to the browser.
+              if (v_msg is not null) then
+                htp.p(v_js_str);
+              end if;
+            
+            end;
+            ```
+    }
+    execution {
+        sequence: 1
+        point: afterFooter
+    }
+)
+
+appProcess showimages (
+    name: ShowImages
+    type: executeCode
+    source {
+        plsqlCode:
+            ```plsql
+            DECLARE
+              l_lob     BFILE;
+              l_length  NUMBER;
+            BEGIN
+            --
+              l_lob :=  BFILENAME('MY_IMG_DIR', :REQUEST);
+              l_length := DBMS_LOB.getlength(l_lob);
+              
+              --
+              htp.flush;
+              htp.init;
+              --
+              htp.p('Content-length: ' || l_length);
+              --
+              htp.p('Content-Disposition: filename="&REQUEST."');
+              --
+              -- close the headers
+              owa_util.http_header_close;
+              --
+              -- download the BLOB
+              --wpg_docload.download_file(l_lob);
+             null;
+            --
+            END;
+            ```
+    }
+    execution {
+        sequence: 1
+    }
+    serverSideCondition {
+        type: currentPage=page
+        page: 3
+    }
+)
+

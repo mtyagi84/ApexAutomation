@@ -1,0 +1,213 @@
+authentication database-account (
+    name: Database Account
+    type: databaseAccounts
+)
+
+authentication token-authentication (
+    name: Token Authentication
+    type: custom
+    settings {
+        sentryFunctionName: TOKEN_SECURITY_FUNCTION
+    }
+    source {
+        plsqlCode:
+            ```plsql
+            FUNCTION TOKEN_SECURITY_FUNCTION
+            RETURN BOOLEAN
+            IS
+                l_query_string VARCHAR2(4000) := SYS.OWA_UTIL.GET_CGI_ENV('QUERY_STRING');
+                l_token        VARCHAR2(200);
+                l_username     VARCHAR2(200);
+                l_usercode     VARCHAR2(2);
+                l_companycode  VARCHAR2(2);
+                l_companyname  varchar2(200);
+                l_pagenumber   number(6);
+                l_session      NUMBER;
+                v_hostname     VARCHAR2(250);
+                v_repservername  VARCHAR2(250);
+                V_SOURCEDIR      VARCHAR2(250);
+                l_departmentcode      RIC_SYSTEM_MODULE.department_id%Type;
+                v_localcurrencycode   RIM_CURRENCY.currency_id%TYPE;
+                 v_basecurrencycode   RIM_CURRENCY.currency_id%TYPE;
+                 v_locationcode       varchar2(8);
+            BEGIN
+                -- URL for testing http://localhost:8080/ords/f?p=116:1&x01=TOKEN:ABC
+            
+                -- don't do anything if user is already logged on
+                IF  APEX_APPLICATION.G_USER <> 'nobody'  THEN
+                    RETURN TRUE;
+                END IF;
+            
+                -- grab the token value
+                l_token := REGEXP_SUBSTR
+                             ( srcstr        => l_query_string
+                             , pattern       => '&X01=TOKEN:([^&]+)'
+                             , modifier      => 'i'
+                             , subexpression => 1
+                             );
+            
+                -- QUERY_STRING contains something like p=116:1&x01=TOKEN:ABC
+                IF l_token IS NOT NULL
+                THEN
+                    -- test token, see if it is
+                    --           1) found in token table
+                    --           2) unused
+                    --           3) still valid (max age x seconds)
+                    BEGIN
+                      SELECT username,user_id,client_id,page_number
+                      INTO  l_username,l_usercode,l_companycode,l_pagenumber
+                      FROM  RIT_LOGIN_TOKEN
+                      WHERE UPPER(TRIM(token_string))  = l_token
+                      AND   used_at IS NULL        ;
+                    EXCEPTION WHEN OTHERS THEN 
+                      RETURN FALSE;
+                    END ;
+            
+                     -- mark token as used at current time
+                     UPDATE RIT_LOGIN_TOKEN
+                     SET    used_at      = SYSDATE
+                     WHERE UPPER(TRIM(token_string))  = upper(trim(l_token))
+                     AND   used_at      IS NULL
+                     AND   to_date(created_at,'dd-mm-rrrr')  =to_DATE(sysdate,'dd-mm-rrrr')
+                    ;
+            
+                    begin
+                      select company_name
+                      into   l_companyname
+                      from   RIM_CLIENT_SETUP
+                      where  client_id=l_companycode;
+                    exception when others then 
+                      RETURN FALSE;
+                    end;
+                    /* selecting Host name and report server name */
+                 Begin
+                   Select rep_host_name,
+                           rep_server_name,
+                           source_root
+                    Into   v_hostname,
+                           v_repservername  ,
+                           V_SOURCEDIR
+                    From   RIC_SERVER_CONFIG ;
+                 Exception   When No_Data_Found Then
+                       Return False;
+                 End;
+            
+                begin
+                 select location_id
+                 into   v_locationcode
+                 from   RIM_LOCATION
+                 where  is_active='Y';
+                exception when others then
+                    Apex_Util.Set_Session_State('LOGIN_MESSAGE','Invalid location defiend in server configuration');
+                    Return False;
+                end ;
+            
+                 BEGIN
+                   SELECT um.department_id
+                   INTO   l_departmentcode
+                   FROM   RIC_USER_MENU um
+                   WHERE  um.client_id = l_companycode
+                   AND    um.user_id    = l_usercode
+                   AND    EXISTS (SELECT 1
+                                  FROM   RIC_SYSTEM_MODULE tc
+                                  WHERE  tc.is_active='Y'
+                                  AND    um.department_id = tc.department_id)
+                   AND    ROWNUM =1;
+                EXCEPTION WHEN OTHERS THEN
+                    Return False;
+                END;
+            
+                begin
+                 select currency_id 
+                 into   v_basecurrencycode 
+                 from   RIM_CURRENCY 
+                 where  client_id=l_companycode
+                 and    is_base_currency='Y'; 
+                 EXCEPTION when no_data_found then 
+                   Apex_Util.Set_Session_State('LOGIN_MESSAGE','Base Currency setup is not done properly. ');
+                    Return False;  
+                 end ;
+            
+                 begin
+                 select currency_id 
+                 into   v_localcurrencycode 
+                 from   RIM_CURRENCY 
+                 where  client_id=l_companycode
+                 and    is_local_currency='Y'; 
+                 EXCEPTION when no_data_found then 
+                   Apex_Util.Set_Session_State('LOGIN_MESSAGE','Local Currency setup is not done properly. ');
+                    Return False;  
+                 end ;
+            
+                    begin
+                        apex_session.create_session (
+                        p_app_id   => 102,
+                        p_page_id  => l_pagenumber,
+                        p_username => l_username );
+               
+                   end;
+              
+              
+                        l_session := APEX_CUSTOM_AUTH.GET_NEXT_SESSION_ID;
+                
+                    
+                   
+                    
+                    /* 
+                     APEX_CUSTOM_AUTH.DEFINE_USER_SESSION (
+                l_username, 
+                APEX_CUSTOM_AUTH.GET_NEXT_SESSION_ID);
+                     
+                 */    
+                   
+                 
+                 Apex_Util.Set_Session_State('SESSION_USER_NAME',l_username);
+                 Apex_Util.Set_Session_State('SESSION_EMAIL','mtyagi84@gmail.com');
+                 Apex_Util.Set_Session_State('SESSION_USER_CODE',l_usercode);
+                 Apex_Util.Set_Session_State('SESSION_COMPANY_CODE',l_companycode);
+                 Apex_Util.Set_Session_State('SESSION_COMPANY_NAME',l_companyname);
+                 Apex_Util.Set_Session_State('SESSION_HOST_NAME',v_hostname);
+                 Apex_Util.Set_Session_State('SESSION_REPSERVER_NAME',v_repservername);
+                 Apex_Util.Set_Session_State('SESSION_SOURCEDIR',V_SOURCEDIR);
+                 Wwv_Flow_Custom_Auth_Std.Post_Login(l_username,                 -- p_User_Name
+                                                     '123' ,                    -- p_Password
+                                                     v('APP_SESSION'),        -- p_Session_Id
+                                                      102 || ':'||l_pagenumber -- p_Flow_page
+                                                        );  
+                    
+                 Apex_Util.Set_Session_State('SESSION_USER_NAME',l_username);
+                 Apex_Util.Set_Session_State('SESSION_EMAIL','mtyagi84@gmail.com');
+                 Apex_Util.Set_Session_State('SESSION_USER_CODE',l_usercode);
+                 Apex_Util.Set_Session_State('SESSION_COMPANY_CODE',l_companycode);
+                 Apex_Util.Set_Session_State('SESSION_COMPANY_NAME',l_companyname);
+                 Apex_Util.Set_Session_State('SESSION_HOST_NAME',v_hostname);
+                 Apex_Util.Set_Session_State('SESSION_REPSERVER_NAME',v_repservername);
+                 Apex_Util.Set_Session_State('SESSION_SOURCEDIR',V_SOURCEDIR);
+                 Apex_Util.Set_Session_State('SESSION_DEPARTMENT_CODE',l_departmentcode);
+            
+                 Apex_Util.Set_Session_State('SESSION_BASECURRENCY_CODE',v_basecurrencycode);
+                 Apex_Util.Set_Session_State('SESSION_LOCALCURRENCY_CODE',v_localcurrencycode);
+                 Apex_Util.Set_Session_State('SESSION_LOCATION_CODE',v_locationcode);
+            
+                 Apex_Util.Set_Session_State('SESSION_NUMBER_FORMAT','999G999G999G999G990D00');
+                 Apex_Util.Set_Session_State('SESSION_DATE_FORMAT','DD-MM-RRRR');
+                   
+                    RETURN TRUE;
+                END IF;
+            
+                RETURN FALSE;
+            EXCEPTION
+                WHEN  OTHERS THEN 
+                Apex_Util.Set_Session_State('LOGIN_MESSAGE',SQLERRM); 
+                RETURN TRUE;
+            END;
+            ```
+    }
+    loginProcessing {
+        switchInSession: true
+    }
+    sessionSharing {
+        type: workspaceSharing
+    }
+)
+

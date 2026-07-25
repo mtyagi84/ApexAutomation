@@ -1,0 +1,1008 @@
+page 294 (
+    name: Maintenance Dashboard
+    alias: MAINTENANCE-DASHBOARD
+    title: Maintenance Dashboard
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    css {
+        inline:
+            ```css
+            .a-CardView-title{
+                text-align: center !important;
+            }
+            
+            .red{
+                color:red !important;
+                border: 1px solid red;
+                border-radius: 12px;
+            }
+            .yellow{
+                color:rgb(51, 13, 225) !important;
+                border: 1px solid green;
+                border-radius: 12px;
+            }
+            .green{
+                color:green !important;
+                border: 1px solid green;
+                border-radius: 12px;
+            }
+            
+            
+            .a-CardView-itemm {
+                 border: 1px solid green;
+                border-radius: 12px;
+            }
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region cards (
+        name: CARDS
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT  1 SEQ
+                      , 'Total Activity Due' ACTIVITY_DESCRIPTION
+                      , COUNT(*) AS ACTIVITY_COUNT
+                      , 'green' COLOR_CLASS
+                      , NULL PAGE_NO
+                      , NULL PAGE_ITEMS
+                      , NULL PAGE_ITEMS_VALUE
+                FROM   RIM_MAINT_SCHEDULE
+                WHERE  CLIENT_ID       = :SESSION_COMPANY_CODE
+                AND    SCHEDULE_STATUS = 'ACTIVE'
+                union all 
+                SELECT 2 SEQ
+                      , 'Due Today' ACTIVITY_DESCRIPTION
+                      ,COUNT(*) AS DUE_TODAY
+                      , 'yellow' COLOR_CLASS
+                      , NULL PAGE_NO
+                      , NULL PAGE_ITEMS
+                      , NULL PAGE_ITEMS_VALUE
+                FROM   RIM_MAINT_SCHEDULE
+                WHERE  CLIENT_ID       = :SESSION_COMPANY_CODE
+                AND    SCHEDULE_STATUS = 'ACTIVE'
+                AND    TRUNC(NEXT_DUE_DATE) = TRUNC(SYSDATE)
+                union all
+                SELECT 3 SEQ
+                      , 'Overdue' ACTIVITY_DESCRIPTION
+                      ,COUNT(DISTINCT s.SCHEDULE_ID) AS OVERDUE_COUNT
+                       , 'red' COLOR_CLASS
+                      , NULL PAGE_NO
+                      , NULL PAGE_ITEMS
+                      , NULL PAGE_ITEMS_VALUE
+                FROM   RIM_MAINT_SCHEDULE       s
+                JOIN   RIH_MAINT_TICKET_DETAIL  d
+                    ON  d.CLIENT_ID   = s.CLIENT_ID
+                    AND d.MACHINE_ID  = s.MACHINE_ID
+                    AND d.ACTIVITY_ID = s.ACTIVITY_ID
+                WHERE  s.CLIENT_ID       = :SESSION_COMPANY_CODE
+                AND    s.SCHEDULE_STATUS = 'ACTIVE'
+                AND    TRUNC(s.NEXT_DUE_DATE) < TRUNC(SYSDATE)
+                AND    d.DETAIL_STATUS   = 'OPEN'
+                union all 
+                SELECT 4 SEQ
+                      , 'Due This Week ' ACTIVITY_DESCRIPTION
+                      ,COUNT(*) AS DUE_THIS_WEEK
+                       , 'green' COLOR_CLASS
+                      , NULL PAGE_NO
+                      , NULL PAGE_ITEMS
+                      , NULL PAGE_ITEMS_VALUE
+                FROM   RIM_MAINT_SCHEDULE
+                WHERE  CLIENT_ID       = :SESSION_COMPANY_CODE
+                AND    SCHEDULE_STATUS = 'ACTIVE'
+                AND    TRUNC(NEXT_DUE_DATE)
+                           BETWEEN TRUNC(SYSDATE)
+                               AND TRUNC(SYSDATE) + 7
+                union all
+                SELECT 5 SEQ
+                      , 'Due This Month' ACTIVITY_DESCRIPTION
+                      ,COUNT(*) AS DUE_THIS_MONTH
+                       , 'green' COLOR_CLASS
+                      , NULL PAGE_NO
+                      , NULL PAGE_ITEMS
+                      , NULL PAGE_ITEMS_VALUE
+                FROM   RIM_MAINT_SCHEDULE
+                WHERE  CLIENT_ID       = :SESSION_COMPANY_CODE
+                AND    SCHEDULE_STATUS = 'ACTIVE'
+                AND    TRUNC(NEXT_DUE_DATE)
+                           BETWEEN TRUNC(SYSDATE)
+                               AND LAST_DAY(TRUNC(SYSDATE))
+                union all
+                SELECT 6 SEQ
+                      , 'Paused Activity ' ACTIVITY_DESCRIPTION
+                      ,COUNT(*) AS PAUSED_SCHEDULES
+                       , 'green' COLOR_CLASS
+                      , NULL PAGE_NO
+                      , NULL PAGE_ITEMS
+                      , NULL PAGE_ITEMS_VALUE
+                FROM   RIM_MAINT_SCHEDULE
+                WHERE  CLIENT_ID       = :SESSION_COMPANY_CODE
+                AND    SCHEDULE_STATUS = 'PAUSED'
+                union all
+                SELECT 7 SEQ
+                      , 'Open Job Card' ACTIVITY_DESCRIPTION
+                      ,COUNT(DISTINCT t.TICKET_NO) AS OPEN_JOB_CARDS
+                      , 'green' COLOR_CLASS
+                      , NULL PAGE_NO
+                      , NULL PAGE_ITEMS
+                      , NULL PAGE_ITEMS_VALUE
+                FROM   RIH_BREAKDOWN_TICKET     t
+                JOIN   RIH_MAINT_TICKET_DETAIL  d
+                    ON  d.CLIENT_ID   = t.CLIENT_ID
+                    AND d.LOCATION_ID = t.LOCATION_ID
+                    AND d.TICKET_NO   = t.TICKET_NO
+                WHERE  t.CLIENT_ID    = :SESSION_COMPANY_CODE
+                AND    t.TICKET_TYPE  = 'MAINTENANCE'
+                AND    d.DETAIL_STATUS = 'OPEN'
+                ORDER BY 1
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/cards-container
+            templateOptions: [
+                #DEFAULT#
+                t-CardsRegion--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        componentAppearance {
+            layout: float
+        }
+        card {
+            cssClasses: &COLOR_CLASS.
+        }
+        title {
+            column: ACTIVITY_DESCRIPTION
+        }
+        subtitle {
+            advancedFormatting: true
+            htmlExpression: <h3 style="text-align:center;">&ACTIVITY_COUNT.</h3>
+        }
+    )
+
+    region detail-grids (
+        name: Detail Grids
+        title: Due Activity List
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT
+                    s.MACHINE_ID,
+                    m.MACHINE_DESCRIPTION,
+                    a.ACTIVITY_NAME,
+                    s.FREQUENCY_TYPE,
+                    s.NEXT_DUE_DATE,
+                    s.LAST_COMPLETED_DATE,
+                    CASE
+                        WHEN EXISTS (
+                            SELECT 1 FROM RIH_MAINT_TICKET_DETAIL d
+                            WHERE  d.CLIENT_ID   = s.CLIENT_ID
+                            AND    d.MACHINE_ID  = s.MACHINE_ID
+                            AND    d.ACTIVITY_ID = s.ACTIVITY_ID
+                            AND    d.DETAIL_STATUS = 'OPEN'
+                        ) THEN 'Job Card Open'
+                        ELSE 'Pending'
+                    END  AS JOB_CARD_STATUS
+                FROM
+                    RIM_MAINT_SCHEDULE      s
+                    JOIN RIM_MACHINE         m ON m.CLIENT_ID  = s.CLIENT_ID
+                                               AND m.MACHINE_ID = s.MACHINE_ID
+                    JOIN RIM_MACHINE_ACTIVITY a ON a.CLIENT_ID   = s.CLIENT_ID
+                                               AND a.ACTIVITY_ID = s.ACTIVITY_ID
+                WHERE
+                    s.CLIENT_ID       = :SESSION_COMPANY_CODE
+                    AND s.SCHEDULE_STATUS = 'ACTIVE'
+                    AND TRUNC(s.NEXT_DUE_DATE) = TRUNC(SYSDATE)
+                ORDER  BY s.MACHINE_ID;
+                ```
+        }
+        layout {
+            sequence: 160
+            parentRegion: @due-activity-list
+            slot: subRegions
+            startNewRow: false
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        advanced {
+            savedReportMappingIdentifier: 158873620523068317
+        }
+
+        column ACTIVITY_NAME (
+            type: plainText
+            heading {
+                heading: Activity Name
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column FREQUENCY_TYPE (
+            type: plainText
+            heading {
+                heading: Frequency Type
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column JOB_CARD_STATUS (
+            type: plainText
+            heading {
+                heading: Job Card Status
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column LAST_COMPLETED_DATE (
+            type: plainText
+            heading {
+                heading: Last Completed Date
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column MACHINE_DESCRIPTION (
+            type: plainText
+            heading {
+                heading: Machine Description
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column MACHINE_ID (
+            type: plainText
+            heading {
+                heading: Machine Id
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column NEXT_DUE_DATE (
+            type: plainText
+            heading {
+                heading: Next Due Date
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Due Activity List
+        }
+
+        savedReport 1588890 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn ACTIVITY_NAME (
+                sequence: 3
+            )
+
+            displayColumn FREQUENCY_TYPE (
+                sequence: 4
+            )
+
+            displayColumn JOB_CARD_STATUS (
+                sequence: 7
+            )
+
+            displayColumn LAST_COMPLETED_DATE (
+                sequence: 6
+            )
+
+            displayColumn MACHINE_DESCRIPTION (
+                sequence: 2
+            )
+
+            displayColumn MACHINE_ID (
+                sequence: 1
+            )
+
+            displayColumn NEXT_DUE_DATE (
+                sequence: 5
+            )
+
+        )
+
+    )
+
+    region due-activity-list (
+        name: Due Activity List
+        type: staticContent
+        layout {
+            sequence: 170
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                js-showMaximizeButton
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region escalation-alert-list (
+        name: " Escalation Alert List"
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT
+                    s.MACHINE_ID,
+                    m.MACHINE_DESCRIPTION,
+                    a.ACTIVITY_NAME,
+                    s.NEXT_DUE_DATE,
+                    TRUNC(SYSDATE) - TRUNC(s.NEXT_DUE_DATE)  AS DAYS_OVERDUE,
+                    s.OVERDUE_ESCALATION_CNT,
+                    s.SCHEDULE_STATUS
+                FROM
+                    RIM_MAINT_SCHEDULE      s
+                    JOIN RIM_MACHINE         m ON m.CLIENT_ID  = s.CLIENT_ID
+                                               AND m.MACHINE_ID = s.MACHINE_ID
+                    JOIN RIM_MACHINE_ACTIVITY a ON a.CLIENT_ID   = s.CLIENT_ID
+                                               AND a.ACTIVITY_ID = s.ACTIVITY_ID
+                WHERE
+                    s.CLIENT_ID              = :SESSION_COMPANY_CODE
+                    AND s.OVERDUE_ESCALATION_CNT > 0
+                ORDER  BY s.OVERDUE_ESCALATION_CNT DESC, DAYS_OVERDUE DESC;
+                ```
+        }
+        layout {
+            sequence: 150
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        advanced {
+            savedReportMappingIdentifier: 158872773733068308
+        }
+
+        column ACTIVITY_NAME (
+            type: plainText
+            heading {
+                heading: Activity Name
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column DAYS_OVERDUE (
+            type: plainText
+            heading {
+                heading: Days Overdue
+                alignment: end
+            }
+            layout {
+                sequence: 50
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column MACHINE_DESCRIPTION (
+            type: plainText
+            heading {
+                heading: Machine Description
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column MACHINE_ID (
+            type: plainText
+            heading {
+                heading: Machine Id
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column NEXT_DUE_DATE (
+            type: plainText
+            heading {
+                heading: Next Due Date
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column OVERDUE_ESCALATION_CNT (
+            type: plainText
+            heading {
+                heading: Overdue Escalation Cnt
+                alignment: end
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column SCHEDULE_STATUS (
+            type: plainText
+            heading {
+                heading: Schedule Status
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport 1588884 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn ACTIVITY_NAME (
+                sequence: 3
+            )
+
+            displayColumn DAYS_OVERDUE (
+                sequence: 5
+            )
+
+            displayColumn MACHINE_DESCRIPTION (
+                sequence: 2
+            )
+
+            displayColumn MACHINE_ID (
+                sequence: 1
+            )
+
+            displayColumn NEXT_DUE_DATE (
+                sequence: 4
+            )
+
+            displayColumn OVERDUE_ESCALATION_CNT (
+                sequence: 6
+            )
+
+            displayColumn SCHEDULE_STATUS (
+                sequence: 7
+            )
+
+        )
+
+    )
+
+    region maintenance-completion-trend-last-6-months (
+        name: Maintenance Completion Trend (Last 6 Months)
+        type: chart
+        layout {
+            sequence: 120
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+                margin-top-lg
+            ]
+        }
+        chart {
+            type: line
+        }
+        chartLayout {
+            height: 400
+        }
+        legend {
+            show: false
+        }
+
+        series monthly-due-count-for-next-6-months (
+            name: Monthly Due Count for Next 6 Months
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT
+                        TO_CHAR(COMPLETION_DATE, 'MON-YYYY')  AS MONTH_LABEL,
+                        TRUNC(COMPLETION_DATE, 'MM')          AS MONTH_DATE,
+                        COUNT(*)                               AS COMPLETED_COUNT
+                    FROM   RIH_MAINT_TICKET_DETAIL
+                    WHERE  CLIENT_ID      = :SESSION_COMPANY_CODE
+                    AND    DETAIL_STATUS  = 'COMPLETED'
+                    AND    COMPLETION_DATE >= ADD_MONTHS(TRUNC(SYSDATE), -6)
+                    GROUP  BY
+                        TO_CHAR(COMPLETION_DATE, 'MON-YYYY'),
+                        TRUNC(COMPLETION_DATE, 'MM')
+                    ORDER  BY MONTH_DATE;
+                    ```
+            }
+            columnMapping {
+                label: MONTH_LABEL
+                value: COMPLETED_COUNT
+            }
+        )
+
+        axis x (
+            name: x
+            minorTicks {
+                show: false
+            }
+        )
+
+        axis y (
+            name: y
+            value {
+                format: decimal
+                decimalPlaces: 0
+                formatScaling: none
+            }
+            minorTicks {
+                show: false
+            }
+        )
+
+    )
+
+    region monthly-due-count-for-next-6-months (
+        name: Monthly Due Count for Next 6 Months
+        type: chart
+        layout {
+            sequence: 110
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+                margin-top-lg
+            ]
+        }
+        chartLayout {
+            height: 400
+        }
+        legend {
+            show: false
+        }
+
+        series monthly-due-count-for-next-6-months (
+            name: Monthly Due Count for Next 6 Months
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT
+                        TO_CHAR(NEXT_DUE_DATE, 'MON-YYYY')  AS MONTH_LABEL,
+                        TRUNC(NEXT_DUE_DATE, 'MM')          AS MONTH_DATE,
+                        COUNT(*)                             AS DUE_COUNT
+                    FROM   RIM_MAINT_SCHEDULE
+                    WHERE  CLIENT_ID       = :SESSION_COMPANY_CODE
+                    AND    SCHEDULE_STATUS = 'ACTIVE'
+                    AND    NEXT_DUE_DATE
+                               BETWEEN TRUNC(SYSDATE)
+                                   AND ADD_MONTHS(TRUNC(SYSDATE), 6)
+                    GROUP  BY
+                        TO_CHAR(NEXT_DUE_DATE, 'MON-YYYY'),
+                        TRUNC(NEXT_DUE_DATE, 'MM')
+                    ORDER  BY MONTH_DATE;
+                    ```
+            }
+            columnMapping {
+                label: MONTH_LABEL
+                value: DUE_COUNT
+            }
+        )
+
+        axis x (
+            name: x
+            minorTicks {
+                show: false
+            }
+        )
+
+        axis y (
+            name: y
+            value {
+                format: decimal
+                decimalPlaces: 0
+                formatScaling: none
+            }
+            minorTicks {
+                show: false
+            }
+        )
+
+    )
+
+    region overdue-vs-on-track-by-machine (
+        name: Overdue vs On-Track by Machine
+        type: chart
+        layout {
+            sequence: 130
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+        chartLayout {
+            height: 400
+        }
+        legend {
+            show: false
+        }
+
+        series overdue-vs-on-track-by-machine (
+            name: Overdue vs On-Track by Machine
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT
+                        s.MACHINE_ID,
+                        m.MACHINE_DESCRIPTION,
+                        SUM(CASE WHEN TRUNC(s.NEXT_DUE_DATE) >= TRUNC(SYSDATE)
+                                 THEN 1 ELSE 0 END)  AS ON_TRACK,
+                        SUM(CASE WHEN TRUNC(s.NEXT_DUE_DATE) < TRUNC(SYSDATE)
+                                 THEN 1 ELSE 0 END)  AS OVERDUE
+                    FROM
+                        RIM_MAINT_SCHEDULE  s
+                        JOIN RIM_MACHINE    m ON m.CLIENT_ID  = s.CLIENT_ID
+                                              AND m.MACHINE_ID = s.MACHINE_ID
+                    WHERE
+                        s.CLIENT_ID       = :SESSION_COMPANY_CODE
+                        AND s.SCHEDULE_STATUS = 'ACTIVE'
+                    GROUP  BY s.MACHINE_ID, m.MACHINE_DESCRIPTION
+                    ORDER  BY OVERDUE DESC, s.MACHINE_ID;
+                    ```
+            }
+            columnMapping {
+                label: MACHINE_DESCRIPTION
+                value: OVERDUE
+            }
+        )
+
+        axis x (
+            name: x
+            minorTicks {
+                show: false
+            }
+        )
+
+        axis y (
+            name: y
+            value {
+                format: decimal
+                decimalPlaces: 0
+                formatScaling: none
+            }
+            minorTicks {
+                show: false
+            }
+        )
+
+    )
+
+    region schedules-by-frequency-type (
+        name: Schedules by Frequency Type
+        type: chart
+        layout {
+            sequence: 100
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+                margin-top-lg
+            ]
+        }
+        chart {
+            type: donut
+        }
+        chartLayout {
+            height: 400
+        }
+        value {
+            format: decimal
+            decimalPlaces: 0
+            formatScaling: none
+        }
+
+        series schedules-by-frequency-type (
+            name: Schedules by Frequency Type
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT
+                        CASE FREQUENCY_TYPE
+                            WHEN 'D' THEN 'Daily'
+                            WHEN 'W' THEN 'Weekly'
+                            WHEN 'M' THEN 'Monthly'
+                            WHEN 'Y' THEN 'Yearly'
+                            ELSE FREQUENCY_TYPE
+                        END AS LABEL,
+                        COUNT(*) AS VALUE
+                    FROM RIM_MAINT_SCHEDULE
+                    WHERE CLIENT_ID = :SESSION_COMPANY_CODE
+                      AND SCHEDULE_STATUS = 'ACTIVE'
+                    GROUP BY
+                        CASE FREQUENCY_TYPE
+                            WHEN 'D' THEN 'Daily'
+                            WHEN 'W' THEN 'Weekly'
+                            WHEN 'M' THEN 'Monthly'
+                            WHEN 'Y' THEN 'Yearly'
+                            ELSE FREQUENCY_TYPE
+                        END
+                    ORDER BY VALUE DESC
+                    
+                    /*
+                    SELECT
+                        FREQUENCY_TYPE   AS LABEL,
+                        COUNT(*)         AS VALUE
+                    FROM   RIM_MAINT_SCHEDULE
+                    WHERE  CLIENT_ID       = :SESSION_COMPANY_CODE
+                    AND    SCHEDULE_STATUS = 'ACTIVE'
+                    GROUP  BY FREQUENCY_TYPE
+                    ORDER  BY VALUE DESC;
+                    */
+                    ```
+            }
+            columnMapping {
+                label: LABEL
+                value: VALUE
+            }
+        )
+
+    )
+
+    region top-5-machines-by-overdue-activities (
+        name: Top 5 Machines by Overdue Activities
+        type: chart
+        layout {
+            sequence: 140
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+        chartLayout {
+            height: 400
+        }
+        legend {
+            show: false
+        }
+
+        series top-5-machines-by-overdue-activities (
+            name: Top 5 Machines by Overdue Activities
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT * FROM (
+                        SELECT
+                            s.MACHINE_ID,
+                            m.MACHINE_DESCRIPTION,
+                            COUNT(*) AS OVERDUE_ACTIVITIES
+                        FROM
+                            RIM_MAINT_SCHEDULE  s
+                            JOIN RIM_MACHINE    m ON m.CLIENT_ID  = s.CLIENT_ID
+                                                  AND m.MACHINE_ID = s.MACHINE_ID
+                        WHERE
+                            s.CLIENT_ID           = :SESSION_COMPANY_CODE
+                            AND s.SCHEDULE_STATUS = 'ACTIVE'
+                            AND TRUNC(s.NEXT_DUE_DATE) < TRUNC(SYSDATE)
+                        GROUP  BY s.MACHINE_ID, m.MACHINE_DESCRIPTION
+                        ORDER  BY OVERDUE_ACTIVITIES DESC
+                    )
+                    WHERE ROWNUM <= 5;
+                    ```
+            }
+            columnMapping {
+                label: MACHINE_DESCRIPTION
+                value: OVERDUE_ACTIVITIES
+            }
+        )
+
+        axis x (
+            name: x
+            minorTicks {
+                show: false
+            }
+        )
+
+        axis y (
+            name: y
+            value {
+                format: decimal
+                decimalPlaces: 0
+                formatScaling: none
+            }
+            minorTicks {
+                show: false
+            }
+        )
+
+    )
+
+)
+

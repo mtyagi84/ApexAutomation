@@ -1,0 +1,125 @@
+page 232 (
+    name: Trip Report
+    alias: TRIP-REPORT
+    title: Trip Report
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region trip-report (
+        name: Trip Report
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 
+                       TRIP_NO,
+                       START_DATE,
+                       fun_trip_card(p_tripno => TRIP_NO, p_companycode => :SESSION_COMPANY_CODE) REMARKS
+                from RIH_TRIP
+                ```
+        }
+        orderBy {
+            type: item
+            item: {
+                itemName: P232_ORDER_BY
+                orderBys: {
+                    TRIP_NO: "TRIP_NO" asc
+                    REMARKS: "REMARKS" asc
+                }
+            }
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/cards-container
+            templateOptions: [
+                #DEFAULT#
+                t-CardsRegion--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        componentAppearance {
+            layout: float
+        }
+        title {
+            advancedFormatting: true
+            htmlExpression: <strong>Trip No. &TRIP_NO.</strong>
+        }
+        body {
+            advancedFormatting: true
+            htmlExpression: <div>&REMARKS!RAW.</div>
+        }
+    )
+
+    pageItem P232_ORDER_BY (
+        type: selectList
+        label {
+            label: Order By
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Trip No;TRIP_NO,Start date;START_DATE
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @trip-report
+            slot: sortOrder
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        default {
+            type: static
+            staticValue: TRIP_NO
+        }
+    )
+
+)
+

@@ -1,0 +1,825 @@
+page 138 (
+    name: Invoice Setup
+    alias: INVOICE-SETUP
+    title: Invoice Setup
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: [
+            #DEFAULT#
+            ui-dialog--stretch
+        ]
+    }
+    dialog {
+        chained: false
+        resizable: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            outputAs: text
+        }
+    )
+
+    region invoice-setup (
+        name: Invoice Setup
+        type: form
+        source {
+            location: localDatabase
+            tableName: TM_CASHINVOICESETUP
+            includeRowidColumn: true
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    pageItem P138_DF_AUTHDATE (
+        type: datePicker
+        label {
+            label: Authorization Date
+            alignment: left
+        }
+        layout {
+            sequence: 150
+            region: @invoice-setup
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @invoice-setup
+            column: DF_AUTHDATE
+            dataType: date
+        }
+        default {
+            type: expression
+            plsqlExpression: TRUNC(SYSDATE)
+        }
+    )
+
+    pageItem P138_DF_CREATIONDATE (
+        type: datePicker
+        label {
+            label: Creation Date
+            alignment: left
+        }
+        layout {
+            sequence: 100
+            region: @invoice-setup
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @invoice-setup
+            column: DF_CREATIONDATE
+            dataType: date
+        }
+    )
+
+    pageItem P138_DF_MODIFICATIONDATE (
+        type: datePicker
+        label {
+            label: " Modification Date"
+            alignment: left
+        }
+        layout {
+            sequence: 120
+            region: @invoice-setup
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @invoice-setup
+            column: DF_MODIFICATIONDATE
+            dataType: date
+        }
+    )
+
+    pageItem P138_NF_BASECASHACCOUNT (
+        type: popupLov
+        label {
+            label: Base Cash Account
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                seleCt vf_accountname,nf_accountcode
+                from tm_accounts
+                where vf_companycode=:SESSION_COMPANY_CODE
+                AND    VF_GROUPCODE LIKE '1002004%'
+                ```
+        }
+        layout {
+            sequence: 50
+            region: @invoice-setup
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @invoice-setup
+            column: NF_BASECASHACCOUNT
+            dataType: number
+        }
+    )
+
+    pageItem P138_NF_CASHCUSTOMERCODE (
+        type: popupLov
+        label {
+            label: Cash Customer
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                seleCt vf_accountname,nf_accountcode
+                from tm_accounts
+                where vf_companycode=:SESSION_COMPANY_CODE
+                AND    VF_GROUPCODE LIKE '1004%'
+                ```
+        }
+        layout {
+            sequence: 60
+            region: @invoice-setup
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @invoice-setup
+            column: NF_CASHCUSTOMERCODE
+            dataType: number
+        }
+    )
+
+    pageItem P138_NF_LOCALCASHACCOUNT (
+        type: popupLov
+        label {
+            label: Local Cash Account
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                seleCt vf_accountname,nf_accountcode
+                from tm_accounts
+                where vf_companycode=:SESSION_COMPANY_CODE
+                AND    VF_GROUPCODE LIKE '1002004%'
+                ```
+        }
+        layout {
+            sequence: 40
+            region: @invoice-setup
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @invoice-setup
+            column: NF_LOCALCASHACCOUNT
+            dataType: number
+        }
+    )
+
+    pageItem P138_ROWID (
+        type: hidden
+        layout {
+            sequence: 170
+            region: @invoice-setup
+            slot: regionBody
+        }
+        source {
+            formRegion: @invoice-setup
+            column: ROWID
+            dataType: rowid
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P138_VF_AUTHBY (
+        type: textField
+        label {
+            label: Authorized By
+            alignment: left
+        }
+        settings {
+            trimSpaces: none
+        }
+        layout {
+            sequence: 140
+            region: @invoice-setup
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 2
+        }
+        source {
+            formRegion: @invoice-setup
+            column: VF_AUTHBY
+            dataType: varchar2
+        }
+        default {
+            type: expression
+            plsqlExpression: :SESSION_USER_CODE
+        }
+    )
+
+    pageItem P138_VF_AUTHFLAG (
+        type: textField
+        label {
+            label: Authorized ?
+            alignment: left
+        }
+        settings {
+            trimSpaces: none
+        }
+        layout {
+            sequence: 130
+            region: @invoice-setup
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 1
+        }
+        source {
+            formRegion: @invoice-setup
+            column: VF_AUTHFLAG
+            dataType: varchar2
+        }
+        default {
+            type: static
+            staticValue: Y
+        }
+    )
+
+    pageItem P138_VF_CLIENTIP (
+        type: textField
+        label {
+            label: Client IP
+            alignment: left
+        }
+        settings {
+            trimSpaces: none
+        }
+        layout {
+            sequence: 80
+            region: @invoice-setup
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 20
+        }
+        source {
+            formRegion: @invoice-setup
+            column: VF_CLIENTIP
+            dataType: varchar2
+        }
+    )
+
+    pageItem P138_VF_COMPANYCODE (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @invoice-setup
+            slot: regionBody
+        }
+        source {
+            formRegion: @invoice-setup
+            column: VF_COMPANYCODE
+            dataType: varchar2
+        }
+        default {
+            type: expression
+            plsqlExpression: :SESSION_COMPANY_CODE
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P138_VF_CREATEDBY (
+        type: textField
+        label {
+            label: Created By
+            alignment: left
+        }
+        settings {
+            trimSpaces: none
+        }
+        layout {
+            sequence: 90
+            region: @invoice-setup
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 2
+        }
+        source {
+            formRegion: @invoice-setup
+            column: VF_CREATEDBY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P138_VF_MODIFIEDBY (
+        type: textField
+        label {
+            label: Modified By
+            alignment: left
+        }
+        settings {
+            trimSpaces: none
+        }
+        layout {
+            sequence: 110
+            region: @invoice-setup
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 2
+        }
+        source {
+            formRegion: @invoice-setup
+            column: VF_MODIFIEDBY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P138_VF_STORECODE (
+        type: selectList
+        label {
+            label: Store Name
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-stores
+        }
+        layout {
+            sequence: 30
+            region: @invoice-setup
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @invoice-setup
+            column: VF_STORECODE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P138_VF_TIMESTAMP (
+        type: textField
+        label {
+            label: Timestamp
+            alignment: left
+        }
+        settings {
+            trimSpaces: none
+        }
+        layout {
+            sequence: 160
+            region: @invoice-setup
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 19
+        }
+        source {
+            formRegion: @invoice-setup
+            column: VF_TIMESTAMP
+            dataType: varchar2
+        }
+    )
+
+    pageItem P138_VF_USERCODE (
+        type: selectList
+        label {
+            label: User Name
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 20
+            region: @invoice-setup
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @invoice-setup
+            column: VF_USERCODE
+            dataType: varchar2
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P138_VF_VOUCHERPREFIX (
+        type: textField
+        label {
+            label: Voucher Prefix
+            alignment: left
+        }
+        settings {
+            trimSpaces: none
+            textCase: upper
+        }
+        layout {
+            sequence: 70
+            region: @invoice-setup
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 3
+        }
+        source {
+            formRegion: @invoice-setup
+            column: VF_VOUCHERPREFIX
+            dataType: varchar2
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--warning
+            ]
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 40
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P138_ROWID
+        }
+    )
+
+    button delete (
+        buttonName: DELETE
+        label: Delete
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: delete
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+            ]
+        }
+        behavior {
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: delete
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: &APP_TEXT$DELETE_MSG!RAW.
+            style: danger
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P138_ROWID
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Apply Changes
+        layout {
+            sequence: 30
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P138_ROWID
+        }
+    )
+
+    dynamicAction cancel-dialog (
+        name: Cancel Dialog
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancel
+        }
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    computation p138-df-creationdate (
+        itemName: P138_DF_CREATIONDATE
+        execution {
+            sequence: 30
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: TRUNC(SYSDATE)
+        }
+        serverSideCondition {
+            type: request=Value
+            value: CREATE
+        }
+    )
+
+    computation p138-df-modificationdate (
+        itemName: P138_DF_MODIFICATIONDATE
+        execution {
+            sequence: 40
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: TRUNC(SYSDATE)
+        }
+        serverSideCondition {
+            type: request=Value
+            value: SAVE
+        }
+    )
+
+    computation p138-vf-createdby (
+        itemName: P138_VF_CREATEDBY
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_USER_CODE
+        }
+        serverSideCondition {
+            type: request=Value
+            value: CREATE
+        }
+    )
+
+    computation p138-vf-modifiedby (
+        itemName: P138_VF_MODIFIEDBY
+        execution {
+            sequence: 20
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_USER_CODE
+        }
+        serverSideCondition {
+            type: request=Value
+            value: SAVE
+        }
+    )
+
+    computation p138-vf-timestamp (
+        itemName: P138_VF_TIMESTAMP
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: TO_CHAR(SYSDATE,'DD-MM-RRRR HH24:MI:SS')
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        settings {
+            showSuccessMessages: false
+        }
+        execution {
+            sequence: 50
+        }
+        advanced {
+            executionMappingIdentifier: 10951166777229426
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE,DELETE
+        }
+    )
+
+    process initialize-form-invoice-setup (
+        name: Initialize form Invoice Setup
+        type: formInitialization
+        formRegion: @invoice-setup
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 10950332771229426
+        }
+    )
+
+    process process-form-invoice-setup (
+        name: Process form Invoice Setup
+        type: formAutoRowProcessing
+        formRegion: @invoice-setup
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 10950737904229426
+        }
+    )
+
+)
+

@@ -1,0 +1,713 @@
+page 106 (
+    name: Cost Centers Printing
+    title: Cost Centers Printing
+    appearance {
+        pageTemplate: @apib-standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+             $('#checkAll').click(function () { 
+               $('input:checkbox').prop('checked', this.checked); 
+            });
+            ```
+    }
+    css {
+        fileUrls: #APP_IMAGES#TriopexBS.css
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region cost-center-list (
+        name: Cost Center List
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select vf_deptname,vf_consumptionarea,vf_categoryname,vf_costcentername,vf_accountname 
+                from   vw_costcenterlinking A
+                where  vf_companycode=:SESSION_COMPANY_CODE
+                and   instr(':'||:P106_VF_DEPTCODE||':',':'||a.VF_DEPTCODE||':') > 0
+                and   instr(':'||:P106_VF_REQ||':',':'||a.VF_CONSUMPTIONCODE||':') > 0
+                and   instr(':'||:P106_VF_CATEGORYCODE||':',':'||a.VF_CATEGORYCODE||':') > 0
+                ```
+            pageItemsToSubmit: [
+                P106_VF_DEPTCODE
+                P106_VF_REQ
+                P106_VF_CATEGORYCODE
+            ]
+        }
+        layout {
+            sequence: 20
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            htmlDomId: MYIR1
+            regionDisplaySelector: true
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000010
+        }
+        download {
+            formats: [
+                csv
+                html
+                excel
+            ]
+            sendAsEmail: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 19881665262037659
+        }
+
+        column VF_ACCOUNTNAME (
+            type: plainText
+            heading {
+                heading: Account Name
+                alignment: center
+            }
+            layout {
+                sequence: 50
+            }
+            columnFormatting {
+                htmlExpression:
+                    ```html
+                    <span style="display:block;width:200px">
+                    #VF_ACCOUNTNAME#</span>
+                    ```
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AU
+            }
+        )
+
+        column VF_CATEGORYNAME (
+            type: plainText
+            heading {
+                heading: Category Name
+                alignment: center
+            }
+            layout {
+                sequence: 30
+            }
+            columnFormatting {
+                htmlExpression:
+                    ```html
+                    <span style="display:block;width:200px">
+                    #VF_CATEGORYNAME#</span>
+                    ```
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AW
+            }
+        )
+
+        column VF_CONSUMPTIONAREA (
+            type: plainText
+            heading {
+                heading: Sub Department
+                alignment: center
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BT
+            }
+        )
+
+        column VF_COSTCENTERNAME (
+            type: plainText
+            heading {
+                heading: Cost Center Name
+                alignment: center
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BU
+            }
+        )
+
+        column VF_DEPTNAME (
+            type: plainText
+            heading {
+                heading: Department Name
+                alignment: center
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BS
+            }
+        )
+
+        page {
+            width: 8.5
+            height: 11
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 24283 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn VF_ACCOUNTNAME (
+                sequence: 5
+            )
+
+            displayColumn VF_CATEGORYNAME (
+                sequence: 3
+            )
+
+            displayColumn VF_CONSUMPTIONAREA (
+                sequence: 2
+            )
+
+            displayColumn VF_COSTCENTERNAME (
+                sequence: 4
+            )
+
+            displayColumn VF_DEPTNAME (
+                sequence: 1
+            )
+
+            sort (
+                column: VF_DEPTNAME
+                sort {
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: VF_CONSUMPTIONAREA
+                sort {
+                    sequence: 2
+                }
+            )
+
+            sort (
+                column: VF_CATEGORYNAME
+                sort {
+                    sequence: 3
+                }
+            )
+
+        )
+
+    )
+
+    region filters (
+        name: Filters
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                is-expanded
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter1
+            regionDisplaySelector: true
+        }
+    )
+
+    pageItem P106_ALLCATEGORY (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:All Categories;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 50
+            region: @filters
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P106_ALLDEPARTMENT (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:All Departments;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 30
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P106_ALLREQ (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:All Consumption Areas;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 40
+            region: @filters
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P106_VF_CATEGORYCODE (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct vf_categoryname,vf_categorycode
+                from vw_costcenterlinking a
+                where vf_companycode=:SESSION_COMPANY_CODE
+                and   instr(':'||:P106_VF_DEPTCODE||':',':'||VF_DEPTCODE||':') > 0
+                and   instr(':'||:P106_VF_REQ||':',':'||VF_CONSUMPTIONCODE||':') > 0
+                ```
+            displayExtraValues: false
+        }
+        cascadingLov {
+            parentItems: P106_VF_REQ
+        }
+        layout {
+            sequence: 80
+            region: @filters
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P106_VF_DEPTCODE (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                declare 
+                v_query varchar2(4000);
+                Begin
+                 v_query:= 'select distinct vf_deptname,vf_deptcode from tm_departments ' ;
+                 return v_query;
+                end; 
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 60
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P106_VF_REQ (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select vf_consumptionarea,vf_consumptioncode
+                from tm_consumptionareas
+                where vf_companycode=:SESSION_COMPANY_CODE
+                and   instr(':'||:P106_VF_DEPTCODE||':',':'||VF_DEPTCODE||':') > 0
+                
+                ```
+            displayExtraValues: false
+        }
+        cascadingLov {
+            parentItems: P106_VF_DEPTCODE
+            itemsToSubmit: P106_VF_DEPTCODE
+        }
+        layout {
+            sequence: 70
+            region: @filters
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button runreport (
+        buttonName: RunReport
+        label: Run Report
+        layout {
+            sequence: 90
+            region: @filters
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction refresh (
+        name: Refresh
+        execution {
+            sequence: 30
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @runreport
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @cost-center-list
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-report (
+        name: Refresh Report
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P106_VF_SCHEMECODE
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @cost-center-list
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refreshreport (
+        name: RefreshReport
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P106_VF_STORECODE
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @cost-center-list
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-all-areas (
+        name: Select all Areas
+        execution {
+            sequence: 50
+        }
+        when {
+            selectionType: items
+            items: P106_ALLREQ
+        }
+        clientSideCondition {
+            type: item=value
+            item: P106_ALLREQ
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P106_VF_REQ',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P106_VF_REQ',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-all-category (
+        name: Select all Category
+        execution {
+            sequence: 60
+        }
+        when {
+            selectionType: items
+            items: P106_ALLCATEGORY
+        }
+        clientSideCondition {
+            type: item=value
+            item: P106_ALLCATEGORY
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P106_VF_CATEGORYCODE',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P106_VF_CATEGORYCODE',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-all-departments (
+        name: Select all Departments
+        execution {
+            sequence: 40
+        }
+        when {
+            selectionType: items
+            items: P106_ALLDEPARTMENT
+        }
+        clientSideCondition {
+            type: item=value
+            item: P106_ALLDEPARTMENT
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P106_VF_DEPTCODE',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P106_VF_DEPTCODE',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction submit-page (
+        name: Submit Page
+        execution {
+            sequence: 70
+        }
+        when {
+            selectionType: items
+            items: [
+                P106_ALLDEPARTMENT
+                P106_ALLREQ
+                P106_ALLCATEGORY
+            ]
+        }
+
+        action native-submit-page (
+            action: submitPage
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

@@ -1,0 +1,1249 @@
+page 172 (
+    name: Route Details
+    alias: ROUTE-DETAILS
+    title: Route Details
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: [
+            #DEFAULT#
+            ui-dialog--stretch
+        ]
+    }
+    dialog {
+        chained: false
+        resizable: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region audit-details (
+        name: Audit Details
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            outputAs: text
+        }
+    )
+
+    region intermediate-stops (
+        name: Intermediate Stops
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P172_VF_ROUTEID
+        }
+    )
+
+    region intermediate-stops-ig (
+        name: Intermediate Stops IG
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            tableName: TM_MIDROUTESTOPS
+            includeRowidColumn: true
+            whereClause: vf_routeid= :P172_VF_ROUTEID
+            pageItemsToSubmit: P172_VF_ROUTEID
+        }
+        layout {
+            sequence: 10
+            parentRegion: @intermediate-stops
+            slot: subRegions
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+            ]
+        }
+        toolbar {
+            controls: [
+                searchCol
+                searchField
+                actionsMenu
+                resetButton
+            ]
+        }
+        download {
+            formats: [
+                csv
+                html
+                excel
+                pdf
+            ]
+        }
+        advanced {
+            savedReportMappingIdentifier: 22962929042785928
+        }
+
+        savedReport 239262 (
+            visibility: primary
+            view {
+                default: grid
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @VF_CLIENTID
+                layout {
+                    sequence: 1
+                }
+            )
+
+            displayColumn (
+                column: @VF_ROUTEID
+                layout {
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @VF_STOPID
+                layout {
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @VF_STOPDESCRIPTION
+                layout {
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @VF_STOPLATITUDE
+                layout {
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @VF_STOPLONGITUDE
+                layout {
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @ROWID
+                layout {
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @APEX$ROW_ACTION
+                layout {
+                    sequence: 0
+                }
+            )
+
+        )
+
+        column APEX$ROW_ACTION (
+            type: actionsMenu
+            layout {
+                sequence: 20
+            }
+        )
+
+        column APEX$ROW_SELECTOR (
+            type: rowSelector
+            layout {
+                sequence: 10
+            }
+        )
+
+        column ROWID (
+            type: hidden
+            layout {
+                sequence: 90
+            }
+            source {
+                databaseColumn: ROWID
+                dataType: rowid
+                primaryKey: true
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column VF_CLIENTID (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: VF_CLIENTID
+                dataType: varchar2
+                primaryKey: true
+            }
+            default {
+                type: expression
+                plsqlExpression: :SESSION_COMPANY_CODE
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column VF_ROUTEID (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                databaseColumn: VF_ROUTEID
+                dataType: varchar2
+                primaryKey: true
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column VF_STOPDESCRIPTION (
+            type: textField
+            heading {
+                heading: Stop Description
+            }
+            layout {
+                sequence: 60
+            }
+            validation {
+                valueRequired: true
+                maxLength: 50
+            }
+            source {
+                databaseColumn: VF_STOPDESCRIPTION
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column VF_STOPID (
+            type: popupLov
+            lov {
+                type: sharedComponent
+                lov: @lov-cities
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                databaseColumn: VF_STOPID
+                dataType: varchar2
+                primaryKey: true
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column VF_STOPLATITUDE (
+            type: textField
+            heading {
+                heading: Latitude
+            }
+            layout {
+                sequence: 70
+            }
+            validation {
+                maxLength: 30
+            }
+            source {
+                databaseColumn: VF_STOPLATITUDE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column VF_STOPLONGITUDE (
+            type: textField
+            heading {
+                heading: Longitude
+            }
+            layout {
+                sequence: 80
+            }
+            validation {
+                maxLength: 30
+            }
+            source {
+                databaseColumn: VF_STOPLONGITUDE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Intermediate Stops IG
+        }
+    )
+
+    region route-details (
+        name: Route Details
+        type: form
+        source {
+            location: localDatabase
+            tableName: TM_ROUTES
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    pageItem P172_DF_CREATIONDATE (
+        type: datePicker
+        label {
+            label: " Creation Date"
+            alignment: left
+        }
+        layout {
+            sequence: 160
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @route-details
+            column: DF_CREATIONDATE
+            dataType: date
+        }
+    )
+
+    pageItem P172_DF_DEACTIVEDATE (
+        type: datePicker
+        label {
+            label: Deactive Date
+            alignment: left
+        }
+        layout {
+            sequence: 140
+            region: @route-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @route-details
+            column: DF_DEACTIVEDATE
+            dataType: date
+        }
+    )
+
+    pageItem P172_DF_MODIFICATIONDATE (
+        type: datePicker
+        label {
+            label: Modification Date
+            alignment: left
+        }
+        layout {
+            sequence: 180
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @route-details
+            column: DF_MODIFICATIONDATE
+            dataType: date
+        }
+    )
+
+    pageItem P172_NF_FIXEDCHARGES (
+        type: numberField
+        label {
+            label: Fixed Charges
+            alignment: left
+        }
+        layout {
+            sequence: 110
+            region: @route-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @route-details
+            column: NF_FIXEDCHARGES
+            dataType: number
+        }
+    )
+
+    pageItem P172_NF_KM (
+        type: numberField
+        label {
+            label: Distance (Km)
+            alignment: left
+        }
+        layout {
+            sequence: 100
+            region: @route-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @route-details
+            column: NF_KM
+            dataType: number
+        }
+    )
+
+    pageItem P172_VF_CLIENTID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @route-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @route-details
+            column: VF_CLIENTID
+            dataType: varchar2
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P172_VF_CREATEDBY (
+        type: selectList
+        label {
+            label: Created By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 150
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            height: 1
+        }
+        source {
+            formRegion: @route-details
+            column: VF_CREATEDBY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P172_VF_CURRENCYCODE (
+        type: selectList
+        label {
+            label: Currency
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-active-currency
+        }
+        layout {
+            sequence: 120
+            region: @route-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @route-details
+            column: VF_CURRENCYCODE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P172_VF_DESTINATION (
+        type: popupLov
+        label {
+            label: Destination
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-cities
+        }
+        layout {
+            sequence: 70
+            region: @route-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 8
+        }
+        source {
+            formRegion: @route-details
+            column: VF_DESTINATION
+            dataType: varchar2
+        }
+    )
+
+    pageItem P172_VF_DESTINATIONLATITUDE (
+        type: textField
+        label {
+            label: " Destination Latitude"
+            alignment: left
+        }
+        settings {
+            trimSpaces: none
+        }
+        layout {
+            sequence: 80
+            region: @route-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 30
+        }
+        source {
+            formRegion: @route-details
+            column: VF_DESTINATIONLATITUDE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P172_VF_DESTINATIONLONGITUDE (
+        type: textField
+        label {
+            label: Destination Longitude
+            alignment: left
+        }
+        settings {
+            trimSpaces: none
+        }
+        layout {
+            sequence: 90
+            region: @route-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 30
+        }
+        source {
+            formRegion: @route-details
+            column: VF_DESTINATIONLONGITUDE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P172_VF_ISACTIVE (
+        type: switch
+        label {
+            label: Is Active
+            alignment: left
+        }
+        layout {
+            sequence: 130
+            region: @route-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @route-details
+            column: VF_ISACTIVE
+            dataType: varchar2
+        }
+        default {
+            type: static
+            staticValue: Y
+        }
+    )
+
+    pageItem P172_VF_MODIFIEDBY (
+        type: selectList
+        label {
+            label: Modified By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 170
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            height: 1
+        }
+        source {
+            formRegion: @route-details
+            column: VF_MODIFIEDBY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P172_VF_ORIGIN (
+        type: popupLov
+        label {
+            label: Origin
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-cities
+        }
+        layout {
+            sequence: 40
+            region: @route-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 8
+        }
+        source {
+            formRegion: @route-details
+            column: VF_ORIGIN
+            dataType: varchar2
+        }
+    )
+
+    pageItem P172_VF_ORIGINLATITUDE (
+        type: textField
+        label {
+            label: Origin Latitude
+            alignment: left
+        }
+        settings {
+            trimSpaces: none
+        }
+        layout {
+            sequence: 50
+            region: @route-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 30
+        }
+        source {
+            formRegion: @route-details
+            column: VF_ORIGINLATITUDE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P172_VF_ORIGINLONGITUDE (
+        type: textField
+        label {
+            label: Origin Longitude
+            alignment: left
+        }
+        settings {
+            trimSpaces: none
+        }
+        layout {
+            sequence: 60
+            region: @route-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 30
+        }
+        source {
+            formRegion: @route-details
+            column: VF_ORIGINLONGITUDE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P172_VF_ROUTEDESCRIPTION (
+        type: textField
+        label {
+            label: Route Description
+            alignment: left
+        }
+        settings {
+            trimSpaces: none
+        }
+        layout {
+            sequence: 30
+            region: @route-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 50
+        }
+        source {
+            formRegion: @route-details
+            column: VF_ROUTEDESCRIPTION
+            dataType: varchar2
+        }
+    )
+
+    pageItem P172_VF_ROUTEID (
+        type: hidden
+        layout {
+            sequence: 20
+            region: @route-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @route-details
+            column: VF_ROUTEID
+            dataType: varchar2
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P172_VF_TIMESTAMP (
+        type: textField
+        label {
+            label: Timestamp
+            alignment: left
+        }
+        settings {
+            trimSpaces: none
+        }
+        layout {
+            sequence: 190
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            width: 32
+        }
+        validation {
+            maxLength: 19
+        }
+        source {
+            formRegion: @route-details
+            column: VF_TIMESTAMP
+            dataType: varchar2
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 40
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P172_VF_CLIENTID
+        }
+    )
+
+    button delete (
+        buttonName: DELETE
+        label: Delete
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: delete
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: delete
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: &APP_TEXT$DELETE_MSG!RAW.
+            style: danger
+        }
+        serverSideCondition {
+            type: never
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Apply Changes
+        layout {
+            sequence: 30
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P172_VF_CLIENTID
+        }
+    )
+
+    dynamicAction cancel-dialog (
+        name: Cancel Dialog
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancel
+        }
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    computation p172-df-creationdate (
+        itemName: P172_DF_CREATIONDATE
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: TRUNC(SYSDATE)
+        }
+        serverSideCondition {
+            type: request=Value
+            value: CREATE
+        }
+    )
+
+    computation p172-df-modificationdate (
+        itemName: P172_DF_MODIFICATIONDATE
+        execution {
+            sequence: 20
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: TRUNC(SYSDATE)
+        }
+        serverSideCondition {
+            type: request=Value
+            value: SAVE
+        }
+    )
+
+    computation p172-vf-clientid (
+        itemName: P172_VF_CLIENTID
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_COMPANY_CODE
+        }
+        serverSideCondition {
+            type: request=Value
+            value: CREATE
+        }
+    )
+
+    computation p172-vf-createdby (
+        itemName: P172_VF_CREATEDBY
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_USER_CODE
+        }
+        serverSideCondition {
+            type: request=Value
+            value: CREATE
+        }
+    )
+
+    computation p172-vf-modifiedby (
+        itemName: P172_VF_MODIFIEDBY
+        execution {
+            sequence: 30
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_USER_CODE
+        }
+        serverSideCondition {
+            type: request=Value
+            value: SAVE
+        }
+    )
+
+    computation p172-vf-routeid (
+        itemName: P172_VF_ROUTEID
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                DECLARE
+                l_count  NUMBER;
+                BEGIN
+                SELECT NVL(MAX(TO_NUMBER(vf_routeid)),0)+1
+                INTO   l_count
+                FROM   tm_routes
+                WHERE  vf_clientid = :SESSION_COMPANY_CODE;
+                
+                RETURN l_count;
+                END;
+                ```
+        }
+        serverSideCondition {
+            type: request=Value
+            value: CREATE
+        }
+    )
+
+    computation p172-vf-timestamp (
+        itemName: P172_VF_TIMESTAMP
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: TO_CHAR(SYSDATE,'DD-MM-RRRR HH24:MI:SS')
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        settings {
+            showSuccessMessages: false
+        }
+        execution {
+            sequence: 50
+        }
+        advanced {
+            executionMappingIdentifier: 23882768126045243
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE,DELETE
+        }
+    )
+
+    process initialize-form-route-details (
+        name: Initialize form Route Details
+        type: formInitialization
+        formRegion: @route-details
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 23881989330045240
+        }
+    )
+
+    process intermediate-stops-ig-check-interactive-grid-data (
+        name: Intermediate Stops IG - Check Interactive Grid Data
+        type: executeCode
+        editableRegion: @intermediate-stops-ig
+        source {
+            plsqlCode:
+                ```plsql
+                :VF_CLIENTID := :SESSION_COMPANY_CODE;
+                :VF_ROUTEID  := :P172_VF_ROUTEID;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 22964131330785940
+        }
+    )
+
+    process intermediate-stops-ig-save-interactive-grid-data (
+        name: Intermediate Stops IG - Save Interactive Grid Data
+        type: interactiveGridAutoRowProcessing
+        editableRegion: @intermediate-stops-ig
+        execution {
+            sequence: 30
+        }
+        advanced {
+            executionMappingIdentifier: 22963919649785938
+        }
+    )
+
+    process process-form-route-details (
+        name: Process form Route Details
+        type: formAutoRowProcessing
+        formRegion: @route-details
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 23882324448045241
+        }
+    )
+
+)
+

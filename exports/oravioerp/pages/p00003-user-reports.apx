@@ -1,0 +1,496 @@
+page 3 (
+    name: User Reports
+    alias: USER-REPORTS
+    title: User Reports
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 20
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region user-reports (
+        name: User Reports
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select vf_usercode,vf_username,decode(vf_isactive,'Y','Active','Inactive') vf_status,decode(vf_isadmin,'Y','Admin','User') vf_usertype ,
+                vf_mobileno,vf_email,vf_photofilepath,(select vf_username
+                                                       from   tm_users b
+                                                       where  a.vf_Companycode=b.vf_companycode
+                                                       and    a.vf_createdby=b.vf_usercode) vf_createdby,
+                                                       df_creationdate,df_modificationdate,
+                                                       (select vf_username
+                                                       from   tm_users b
+                                                       where  a.vf_Companycode=b.vf_companycode
+                                                       and    a.vf_modifiedby=b.vf_usercode) vf_modifiedby,
+                                                       decode(vf_isposuser,'Y','Yes','No')vf_isposuser,
+                                                       nf_salesdiscountlimit,
+                                                       decode(stockviewallowed,'Y','Yes','No')stockviewallowed,
+                                                       decode(invoiceeditallowed,'Y','Yes','No')invoiceeditallowed,
+                                                       decode(iserporappuser,'E','ERP User','A','App User','Both')iserporappuser,
+                                 
+                                                       decode(usertype,'E','ERP User','A','App User','Both')usertype
+                
+                from tm_users a
+                where vf_companycode=:SESSION_COMPANY_CODE
+                order by 2;
+                
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        actionsMenu {
+            subscription: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 8415989363666773
+        }
+
+        column DF_CREATIONDATE (
+            type: plainText
+            heading {
+                heading: Created on
+            }
+            layout {
+                sequence: 9
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column DF_MODIFICATIONDATE (
+            type: plainText
+            heading {
+                heading: Modified on
+            }
+            layout {
+                sequence: 29
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column INVOICEEDITALLOWED (
+            type: plainText
+            heading {
+                heading: Invoice Edit Allowed
+            }
+            layout {
+                sequence: 69
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: O
+            }
+        )
+
+        column ISERPORAPPUSER (
+            type: plainText
+            heading {
+                heading: ERP or App User
+            }
+            layout {
+                sequence: 79
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column NF_SALESDISCOUNTLIMIT (
+            type: plainText
+            heading {
+                heading: Sales Discount Limit
+                alignment: end
+            }
+            layout {
+                sequence: 49
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column STOCKVIEWALLOWED (
+            type: plainText
+            heading {
+                heading: Stock View Allowed
+            }
+            layout {
+                sequence: 59
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column USERTYPE (
+            type: plainText
+            heading {
+                heading: User Type
+            }
+            layout {
+                sequence: 89
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: Q
+            }
+        )
+
+        column VF_CREATEDBY (
+            type: plainText
+            heading {
+                heading: Created By
+            }
+            layout {
+                sequence: 8
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column VF_EMAIL (
+            type: plainText
+            heading {
+                heading: Email
+            }
+            layout {
+                sequence: 6
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column VF_ISPOSUSER (
+            type: plainText
+            heading {
+                heading: POS User
+            }
+            layout {
+                sequence: 39
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column VF_MOBILENO (
+            type: plainText
+            heading {
+                heading: Mobile No
+            }
+            layout {
+                sequence: 5
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column VF_MODIFIEDBY (
+            type: plainText
+            heading {
+                heading: Modified By
+            }
+            layout {
+                sequence: 19
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column VF_PHOTOFILEPATH (
+            type: hidden
+            heading {
+                heading: Vf Photofilepath
+            }
+            layout {
+                sequence: 7
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column VF_STATUS (
+            type: plainText
+            heading {
+                heading: Status
+            }
+            layout {
+                sequence: 3
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column VF_USERCODE (
+            type: link
+            heading {
+                heading: Code
+            }
+            layout {
+                sequence: 1
+            }
+            link {
+                target: {
+                    page: 20
+                    items: {
+                        P20_VF_USERCODE: #VF_USERCODE#
+                        P20_VF_COMPANYCODE: &SESSION_COMPANY_CODE.
+                    }
+                    action: resetPagination
+                }
+                linkText: <span class="fa fa-edit" aria-hidden="true" title="Edit"></span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column VF_USERNAME (
+            type: plainText
+            heading {
+                heading: User Name
+            }
+            layout {
+                sequence: 2
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column VF_USERTYPE (
+            type: plainText
+            heading {
+                heading: User Type
+            }
+            layout {
+                sequence: 4
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport 84208 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn DF_CREATIONDATE (
+                sequence: 14
+            )
+
+            displayColumn DF_MODIFICATIONDATE (
+                sequence: 15
+            )
+
+            displayColumn INVOICEEDITALLOWED (
+                sequence: 8
+            )
+
+            displayColumn ISERPORAPPUSER (
+                sequence: 7
+            )
+
+            displayColumn NF_SALESDISCOUNTLIMIT (
+                sequence: 10
+            )
+
+            displayColumn STOCKVIEWALLOWED (
+                sequence: 11
+            )
+
+            displayColumn USERTYPE (
+                sequence: 12
+            )
+
+            displayColumn VF_CREATEDBY (
+                sequence: 13
+            )
+
+            displayColumn VF_EMAIL (
+                sequence: 6
+            )
+
+            displayColumn VF_ISPOSUSER (
+                sequence: 9
+            )
+
+            displayColumn VF_MOBILENO (
+                sequence: 5
+            )
+
+            displayColumn VF_MODIFIEDBY (
+                sequence: 16
+            )
+
+            displayColumn VF_STATUS (
+                sequence: 3
+            )
+
+            displayColumn VF_USERCODE (
+                sequence: 1
+            )
+
+            displayColumn VF_USERNAME (
+                sequence: 2
+            )
+
+            displayColumn VF_USERTYPE (
+                sequence: 4
+            )
+
+        )
+
+    )
+
+    button create-new-user (
+        buttonName: CREATE_NEW_USER
+        label: Create New User
+        layout {
+            sequence: 10
+            region: @user-reports
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+            ]
+            icon: fa-plus-square
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 20
+                clearCache: 20
+                action: resetPagination
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+)
+

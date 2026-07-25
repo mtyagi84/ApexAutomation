@@ -1,0 +1,1748 @@
+page 1 (
+    name: Home
+    alias: HOME
+    title: Home
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        fileUrls: #APP_FILES#jstree#MIN#.js
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            function funLoadTree(){
+                
+                if (apex.item('P1_DEPARTMENT_ID').getValue() == null || apex.item('P1_DEPARTMENT_ID').getValue() == 'xx' || apex.item('P1_DEPARTMENT_ID').getValue() == 'undefined')
+                {
+                 return;
+                } else {
+                apex.server.process("Create Tree Data", {
+                x01: "test",
+                f01:  'xx' ,
+                pageItems: "#P1_DEPARTMENT_ID,#P1_CLIENT_ID"
+            }, {
+                dataType: 'text',
+                success: function (data) {
+                    console.log(data);
+                    var parsedData = JSON.parse(data);
+                    console.log(parsedData);
+                   if (parsedData) {
+                         $("#jstree").jstree('destroy');
+                         $('#jstree').jstree({ 'core' : {
+                                                        'data' :parsedData
+                                                        } 
+                                            }).bind('loaded.jstree', function (event, data) {
+                        $(this).jstree('open_all');
+                       
+                        var cName = apex.item('P1_CLIENT_NAME').getValue();
+                        var dName = apex.item('P1_DEPARTMENT_NAME').getValue();
+                        var vtext = cName + ' - ('+dName+')'
+                        $('#DTCT').text(vtext)
+                        if (dName.match('Manufacturing') !='Manufacturing'){
+                            $('#P0_PLANT_ID').hide();
+                            $('#P0_PLANT_ID_LABEL').hide();
+                            
+                        }
+                        else {
+                             $('#P0_PLANT_ID').show();
+                              $('#P0_PLANT_ID_LABEL').show();
+                        }
+                });
+                   }else {
+                       apex.message.alert(parsedData.output[0].lv_error_msg);
+                   }
+            
+                },
+                error: function( jqXHR, textStatus, errorThrown ) {
+                     apex.message.alert('Error Please contact Admin.');
+              }
+            });
+            
+            
+            //set module name with company name 
+            //alert(apex.item( "&SESSION_COMPANY_NAME." ).getValue());
+                };
+            }
+            ```
+    }
+    css {
+        inline:
+            ```css
+            /* ================================================================
+               ORAVIO ERP — Home / Landing Page Theme
+               RIGVEDAM INNOVATIONS
+               Apply in: Page 1 → Page Properties → CSS → Inline
+               ================================================================ */
+            
+            
+            /* ----------------------------------------------------------------
+               PAGE BACKGROUND
+               ---------------------------------------------------------------- */
+            body:not(.t-PageBody--login) {
+                background : #F0EDE8;/*linear-gradient(
+                    175deg,
+                    #1a4a1a 0%,
+                    #0e2e0e 30%,
+                    #071407 65%,
+                    #030c03 100%
+                ) fixed !important;
+                */
+                min-height : 100vh !important;
+            }
+            
+            .t-Body,
+            .t-Body-main,
+            .t-Body-content,
+            .t-Body-contentInner,
+            .t-Body-title,
+            .t-PageBody .t-Body-main {
+                background-color: transparent !important;
+            }
+            
+            /* APEX grid containers inside the body */
+            .t-Body-contentInner > .container,
+            .t-Body-content .container {
+                background: transparent !important;
+            }
+            
+            /* Tab bar strip that APEX renders above the page content */
+            .t-Body-title {
+                background: #F0EDE8 !important;
+                color: black !important;
+                border-bottom: 1px solid rgba(245, 197, 24, 0.15) !important;
+                padding-bottom: 0 !important;
+            }
+            
+            /* Region body wrappers — force transparent so the dark body shows through */
+            .t-Region-bodyWrap,
+            .t-Region-body,
+            .t-Region-body > .container {
+                background: transparent !important;
+            }
+            
+            
+            /* ----------------------------------------------------------------
+               HEADER
+               ---------------------------------------------------------------- */
+            .t-Header {
+                background: #040e04 !important;
+                border-bottom: 1px solid rgba(245, 197, 24, 0.20) !important;
+                box-shadow: 0 2px 12px rgba(0, 0, 0, 0.50) !important;
+            }
+            
+            .t-Header-logo img,
+            .t-Header-logo .t-Header-logo-link {
+                filter: brightness(1.1) !important;
+            }
+            
+            .t-NavigationBar .t-Button,
+            .t-NavigationBar a,
+            .t-Header-navBar a {
+                color: green !important;
+            }
+            .t-NavigationBar .t-Button:hover,
+            .t-Header-navBar a:hover {
+                color: #f57418 !important;
+                background: rgba(245, 197, 24, 0.08) !important;
+                border-radius: 6px !important;
+            }
+            
+            
+            /* ----------------------------------------------------------------
+               BREADCRUMB
+               ---------------------------------------------------------------- */
+            .t-BreadcrumbRegion {
+                background: #F5F3F0 !important;
+                border-bottom: 1px solid rgba(245, 197, 24, 0.12) !important;
+            }
+            .t-Breadcrumb-label,
+            .t-BreadcrumbRegion .t-Breadcrumb a {
+                color: rgba(220, 200, 140, 0.70) !important;
+            }
+            .t-BreadcrumbRegion .t-Breadcrumb a:hover {
+                color: #f5c518 !important;
+            }
+            
+            
+            /* ----------------------------------------------------------------
+               REGIONS — transparent by default
+               ---------------------------------------------------------------- */
+            .t-Body-content .t-Region,
+            .t-Region:not(.t-Login-region) {
+                background: transparent !important;
+                border: none !important;
+                box-shadow: none !important;
+            }
+            
+            
+            /* ================================================================
+               TAB SELECTOR  (#Display_Selector / .apex-rds)
+               ================================================================ */
+            #Display_Selector,
+            .apex-rds-container,
+            .a-RDS-container,
+            .a-RDS-container *:not(.a-RDS-link):not(.a-RDS-label) {
+                background: transparent !important;
+            }
+            
+            .apex-rds-container,
+            .a-RDS-container {
+                border-bottom: 0px solid rgba(245, 197, 24, 0.15) !important;
+                margin-bottom: 12px !important;
+            }
+            
+            .a-RDS-list,
+            .apex-rds {
+                background: transparent !important;
+            }
+            
+            /* Tab link */
+            .a-RDS-item .a-RDS-link {
+                color: black !important;
+                font-size: 0.84rem !important;
+                font-weight: 600 !important;
+                letter-spacing: 0.04em !important;
+                padding: 9px 18px !important;
+                border-bottom: 2px solid transparent !important;
+                transition: color 0.15s, border-color 0.15s !important;
+                text-decoration: none !important;
+                display: inline-block !important;
+            }
+            
+            .a-RDS-item .a-RDS-link:hover {
+                color: #f5c518 !important;
+               
+            }
+            
+            /* Active tab */
+            .apex-rds-selected .a-RDS-link {
+                color: black !important;
+                
+            }
+            
+            
+            /* ================================================================
+               JSTREE — Dark green override
+               The cdnjs jstree-default theme sets background:#fff on every
+               container element; every selector below must use !important.
+               ================================================================ */
+               /*
+            #jstree,
+            #jstree *,
+            .jstree-default,
+            .jstree-default *,
+            .jstree-container-ul,
+            .jstree-children,
+            .jstree-node,
+            .jstree-default .jstree-container-ul,
+            .jstree-default .jstree-children,
+            .jstree-default .jstree-node,
+            .jstree-default li,
+            .jstree-default ul {
+                background: transparent !important;
+            }*/
+            
+            /* The scroll / resize sensor divs that jstree injects */
+            .jstree-default [style*="background"] {
+                background: transparent !important;
+            }
+            
+            /* Tree item anchor */
+            .jstree-default .jstree-anchor {
+                color: black !important;
+                font-size: 0.84rem !important;
+                font-weight: 500 !important;
+                line-height: 1.65 !important;
+                padding: 2px 8px 2px 4px !important;
+                border-radius: 5px !important;
+                transition: color 0.12s, background 0.12s !important;
+                text-decoration: none !important;
+            }
+            
+            .jstree-default .jstree-anchor:hover {
+                background: rgba(245, 197, 24, 0.08) !important;
+                color: green !important;
+                text-decoration: none !important;
+            }
+            
+            /* Selected item */
+            .jstree-default .jstree-clicked {
+                background: rgba(245, 197, 24, 0.12) !important;
+                color: #f5c518 !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
+            
+            /* Focused */
+            .jstree-default .jstree-anchor:focus {
+                background: rgba(245, 197, 24, 0.07) !important;
+                outline: none !important;
+            }
+            
+            /* Folder icon — gold */
+            .jstree-default .jstree-themeicon-custom.fa-folder {
+                color: #f5a818 !important;
+            }
+            
+            /* Folder icon — gold */
+            .jstree-default .jstree-themeicon-custom.fa-dashboard {
+                color: #f5a818 !important;
+            }
+            /* Edit / leaf icon — soft green */
+            .jstree-default .jstree-themeicon-custom.fa-edit {
+                color: #72b472 !important;
+            }
+            
+            /* Report / book icon — teal-green */
+            .jstree-default .jstree-themeicon-custom.fa-book {
+                color: #5aaa8a !important;
+            }
+            
+            /* Expand / collapse arrow — dim to blend in */
+            .jstree-default .jstree-ocl {
+                filter: brightness(0) invert(0.35) !important;
+                opacity: 0.6 !important;
+            }
+            
+            /* Hover state for the whole row  */
+            .jstree-default .jstree-hovered {
+                background: rgba(245, 197, 24, 0.07) !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
+            
+            
+            /* ================================================================
+               DEPARTMENT IMAGE CARDS  (Tree View tab, right column)
+               Structure: .a-CardView.has-body
+               ================================================================ */
+            .t-CardsRegion {
+                background: transparent !important;
+            }
+            
+            .t-CardsRegion-title,
+            .t-CardsRegion h2[data-apex-heading] {
+                color: rgba(200, 180, 110, 0.45) !important;
+                font-size: 0.72rem !important;
+                text-transform: uppercase !important;
+                letter-spacing: 0.10em !important;
+            }
+            
+            /* Card shell */
+            .a-CardView-items .a-CardView.has-body {
+                background    : #F0EDE8 !important;
+                border        : 1px solid rgba(245, 197, 24, 0.18) !important;
+                border-radius : 14px !important;
+                overflow      : hidden !important;
+                position      : relative !important;
+                box-shadow    : 0 4px 20px rgba(0, 0, 0, 0.45) !important;
+                transition    : transform 0.20s ease, box-shadow 0.20s ease, border-color 0.20s ease !important;
+                margin-left: 8px !important;
+                margin-right: 8px !important;
+                margin-top: 8px !important;
+                
+            
+            }
+            
+            /* Gold shimmer bar at top */
+            .a-CardView-items .a-CardView.has-body::before {
+                content    : '' !important;
+                display    : block !important;
+                height     : 2px !important;
+                background : linear-gradient(90deg, transparent, #f5c518 40%, #f5c518 60%, transparent) !important;
+                position   : absolute !important;
+                top: 0; left: 0; right: 0 !important;
+                opacity    : 0.70 !important;
+                z-index    : 1 !important;
+            }
+            
+            /* Hover lift */
+            .a-CardView-items .a-CardView.has-body:hover {
+                transform     : translateY(-5px) !important;
+                border-color  : rgba(245, 197, 24, 0.50) !important;
+                box-shadow    : 0 14px 34px rgba(0, 0, 0, 0.55), 0 0 20px rgba(245, 197, 24, 0.10) !important;
+            }
+            
+            /* Label text inside the department card (inline styled span) */
+            .a-CardView.has-body .a-CardView-mainContent span {
+                color          : black !important;
+                font-size      : 12px !important;
+                font-weight    : 700 !important;
+                letter-spacing : 1.2px !important;
+                text-transform : uppercase !important;
+                text-align     : center !important;
+                transition     : color 0.15s !important;
+            }
+            
+            .a-CardView.has-body:hover .a-CardView-mainContent span {
+                color: #f5c518 !important;
+            }
+            
+            
+            /* ================================================================
+               CARD MENU  (Menu tab, .a-CardView.has-title.has-icon)
+               ================================================================ */
+            .a-CardView-items .a-CardView.has-title {
+                background    : #F5F3F0 !important;
+                border        : 1px solid rgba(245, 197, 24, 0.15) !important;
+                border-radius : 10px !important;
+                box-shadow    : 0 2px 10px rgba(0, 0, 0, 0.35) !important;
+                overflow      : hidden !important;
+                transition    : transform 0.18s, box-shadow 0.18s, border-color 0.18s !important;
+                color:black;
+            }
+            
+            .a-CardView-items .a-CardView.has-title:hover {
+                transform    : translateY(-3px) !important;
+                border-color : rgba(245, 197, 24, 0.45) !important;
+                box-shadow   : 0 8px 22px rgba(0, 0, 0, 0.50), 0 0 14px rgba(245, 197, 24, 0.08) !important;
+            }
+            
+            /* Icon wrap — subtle gold-tinted left panel */
+            .a-CardView.has-title .a-CardView-iconWrap {
+                background   : rgba(245, 197, 24, 0.07) !important;
+                border-right : 1px solid rgba(245, 197, 24, 0.10) !important;
+                padding      : 10px 14px !important;
+            }
+            
+            /* Icon */
+            .a-CardView.has-title .a-CardView-icon {
+                color     : #f5c518 !important;
+                font-size : 1.15rem !important;
+                opacity   : 0.82 !important;
+                transition: opacity 0.15s !important;
+            }
+            
+            .a-CardView.has-title:hover .a-CardView-icon {
+                opacity: 1 !important;
+            }
+            
+            /* Title text */
+            .a-CardView.has-title .a-CardView-title {
+                color       : #021302 !important;
+                font-size   : 0.83rem !important;
+                font-weight : 600 !important;
+                transition  : color 0.15s !important;
+            }
+            
+            .a-CardView.has-title:hover .a-CardView-title {
+                color: #f5c518 !important;
+            }
+            
+            
+            /* ================================================================
+               MENU TAB — FORM ELEMENTS
+               (Company, Department selectors; Menu search input)
+               ================================================================ */
+            
+            /* Field label */
+            .t-Form-label {
+                color          : #111827 !important;
+                font-size      : 0.78rem !important;
+                font-weight    : 600 !important;
+                letter-spacing : 0.03em !important;
+            }
+            
+            /* Select list */
+            .apex-item-select {
+                background    : #F5F3F0 !important;
+                color         : #111827 !important;
+                border        : 1px solid rgba(245, 197, 24, 0.22) !important;
+                border-radius : 6px !important;
+                font-size     : 0.84rem !important;
+                transition    : border-color 0.15s, box-shadow 0.15s !important;
+            }
+            
+            .apex-item-select:focus {
+                border-color : rgba(245, 197, 24, 0.55) !important;
+                outline      : none !important;
+                box-shadow   : 0 0 0 2px rgba(245, 197, 24, 0.10) !important;
+            }
+            
+            /* Text input (search) */
+            .apex-item-text {
+                background    : #F5F3F0 !important;
+                color         : #111827 !important;
+                border        : 1px solid rgba(245, 197, 24, 0.22) !important;
+                border-radius : 6px !important;
+                font-size     : 0.84rem !important;
+                transition    : border-color 0.15s, box-shadow 0.15s !important;
+            }
+            
+            .apex-item-text:focus {
+                border-color : rgba(245, 197, 24, 0.55) !important;
+                outline      : none !important;
+                box-shadow   : 0 0 0 2px rgba(245, 197, 24, 0.10) !important;
+            }
+            
+            .apex-item-text::placeholder {
+                color: rgba(170, 200, 170, 0.35) !important;
+            }
+            
+            /* Input/select icon decoration */
+            .apex-item-icon {
+                color: rgba(245, 197, 24, 0.50) !important;
+            }
+            
+            /* Select dropdown options */
+            .apex-item-select option {
+                background: #F5F3F0 !important;
+                color: #111827 !important;
+            }
+            
+            
+            /* ================================================================
+               DEPARTMENT CARDS — Icon style (replaces GIF images)
+               ================================================================ */
+            .dept-card-inner {
+                display         : flex;
+                flex-direction  : column;
+                align-items     : center;
+                padding         : 26px 16px 22px;
+                gap             : 16px;
+                margin-left     : 8px;
+            }
+            
+            /* Circular icon container */
+            .dept-icon-wrap {
+                width           : 90px;
+                height          : 90px;
+                border-radius   : 50%;
+               /* background      : radial-gradient(circle at 38% 35%, #1c3a1c, #0a1a0a);*/
+                border          : 2px solid rgba(245, 197, 24, 0.32);
+                display         : flex;
+                align-items     : center;
+                justify-content : center;
+                box-shadow      : 0 4px 20px rgba(0, 0, 0, 0.45),
+                                  0 0 0 5px rgba(245, 197, 24, 0.05),
+                                  inset 0 1px 0 rgba(245, 197, 24, 0.08);
+                transition      : border-color 0.22s, box-shadow 0.22s, transform 0.22s;
+                position        : relative;
+            }
+            
+            /* Faint inner ring for depth */
+            .dept-icon-wrap::after {
+                content       : '';
+                position      : absolute;
+                inset         : 7px;
+                border-radius : 50%;
+                border        : 1px solid rgba(245, 197, 24, 0.08);
+                pointer-events: none;
+            }
+            
+            .dept-icon-wrap .fa {
+                font-size  : 2.1rem;
+                transition : color 0.22s, transform 0.22s;
+                position   : relative;
+                z-index    : 1;
+            }
+            
+            /* Hover: circle scales + glows */
+            .a-CardView.has-body:hover .dept-icon-wrap {
+                border-color : rgba(245, 197, 24, 0.72);
+                box-shadow   : 0 6px 26px rgba(0, 0, 0, 0.55),
+                               0 0 22px rgba(245, 197, 24, 0.20),
+                               0 0 0 5px rgba(245, 197, 24, 0.08);
+                transform    : scale(1.07);
+            }
+            .a-CardView.has-body:hover .dept-icon-wrap .fa {
+                transform: scale(1.08);
+            }
+            
+            /* Card label */
+            .dept-label {
+                color          : black !important;
+                font-size      : 11px;
+                font-weight    : 700;
+                letter-spacing : 1.5px;
+                text-transform : uppercase;
+                text-align     : center;
+                transition     : color 0.20s;
+            }
+            .a-CardView.has-body:hover .dept-label {
+                color: #f5c518;
+            }
+            
+            /* Per-department icon colour */
+            .dept-icon--sales         .fa { color: #f5c518; }   /* Gold          */
+            .dept-icon--purchase      .fa { color: #6ecf6e; }   /* Leaf green    */
+            .dept-icon--inventory     .fa { color: #5abcbc; }   /* Teal          */
+            .dept-icon--finance       .fa { color: #f5a020; }   /* Amber         */
+            .dept-icon--manufacturing .fa { color: #e07840; }   /* Warm orange   */
+            .dept-icon--settings      .fa { color: #a8c8a8; }   /* Silver green  */
+            .dept-icon--travel-management .fa { color: #e07840; }   /* Warm orange   */
+            .dept-icon--plant-maintenance       .fa { color: #f5a020; }   /* Amber         */
+            
+            
+            /* ================================================================
+               CLASSIC CARD REGION  (.t-Cards)
+               Kept for any page that uses the Card List region template
+               ================================================================ */
+            .t-Cards .t-Cards-item {
+                padding: 8px !important;
+            }
+            
+            .t-Cards .t-Card,
+            .t-Cards .t-Card-wrap,
+            .t-Cards a.t-Card,
+            .t-Cards li .t-Card {
+                background    : #0b1e0b !important;
+                border        : 1px solid rgba(245, 197, 24, 0.22) !important;
+                border-radius : 18px !important;
+                box-shadow    : 0 4px 24px rgba(0, 0, 0, 0.50), 0 0 0 1px rgba(245, 197, 24, 0.05) !important;
+                transition    : transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease !important;
+                overflow      : hidden !important;
+                position      : relative !important;
+                text-decoration: none !important;
+            }
+            
+            .t-Cards .t-Card::before {
+                content    : '' !important;
+                display    : block !important;
+                height     : 3px !important;
+                background : linear-gradient(90deg, #8a6000, #f5c518, #ffe066, #f5c518, #8a6000) !important;
+                border-radius : 18px 18px 0 0 !important;
+                position   : absolute !important;
+                top: 0; left: 0; right: 0 !important;
+                z-index    : 1 !important;
+            }
+            
+            .t-Cards .t-Card:hover,
+            .t-Cards a.t-Card:hover {
+                transform    : translateY(-5px) !important;
+                border-color : rgba(245, 197, 24, 0.60) !important;
+                box-shadow   : 0 14px 36px rgba(0, 0, 0, 0.60), 0 0 24px rgba(245, 197, 24, 0.12), 0 0 0 1px rgba(245, 197, 24, 0.15) !important;
+                text-decoration: none !important;
+            }
+            
+            .t-Cards .t-Card-body,
+            .t-Cards .t-Card-wrap { background: transparent !important; }
+            
+            .t-Cards .t-Card-titleWrap,
+            .t-Cards .t-Card-title,
+            .t-Cards .t-Card-label,
+            .t-Cards .t-Card h3,
+            .t-Cards .t-Card span {
+                color          : black !important;
+                font-size      : 12px !important;
+                font-weight    : 700 !important;
+                letter-spacing : 1px !important;
+                text-transform : uppercase !important;
+                text-align     : center !important;
+            }
+            
+            .t-Cards .t-Card:hover .t-Card-title,
+            .t-Cards .t-Card:hover .t-Card-label,
+            .t-Cards .t-Card:hover span { color: #f5c518 !important; }
+            
+            .t-Cards .t-Card-subTitle,
+            .t-Cards .t-Card-desc { color: rgba(200, 185, 140, 0.55) !important; font-size: 11px !important; }
+            
+            .t-Cards .t-Card-badge {
+                background    : rgba(245, 197, 24, 0.15) !important;
+                color         : #f5c518 !important;
+                border        : 1px solid rgba(245, 197, 24, 0.30) !important;
+                border-radius : 20px !important;
+            }
+            
+            
+            /* ----------------------------------------------------------------
+               SCROLLBARS — Tree region and all inner scroll containers
+               ---------------------------------------------------------------- */
+            
+            /* Firefox */
+            .t-Region--scrollBody .t-Region-body,
+            .t-Region-body,
+            #jstree {
+                scrollbar-width : thin;
+                scrollbar-color : rgba(245, 197, 24, 0.40) #0a1a0a;
+            }
+            
+            /* Webkit (Chrome, Edge) */
+            .t-Region--scrollBody .t-Region-body::-webkit-scrollbar,
+            .t-Region-body::-webkit-scrollbar,
+            #jstree::-webkit-scrollbar {
+                width  : 6px;
+                height : 6px;
+            }
+            
+            .t-Region--scrollBody .t-Region-body::-webkit-scrollbar-track,
+            .t-Region-body::-webkit-scrollbar-track,
+            #jstree::-webkit-scrollbar-track {
+                background    : #0a1a0a;
+                border-radius : 4px;
+            }
+            
+            .t-Region--scrollBody .t-Region-body::-webkit-scrollbar-thumb,
+            .t-Region-body::-webkit-scrollbar-thumb,
+            #jstree::-webkit-scrollbar-thumb {
+                background    : rgba(245, 197, 24, 0.38);
+                border-radius : 4px;
+                border        : 1px solid rgba(245, 197, 24, 0.12);
+                transition    : background 0.2s;
+            }
+            
+            .t-Region--scrollBody .t-Region-body::-webkit-scrollbar-thumb:hover,
+            .t-Region-body::-webkit-scrollbar-thumb:hover,
+            #jstree::-webkit-scrollbar-thumb:hover {
+                background: rgba(245, 197, 24, 0.68);
+            }
+            
+            .t-Region--scrollBody .t-Region-body::-webkit-scrollbar-corner,
+            .t-Region-body::-webkit-scrollbar-corner {
+                background: #0a1a0a;
+            }
+            
+            
+            /* ----------------------------------------------------------------
+               FOOTER
+               ---------------------------------------------------------------- */
+            .t-Footer {
+                background: #F5F3F0 !important;
+                border-top: 1px solid rgba(245, 197, 24, 0.15) !important;
+                color: green !important;
+            }
+            .t-Footer a { color: green !important; }
+            
+            ```
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region card-menu (
+        name: Card Menu
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 
+                       OPTION_LABEL||decode(NVL(PAGE_NO,0),141,'.')  "LABEL",
+                       CASE  WHEN NVL(PAGE_NO,0)<=0 THEN  
+                       ''
+                       ELSE APEX_PAGE.GET_URL (p_application => APP_NO
+                                                           ,p_page   => PAGE_NO
+                                                           ,p_items  => PAGE_ITEMS
+                                                           ,p_values  => PAGE_ITEMS_VALUE) END  "TARGET" ,
+                        'YES'  "is_current",
+                       decode(nvl(PAGE_ICON,'A'),'A','','fa '||PAGE_ICON)  "IMAGE"   ,
+                       (OPTION_ID) 
+                from  RIc_user_menu
+                where client_id = :P1_CLIENT_ID
+                and   department_id like decode(:P1_DEPARTMENT_ID,'xx','%',:P1_DEPARTMENT_ID)
+                and   user_id    =:SESSION_USER_CODE
+                and   nvl(is_active,'N')='Y'
+                and   nvl(PAGE_NO,0) not in (0,141)
+                AND   UPPER(OPTION_LABEL) LIKE '%'||UPPER(:P1_SEARCH_MENU)||'%'
+                order by OPTION_id
+                ```
+            pageItemsToSubmit: [
+                P1_CLIENT_ID
+                P1_DEPARTMENT_ID
+                P1_SEARCH_MENU
+            ]
+        }
+        layout {
+            sequence: 30
+            parentRegion: @menu
+            slot: regionBody
+        }
+        appearance {
+            template: @/cards-container
+            templateOptions: [
+                #DEFAULT#
+                margin-top-none
+                margin-bottom-none
+                margin-left-none
+                margin-right-none
+            ]
+        }
+        title {
+            column: LABEL
+        }
+        iconAndBadge {
+            iconSource: iconClass
+            iconCssClasses: &IMAGE.
+        }
+        performance {
+            lazyLoading: true
+        }
+
+        action action (
+            type: fullCard
+            layout {
+                sequence: 10
+            }
+            behavior {
+                type: redirectUrl
+                targetUrl: &TARGET.
+            }
+        )
+
+    )
+
+    region company (
+        name: Company
+        type: staticContent
+        layout {
+            sequence: 20
+            parentRegion: @menu
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noBorder
+                t-Region--scrollBody
+                margin-top-none
+                margin-bottom-none
+                margin-left-none
+                margin-right-none
+            ]
+        }
+    )
+
+    region dashboard-and-work-flows (
+        name: "Dashboard and Work Flows "
+        type: staticContent
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: dashboard
+            regionDisplaySelector: true
+        }
+        serverSideCondition {
+            type: never
+        }
+    )
+
+    region departments (
+        name: Departments
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select department_name
+                      ,department_id
+                      ,IMAGE
+                      ,serial_no 
+                      ,case when department_id='SL' then 'dept-icon--sales' 
+                           when department_id='PR' then 'dept-icon--purchase'
+                           when department_id='IN' then 'dept-icon--inventory'
+                           when department_id='FN' then 'dept-icon--finance'
+                           when department_id='MS' then 'dept-icon--settings'
+                           when department_id='PD' then 'dept-icon--manufacturing' 
+                           when department_id='TT' then 'dept-icon--travel-management' 
+                           when department_id='PM' then 'dept-icon--plant-maintenance' 
+                           when department_id='FM' then 'dept-icon--purchase' 
+                           
+                           END AS font_awsome
+                      ,case when department_id='SL' then 'fa-bar-chart' 
+                           when department_id='PR' then 'fa-shopping-cart'
+                           when department_id='IN' then 'fa-archive'
+                           when department_id='FN' then 'fa-money'
+                           when department_id='MS' then 'fa-cogs'
+                           when department_id='PD' then 'fa-industry'
+                           when department_id='TT' then 'fa-briefcase' 
+                           when department_id='PM' then 'fa-wrench' 
+                           when department_id='FM' then 'fa-truck'
+                           END AS icon
+                           
+                from   ric_system_module a
+                where  is_active='Y'
+                and   department_id in (select distinct department_id 
+                                        from   ric_user_menu
+                                        where user_id=:SESSION_USER_CODE
+                                        AND client_id=:P1_CLIENT_ID )
+                ORDER BY serial_no
+                ```
+            pageItemsToSubmit: P1_CLIENT_ID
+        }
+        layout {
+            sequence: 30
+            parentRegion: @tree-view
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            template: @/cards-container
+            templateOptions: [
+                #DEFAULT#
+                t-CardsRegion--hideHeader js-addHiddenHeadingRoleDesc
+                margin-left-sm
+            ]
+        }
+        componentAppearance {
+            gridColumns: 3
+        }
+        body {
+            advancedFormatting: true
+            htmlExpression:
+                ```html
+                <div class="dept-card-inner">
+                  <div class="dept-icon-wrap &FONT_AWSOME.">
+                    <i class="fa &ICON."></i>
+                  </div>
+                  <span class="dept-label">&DEPARTMENT_NAME.</span>
+                </div>
+                
+                ```
+        }
+
+        action action (
+            type: fullCard
+            layout {
+                sequence: 10
+            }
+            behavior {
+                type: redirectUrl
+                targetUrl: javascript:$s('P1_DEPARTMENT_ID','&DEPARTMENT_ID.');
+            }
+        )
+
+    )
+
+    region diary-and-appointments (
+        name: Diary and Appointments
+        type: staticContent
+        layout {
+            sequence: 50
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+        serverSideCondition {
+            type: never
+        }
+    )
+
+    region mainu-tree (
+        name: Mainu Tree
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <!DOCTYPE html>
+                <html>
+                <head>
+                  <meta charset="utf-8">
+                  <title>jsTree test</title>
+                  <!-- 2 load the theme CSS file -->
+                 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jstree/3.2.1/themes/default/style.min.css" /> 
+                </head>
+                <body>
+                  <!-- 3 setup a container element -->
+                  <div id="jstree">
+                   
+                  </div>
+                
+                
+                
+                  <!-- 4 include the jQuery library -->
+                  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/1.12.1/jquery.min.js"></script>
+                  <!-- 5 include the minified jstree source -->
+                  <script src="https://cdnjs.cloudflare.com/ajax/libs/jstree/3.2.1/jstree.min.js"></script>
+                
+                </body>
+                </html>
+                 
+                ```
+        }
+        layout {
+            sequence: 20
+            parentRegion: @tree-view
+            slot: regionBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noUI
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: using_json_2
+        }
+    )
+
+    region menu (
+        name: Menu
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noBorder
+                t-Region--scrollBody
+                t-Form--slimPadding
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    region region-display-selector (
+        name: Region Display Selector
+        type: regionDisplaySelector
+        layout {
+            sequence: 50
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-sm
+            ]
+        }
+        advanced {
+            htmlDomId: Display_Selector
+        }
+        settings {
+            includeShowAll: false
+            rememberSelection: false
+        }
+    )
+
+    region tree-view (
+        name: Tree View
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noBorder
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    pageItem P1_CLIENT_ID (
+        type: selectList
+        label {
+            label: Company
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select company_name,client_id
+                from   rim_client_setup
+                where  client_id = :SESSION_COMPANY_CODE
+                ```
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @company
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            icon: fa-university
+            height: 1
+        }
+        default {
+            type: expression
+            plsqlExpression: :SESSION_COMPANY_NAME
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P1_CLIENT_NAME (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 50
+            region: @company
+            slot: regionBody
+        }
+        source {
+            type: expression
+            plsqlExpression: :SESSION_COMPANY_NAME
+        }
+        default {
+            type: expression
+            plsqlExpression: :SESSION_COMPANY_NAME
+        }
+    )
+
+    pageItem P1_DEPARTMENT_ID (
+        type: selectList
+        label {
+            label: Department
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select department_name,department_ID
+                from   RIC_SYSTEM_mODULE tcd
+                where  exists (select 1 from ric_user_menu tcu
+                                where tcd.department_id=tcu.department_id
+                                and   tcu.user_id =:SESSION_USER_CODE
+                                )
+                and  is_active ='Y'
+                ORDER BY 1
+                
+                ```
+            nullDisplayValue: <---Select Module--->
+            nullReturnValue: xx
+        }
+        layout {
+            sequence: 20
+            region: @company
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            icon: fa-layout-modal-grid-2x
+            height: 1
+        }
+        default {
+            type: static
+            staticValue: xx
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P1_DEPARTMENT_NAME (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 30
+            region: @company
+            slot: regionBody
+        }
+    )
+
+    pageItem P1_PLANT_NAME (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 40
+            region: @company
+            slot: regionBody
+        }
+    )
+
+    pageItem P1_SEARCH_MENU (
+        type: textField
+        label {
+            label: Type something to Search in Menu
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @company
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            icon: fa-search
+            width: 30
+        }
+    )
+
+    dynamicAction crete-tree-menu-on-page-load (
+        name: Crete Tree Menu on Page load
+        execution {
+            sequence: 60
+        }
+        when {
+            event: ready
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: funLoadTree();
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction navigate-to-travel-management (
+        name: Navigate to Travel Management
+        execution {
+            sequence: 90
+        }
+        when {
+            selectionType: items
+            items: P1_DEPARTMENT_ID
+        }
+        clientSideCondition {
+            type: item=value
+            item: P1_DEPARTMENT_ID
+            value: TT
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    let targetUrl = "f?p=128:1:";
+                    
+                    apex.navigation.redirect(targetUrl);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction new (
+        name: New
+        execution {
+            sequence: 40
+        }
+        when {
+            selectionType: items
+            items: P1_SEARCH_MENU
+        }
+        serverSideCondition {
+            type: never
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    $( "#t_TreeNav" ).treeView( "find", {
+                        depth: -1,
+                        findAll: true,
+                        match: function(n) {
+                            return n.label.indexOf( $v("P1_SEARCH_MENU") ) >= 0;
+                        }
+                    } ).find( ".a-TreeView-label" ).addClass( "findMatch" );
+                    
+                    console.log($v("P1_SEARCH_MENU") )
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction new-2 (
+        name: New_1
+        execution {
+            sequence: 50
+            eventScope: dynamic
+        }
+        when {
+            event: click
+            selectionType: jQuerySelector
+            jquerySelector: .jstree-anchor
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    //alert('ok');
+                    var href =this.triggeringElement.getAttribute("href");
+                    console.log(href);
+                        if (href !='#' && href !='' && href !='undefined' ){
+                        window.location.href = href;
+                        };
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction open-dashboard (
+        name: Open dashboard
+        execution {
+            sequence: 70
+            eventScope: dynamic
+        }
+        when {
+            event: click
+            selectionType: jQuerySelector
+            jquerySelector: #dashboard_tab
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    alert('o')
+                    apex.navigation.redirect('http://150.230.233.102:8080/ords/r/workspacetb/litelink/dashboard?')
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refereshmenubycompany (
+        name: RefereshMenuByCompany
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P1_CLIENT_ID
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P1_CLIENT_ID
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    L_COMPANYNAME  RIM_CLIENT_SETUP.COMPANY_NAME%TYPE;
+                    L_COMPANYCODE  RIM_CLIENT_SETUP.CLIENT_ID%TYPE;
+                    BEGIN
+                    SELECT COMPANY_NAME
+                    INTO   L_COMPANYNAME
+                    FROM   RIM_CLIENT_SETUP 
+                    WHERE  CLIENT_ID = :P1_CLIENT_ID ;
+                    
+                    :P1_CLIENT_NAME := L_COMPANYNAME;
+                    APEX_UTIL.SET_SESSION_STATE('SESSION_COMPANY_NAME',L_COMPANYNAME);
+                    APEX_UTIL.SET_SESSION_STATE('SESSION_COMPANY_CODE',:P0_CLIENT_ID);
+                    APEX_UTIL.SET_SESSION_STATE('P0_CLIENT_ID',L_COMPANYCODE);
+                    
+                    END;
+                    ```
+                itemsToSubmit: P1_CLIENT_ID
+                itemsToReturn: P1_CLIENT_NAME
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: items
+                items: P1_CLIENT_NAME
+            }
+            execution {
+                sequence: 50
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh-2 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @card-menu
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh-3 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @departments
+            }
+            execution {
+                sequence: 40
+            }
+        )
+
+        action native-submit-page (
+            action: submitPage
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+            serverSideCondition {
+                type: never
+            }
+        )
+
+    )
+
+    dynamicAction refereshmenubydepartment (
+        name: RefereshMenuByDepartment
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P1_DEPARTMENT_ID
+        }
+        clientSideCondition {
+            type: item!=value
+            item: P1_DEPARTMENT_ID
+            value: TT
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    BEGIN
+                    SELECT DEPARTMENT_NAME
+                    INTO   :P1_DEPARTMENT_NAME
+                    FROM   RIC_SYSTEM_MODULE
+                    WHERE  DEPARTMENT_ID =:P1_DEPARTMENT_ID;
+                    EXCEPTION WHEN OTHERS THEN 
+                    :P1_DEPARTMENT_NAME := 'Error';
+                    END;
+                    
+                    IF :P1_DEPARTMENT_ID ='PD' AND :SESSION_PLANT_CODE IS NOT NULL THEN 
+                        BEGIN
+                        SELECT 'Plant '||PLANT_NAME
+                        INTO   :P1_PLANT_NAME
+                        FROM   RIM_PLANT
+                        WHERE  PLANT_ID =:SESSION_PLANT_CODE;
+                        EXCEPTION WHEN OTHERS THEN 
+                        :P1_PLANT_NAME := 'Error';
+                        END;
+                        :P1_DEPARTMENT_NAME := :P1_DEPARTMENT_NAME||'-'||:P1_PLANT_NAME;
+                    ELSE 
+                       :P1_PLANT_NAME :=NULL;
+                    END IF;
+                    ```
+                itemsToSubmit: P1_DEPARTMENT_ID
+                itemsToReturn: [
+                    P1_DEPARTMENT_NAME
+                    P1_PLANT_NAME
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: funLoadTree();
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @card-menu
+            }
+            execution {
+                sequence: 50
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh-2 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @mainu-tree
+            }
+            execution {
+                sequence: 60
+                fireOnInit: false
+            }
+        )
+
+        action native-submit-page (
+            action: submitPage
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+            serverSideCondition {
+                type: never
+            }
+        )
+
+    )
+
+    dynamicAction search-in-card-menu (
+        name: Search in Card Menu
+        execution {
+            sequence: 30
+        }
+        when {
+            event: keyup
+            selectionType: items
+            items: P1_SEARCH_MENU
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @card-menu
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction show-and-hide-plant-list (
+        name: Show and Hide Plant List
+        execution {
+            sequence: 80
+        }
+        when {
+            selectionType: items
+            items: P1_DEPARTMENT_ID
+        }
+        clientSideCondition {
+            type: item=value
+            item: P1_DEPARTMENT_ID
+            value: PD
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: items
+                items: P0_PLANTS
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: items
+                items: P0_PLANTS
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    computation p1-client-name (
+        itemName: P1_CLIENT_NAME
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_COMPANY_NAME
+        }
+    )
+
+    process create-tree-data (
+        name: Create Tree Data
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                Declare
+                cursor cur is 
+                select '{"id" : "'||option_id||'","parent" : "'||nvl(option_parent_ID,'#')||'", "text" : "'||option_label||'","icon" :"fa '||decode(nvl(page_no,0),141,'fa-remove',page_icon)||
+                decode(nvl(PAGE_NO,0),9999,
+                '" ,"a_attr":{"href":"#"}},',
+                '" ,"a_attr":{"href":"'||APEX_PAGE.GET_URL (p_application => APP_NO
+                                                           ,p_page   => PAGE_NO
+                                                           ,p_items  => PAGE_ITEMS
+                                                           ,p_values  => PAGE_ITEMS_VALUE)||'"}},') node,
+                                                           NVL(SERIAL_NO,99) SERIAL_NO
+                /*'" ,"a_attr":{"href":"'||'f?p=&APP_ID.:'||TO_CHAR(NF_PAGENO)||':&SESSION.:::::"}},') node*/
+                
+                
+                from    RIC_user_menu
+                where   DEPARTMENT_ID = :P1_DEPARTMENT_ID
+                and     USER_ID       = :SESSION_USER_CODE
+                and     client_id    = :P1_CLIENT_ID
+                and     nvl(page_no,0) not in (141)
+                and     nvl(is_active,'Y') ='Y'
+                order by  NVL(SERIAL_NO,99) ,option_id;
+                
+                
+                v_data varchar2(32000);
+                l_departmentname   RIC_SYSTEM_MODULE.DEPARTMENT_NAME%TYPE;
+                l_plantname        RIM_PLANT.plant_name%TYPE;
+                l_hasplantaccess   NUMBER;
+                l_validation_result VARCHAR2(250);
+                begin
+                v_data:=null;
+                
+                    BEGIN
+                        SELECT DEPARTMENT_NAME
+                        INTO   l_departmentname
+                        FROM   RIC_SYSTEM_MODULE
+                        WHERE  DEPARTMENT_ID =:P1_DEPARTMENT_ID;
+                    EXCEPTION WHEN OTHERS THEN 
+                        l_departmentname := 'Error';
+                    END;
+                
+                IF :P1_DEPARTMENT_ID ='PD' THEN 
+                
+                    BEGIN
+                    SELECT COUNT(1)
+                    INTO   l_hasplantaccess
+                    FROM   RIM_plant_access
+                    WHERE  CLIENT_ID = :SESSION_COMPANY_CODE
+                    AND    user_ID    = :SESSION_USER_CODE
+                    ;
+                    EXCEPTION WHEN NO_DATA_FOUND THEN 
+                     l_hasplantaccess := 0;
+                    END;
+                    
+                    IF NVL(l_hasplantaccess,0) =0 THEN 
+                       PROC_SHOWERRORS (p_message=>'You do not have access to Plant. Please contact Admin for Plant access.', p_pageitem =>NULL, p_result=>l_validation_result);
+                       RETURN;
+                    END IF;
+                    BEGIN
+                    SELECT PLANT_NAME
+                    INTO   l_plantname
+                    FROM   RIM_PLANT
+                    WHERE  PLANT_ID =:SESSION_PLANT_CODE;
+                    EXCEPTION WHEN OTHERS THEN 
+                    l_plantname := 'Error';
+                    END;
+                    l_departmentname := l_departmentname||'-'||:P1_PLANT_NAME;
+                ELSE 
+                   l_plantname :=NULL;
+                END IF;
+                
+                apex_util.set_session_state('SESSION_DEPARTMENT_NAME' , l_departmentname);
+                apex_util.set_session_state('P1_DEPARTMENT_NAME'       , l_departmentname);
+                apex_util.set_session_state('SESSION_DEPARTMENT_CODE' , :P1_DEPARTMENT_ID);
+                
+                for r in cur 
+                
+                loop
+                v_data:=v_data||r.node;
+                end loop;
+                if v_data is not null then 
+                v_data:=substr(v_data,1,length(v_data)-1);
+                v_data:='['||v_data||']';
+                end if;
+                SYS.htp.p(v_data);
+                
+                end ;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: ajaxCallback
+        }
+        error {
+            errorMessage: #SQLERRM_TEXT# #SQLERRM#
+        }
+        advanced {
+            executionMappingIdentifier: 14050893411384045
+        }
+    )
+
+)
+

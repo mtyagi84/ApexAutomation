@@ -1,0 +1,2173 @@
+page 199 (
+    name: Link Payment Category
+    alias: LINK-PAYMENT-CATEGORY
+    title: Link Payment Category
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            function funUpdate(pTransNo,pTransdate,pAccountCode,pSerialNo,pTransAmount){
+                //alert(pTransNo+pTransdate+pAccountCode+pSerialNo)
+                apex.item('P199_TRANNO').setValue(pTransNo);
+                apex.item('P199_TRANS_DATE').setValue(pTransdate);
+                apex.item('P199_ACCOUNTCODE').setValue(pAccountCode);
+                apex.item('P199_SERIAL_NO').setValue(pSerialNo);
+                apex.item('P199_TRANSAMOUNT').setValue(pTransAmount);
+                var hasErrors = false ;
+            var self      = this;
+            apex.item("P199_ERROR_MESSAGE").setValue('');
+            apex.server.process( 'OPEN_CATEGORY', {
+                x01: '',
+                f01: [],
+                PAGE_ITEMS: '#P199_TRANNO,#P199_TRANS_DATE,#P199_SERIAL_NO,#P199_ACCOUNTCODE,#P199_SESSIONID,#P199_CATEGORTYCODE,#P199_CATEGORYAMOUNT'
+            },
+            {
+                dataType: "text", // default is json
+                success: function( pdata )  {
+                    pdata = JSON.parse(pdata);
+                    apex.message.clearErrors();
+            
+                    // Show errors if Json Errors has something
+                   if ( pdata.hasOwnProperty('Errors') )
+                   {
+                    if (pdata.Errors.length != 0 ) {
+                       hasErrors = true;
+                       pdata.Errors.forEach((Errors) => {
+                       apex.message.showErrors([
+                                                {
+                                                    type:       "error",
+                                                    location:   [ "page", "inline" ],
+                                                    pageItem:   Errors.pageItem,
+                                                    message:    Errors.errorMessage,
+                                                    unsafe:     false
+                                                }]);
+                                            });
+                     
+                     
+                    }
+                   }
+            
+                    // Set Page items value if Json Success has something
+                   if ( pdata.hasOwnProperty('Success') )
+                   {
+                    if (pdata.Success.length != 0 ) {
+                       pdata.Success.forEach((Success) => {
+                            apex.debug.message('## '+Success.pageItem+'##'+Success.errorMessage);
+                            //apex.item(Success.pageItem).setValue(Success.errorMessage); 
+                                            });
+                     hasErrors = false;
+                     
+                    }
+                   }
+            
+                },
+                error: function( jqXHR, textStatus, errorThrown ) {
+                    // handle error
+                }
+            } 
+            ).then( function (){
+                   if ( !hasErrors ) {
+                     apex.region('CategoryIR').refresh();
+                     apex.item("P199_CATEGORTYCODE").setValue('');
+                     apex.item("P199_CATEGORYAMOUNT").setValue('');
+                     $('#selectCategory').dialog('open');
+                  } 
+            }
+            );
+            
+            }
+            
+            
+            //Function to Add Category to collection
+            function funAddCategory()
+            {
+            var hasErrors = false ;
+            var self      = this;
+            apex.item("P199_ERROR_MESSAGE").setValue('');
+            apex.server.process( 'ADD_CATEGORY', {
+                x01: '',
+                f01: [],
+                PAGE_ITEMS: '#P199_TRANNO,#P199_TRANS_DATE,#P199_SERIAL_NO,#P199_ACCOUNTCODE,#P199_SESSIONID,#P199_CATEGORTYCODE,#P199_CATEGORYAMOUNT'
+            },
+            {
+                dataType: "text", // default is json
+                success: function( pdata )  {
+                    pdata = JSON.parse(pdata);
+                    apex.message.clearErrors();
+            
+                    // Show errors if Json Errors has something
+                   if ( pdata.hasOwnProperty('Errors') )
+                   {
+                    if (pdata.Errors.length != 0 ) {
+                       hasErrors = true;
+                       pdata.Errors.forEach((Errors) => {
+                       apex.message.showErrors([
+                                                {
+                                                    type:       "error",
+                                                    location:   [ "page", "inline" ],
+                                                    pageItem:   Errors.pageItem,
+                                                    message:    Errors.errorMessage,
+                                                    unsafe:     false
+                                                }]);
+                                            });
+                     
+                     
+                    }
+                   }
+            
+                    // Set Page items value if Json Success has something
+                   if ( pdata.hasOwnProperty('Success') )
+                   {
+                    if (pdata.Success.length != 0 ) {
+                       pdata.Success.forEach((Success) => {
+                            apex.debug.message('## '+Success.pageItem+'##'+Success.errorMessage);
+                            //apex.item(Success.pageItem).setValue(Success.errorMessage); 
+                                            });
+                     hasErrors = false;
+                     
+                    }
+                   }
+            
+                },
+                error: function( jqXHR, textStatus, errorThrown ) {
+                    // handle error
+                }
+            } 
+            ).then( function (){
+                   if ( !hasErrors ) {
+                     apex.region('CategoryIR').refresh();
+                     apex.item("P199_CATEGORTYCODE").setValue('');
+                     apex.item("P199_CATEGORYAMOUNT").setValue('');
+                  } 
+            }
+            );
+            }
+            
+            
+            
+            //Function Called when Ok button is pressed
+            function funOk()
+            {
+            var hasErrors = false ;
+            var self      = this;
+            apex.item("P199_ERROR_MESSAGE").setValue('');
+            apex.server.process( 'UPDATE_MAIN_COLLECTION', {
+                x01: '',
+                f01: [],
+                PAGE_ITEMS: '#P199_TRANNO,#P199_TRANS_DATE,#P199_SERIAL_NO,#P199_ACCOUNTCODE,#P199_TRANSAMOUNT,#P199_SESSIONID,#P199_CATEGORTYCODE,#P199_CATEGORYAMOUNT'
+            },
+            {
+                dataType: "text", // default is json
+                success: function( pdata )  {
+                    console.log(pdata);
+                    pdata = JSON.parse(pdata);
+                    apex.message.clearErrors();
+            
+                    // Show errors if Json Errors has something
+                   if ( pdata.hasOwnProperty('Errors') )
+                   {
+                    if (pdata.Errors.length != 0 ) {
+                       hasErrors = true;
+                       pdata.Errors.forEach((Errors) => {
+                       apex.message.showErrors([
+                                                {
+                                                    type:       "error",
+                                                    location:   [ "page", "inline" ],
+                                                    pageItem:   Errors.pageItem,
+                                                    message:    Errors.errorMessage,
+                                                    unsafe:     false
+                                                }]);
+                                            });
+                     
+                     
+                    }
+                   }
+            
+                    // Set Page items value if Json Success has something
+                   if ( pdata.hasOwnProperty('Success') )
+                   {
+                    if (pdata.Success.length != 0 ) {
+                       pdata.Success.forEach((Success) => {
+                            apex.debug.message('## '+Success.pageItem+'##'+Success.errorMessage);
+                            //apex.item(Success.pageItem).setValue(Success.errorMessage); 
+                                            });
+                     hasErrors = false;
+                     
+                    }
+                   }
+            
+                },
+                error: function( jqXHR, textStatus, errorThrown ) {
+                    apex.message.alert('Error Occured. Please contact Support Team');
+                }
+            } 
+            ).then( function (){
+                   if ( !hasErrors ) {
+                     console.log('Closing Dialoge')
+                     $('#selectCategory').dialog('close');
+                  } 
+            }
+            );
+            }
+            
+            ```
+        executeWhenPageLoads:
+            ```javascript-browser
+                disable_item('P199_TRANNO');
+                disable_item('P199_TRANS_DATE');
+                disable_item('P199_ACCOUNTCODE');
+                disable_item('P199_SERIAL_NO');
+                disable_item('P199_TRANSAMOUNT');
+            
+                $('.ui-dialog-titlebar-close').hide();
+            ```
+    }
+    css {
+        inline:
+            ```css
+            #R34345389531800655_control_panel {
+                display: none;
+            }
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region categoryir (
+        name: CategoryIR
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT 
+                  C001            CLIENT_ID
+                , C002            LOCATION_ID
+                , C003            TRANS_NO
+                , TODATE(C004)    TRANS_DATE
+                , TONUMBER(C005)  ACCOUNT_ID
+                , TONUMBER(C006)  ACC_SERIAL_NO
+                , TONUMBER(C007)  SERIAL_NO
+                , C008            CATEGORY_ID
+                , TONUMBER(C009)  TRANS_AMOUNT
+                , TONUMBER(C010)  PARTY_AMOUNT
+                , TONUMBER(C011)  BASE_AMOUNT
+                , TONUMBER(C012)  LOCAL_AMOUNT
+                , SEQ_ID
+                FROM apex_collections
+                WHERE collection_name = 'PAYMENT_CATEGORY'
+                AND   c050 = :P199_SESSIONID
+                AND   C003||TODATE(C004)||TONUMBER(C005)||TONUMBER(C006) = :P199_TRANNO||TODATE(:P199_TRANS_DATE)||TONUMBER(:P199_ACCOUNTCODE)||TONUMBER(:P199_SERIAL_NO)
+                ```
+            pageItemsToSubmit: [
+                P199_SESSIONID
+                P199_TRANNO
+                P199_TRANS_DATE
+                P199_ACCOUNTCODE
+                P199_SERIAL_NO
+            ]
+        }
+        layout {
+            sequence: 10
+            parentRegion: @select-category
+            slot: subRegions
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            htmlDomId: CategoryIR
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        searchBar {
+            includeSearchBar: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 32011888915326820
+        }
+
+        column ACCOUNT_ID (
+            type: hidden
+            heading {
+                heading: Nf Accountcode
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column ACC_SERIAL_NO (
+            type: hidden
+            heading {
+                heading: Nf Accserialno
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column BASE_AMOUNT (
+            type: plainText
+            heading {
+                heading: Amount(Base)
+                alignment: end
+            }
+            layout {
+                sequence: 100
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column CATEGORY_ID (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Category
+            }
+            lov {
+                lov: @lov-payment-category
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column CLIENT_ID (
+            type: hidden
+            heading {
+                heading: Vf Companycode
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column LOCAL_AMOUNT (
+            type: plainText
+            heading {
+                heading: Amount
+                alignment: end
+            }
+            layout {
+                sequence: 130
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column LOCATION_ID (
+            type: hidden
+            heading {
+                heading: Vf Locationcode
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column PARTY_AMOUNT (
+            type: plainText
+            heading {
+                heading: Amount (Party)
+                alignment: end
+            }
+            layout {
+                sequence: 110
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column SEQ_ID (
+            type: hidden
+            heading {
+                heading: Seq Id
+            }
+            layout {
+                sequence: 140
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column SERIAL_NO (
+            type: plainText
+            heading {
+                heading: <span></span>
+                alignment: end
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            columnFormatting {
+                htmlExpression:
+                    ```html
+                    <button type="button"
+                    class="a-Button a-Button--iconTextButton deleteBtn" 
+                    style='padding:3px;background:red;color:white'  title="Delete Category" id='#SEQ_ID#'>
+                    <span  class="fa fa-trash-o"></span>
+                    </button>
+                    ```
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column TRANS_AMOUNT (
+            type: plainText
+            heading {
+                heading: Trans. Amount
+                alignment: end
+            }
+            layout {
+                sequence: 90
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column TRANS_DATE (
+            type: hidden
+            heading {
+                heading: Df TRANS_DATE
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column TRANS_NO (
+            type: hidden
+            heading {
+                heading: Vf TRANS_NO
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        savedReport 320242 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn ACCOUNT_ID (
+                sequence: 5
+            )
+
+            displayColumn ACC_SERIAL_NO (
+                sequence: 6
+            )
+
+            displayColumn BASE_AMOUNT (
+                sequence: 10
+            )
+
+            displayColumn CATEGORY_ID (
+                sequence: 8
+            )
+
+            displayColumn CLIENT_ID (
+                sequence: 1
+            )
+
+            displayColumn LOCAL_AMOUNT (
+                sequence: 12
+            )
+
+            displayColumn LOCATION_ID (
+                sequence: 2
+            )
+
+            displayColumn PARTY_AMOUNT (
+                sequence: 11
+            )
+
+            displayColumn SERIAL_NO (
+                sequence: 7
+            )
+
+            displayColumn TRANS_AMOUNT (
+                sequence: 9
+            )
+
+            displayColumn TRANS_DATE (
+                sequence: 4
+            )
+
+            displayColumn TRANS_NO (
+                sequence: 3
+            )
+
+            sort (
+                column: SERIAL_NO
+                sort {
+                    sequence: 1
+                }
+            )
+
+            aggregate (
+                column: TRANS_AMOUNT
+            )
+
+            aggregate (
+                column: BASE_AMOUNT
+            )
+
+            aggregate (
+                column: PARTY_AMOUNT
+            )
+
+            aggregate (
+                column: LOCAL_AMOUNT
+            )
+
+        )
+
+    )
+
+    region pending-vouchers (
+        name: Pending Vouchers
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: PendingVouchers
+        }
+    )
+
+    region pending-vouchers-ir (
+        name: Pending Vouchers IR
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select a.TRANS_NO
+                , a.TRANS_DATE
+                , a.ACCOUNT_ID
+                , a.SERIAL_NO
+                , b.ACCOUNT_NAME
+                , a.TRANS_CURRENCY_ID
+                , a.TRANS_RATE
+                , a.TRANS_NATURE
+                , a.TRANS_AMOUNT
+                , a.BASE_AMOUNT
+                , a.PARTY_AMOUNT
+                , CASE a.TRANS_NATURE WHEN 'Dr' then 
+                '<button type="button" class="t-Button t-Button--icon t-Button--iconLeft lto32010839214326810_0 t-Button--hot" 
+                onclick="funUpdate('||''''||a.TRANS_NO||''','||''''
+                ||a.TRANS_DATE||''','||''''
+                ||a.ACCOUNT_ID||''','||''''
+                ||a.SERIAL_NO||''','||''''
+                ||a.TRANS_AMOUNT||''')">Update Category</button>'
+                ELSE
+                NULL
+                END AS BUTTON
+                from RID_FINANCE_ENTRY a,
+                     RIM_LEDGERS b
+                where a.CLIENT_ID = :session_company_code
+                and   a.TRANS_TYPE in ('CPV','BPV')
+                and   a.CLIENT_ID= b.CLIENT_ID
+                and   a.ACCOUNT_ID= b.ACCOUNT_ID
+                and   not exists (select 1 
+                                  from  RID_CATEGORY_ENTRY c
+                                  wherE a.CLIENT_ID = c.CLIENT_ID
+                                  and   a.TRANS_NO     = c.TRANS_NO
+                                  and   a.TRANS_DATE   = c.TRANS_DATE
+                                  --and   a.ACCOUNT_ID = c.ACCOUNT_ID
+                                  --and   a.SERIAL_NO    = c.ACC_SERIAL_NO
+                                  )
+                ```
+        }
+        layout {
+            sequence: 10
+            parentRegion: @pending-vouchers
+            slot: subRegions
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        actionsMenu {
+            controlBreak: false
+            compute: false
+            aggregate: false
+            chart: false
+            groupBy: false
+            pivot: false
+            flashback: false
+            saveReport: false
+            help: false
+            subscription: false
+        }
+        download {
+            formats: [
+                csv
+                excel
+            ]
+        }
+        advanced {
+            savedReportMappingIdentifier: 30718691475735546
+        }
+
+        column ACCOUNT_ID (
+            type: hidden
+            heading {
+                heading: Account code
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column ACCOUNT_NAME (
+            type: plainText
+            heading {
+                heading: Account Name
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column BASE_AMOUNT (
+            type: plainText
+            heading {
+                heading: Base Amount
+                alignment: end
+            }
+            layout {
+                sequence: 100
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column BUTTON (
+            type: plainText
+            heading {
+                heading: Button
+            }
+            layout {
+                sequence: 120
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: L
+            }
+            enableUsersTo {
+                hide: false
+                sort: false
+                filter: false
+                highlight: false
+                controlBreak: false
+                aggregate: false
+                compute: false
+                chart: false
+                groupBy: false
+                pivot: false
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column PARTY_AMOUNT (
+            type: plainText
+            heading {
+                heading: Party Amount
+                alignment: end
+            }
+            layout {
+                sequence: 110
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column SERIAL_NO (
+            type: plainText
+            heading {
+                heading: Serial No
+                alignment: end
+            }
+            layout {
+                sequence: 40
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column TRANS_AMOUNT (
+            type: plainText
+            heading {
+                heading: Trans Amount
+                alignment: end
+            }
+            layout {
+                sequence: 90
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column TRANS_CURRENCY_ID (
+            type: plainText
+            heading {
+                heading: Currency
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column TRANS_DATE (
+            type: plainText
+            heading {
+                heading: Voucher date
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column TRANS_NATURE (
+            type: plainText
+            heading {
+                heading: Dr/Cr
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column TRANS_NO (
+            type: plainText
+            heading {
+                heading: Voucher No
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column TRANS_RATE (
+            type: plainText
+            heading {
+                heading: Rate
+                alignment: end
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Pending Vouchers IR
+        }
+
+        savedReport 320150 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn ACCOUNT_NAME (
+                sequence: 4
+            )
+
+            displayColumn BASE_AMOUNT (
+                sequence: 9
+            )
+
+            displayColumn BUTTON (
+                sequence: 11
+            )
+
+            displayColumn PARTY_AMOUNT (
+                sequence: 10
+            )
+
+            displayColumn SERIAL_NO (
+                sequence: 3
+            )
+
+            displayColumn TRANS_AMOUNT (
+                sequence: 8
+            )
+
+            displayColumn TRANS_CURRENCY_ID (
+                sequence: 5
+            )
+
+            displayColumn TRANS_DATE (
+                sequence: 1
+            )
+
+            displayColumn TRANS_NATURE (
+                sequence: 7
+            )
+
+            displayColumn TRANS_NO (
+                sequence: 2
+            )
+
+            displayColumn TRANS_RATE (
+                sequence: 6
+            )
+
+            sort (
+                column: TRANS_DATE
+                sort {
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: TRANS_NO
+                sort {
+                    sequence: 2
+                }
+            )
+
+            sort (
+                column: SERIAL_NO
+                sort {
+                    sequence: 3
+                }
+            )
+
+            controlBreak (
+                column: TRANS_DATE
+                layout {
+                    sequence: 1
+                }
+            )
+
+            controlBreak (
+                column: TRANS_NO
+                layout {
+                    sequence: 2
+                }
+            )
+
+        )
+
+    )
+
+    region select-category (
+        name: Select category
+        type: staticContent
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/inline-dialog
+            templateOptions: [
+                #DEFAULT#
+                js-dialog-size720x480
+            ]
+        }
+        advanced {
+            htmlDomId: selectCategory
+        }
+    )
+
+    pageItem P199_ACCOUNTCODE (
+        type: selectList
+        label {
+            label: Account Name
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-accounts
+        }
+        layout {
+            sequence: 60
+            region: @select-category
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+    )
+
+    pageItem P199_CATEGORTYCODE (
+        type: popupLov
+        label {
+            label: Category Name
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-payment-category
+        }
+        layout {
+            sequence: 90
+            region: @select-category
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P199_CATEGORYAMOUNT (
+        type: numberField
+        label {
+            label: Amount
+            alignment: left
+        }
+        layout {
+            sequence: 100
+            region: @select-category
+            slot: regionBody
+            alignment: left
+            columnSpan: 4
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: &SESSION_NUMBER_FORMAT.
+            width: 30
+        }
+    )
+
+    pageItem P199_ERROR_MESSAGE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 20
+            region: @select-category
+            slot: regionBody
+        }
+    )
+
+    pageItem P199_SEQ_ID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 30
+            region: @select-category
+            slot: regionBody
+        }
+    )
+
+    pageItem P199_SERIAL_NO (
+        type: textField
+        label {
+            label: Serial No
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @select-category
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 2
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P199_SESSIONID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 80
+            region: @select-category
+            slot: regionBody
+        }
+    )
+
+    pageItem P199_TRANNO (
+        type: textField
+        label {
+            label: Voucher No
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @select-category
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P199_TRANSAMOUNT (
+        type: numberField
+        label {
+            label: Amount
+            alignment: left
+        }
+        layout {
+            sequence: 70
+            region: @select-category
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 2
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: &SESSION_NUMBER_FORMAT.
+            width: 30
+        }
+    )
+
+    pageItem P199_TRANS_DATE (
+        type: textField
+        label {
+            label: Voucher Date
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @select-category
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    button add-category (
+        buttonName: ADD_CATEGORY
+        label: Add Category
+        layout {
+            sequence: 110
+            region: @select-category
+            slot: regionBody
+            startNewRow: false
+            columnSpan: 3
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--primary
+                t-Button--iconLeft
+                t-Button--gapTop
+            ]
+            icon: fa-plus-square
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 130
+            region: @select-category
+            slot: regionBody
+            startNewRow: false
+            columnSpan: 2
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--warning
+                t-Button--iconLeft
+                t-Button--gapTop
+            ]
+            icon: fa-window-close-o
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button ok (
+        buttonName: OK
+        label: Ok
+        layout {
+            sequence: 120
+            region: @select-category
+            slot: regionBody
+            startNewRow: false
+            columnSpan: 2
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--iconLeft
+                t-Button--gapTop
+            ]
+            icon: fa-thumbs-up
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction add-category-to-collection (
+        name: Add Category To Collection
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @add-category
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: funAddCategory();
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @categoryir
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction delete-category (
+        name: Delete category
+        execution {
+            sequence: 60
+            eventScope: dynamic
+        }
+        when {
+            event: click
+            selectionType: jQuerySelector
+            jquerySelector: .deleteBtn
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    l_result     VARCHAR2(250);
+                    BEGIN
+                      PROC_COLLECTION ( P_COLLECTIONNAME  => 'PAYMENT_CATEGORY',P_ACTION =>  'DM', P_SEQID => :P199_SEQ_ID, P_RESULT       =>  l_result);
+                    
+                      IF l_result <>'OK' THEN 
+                         :P199_ERROR_MESSAGE := l_result;
+                      ELSE
+                        :P199_ERROR_MESSAGE := NULL;
+                      END IF;
+                    END;
+                    ```
+                itemsToSubmit: P199_SEQ_ID
+                itemsToReturn: P199_ERROR_MESSAGE
+                showProcessing: true
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @categoryir
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                type: jsExpression
+                jsExpression: this.triggeringElement.id
+            }
+            affectedElements {
+                selectionType: items
+                items: P199_SEQ_ID
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction delete-collection-and-close (
+        name: Delete Collection and Close
+        execution {
+            sequence: 40
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancel
+        }
+
+        action native-close-region (
+            action: closeRegion
+            affectedElements {
+                selectionType: region
+                region: @select-category
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    l_result    VARCHAR2(250);
+                    BEGIN
+                    PROC_COLLECTION ( P_COLLECTIONNAME  => 'PAYMENT_CATEGORY'
+                                                    , P_ACTION       =>  'DC'
+                                                    , P_RESULT       =>  l_result);
+                    END;
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction open-region (
+        name: Open Region
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P199_TRANNO
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P199_TRANNO
+        }
+
+        action native-open-region (
+            action: openRegion
+            affectedElements {
+                selectionType: region
+                region: @select-category
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction save-and-close (
+        name: Save and Close
+        execution {
+            sequence: 50
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @ok
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: funOk();
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction show-error (
+        name: Show Error
+        execution {
+            sequence: 30
+        }
+        when {
+            selectionType: items
+            items: P199_ERROR_MESSAGE
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P199_ERROR_MESSAGE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert(apex.item('P199_ERROR_MESSAGE').getValue());
+                    apex.item('P199_ERROR_MESSAGE').setValue('')
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    process add-category (
+        name: ADD_CATEGORY
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                l_count        NUMBER;
+                l_result       VARCHAR2(250);
+                l_partyamount  NUMBER;
+                l_baseamount   NUMBER;
+                l_localamount  NUMBER;
+                l_serialno     NUMBER;
+                l_currency     VARCHAR2(4);
+                l_transrate    NUMBER;
+                l_partycurrency  VARCHAR2(4);
+                l_storecode      VARCHAR2(10);
+                l_rate           NUMBER;
+                l_localrate      NUMBER;
+                l_errorcount     NUMBER :=0;
+                
+                BEGIN
+                
+                 --===Open error JSON before multiple validations
+                 tbs_util.errorjson_open(p_array=>'Errors');
+                
+                IF :P199_TRANNO IS NULL THEN 
+                    l_errorcount := l_errorcount+1;
+                    tbs_util.errorjson_write(p_pageitem=>'P199_TRANNO',p_errormessage=>'Invalid Voucher No');
+                END IF;
+                
+                IF :P199_TRANS_DATE  IS NULL THEN 
+                    l_errorcount := l_errorcount+1;
+                    tbs_util.errorjson_write(p_pageitem=>'P199_TRANS_DATE',p_errormessage=>'Invalid Voucher date');
+                END IF;
+                
+                IF :P199_SERIAL_NO  IS NULL THEN
+                    l_errorcount := l_errorcount+1;
+                    tbs_util.errorjson_write(p_pageitem=>'P199_SERIAL_NO',p_errormessage=>'Invalid Serial No');
+                END IF; 
+                
+                IF :P199_ACCOUNTCODE  IS NULL THEN 
+                   l_errorcount := l_errorcount+1;
+                    tbs_util.errorjson_write(p_pageitem=>'P199_ACCOUNTCODE',p_errormessage=>'Invalid account name');
+                END IF;
+                
+                IF :P199_SESSIONID  IS NULL THEN 
+                    l_errorcount := l_errorcount+1;
+                    tbs_util.errorjson_write(p_pageitem=>'P199_SESSIONID',p_errormessage=>'Invalid session ID');
+                END IF;
+                
+                IF :P199_CATEGORTYCODE  IS NULL THEN 
+                   l_errorcount := l_errorcount+1;
+                   tbs_util.errorjson_write(p_pageitem=>'P199_CATEGORTYCODE',p_errormessage=>'Please select category');
+                END IF;
+                
+                IF :P199_CATEGORYAMOUNT  IS NULL THEN
+                   l_errorcount := l_errorcount+1;
+                   tbs_util.errorjson_write(p_pageitem=>'P199_CATEGORYAMOUNT',p_errormessage=>'Please enter category Amount');
+                END IF;
+                
+                
+                
+                PROC_COLLECTION ( P_COLLECTIONNAME  => 'PAYMENT_CATEGORY'
+                                                , P_ACTION       =>  'CD'
+                                                , P_RESULT       =>  l_result
+                                                , P_PRIMARYKEY   =>  :P199_TRANNO||:P199_TRANS_DATE||:P199_ACCOUNTCODE||:P199_SERIAL_NO||:P199_CATEGORTYCODE
+                );
+                
+                IF l_result <> 'OK' THEN 
+                    l_errorcount := l_errorcount+1;
+                    tbs_util.errorjson_write(p_pageitem=>'P199_CATEGORTYCODE',p_errormessage=>'Duplicate category selected.');
+                END IF;
+                
+                BEGIN
+                SELECT TRANS_CURRENCY_ID,TRANS_RATE,PARTY_CURRENCY_ID,STORE_ID,LOCAL_AMOUNT/TRANS_AMOUNT
+                INTO   l_currency,l_transrate,l_partycurrency,l_storecode,l_localrate
+                FROM   RID_FINANCE_ENTRY
+                WHERE  CLIENT_ID       = :SESSION_COMPANY_CODE
+                AND    TRANS_NO           = :P199_TRANNO
+                AND    TODATE(TRANS_DATE) = TODATE(:P199_TRANS_DATE)
+                AND    ACCOUNT_ID       = :P199_ACCOUNTCODE
+                AND    SERIAL_NO          = :P199_SERIAL_NO;
+                EXCEPTION WHEN OTHERS THEN
+                   l_errorcount := l_errorcount+1;
+                   tbs_util.errorjson_write(p_pageitem=>NULL,p_errormessage=>'Error while selecting voucher details.');
+                END;
+                
+                IF l_currency = l_partycurrency THEN
+                   l_partyamount := TONUMBER(:P199_CATEGORYAMOUNT);
+                
+                ELSIF l_partycurrency = :SESSION_BASECURRENCY_CODE THEN 
+                      l_partyamount := TONUMBER(:P199_CATEGORYAMOUNT)*l_transrate;
+                ELSE
+                   l_rate := fun_exchangerate(p_companycode  => :SESSION_COMPANY_CODE, p_asondate => TODATE(:P199_TRANS_DATE), p_fromcurrency => l_currency, p_tocurrency   => l_partycurrency
+                                                      , p_ratetype     => 'BS', p_storecode    => l_storecode) ;
+                   l_partyamount := TONUMBER(:P199_CATEGORYAMOUNT)*l_rate;
+                END IF;
+                
+                IF NVL(l_partyamount,0) <= 0 THEN 
+                   l_errorcount := l_errorcount+1;
+                   tbs_util.errorjson_write(p_pageitem=>NULL,p_errormessage=>'Error while calucating Party amount. Currency '||l_currency ||' to '||l_partycurrency);
+                END IF;
+                
+                
+                IF l_currency = :SESSION_LOCALCURRENCY_CODE THEN
+                   l_localamount := TONUMBER(:P199_CATEGORYAMOUNT);
+                ELSE
+                   l_localamount := TONUMBER(:P199_CATEGORYAMOUNT)*l_localrate;
+                END IF;
+                
+                IF NVL(l_localamount,0) <= 0 THEN 
+                   l_errorcount := l_errorcount+1;
+                   tbs_util.errorjson_write(p_pageitem=>NULL,p_errormessage=>'Error while calucating local amount.');
+                END IF;
+                
+                l_baseamount := TONUMBER(:P199_CATEGORYAMOUNT)*l_transrate;
+                
+                  --close error JSON at the end of all validations
+                  tbs_util.errorjson_close;
+                
+                IF L_ERRORCOUNT <>0 THEN 
+                   RETURN;
+                END IF;
+                
+                IF l_errorcount = 0 THEN 
+                PROC_COLLECTION ( P_COLLECTIONNAME  => 'PAYMENT_CATEGORY'
+                                                , P_ACTION       =>  'AM'
+                                                , P_RESULT       =>  l_result
+                                                , P_PRIMARYKEY   =>  :P199_TRANNO||:P199_TRANS_DATE||:P199_ACCOUNTCODE||:P199_SERIAL_NO||:P199_CATEGORTYCODE
+                                                , p_c050         =>  :P199_SESSIONID
+                                                , p_c001         =>  :SESSION_COMPANY_CODE
+                                                , p_c002         =>  :SESSION_LOCATION_CODE
+                                                , p_c003         =>  :P199_TRANNO
+                                                , p_c004         =>  :P199_TRANS_DATE
+                                                , p_c005         =>  :P199_ACCOUNTCODE
+                                                , p_c006         =>  :P199_SERIAL_NO
+                                                , p_c007         =>  l_serialno
+                                                , p_c008         =>  :P199_CATEGORTYCODE
+                                                , p_c009         =>  TONUMBER(:P199_CATEGORYAMOUNT)
+                                                , p_c010         =>  l_partyamount
+                                                , p_c011         =>  l_baseamount
+                                                , p_c012         =>  l_localamount
+                                                );
+                END IF;
+                
+                
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 32014288563326844
+        }
+    )
+
+    process clear (
+        name: CLEAR
+        type: clearSessionState
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 32035528649900308
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CLEAR
+        }
+    )
+
+    process data-save (
+        name: DATA_SAVE
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                l_result         VARCHAR2(250);
+                l_haserror       BOOLEAN := FALSE ;
+                   
+                l_transamount    NUMBER;
+                l_catgamount     NUMBER;
+                e_error          EXCEPTION;
+                l_error_message  VARCHAR2(250);
+                
+                CURSOR cur_vouchers IS 
+                SELECT DISTINCT 
+                  C003            TRANS_NO
+                , TODATE(C004)    TRANS_DATE
+                , TONUMBER(C005)  ACCOUNT_ID
+                , TONUMBER(C006)  ACC_SERIAL_NO
+                FROM apex_collections
+                WHERE collection_name = 'MAIN_PAYMENT_CATEGORY'
+                AND   c050            = :P199_SESSIONID;
+                
+                CURSOR cur_insert (p_transno IN VARCHAR2, p_transdate IN DATE, p_accountcode IN NUMBER, p_serialno IN NUMBER) IS
+                SELECT 
+                  C001            CLIENT_ID
+                , C002            LOCATION_ID
+                , C003            TRANS_NO
+                , TODATE(C004)    TRANS_DATE
+                , TONUMBER(C005)  ACCOUNT_ID
+                , TONUMBER(C006)  ACC_SERIAL_NO
+                , TONUMBER(C007)  SERIAL_NO
+                , C008            CATEGORY_ID
+                , TONUMBER(C009)  TRANS_AMOUNT
+                , TONUMBER(C010)  PARTY_AMOUNT
+                , TONUMBER(C011)  BASE_AMOUNT
+                , TONUMBER(C012)  LOCAL_AMOUNT
+                FROM apex_collections
+                WHERE collection_name = 'MAIN_PAYMENT_CATEGORY'
+                AND   c050            = :P199_SESSIONID
+                AND   C003            = p_transno
+                AND   TODATE(C004)    =  p_transdate
+                AND   TONUMBER(C005)  =  p_accountcode
+                AND   TONUMBER(C006)  =  p_serialno;
+                BEGIN
+                
+                   FOR i IN cur_vouchers
+                   LOOP
+                           l_transamount :=0;
+                
+                           SELECT TRANS_AMOUNT
+                           INTO   l_transamount
+                           FROM   RID_FINANCE_ENTRY
+                           WHERE  CLIENT_ID       = :SESSION_COMPANY_CODE
+                           AND    TRANS_NO           = i.TRANS_NO
+                           AND    TODATE(TRANS_DATE) = TODATE(i.TRANS_DATE)
+                           AND    ACCOUNT_ID       = i.ACCOUNT_ID
+                           AND    SERIAL_NO          = i.ACC_SERIAL_NO;
+                
+                           
+                           FOR r IN cur_insert(i.TRANS_NO , i.TRANS_DATE , i.ACCOUNT_ID ,i.ACC_SERIAL_NO)
+                           LOOP
+                                INSERT INTO RID_CATEGORY_ENTRY (  CLIENT_ID
+                                                                     , LOCATION_ID
+                                                                     , TRANS_NO
+                                                                     , TRANS_DATE
+                                                                     , ACCOUNT_ID
+                                                                     , ACC_SERIAL_NO
+                                                                     , SERIAL_NO
+                                                                     , CATEGORY_ID
+                                                                     , TRANS_AMOUNT
+                                                                     , PARTY_AMOUNT
+                                                                     , BASE_AMOUNT
+                                                                     , LOCAL_AMOUNT )
+                                                                VALUES( r.CLIENT_ID
+                                                                      , r.LOCATION_ID
+                                                                      , r.TRANS_NO
+                                                                      , r.TRANS_DATE
+                                                                      , r.ACCOUNT_ID
+                                                                      , r.ACC_SERIAL_NO
+                                                                      , r.SERIAL_NO
+                                                                      , r.CATEGORY_ID
+                                                                      , r.TRANS_AMOUNT
+                                                                      , r.PARTY_AMOUNT
+                                                                      , r.BASE_AMOUNT
+                                                                      , r.LOCAL_AMOUNT );
+                
+                           END LOOP;
+                           l_catgamount :=0;
+                           
+                           SELECT SUM(TRANS_AMOUNT)
+                           INTO   l_catgamount
+                           FROM   RID_CATEGORY_ENTRY
+                           WHERE  CLIENT_ID       = :SESSION_COMPANY_CODE
+                           AND    TRANS_NO           = i.TRANS_NO
+                           AND    TODATE(TRANS_DATE) = TODATE(i.TRANS_DATE)
+                           AND    ACCOUNT_ID       = i.ACCOUNT_ID
+                           AND    ACC_SERIAL_NO       = i.ACC_SERIAL_NO;
+                
+                           IF ROUND(NVL(l_catgamount,0),2) <>  ROUND(NVL(l_catgamount,0),2) THEN 
+                              l_error_message :='Voucher total is not matching with category wise total for Voucher no '||i.TRANS_NO||' Dated '||i.TRANS_DATE||' Serial No '||i.ACC_SERIAL_NO;
+                              RAISE e_error;
+                           END IF;
+                   END LOOP;
+                
+                   PROC_COLLECTION ( P_COLLECTIONNAME  => 'PAYMENT_CATEGORY'      , P_ACTION       =>  'DC'  , P_RESULT       =>  l_result);
+                   PROC_COLLECTION ( P_COLLECTIONNAME  => 'MAIN_PAYMENT_CATEGORY' , P_ACTION       =>  'DC'  , P_RESULT       =>  l_result);
+                   
+                EXCEPTION WHEN e_error THEN 
+                   apex_error.add_error (p_message          => l_error_message, p_display_location => apex_error.c_inline_in_notification );
+                END;
+                
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: Payment Categories updated successfully.
+        }
+        error {
+            errorMessage: Error... Please contact Support Team.
+        }
+        advanced {
+            executionMappingIdentifier: 32035470255900307
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: SAVE,APPROVE
+        }
+    )
+
+    process open-category (
+        name: OPEN_CATEGORY
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                l_count        NUMBER;
+                l_result       VARCHAR2(250);
+                l_partyamount  NUMBER;
+                l_baseamount   NUMBER;
+                l_localamount  NUMBER;
+                l_serialno     NUMBER;
+                l_errorcount     NUMBER := 0;
+                l_total         NUMBER  := 0;
+                
+                CURSOR cur_category IS
+                SELECT 
+                  C001            CLIENT_ID
+                , C002            LOCATION_ID
+                , C003            TRANS_NO
+                , TODATE(C004)    TRANS_DATE
+                , TONUMBER(C005)  ACCOUNT_ID
+                , TONUMBER(C006)  ACC_SERIAL_NO
+                , TONUMBER(C007)  SERIAL_NO
+                , C008            CATEGORY_ID
+                , TONUMBER(C009)  TRANS_AMOUNT
+                , TONUMBER(C010)  PARTY_AMOUNT
+                , TONUMBER(C011)  BASE_AMOUNT
+                , TONUMBER(C012)  LOCAL_AMOUNT
+                FROM  apex_collections
+                WHERE collection_name = 'MAIN_PAYMENT_CATEGORY'
+                AND   c050            = :P199_SESSIONID
+                AND   C003||TODATE(C004)||TONUMBER(C005)||TONUMBER(C006) = :P199_TRANNO||TODATE(:P199_TRANS_DATE)||TONUMBER(:P199_ACCOUNTCODE)||TONUMBER(:P199_SERIAL_NO);
+                
+                
+                BEGIN
+                
+                 --===Open error JSON before multiple validations
+                 tbs_util.errorjson_open(p_array=>'Errors');
+                
+                IF :P199_TRANNO IS NULL THEN 
+                    l_errorcount := l_errorcount+1;
+                    tbs_util.errorjson_write(p_pageitem=>'P199_TRANNO',p_errormessage=>'Invalid Voucher No');
+                END IF;
+                
+                IF :P199_TRANS_DATE  IS NULL THEN 
+                    l_errorcount := l_errorcount+1;
+                    tbs_util.errorjson_write(p_pageitem=>'P199_TRANS_DATE',p_errormessage=>'Invalid Voucher date');
+                END IF;
+                
+                IF :P199_SERIAL_NO  IS NULL THEN
+                    l_errorcount := l_errorcount+1;
+                    tbs_util.errorjson_write(p_pageitem=>'P199_SERIAL_NO',p_errormessage=>'Invalid Serial No');
+                END IF; 
+                
+                IF :P199_ACCOUNTCODE  IS NULL THEN 
+                   l_errorcount := l_errorcount+1;
+                    tbs_util.errorjson_write(p_pageitem=>'P199_ACCOUNTCODE',p_errormessage=>'Invalid account name');
+                END IF;
+                
+                IF TONUMBER(NVL(:P199_TRANSAMOUNT,0)) <= 0 THEN 
+                   l_errorcount := l_errorcount+1;
+                    tbs_util.errorjson_write(p_pageitem=>'P199_TRANSAMOUNT',p_errormessage=>'Amount cannot be Zero or negative');
+                END IF;
+                
+                IF :P199_SESSIONID  IS NULL THEN 
+                    l_errorcount := l_errorcount+1;
+                    tbs_util.errorjson_write(p_pageitem=>'P199_SESSIONID',p_errormessage=>'Invalid session ID');
+                END IF;
+                  --close error JSON at the end of all validations
+                  tbs_util.errorjson_close;
+                  
+                IF l_errorcount <>0 THEN 
+                   RETURN;
+                END IF;
+                
+                
+                
+                
+                IF l_errorcount = 0 THEN 
+                              /*First delete allready added category from collection */
+                               PROC_COLLECTION ( P_COLLECTIONNAME  => 'PAYMENT_CATEGORY',P_ACTION =>  'DC', P_RESULT       =>  l_result);
+                           
+                
+                            /* Added selected categories to collection*/
+                            l_serialno :=0;
+                            FOR r IN cur_category
+                            LOOP
+                            l_serialno := l_serialno +1;
+                            PROC_COLLECTION ( P_COLLECTIONNAME  => 'PAYMENT_CATEGORY'
+                                                            , P_ACTION       =>  'AM'
+                                                            , P_RESULT       =>  l_result
+                                                            , P_PRIMARYKEY   =>  :P199_TRANNO||TODATE(:P199_TRANS_DATE)||TONUMBER(:P199_ACCOUNTCODE)||TONUMBER(:P199_SERIAL_NO)
+                                                            , p_c050         =>  :P199_SESSIONID
+                                                            , p_c001         =>  :SESSION_COMPANY_CODE
+                                                            , p_c002         =>  :SESSION_LOCATION_CODE
+                                                            , p_c003         =>  :P199_TRANNO
+                                                            , p_c004         =>  :P199_TRANS_DATE
+                                                            , p_c005         =>  :P199_ACCOUNTCODE
+                                                            , p_c006         =>  :P199_SERIAL_NO
+                                                            , p_c007         =>  l_serialno
+                                                            , p_c008         =>  r.CATEGORY_ID
+                                                            , p_c009         =>  r.TRANS_AMOUNT
+                                                            , p_c010         =>  r.PARTY_AMOUNT
+                                                            , p_c011         =>  r.BASE_AMOUNT
+                                                            , p_c012         =>  r.LOCAL_AMOUNT
+                                                            );
+                            END LOOP;
+                END IF;
+                END;
+                ```
+        }
+        execution {
+            sequence: 30
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 32036235030900315
+        }
+    )
+
+    process set-page-mode (
+        name: Set Page Mode
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                l_result    VARCHAR2(250);
+                BEGIN
+                :P199_SESSIONID  := TO_CHAR(SYSDATE,'HH24MISS');
+                PROC_COLLECTION ( P_COLLECTIONNAME  => 'PAYMENT_CATEGORY'     , P_ACTION       =>  'DC'  , P_RESULT       =>  l_result);
+                PROC_COLLECTION ( P_COLLECTIONNAME  => 'MAIN_PAYMENT_CATEGORY' , P_ACTION       =>  'DC'  , P_RESULT       =>  l_result);
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 32013231843326834
+        }
+    )
+
+    process update-main-collection (
+        name: UPDATE_MAIN_COLLECTION
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                l_count        NUMBER;
+                l_result       VARCHAR2(250);
+                l_partyamount  NUMBER;
+                l_baseamount   NUMBER;
+                l_localamount  NUMBER;
+                l_serialno     NUMBER;
+                l_errorcount     NUMBER := 0;
+                l_total         NUMBER  := 0;
+                
+                CURSOR cur_category IS
+                SELECT 
+                  C001            CLIENT_ID
+                , C002            LOCATION_ID
+                , C003            TRANS_NO
+                , TODATE(C004)    TRANS_DATE
+                , TONUMBER(C005)  ACCOUNT_ID
+                , TONUMBER(C006)  ACC_SERIAL_NO
+                , TONUMBER(C007)  SERIAL_NO
+                , C008            CATEGORY_ID
+                , TONUMBER(C009)  TRANS_AMOUNT
+                , TONUMBER(C010)  PARTY_AMOUNT
+                , TONUMBER(C011)  BASE_AMOUNT
+                , TONUMBER(C012)  LOCAL_AMOUNT
+                
+                FROM apex_collections
+                WHERE collection_name = 'PAYMENT_CATEGORY'
+                AND   c050            = :P199_SESSIONID
+                AND   C003||TODATE(C004)||TONUMBER(C005)||TONUMBER(C006) = :P199_TRANNO||TODATE(:P199_TRANS_DATE)||TONUMBER(:P199_ACCOUNTCODE)||TONUMBER(:P199_SERIAL_NO);
+                
+                
+                CURSOR cur_tobe_deleted IS 
+                SELECT seq_id
+                FROM   apex_collections
+                WHERE  collection_name = 'MAIN_PAYMENT_CATEGORY'
+                AND    c050            = :P199_SESSIONID
+                AND    C049            = :P199_TRANNO||TODATE(:P199_TRANS_DATE)||TONUMBER(:P199_ACCOUNTCODE)||TONUMBER(:P199_SERIAL_NO);
+                
+                BEGIN
+                
+                 --===Open error JSON before multiple validations
+                 tbs_util.errorjson_open(p_array=>'Errors');
+                
+                IF :P199_TRANNO IS NULL THEN 
+                    l_errorcount := l_errorcount+1;
+                    tbs_util.errorjson_write(p_pageitem=>'P199_TRANNO',p_errormessage=>'Invalid Voucher No');
+                END IF;
+                
+                IF :P199_TRANS_DATE  IS NULL THEN 
+                    l_errorcount := l_errorcount+1;
+                    tbs_util.errorjson_write(p_pageitem=>'P199_TRANS_DATE',p_errormessage=>'Invalid Voucher date');
+                END IF;
+                
+                IF :P199_SERIAL_NO  IS NULL THEN
+                    l_errorcount := l_errorcount+1;
+                    tbs_util.errorjson_write(p_pageitem=>'P199_SERIAL_NO',p_errormessage=>'Invalid Serial No');
+                END IF; 
+                
+                IF :P199_ACCOUNTCODE  IS NULL THEN 
+                   l_errorcount := l_errorcount+1;
+                    tbs_util.errorjson_write(p_pageitem=>'P199_ACCOUNTCODE',p_errormessage=>'Invalid account name');
+                END IF;
+                
+                IF TONUMBER(NVL(:P199_TRANSAMOUNT,0)) <= 0 THEN 
+                   l_errorcount := l_errorcount+1;
+                    tbs_util.errorjson_write(p_pageitem=>'P199_TRANSAMOUNT',p_errormessage=>'Amount cannot be Zero or negative');
+                END IF;
+                
+                IF :P199_SESSIONID  IS NULL THEN 
+                    l_errorcount := l_errorcount+1;
+                    tbs_util.errorjson_write(p_pageitem=>'P199_SESSIONID',p_errormessage=>'Invalid session ID');
+                END IF;
+                
+                SELECT SUM(TONUMBER(c009))
+                INTO   l_total
+                FROM   apex_collections
+                WHERE  collection_name ='PAYMENT_CATEGORY'
+                AND    c050           = :P199_SESSIONID;
+                
+                IF round(NVL(l_total,0),2) != ROUND(TONUMBER(NVL(:P199_TRANSAMOUNT,0)),2) THEN
+                    l_errorcount := l_errorcount+1;
+                    tbs_util.errorjson_write(p_pageitem=>'P199_TRANSAMOUNT',p_errormessage=>'Category wise total is not matching with Voucher Total.');
+                END IF;
+                
+                  --close error JSON at the end of all validations
+                  tbs_util.errorjson_close;
+                  
+                IF l_errorcount <>0 THEN 
+                   RETURN;
+                END IF;
+                
+                
+                
+                
+                IF l_errorcount = 0 THEN 
+                            /*First delete allready added category from main collection */
+                            FOR d IN cur_tobe_deleted
+                            LOOP
+                               PROC_COLLECTION ( P_COLLECTIONNAME  => 'MAIN_PAYMENT_CATEGORY',P_ACTION =>  'DM', P_SEQID => d.SEQ_ID, P_RESULT       =>  l_result);
+                            END LOOP;
+                
+                            /* Added selected categories to main collection*/
+                            l_serialno :=0;
+                            FOR r IN cur_category
+                            LOOP
+                            l_serialno := l_serialno +1;
+                            PROC_COLLECTION ( P_COLLECTIONNAME  => 'MAIN_PAYMENT_CATEGORY'
+                                                            , P_ACTION       =>  'AM'
+                                                            , P_RESULT       =>  l_result
+                                                            , P_PRIMARYKEY   =>  :P199_TRANNO||TODATE(:P199_TRANS_DATE)||TONUMBER(:P199_ACCOUNTCODE)||TONUMBER(:P199_SERIAL_NO)
+                                                            , p_c050         =>  :P199_SESSIONID
+                                                            , p_c001         =>  :SESSION_COMPANY_CODE
+                                                            , p_c002         =>  :SESSION_LOCATION_CODE
+                                                            , p_c003         =>  :P199_TRANNO
+                                                            , p_c004         =>  :P199_TRANS_DATE
+                                                            , p_c005         =>  :P199_ACCOUNTCODE
+                                                            , p_c006         =>  :P199_SERIAL_NO
+                                                            , p_c007         =>  l_serialno
+                                                            , p_c008         =>  r.CATEGORY_ID
+                                                            , p_c009         =>  r.TRANS_AMOUNT
+                                                            , p_c010         =>  r.PARTY_AMOUNT
+                                                            , p_c011         =>  r.BASE_AMOUNT
+                                                            , p_c012         =>  r.LOCAL_AMOUNT
+                                                            );
+                            END LOOP;
+                END IF;
+                PROC_COLLECTION ( P_COLLECTIONNAME  => 'PAYMENT_CATEGORY',P_ACTION =>  'DC', P_RESULT       =>  l_result);
+                
+                END;
+                ```
+        }
+        execution {
+            sequence: 20
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 32035317148900306
+        }
+    )
+
+)
+

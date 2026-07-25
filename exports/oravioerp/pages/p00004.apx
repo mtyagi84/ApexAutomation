@@ -1,0 +1,291 @@
+page 4 (
+    name: Tree Page
+    title: Tree Page
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region tree (
+        name: Tree
+        type: tree
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select case when connect_by_isleaf = 1 then 0
+                            when level = 1             then 1
+                            else                           -1
+                       end as status, 
+                       level, 
+                       "VF_OPTIONNLABEL" as title, 
+                       null as icon, 
+                       "option_id" as value, 
+                       null as tooltip, 
+                       null as link 
+                from "#OWNER#"."VW_APEX_USER_MENU"
+                start with "parent_option_id" is null
+                connect by prior "option_id" = "parent_option_id"
+                order siblings by "VF_OPTIONNLABEL"
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        settings {
+            nodeLabelColumn: TITLE
+            nodeValueColumn: VALUE
+            hierarchy: notComputed
+            nodeStatusColumn: STATUS
+            hierarchyLevelColumn: LEVEL
+            linkColumn: LINK
+            iconCssClassColumn: ICON
+            defaultIconCssClass: icon-tree-folder
+            iconTypeCssClass: a-Icon
+        }
+    )
+
+    region tree-old (
+        name: Tree oLD
+        type: tree
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select case when connect_by_isleaf = 1 then 0
+                            when level = 1             then 1
+                            else                           -1
+                       end as status, 
+                       level, 
+                       "VF_OPTIONNLABEL" as title, 
+                       null as icon, 
+                       "option_id" as value, 
+                       null as tooltip, 
+                       decode(connect_by_isleaf,0, '','f?p=&APP_ID.:'||TO_CHAR(page_no)||':&SESSION.:::::') as link 
+                from "#OWNER#"."RIC_USER_MENU"
+                start with substr(option_id,1,(length(option_id)-2)) is null
+                connect by prior option_id =substr(option_id,1,(length(option_id)-2))
+                order siblings by "VF_OPTIONNLABEL"
+                
+                
+                
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                js-showMaximizeButton
+                t-Region--showIcon
+                t-Region--removeHeader js-removeLandmark
+                t-Region--accent4
+                t-Region--noBorder
+                t-Region--scrollBody
+                t-Form--noPadding
+                t-Form--leftLabels
+            ]
+        }
+        settings {
+            nodeLabelColumn: TITLE
+            nodeValueColumn: VALUE
+            hierarchy: notComputed
+            nodeStatusColumn: STATUS
+            hierarchyLevelColumn: LEVEL
+            linkColumn: LINK
+            iconCssClassColumn: ICON
+            defaultIconCssClass: icon-tree-folder
+            iconTypeCssClass: a-Icon
+        }
+    )
+
+    button contract-all (
+        buttonName: CONTRACT_ALL
+        label: Collapse All
+        layout {
+            sequence: 10
+            region: @tree-old
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button contract-all-2 (
+        buttonName: CONTRACT_ALL
+        label: Collapse All
+        layout {
+            sequence: 10
+            region: @tree
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button expand-all (
+        buttonName: EXPAND_ALL
+        label: Expand All
+        layout {
+            sequence: 10
+            region: @tree-old
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button expand-all-2 (
+        buttonName: EXPAND_ALL
+        label: Expand All
+        layout {
+            sequence: 10
+            region: @tree
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction contract-all (
+        name: CONTRACT_ALL
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @contract-all
+        }
+
+        action native-tree-collapse (
+            action: collapseTree
+            affectedElements {
+                selectionType: region
+                region: @tree-old
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction contract-all-2 (
+        name: CONTRACT_ALL
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @contract-all-2
+        }
+
+        action native-tree-collapse (
+            action: collapseTree
+            affectedElements {
+                selectionType: region
+                region: @tree
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction expand-all (
+        name: EXPAND_ALL
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @expand-all
+        }
+
+        action native-tree-expand (
+            action: expandTree
+            affectedElements {
+                selectionType: region
+                region: @tree-old
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction expand-all-2 (
+        name: EXPAND_ALL
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @expand-all-2
+        }
+
+        action native-tree-expand (
+            action: expandTree
+            affectedElements {
+                selectionType: region
+                region: @tree
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

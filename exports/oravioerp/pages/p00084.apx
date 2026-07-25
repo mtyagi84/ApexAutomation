@@ -1,0 +1,339 @@
+page 84 (
+    name: Purchase Price Comparison
+    title: Purchase Price Comparison
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    css {
+        fileUrls: #APP_IMAGES#TriopexBS.css
+        inline:
+            ```css
+            .a-IRR-header 
+            {background: powderblue;
+                border: solid 0.1px;
+                color: black;}
+            ```
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region supplier-item-list (
+        name: Supplier Item List
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select supplier_name,
+                       item_name,
+                       nf_purchasecounter,
+                       nf_averageprice,
+                       (select  avg(landed_value_base/((order_pack_qty*packing)+nvl(order_loose_qty,0)))
+                        from    VW_GOODS_RECEIPT_NOTE c
+                        where   c.client_id=:session_company_code
+                        and     b.client_id=c.client_id
+                        and     b.item_id=c.item_id
+                        and     b.supplier_id=c.supplier_id
+                        and     receipt_date=(select max(receipt_date)
+                                                from    VW_GOODS_RECEIPT_NOTE d
+                                                where   d.client_id=:session_company_code
+                                                and     d.item_id=c.item_id
+                                                and     d.supplier_id=c.supplier_id)) nf_lastprice
+                from (
+                select  b.client_id,b.supplier_id,b.supplier_name,b.item_id,b.item_name,count(*) nf_purchasecounter,(sum(landed_value_base)/sum((order_pack_qty*packing)+nvl(order_loose_qty,0))) nf_averageprice
+                from    VW_GOODS_RECEIPT_NOTE b
+                where   client_id=:session_company_code
+                and     (to_char(supplier_id) like nvl(:P84_SUPPLIER_ID,'%') 
+                         or    instr(':'||:P84_SUPPLIER_ID||':',':'||to_char(supplier_id)||':') > 0)
+                group by b.client_id,b.supplier_id,b.supplier_name,b.item_name,b.item_id
+                order by 2) b
+                ```
+            pageItemsToSubmit: P84_SUPPLIER_ID
+        }
+        layout {
+            sequence: 20
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            htmlDomId: MYIR1
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToYOfZ
+            displayPosition: topAndBottomRight
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        actionsMenu {
+            subscription: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 13214159336432260
+        }
+
+        column NF_AVERAGEPRICE (
+            type: plainText
+            heading {
+                heading: Average Price (Base)
+                alignment: end
+            }
+            layout {
+                sequence: 22
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column NF_LASTPRICE (
+            type: plainText
+            heading {
+                heading: Last Purchase Price
+                alignment: end
+            }
+            layout {
+                sequence: 32
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column NF_PURCHASECOUNTER (
+            type: plainText
+            heading {
+                heading: Purchase Counter
+                alignment: end
+            }
+            layout {
+                sequence: 12
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G999G999G990
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column item_name (
+            type: plainText
+            heading {
+                heading: Item Name
+            }
+            layout {
+                sequence: 2
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column supplier_name (
+            type: plainText
+            heading {
+                heading: Supplier Name
+            }
+            layout {
+                sequence: 1
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport 67765 (
+            visibility: primaryDefault
+            view {
+                pivot: true
+                default: pivot
+                rowsPerPage: 50
+            }
+
+            displayColumn NF_AVERAGEPRICE (
+                sequence: 4
+            )
+
+            displayColumn NF_LASTPRICE (
+                sequence: 5
+            )
+
+            displayColumn NF_PURCHASECOUNTER (
+                sequence: 3
+            )
+
+            displayColumn "item_name" (
+                sequence: 2
+            )
+
+            displayColumn "supplier_name" (
+                sequence: 1
+            )
+
+            pivotColumn (
+                column: "supplier_name"
+                layout {
+                    sequence: 1
+                }
+            )
+
+            pivotRowColumn (
+                column: "item_name"
+                layout {
+                    sequence: 1
+                }
+            )
+
+            pivotAggregate ir-pivot-agg (
+                heading: Average Price
+                aggregate {
+                    function: sum
+                    column: NF_AVERAGEPRICE
+                }
+                appearance {
+                    formatMask: 999G999G999G999G990D00
+                }
+                layout {
+                    sequence: 1
+                }
+            )
+
+        )
+
+    )
+
+    region supplier-selection (
+        name: Supplier Selection
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+            columnSpan: 2
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter1
+            regionDisplaySelector: true
+        }
+    )
+
+    pageItem P84_SUPPLIER_ID (
+        type: popupLov
+        label {
+            label: Supplier Name
+            alignment: left
+        }
+        settings {
+            displayAs: modalDialog
+            title: Supplier List
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct supplier_name,supplier_id
+                from VW_GOODS_RECEIPT_NOTE
+                order by 1
+                ```
+        }
+        multipleValues {
+            type: delimitedList
+        }
+        layout {
+            sequence: 10
+            region: @supplier-selection
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-above
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    dynamicAction refresh-report (
+        name: Refresh Report
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P84_SUPPLIER_ID
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @supplier-item-list
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

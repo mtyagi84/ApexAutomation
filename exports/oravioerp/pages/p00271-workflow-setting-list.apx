@@ -1,0 +1,317 @@
+page 271 (
+    name: Workflow Setting List
+    alias: WORKFLOW-SETTING-LIST
+    title: Workflow Setting List
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region workflow-list (
+        name: Workflow List
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 
+                       APPROVAL_HEAD,
+                       APPROVAL_HEAD_ID,
+                       SERIAL_NO,
+                       APPROVAL_COLUMN,
+                       CONDITION_TYPE,
+                       APPNO,
+                       PAGENO,
+                       WAIT_FOR_ALL
+                  from RIC_APPROVAL
+                  WHERE   client_id = :SESSION_COMPANY_CODE
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 907
+                items: {
+                    P907_APPROVAL_HEAD_ID: \#APPROVAL_HEAD_ID#\
+                    P907_CLIENT_ID: &SESSION_COMPANY_CODE.
+                }
+                action: resetPagination
+            }
+            linkIcon: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        advanced {
+            savedReportMappingIdentifier: 288967692585554651
+        }
+
+        column APPNO (
+            type: plainText
+            heading {
+                heading: App No
+                alignment: end
+            }
+            layout {
+                sequence: 40
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column APPROVAL_COLUMN (
+            type: plainText
+            heading {
+                heading: Approval Column
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column APPROVAL_HEAD (
+            type: plainText
+            heading {
+                heading: Approval Head
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column APPROVAL_HEAD_ID (
+            type: plainText
+            heading {
+                heading: Approval Head ID
+            }
+            layout {
+                sequence: 0
+            }
+            source {
+                primaryKey: true
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column CONDITION_TYPE (
+            type: plainText
+            heading {
+                heading: Condition Type
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column PAGENO (
+            type: plainText
+            heading {
+                heading: Page No
+                alignment: end
+            }
+            layout {
+                sequence: 50
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column SERIAL_NO (
+            type: plainText
+            heading {
+                heading: Serial No
+                alignment: end
+            }
+            layout {
+                sequence: 10
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column WAIT_FOR_ALL (
+            type: plainText
+            heading {
+                heading: Wait For All?
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Workflow List
+        }
+
+        savedReport 168916 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn APPNO (
+                sequence: 6
+            )
+
+            displayColumn APPROVAL_COLUMN (
+                sequence: 5
+            )
+
+            displayColumn APPROVAL_HEAD (
+                sequence: 3
+            )
+
+            displayColumn APPROVAL_HEAD_ID (
+                sequence: 2
+            )
+
+            displayColumn CONDITION_TYPE (
+                sequence: 4
+            )
+
+            displayColumn PAGENO (
+                sequence: 7
+            )
+
+            displayColumn SERIAL_NO (
+                sequence: 1
+            )
+
+            displayColumn WAIT_FOR_ALL (
+                sequence: 8
+            )
+
+            sort (
+                column: SERIAL_NO
+                sort {
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: APPROVAL_HEAD
+                sort {
+                    sequence: 2
+                }
+            )
+
+        )
+
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 10
+            region: @workflow-list
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 907
+                clearCache: 188
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction edit-report-dialog-closed (
+        name: Edit Report - Dialog Closed
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @workflow-list
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @workflow-list
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

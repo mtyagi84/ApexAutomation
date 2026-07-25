@@ -1,0 +1,530 @@
+page 47 (
+    name: GRN-Item Wise
+    title: GRN-Item Wise
+    appearance {
+        pageTemplate: @apib-standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region item-wise-grn (
+        name: Item Wise GRN
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 
+                   vf_storename,
+                   vf_suppliername,
+                   vf_receiptno,
+                   df_receiptdate,
+                   vf_supplierbillno,
+                   df_supplierbilldate,
+                   vf_itemcode,
+                   vf_barcode,
+                   vf_itemname,
+                   vf_unitdescription,
+                  
+                   decode(nvl(:P46_CURRENCY,'C'),'C',vf_currencycode,'Base Currency')vf_currencycode,
+                   decode(nvl(:P46_CURRENCY,'C'),'C',nf_transrate,1) nf_transrate,
+                   sum(decode(nvl(:P46_CURRENCY,'C'),'C',nf_purchaseamount,nf_purchaseamountbase)) nf_purchaseamount,
+                  sum(decode(nvl(:P46_CURRENCY,'C'),'C',nf_discountamount,nf_discountamountbase)) nf_discountamount,
+                  sum(decode(nvl(:P46_CURRENCY,'C'),'C',nf_afterdiscountamount,nf_afterdiscountamountbase)) nf_afterdiscountamount,
+                  sum(decode(nvl(:P46_CURRENCY,'C'),'C',nf_vatamount,nf_vatamountbase)) nf_vatamount,
+                  sum(decode(nvl(:P46_CURRENCY,'C'),'C',nf_prevatcharges,nf_prevatchargesbase)) nf_prevatcharges,
+                  sum(decode(nvl(:P46_CURRENCY,'C'),'C',nf_postvatcharges,nf_postvatchargesbase)) nf_postvatcharges,
+                  sum(decode(nvl(:P46_CURRENCY,'C'),'C',nf_vatoncharges,nf_vatonchargesbase)) nf_vatoncharges,
+                  sum(decode(nvl(:P46_CURRENCY,'C'),'C',nf_itemfinalreceiptamount,nf_itemfinalreceiptamountbase)) nf_finalreceiptamount
+                from vw_goodsreceiptnotes a
+                where vf_companycode=:session_company_code
+                and   to_date(df_transdate,'dd-mm-rrrr') >=to_date(:P46_DF_FROMDATE,'dd-mm-rrrr')
+                and   to_date(df_transdate,'dd-mm-rrrr') <=to_date(:P46_DF_TODATE,'dd-mm-rrrr')
+                and   instr(':'||:P46_VF_STORECODE||':',':'||a.vf_storecode||':') > 0
+                and   instr(':'||:P46_NF_SUPPLIERCODE||':',':'||a.nf_suppliercode||':') > 0
+                and   (:P46_REPORTCHOICE like 'A'
+                     or vf_authflag like nvl(:P46_REPORTCHOICE,'A'))
+                group by 
+                   vf_storename,
+                   vf_suppliername,
+                   vf_receiptno,
+                   df_receiptdate,
+                   vf_orderno,
+                   df_orderdate,
+                   vf_deliveryno,
+                   df_deliverydate,
+                   vf_supplierbillno,
+                   df_supplierbilldate,
+                   decode(nvl(:P46_CURRENCY,'C'),'C',vf_currencycode,'Base Currency'),
+                   decode(nvl(:P46_CURRENCY,'C'),'C',nf_transrate,1),
+                    vf_itemcode,
+                   vf_barcode,
+                   vf_itemname,
+                   vf_unitdescription
+                       order by 1,3,2,4
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+                t-Form--slimPadding
+            ]
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            htmlDomId: p1007-classic-report
+            regionDisplaySelector: true
+        }
+        reportLayout {
+            numberOfRows: 10000100
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--altRowsDefault
+                t-Report--rowHighlight
+            ]
+            showNullValuesAs: -
+        }
+        pagination {
+            partialPageRefresh: false
+        }
+        download {
+            csvExportEnabled: true
+            linkText: <div style="display: block;">Download</div>
+            filename: Item Wise GRN
+        }
+
+        column DF_RECEIPTDATE (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Receipt Date
+                alignment: center
+            }
+            layout {
+                sequence: 4
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:80px;">#DF_RECEIPTDATE#</span>
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column DF_SUPPLIERBILLDATE (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 10
+            }
+        )
+
+        column NF_AFTERDISCOUNTAMOUNT (
+            reportColumnQueryId: 15
+            derivedColumn: N
+            heading {
+                heading: After Discount
+                alignment: end
+            }
+            layout {
+                sequence: 13
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            sorting {
+                sortable: false
+            }
+            advanced {
+                computeSum: true
+            }
+        )
+
+        column NF_DISCOUNTAMOUNT (
+            reportColumnQueryId: 14
+            derivedColumn: N
+            heading {
+                heading: Discount
+                alignment: end
+            }
+            layout {
+                sequence: 12
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            sorting {
+                sortable: false
+            }
+            advanced {
+                computeSum: true
+            }
+        )
+
+        column NF_FINALRECEIPTAMOUNT (
+            reportColumnQueryId: 20
+            derivedColumn: N
+            heading {
+                heading: Net Amount
+                alignment: end
+            }
+            layout {
+                sequence: 18
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            sorting {
+                sortable: false
+            }
+            advanced {
+                computeSum: true
+            }
+        )
+
+        column NF_POSTVATCHARGES (
+            reportColumnQueryId: 18
+            derivedColumn: N
+            heading {
+                heading: Charges(Non Vatable)
+                alignment: end
+            }
+            layout {
+                sequence: 16
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            sorting {
+                sortable: false
+            }
+            advanced {
+                computeSum: true
+            }
+        )
+
+        column NF_PREVATCHARGES (
+            reportColumnQueryId: 17
+            derivedColumn: N
+            heading {
+                heading: Chages(Vatable)
+                alignment: end
+            }
+            layout {
+                sequence: 15
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            sorting {
+                sortable: false
+            }
+            advanced {
+                computeSum: true
+            }
+        )
+
+        column NF_PURCHASEAMOUNT (
+            reportColumnQueryId: 13
+            derivedColumn: N
+            heading {
+                heading: Supplier Amount
+                alignment: end
+            }
+            layout {
+                sequence: 11
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            sorting {
+                sortable: false
+            }
+            advanced {
+                computeSum: true
+            }
+        )
+
+        column NF_TRANSRATE (
+            reportColumnQueryId: 12
+            derivedColumn: N
+            heading {
+                heading: Nf Transrate
+                alignment: center
+            }
+            layout {
+                sequence: 20
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column NF_VATAMOUNT (
+            reportColumnQueryId: 16
+            derivedColumn: N
+            heading {
+                heading: VAT
+                alignment: end
+            }
+            layout {
+                sequence: 14
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            sorting {
+                sortable: false
+            }
+            advanced {
+                computeSum: true
+            }
+        )
+
+        column NF_VATONCHARGES (
+            reportColumnQueryId: 19
+            derivedColumn: N
+            heading {
+                heading: VAT (On Charges)
+                alignment: end
+            }
+            layout {
+                sequence: 17
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            sorting {
+                sortable: false
+            }
+            advanced {
+                computeSum: true
+            }
+        )
+
+        column VF_BARCODE (
+            reportColumnQueryId: 8
+            derivedColumn: N
+            heading {
+                heading: Barcode
+                alignment: center
+            }
+            layout {
+                sequence: 6
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column VF_CURRENCYCODE (
+            reportColumnQueryId: 11
+            derivedColumn: N
+            heading {
+                heading: Vf Currencycode
+                alignment: center
+            }
+            layout {
+                sequence: 19
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column VF_ITEMCODE (
+            reportColumnQueryId: 7
+            derivedColumn: N
+            heading {
+                heading: Item Code
+                alignment: center
+            }
+            layout {
+                sequence: 5
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column VF_ITEMNAME (
+            reportColumnQueryId: 9
+            derivedColumn: N
+            heading {
+                heading: Item Name
+                alignment: center
+            }
+            layout {
+                sequence: 7
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:150px;">#VF_ITEMNAME#</span>
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column VF_RECEIPTNO (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Receipt No
+                alignment: center
+            }
+            layout {
+                sequence: 3
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column VF_STORENAME (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: Store
+                alignment: center
+            }
+            layout {
+                sequence: 1
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:150px;">#VF_STORENAME#</span>
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column VF_SUPPLIERBILLNO (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            type: hidden
+            layout {
+                sequence: 9
+            }
+        )
+
+        column VF_SUPPLIERNAME (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Suplier
+                alignment: center
+            }
+            layout {
+                sequence: 2
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column VF_UNITDESCRIPTION (
+            reportColumnQueryId: 10
+            derivedColumn: N
+            heading {
+                heading: Unit
+                alignment: center
+            }
+            layout {
+                sequence: 8
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+    )
+
+    pageItem P47_DF_FROMDATE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 30
+            region: @item-wise-grn
+            slot: regionBody
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P47_DF_TODATE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 40
+            region: @item-wise-grn
+            slot: regionBody
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P47_NF_SUPPLIERCODE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 20
+            region: @item-wise-grn
+            slot: regionBody
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P47_VF_STORECODE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 10
+            region: @item-wise-grn
+            slot: regionBody
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+)
+

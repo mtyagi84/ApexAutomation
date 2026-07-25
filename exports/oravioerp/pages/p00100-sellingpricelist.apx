@@ -1,0 +1,903 @@
+page 100 (
+    name: Selling Price List
+    alias: SELLINGPRICELIST
+    title: Selling Price List
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    security {
+        authorizationScheme: @page-access-rights
+        formAutoComplete: false
+    }
+
+    region breadcrump (
+        name: Breadcrump
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 30
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region filters (
+        name: Filters
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                is-expanded
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    region latest-selling-price-details (
+        name: Latest Selling Price Details
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select a.STORE_ID,
+                       a.CURRENCY_ID,
+                       decode(a.PRICE_TYPE,'C','Customer','POS') PRICE_TYPE,
+                (select c.ACCOUNT_NAME
+                 from   RIM_LEDGERS c
+                 where  a.CLIENT_ID=c.CLIENT_ID
+                 and    a.CUSTOMER_ID=c.ACCOUNT_ID) CUSTOMER_NAME,
+                       a.ENTRY_DATE,
+                       a.EFFECTIVE_DATE,
+                       a.ITEM_ID,
+                       a.BARCODE,
+                 i.ITEM_NAME,
+                 a.COST_PRICE,
+                 a.PRICE,
+                 a.MARGIN_PER,
+                 a.CREATED_BY,
+                 a.CREATION_DATE,
+                 a.MODIFIED_BY,
+                 a.MODIFICATION_DATE,
+                 a.TIMESTAMP,
+                 (select CURRENT_QTY
+                  from   RIM_CURRENT_STOCK s
+                 where a.CLIENT_ID=s.CLIENT_ID
+                 and   a.STORE_ID=s.STORE_ID
+                 and   a.ITEM_ID=s.ITEM_ID) CURRENT_QTY,
+                 i.MAIN_SUPPLIER_NAME
+                 from RIM_SELLING_PRICE a,
+                      VW_STOCK_ITEM i
+                where a.CLIENT_ID=:SESSION_COMPANY_CODE
+                and   a.STORE_ID like nvl(:P100_STORE_ID,'%')
+                and instr(':'||:P100_MAIN_SUPPLIER_ID||':',':'||i.MAIN_SUPPLIER_ID||':') > 0
+                and   nvl(IS_EFFECTIVE,'N')='Y'
+                and NVL(i.IS_ACTIVE,'N')='Y'
+                and   a.CLIENT_ID=i.CLIENT_ID
+                and   a.ITEM_ID=i.ITEM_ID
+                and   a.EFFECTIVE_DATE=(select max(EFFECTIVE_DATE)
+                                        from  RIM_SELLING_PRICE b
+                                        where a.CLIENT_ID=b.CLIENT_ID
+                                        and   a.STORE_ID=b.STORE_ID
+                                        and   a.CURRENCY_ID=b.CURRENCY_ID
+                                        and   a.PRICE_TYPE=b.PRICE_TYPE
+                                        and   a.CUSTOMER_ID=b.CUSTOMER_ID
+                                        and   a.ITEM_ID=b.ITEM_ID
+                                        and   a.BARCODE=b.BARCODE)
+                ```
+            pageItemsToSubmit: [
+                P100_STORE_ID
+                P100_MAIN_SUPPLIER_ID
+            ]
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000010
+        }
+        download {
+            formats: [
+                csv
+                html
+                excel
+            ]
+            sendAsEmail: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 6275152957676395
+        }
+
+        column BARCODE (
+            type: plainText
+            heading {
+                heading: Barcode
+                alignment: center
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: Q
+            }
+        )
+
+        column COST_PRICE (
+            type: plainText
+            heading {
+                heading: Cost Price
+                alignment: center
+            }
+            layout {
+                sequence: 190
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AA
+            }
+        )
+
+        column CREATED_BY (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Created By
+                alignment: center
+            }
+            lov {
+                lov: @lov-username
+            }
+            layout {
+                sequence: 200
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AB
+            }
+        )
+
+        column CREATION_DATE (
+            type: plainText
+            heading {
+                heading: Created on
+                alignment: center
+            }
+            layout {
+                sequence: 210
+                columnAlignment: center
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:90px">#CREATION_DATE#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: AC
+            }
+        )
+
+        column CURRENCY_ID (
+            type: plainText
+            heading {
+                heading: Currency
+                alignment: center
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column CURRENT_QTY (
+            type: plainText
+            heading {
+                heading: Current Stock
+                alignment: end
+            }
+            layout {
+                sequence: 250
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AG
+            }
+        )
+
+        column CUSTOMER_NAME (
+            type: plainText
+            heading {
+                heading: Customer Name
+                alignment: center
+            }
+            layout {
+                sequence: 160
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:200px">#CUSTOMER_NAME#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: X
+            }
+        )
+
+        column EFFECTIVE_DATE (
+            type: plainText
+            heading {
+                heading: Effective Date
+                alignment: center
+            }
+            layout {
+                sequence: 180
+                columnAlignment: center
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:90px">#EFFECTIVE_DATE#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: Z
+            }
+        )
+
+        column ENTRY_DATE (
+            type: plainText
+            heading {
+                heading: Entry Date
+                alignment: center
+            }
+            layout {
+                sequence: 170
+                columnAlignment: center
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:90px">#ENTRY_DATE#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: Y
+            }
+        )
+
+        column ITEM_ID (
+            type: plainText
+            heading {
+                heading: Item Code
+                alignment: center
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column ITEM_NAME (
+            type: plainText
+            heading {
+                heading: Item Name
+                alignment: center
+            }
+            layout {
+                sequence: 90
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:200px">#ITEM_NAME#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column MAIN_SUPPLIER_NAME (
+            type: plainText
+            heading {
+                heading: Supplier Name
+                alignment: center
+            }
+            layout {
+                sequence: 260
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:200px">#MAIN_SUPPLIER_NAME#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AH
+            }
+        )
+
+        column MARGIN_PER (
+            type: plainText
+            heading {
+                heading: Margin (%)
+                alignment: center
+            }
+            layout {
+                sequence: 140
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: V
+            }
+        )
+
+        column MODIFICATION_DATE (
+            type: plainText
+            heading {
+                heading: Modified on
+                alignment: center
+            }
+            layout {
+                sequence: 230
+                columnAlignment: center
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:90px">#MODIFICATION_DATE#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: AE
+            }
+        )
+
+        column MODIFIED_BY (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Modified By
+                alignment: center
+            }
+            lov {
+                lov: @lov-username
+            }
+            layout {
+                sequence: 220
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AD
+            }
+        )
+
+        column PRICE (
+            type: plainText
+            heading {
+                heading: Selling Price
+                alignment: center
+            }
+            layout {
+                sequence: 120
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D000
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: T
+            }
+        )
+
+        column PRICE_TYPE (
+            type: plainText
+            heading {
+                heading: Price For
+                alignment: center
+            }
+            layout {
+                sequence: 150
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: W
+            }
+        )
+
+        column STORE_ID (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Store Code
+                alignment: center
+            }
+            lov {
+                lov: @lov-stores
+            }
+            layout {
+                sequence: 10
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:200px">#STORE_ID#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column TIMESTAMP (
+            type: plainText
+            heading {
+                heading: Timestamp
+                alignment: center
+            }
+            layout {
+                sequence: 240
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:120px">#TIMESTAMP#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AF
+            }
+        )
+
+        page {
+            width: 8.5
+            height: 11
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 21483 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn BARCODE (
+                sequence: 9
+            )
+
+            displayColumn COST_PRICE (
+                sequence: 11
+            )
+
+            displayColumn CREATED_BY (
+                sequence: 15
+            )
+
+            displayColumn CREATION_DATE (
+                sequence: 16
+            )
+
+            displayColumn CURRENCY_ID (
+                sequence: 2
+            )
+
+            displayColumn CURRENT_QTY (
+                sequence: 14
+            )
+
+            displayColumn CUSTOMER_NAME (
+                sequence: 4
+            )
+
+            displayColumn DF_MODIFICATIONDATE (
+                sequence: 18
+            )
+
+            displayColumn EFFECTIVE_DATE (
+                sequence: 7
+            )
+
+            displayColumn ENTRY_DATE (
+                sequence: 6
+            )
+
+            displayColumn ITEM_ID (
+                sequence: 8
+            )
+
+            displayColumn ITEM_NAME (
+                sequence: 10
+            )
+
+            displayColumn MAIN_SUPPLIER_NAME (
+                sequence: 5
+            )
+
+            displayColumn MARGIN_PER (
+                sequence: 12
+            )
+
+            displayColumn MODIFIED_BY (
+                sequence: 17
+            )
+
+            displayColumn PRICE (
+                sequence: 13
+            )
+
+            displayColumn PRICE_TYPE (
+                sequence: 3
+            )
+
+            displayColumn STORE_ID (
+                sequence: 1
+            )
+
+            displayColumn TIMESTAMP (
+                sequence: 19
+            )
+
+        )
+
+    )
+
+    pageItem P100_CHECKALLSUPPLIER (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:Select All Supplier;Y
+        }
+        layout {
+            sequence: 30
+            region: @filters
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            newColumn: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P100_MAIN_SUPPLIER_ID (
+        type: checkboxGroup
+        label {
+            label: Supplier
+            alignment: left
+        }
+        settings {
+            noOfCols: 12
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct MAIN_SUPPLIER_NAME,MAIN_SUPPLIER_ID
+                from VW_STOCK_ITEM 
+                where CLIENT_ID=:SESSION_COMPANY_CODE
+                order by 1
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 40
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P100_STORE_ID (
+        type: selectList
+        label {
+            label: Store Name
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct b.STORE_NAME,a.STORE_ID
+                from RIM_SELLING_PRICE a,
+                     RIM_STORE b
+                where a.CLIENT_ID=b.CLIENT_ID
+                and   a.STORE_ID=b.STORE_ID
+                and   a.CLIENT_ID=:SESSION_COMPANY_CODE
+                and    exists (select 1 from VW_USER_STORE_LINK c
+                              where a.CLIENT_ID=c.CLIENT_ID
+                              and   a.STORE_ID=c.STORE_ID
+                              and   c.USER_ID=:SESSION_USER_CODE)
+                order by 1
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 10
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button refreshscreen (
+        buttonName: RefreshScreen
+        label: Refresh Screen
+        layout {
+            sequence: 20
+            region: @filters
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+                t-Button--gapTop
+            ]
+            icon: fa-refresh
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction check-all-supplier (
+        name: check all supplier
+        execution {
+            sequence: 70
+        }
+        when {
+            selectionType: items
+            items: P100_CHECKALLSUPPLIER
+        }
+        clientSideCondition {
+            type: item=value
+            item: P100_CHECKALLSUPPLIER
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P100_MAIN_SUPPLIER_ID',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P100_MAIN_SUPPLIER_ID',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction new (
+        name: New
+        execution {
+            sequence: 80
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @refreshscreen
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @latest-selling-price-details
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-report (
+        name: Refresh Report
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P100_SCHEME_ID
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @latest-selling-price-details
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction set-values (
+        name: Set Values
+        execution {
+            sequence: 90
+        }
+        when {
+            event: ready
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P100_MAIN_SUPPLIER_ID',true);
+                    ```
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: Y
+                suppressChangeEvent: true
+            }
+            affectedElements {
+                selectionType: items
+                items: [
+                    P100_CHECKALLSUPPLIER
+                    P100_MAIN_SUPPLIER_ID
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+)
+

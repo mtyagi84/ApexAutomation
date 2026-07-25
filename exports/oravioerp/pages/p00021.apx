@@ -1,0 +1,288 @@
+page 21 (
+    name: Common Master Types
+    title: Common Master Types
+    appearance {
+        pageTemplate: @apib-standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    css {
+        fileUrls: #APP_IMAGES#TriopexBS.css
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region common-masters (
+        name: Common Masters
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select b.vf_mastertype,a.VF_DESCRIPTIONCODE,a.VF_DESCRIPTION 
+                from   tm_commonmasters a,
+                       tm_commonmastertypes b
+                where a.vf_companycode=b.vf_companycode
+                and   a.nf_typecode=b.nf_typecode
+                and   to_char(a.nf_typecode) like decode(nvl(:P21_NF_TYPECODE,'A'),'A','%',nvl(:P21_NF_TYPECODE,'A'))
+                order by 2
+                ```
+            pageItemsToSubmit: P21_NF_TYPECODE
+        }
+        layout {
+            sequence: 20
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            htmlDomId: MYIR2
+            regionDisplaySelector: true
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000010
+        }
+        advanced {
+            savedReportMappingIdentifier: 2017164920316015
+        }
+
+        column VF_DESCRIPTION (
+            type: plainText
+            heading {
+                heading: Description
+                alignment: center
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column VF_DESCRIPTIONCODE (
+            type: plainText
+            heading {
+                heading: Code
+                alignment: center
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column VF_MASTERTYPE (
+            type: plainText
+            heading {
+                heading: Master Type
+                alignment: center
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        page {
+            width: 8.5
+            height: 11
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 20579 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn VF_DESCRIPTION (
+                sequence: 3
+            )
+
+            displayColumn VF_DESCRIPTIONCODE (
+                sequence: 2
+            )
+
+            displayColumn VF_MASTERTYPE (
+                sequence: 1
+            )
+
+            controlBreak (
+                column: VF_MASTERTYPE
+                layout {
+                    sequence: 1
+                }
+            )
+
+        )
+
+    )
+
+    region filter (
+        name: Filter
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                is-expanded
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter1
+            regionDisplaySelector: true
+        }
+    )
+
+    pageItem P21_NF_TYPECODE (
+        type: selectList
+        label {
+            label: Master Type
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT vf_mastertype,to_char(nf_typecode) nf_typecode
+                FROM   tm_commonmastertypes 
+                WHERE vf_companycode=:SESSION_COMPANY_CODE
+                union all 
+                select 'All' vf_mastertype,'A' nf_typecode from dual
+                ORDER BY 1
+                ```
+        }
+        layout {
+            sequence: 10
+            region: @filter
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button print (
+        buttonName: Print
+        label: Print PDF
+        layout {
+            sequence: 20
+            region: @filter
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction print-pdf (
+        name: Print Pdf
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @print
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: javascript:window.open('HTTP://&SESSION_HOST_NAME.:9002/reports/rwservlet?report=&SESSION_SOURCEDIR.:/litelink/litelinkB/rpt/th_configureinitialdata.rdf&destype=cache&desformat=pdf&userid=apib/apiB@orcl P_NFTYPECODE=&P21_NF_TYPECODE. P_COMPANYCODE=&SESSION_COMPANY_CODE.','_blank');
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-report (
+        name: Refresh Report
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P21_NF_TYPECODE
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @common-masters
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-submit-page (
+            action: submitPage
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

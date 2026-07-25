@@ -1,0 +1,1695 @@
+page 146 (
+    name: Create Stock Levels
+    alias: CREATE-STOCK-LEVELS
+    title: Create Stock Levels
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region buttons (
+        name: BUTTONS
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: [
+                #DEFAULT#
+                t-ButtonRegion--slimPadding
+                t-Form--slimPadding
+            ]
+        }
+    )
+
+    region level-data (
+        name: Level Data
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT 
+                     C001 LEVEL_ID,
+                     C002 LEVEL_DESCRIPTION,
+                     C003 LEVEL_ALIAS
+                FROM  APEX_COLLECTIONS
+                WHERE COLLECTION_NAME='ALL_LEVEL_COLLECTION'
+                AND   C004 =:P146_LEVEL_TYPE
+                AND   C005 LIKE DECODE(:P146_LEVEL_TYPE,'0','0','1',:P146_VF_LEVELCODEZERO,'2',:P146_VF_LEVELCODEONE,'3',:P146_VF_LEVELCODETWO)
+                AND   NVL(C006,'O')<>'D' --- FLAG FOR DELETED LEVELS
+                
+                
+                
+                
+                ```
+            pageItemsToSubmit: [
+                P146_LEVEL_TYPE
+                P146_VF_LEVELCODEZERO
+                P146_VF_LEVELCODEONE
+                P146_VF_LEVELCODETWO
+            ]
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            htmlDomId: IG_LEVELS
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+        componentAppearance {
+            selectFirstRow: false
+        }
+        toolbar {
+            show: false
+        }
+        enableUsersTo {
+            flashback: false
+            defineChartView: false
+            download: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 12704545593816525
+        }
+
+        savedReport 127294 (
+            visibility: primary
+            view {
+                default: grid
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @LEVEL_ID
+                layout {
+                    show: false
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @LEVEL_DESCRIPTION
+                layout {
+                    sequence: 1
+                }
+            )
+
+            displayColumn (
+                column: @LEVEL_ALIAS
+                layout {
+                    sequence: 2
+                }
+            )
+
+        )
+
+        column APEX$ROW_SELECTOR (
+            type: rowSelector
+            settings {
+                enableMultiSelect: false
+            }
+            layout {
+                sequence: 10
+            }
+        )
+
+        column LEVEL_ALIAS (
+            type: textField
+            heading {
+                heading: Display Code
+            }
+            layout {
+                sequence: 50
+            }
+            validation {
+                valueRequired: true
+                maxLength: 32767
+            }
+            source {
+                databaseColumn: LEVEL_ALIAS
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column LEVEL_DESCRIPTION (
+            type: textField
+            heading {
+                heading: Level Description
+            }
+            layout {
+                sequence: 40
+            }
+            validation {
+                maxLength: 32767
+            }
+            source {
+                databaseColumn: LEVEL_DESCRIPTION
+                dataType: varchar2
+                primaryKey: true
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column LEVEL_ID (
+            type: textarea
+            heading {
+                heading: Level Id
+            }
+            layout {
+                sequence: 60
+            }
+            validation {
+                maxLength: 32767
+            }
+            source {
+                databaseColumn: LEVEL_ID
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+    )
+
+    region levels (
+        name: Levels
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    pageItem P146_LEVEL_TYPE (
+        type: radioGroup
+        label {
+            alignment: left
+        }
+        settings {
+            noOfCols: 5
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Select Level;-,Level Zero;0,Level One;1,Level Two;2,Level Three;3
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @levels
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--radioButtonGroup
+                t-Form-fieldContainer--boldDisplay
+            ]
+        }
+        default {
+            type: static
+            staticValue: -
+        }
+    )
+
+    pageItem P146_SELETED_LEVELCODE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 50
+            region: @levels
+            slot: regionBody
+        }
+    )
+
+    pageItem P146_VF_LEVELCODEONE (
+        type: popupLov
+        label {
+            label: Level One
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select LEVEL_DESCRIPTION,LEVEL_ID
+                from RIM_ITEM_LEVEL_ONE
+                where CLIENT_ID=:SESSION_COMPANY_CODE
+                and   LEVEL_ZERO=:P146_VF_LEVELCODEZERO
+                order by 1
+                ```
+        }
+        cascadingLov {
+            parentItems: P146_VF_LEVELCODEZERO
+            itemsToSubmit: P146_VF_LEVELCODEZERO
+        }
+        layout {
+            sequence: 30
+            region: @levels
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P146_VF_LEVELCODETWO (
+        type: popupLov
+        label {
+            label: Level Two
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select LEVEL_DESCRIPTION,LEVEL_ID
+                from RIM_ITEM_LEVEL_TWO
+                where CLIENT_ID=:SESSION_COMPANY_CODE
+                and   LEVEL_ONE=:P146_VF_LEVELCODEONE
+                order by 1
+                ```
+        }
+        cascadingLov {
+            parentItems: P146_VF_LEVELCODEONE
+            itemsToSubmit: P146_VF_LEVELCODEONE
+        }
+        layout {
+            sequence: 40
+            region: @levels
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P146_VF_LEVELCODEZERO (
+        type: popupLov
+        label {
+            label: Level Zero
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select LEVEL_DESCRIPTION,LEVEL_ID
+                from RIM_ITEM_LEVEL_ZERO
+                where CLIENT_ID=:SESSION_COMPANY_CODE
+                order by 1
+                ```
+        }
+        layout {
+            sequence: 20
+            region: @levels
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    button add-row (
+        buttonName: ADD_ROW
+        label: Add Row
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--success
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-plus-square
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button close (
+        buttonName: CLOSE
+        label: Close
+        layout {
+            sequence: 40
+            region: @breadcrumb
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--warning
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-circle-arrow-out-west
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 95
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button delete-row (
+        buttonName: DELETE_ROW
+        label: Delete Row
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--danger
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-trash
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Save
+        layout {
+            sequence: 30
+            region: @breadcrumb
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-save
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction add-row (
+        name: Add Row
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @add-row
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    var passed =true;
+                    if (apex.item("P146_LEVEL_TYPE").getValue() == '-' || apex.item("P146_LEVEL_TYPE").getValue() == null || apex.item("P146_LEVEL_TYPE").getValue() =='undefined') 
+                    {
+                       apex.message.alert('Please select Level types');
+                       passed =false;
+                    }
+                    
+                    
+                    if (apex.item("P146_LEVEL_TYPE").getValue() == '1' && (apex.item("P146_VF_LEVELCODEZERO").getValue() == null|| apex.item("P146_VF_LEVELCODEZERO").getValue() =='' || apex.item("P146_VF_LEVELCODEZERO").getValue() =='undefined')) 
+                    {
+                       apex.message.alert('Please select Level Zero');
+                       passed =false;
+                    }
+                    
+                    if (apex.item("P146_LEVEL_TYPE").getValue() == '2' && (apex.item("P146_VF_LEVELCODEZERO").getValue() == null|| apex.item("P146_VF_LEVELCODEZERO").getValue() =='' || apex.item("P146_VF_LEVELCODEZERO").getValue() =='undefined')) 
+                    {
+                       apex.message.alert('Please select Level Zero');
+                       passed =false;
+                    }
+                    
+                    if (apex.item("P146_LEVEL_TYPE").getValue() == '2' && (apex.item("P146_VF_LEVELCODEONE").getValue() == null|| apex.item("P146_VF_LEVELCODEONE").getValue() =='' || apex.item("P146_VF_LEVELCODEONE").getValue() =='undefined')) 
+                    {
+                       apex.message.alert('Please select Level One');
+                       passed =false;
+                    }
+                    
+                    if (apex.item("P146_LEVEL_TYPE").getValue() == '3' && (apex.item("P146_VF_LEVELCODEZERO").getValue() == null|| apex.item("P146_VF_LEVELCODEZERO").getValue() =='' || apex.item("P146_VF_LEVELCODEZERO").getValue() =='undefined')) 
+                    {
+                       apex.message.alert('Please select Level Zero');
+                       passed =false;
+                    }
+                    
+                    if (apex.item("P146_LEVEL_TYPE").getValue() == '3' && (apex.item("P146_VF_LEVELCODEONE").getValue() == null|| apex.item("P146_VF_LEVELCODEONE").getValue() =='' || apex.item("P146_VF_LEVELCODEONE").getValue() =='undefined')) 
+                    {
+                       apex.message.alert('Please select Level One');
+                       passed =false;
+                    }
+                    
+                    if (apex.item("P146_LEVEL_TYPE").getValue() == '3' && (apex.item("P146_VF_LEVELCODETWO").getValue() == null|| apex.item("P146_VF_LEVELCODETWO").getValue() =='' || apex.item("P146_VF_LEVELCODETWO").getValue() =='undefined')) 
+                    {
+                       apex.message.alert('Please select Level Two');
+                       passed =false;
+                    }
+                    
+                    if (passed ) {
+                    apex.region( "IG_LEVELS" ).widget().interactiveGrid( "getActions" ).invoke( "selection-add-row" );
+                    }
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction delete-row (
+        name: Delete Row
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @delete-row
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.server.process("Delete_Levelcode", {
+                        x01: "test",
+                        f01:  'xx' ,
+                        PAGE_ITEMS: "#P146_LEVEL_TYPE,#P146_SELETED_LEVELCODE"
+                    }, {
+                        dataType: 'text',
+                        success: function (data) {
+                           
+                            var parsedData = JSON.parse(data);
+                           if (parsedData.output[0].lv_error_code == 1) {
+                               apex.region( "IG_LEVELS" ).widget().interactiveGrid( "getActions" ).invoke( "selection-delete" );
+                               apex.region( "IG_LEVELS" ).widget().interactiveGrid('getViews', 'grid').model.clearChanges();
+                               apex.region( "IG_LEVELS" ).refresh();
+                           }else {
+                               apex.message.alert(parsedData.output[0].lv_error_msg);
+                           }
+                    
+                        },
+                        error: function( jqXHR, textStatus, errorThrown ) {
+                             apex.message.alert('Error Please contact Technical team.');
+                      }
+                    });
+                    
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction get-selected-level-code (
+        name: Get Selected Level Code
+        execution {
+            sequence: 110
+        }
+        when {
+            event: region/interactiveGrid/interactivegridselectionchange
+            selectionType: region
+            region: @level-data
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    var model =this.data.model;
+                    apex.item("P146_SELETED_LEVELCODE").setValue(model.getValue(this.data.selectedRecords[0],"LEVEL_ID"));
+                    if (apex.item("P146_SELETED_LEVELCODE").getValue() == '' || apex.item("P146_SELETED_LEVELCODE").getValue() == null || apex.item("P146_SELETED_LEVELCODE").getValue() =='undefined') 
+                    {
+                        apex.item("P146_SELETED_LEVELCODE").setValue('new');
+                    }
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction hide-level (
+        name: Hide Level
+        execution {
+            sequence: 40
+        }
+        when {
+            selectionType: items
+            items: P146_LEVEL_TYPE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P146_LEVEL_TYPE
+            value: -
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: items
+                items: [
+                    P146_VF_LEVELCODEZERO
+                    P146_VF_LEVELCODEONE
+                    P146_VF_LEVELCODETWO
+                ]
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-hide-2 (
+            action: hide
+            affectedElements {
+                selectionType: button
+                button: @add-row
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-hide-3 (
+            action: hide
+            affectedElements {
+                selectionType: button
+                button: @delete-row
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-hide-4 (
+            action: hide
+            affectedElements {
+                selectionType: button
+                button: @save
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+        action native-hide-5 (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @level-data
+            }
+            execution {
+                sequence: 50
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction new (
+        name: New
+        execution {
+            sequence: 120
+        }
+        when {
+            selectionType: items
+            items: P146_VF_LEVELCODEZERO
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.region("IG_LEVELS").widget().interactiveGrid('getViews', 'grid').model.clearChanges();
+                    apex.region("IG_LEVELS").refresh();
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction new-2 (
+        name: New_1
+        execution {
+            sequence: 140
+        }
+        when {
+            selectionType: items
+            items: P146_VF_LEVELCODEONE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.region("IG_LEVELS").widget().interactiveGrid('getViews', 'grid').model.clearChanges();
+                    apex.region("IG_LEVELS").refresh();
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction new-3 (
+        name: New_2
+        execution {
+            sequence: 150
+        }
+        when {
+            selectionType: items
+            items: P146_VF_LEVELCODETWO
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.region("IG_LEVELS").widget().interactiveGrid('getViews', 'grid').model.clearChanges();
+                    apex.region("IG_LEVELS").refresh();
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refres-level-0-data (
+        name: Refres Level 0 Data
+        execution {
+            sequence: 130
+        }
+        when {
+            selectionType: items
+            items: P146_LEVEL_TYPE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P146_LEVEL_TYPE
+            value: 0
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.region("IG_LEVELS").widget().interactiveGrid('getViews', 'grid').model.clearChanges();
+                    apex.region("IG_LEVELS").refresh();
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction save-levels (
+        name: Save Levels
+        execution {
+            sequence: 30
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @save
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.region( "IG_LEVELS" ).widget().interactiveGrid( "getActions" ).invoke( "save" );
+                    
+                    apex.server.process("Delete_Levels_on_Save", {
+                        x01: "test",
+                        f01:  'xx' ,
+                        PAGE_ITEMS: "#P146_LEVEL_TYPE,#P146_SELETED_LEVELCODE,#P146_VF_LEVELCODEZERO,#P146_VF_LEVELCODEONE,#P146_VF_LEVELCODETWO"
+                    }, {
+                        dataType: 'text',
+                        success: function (data) {
+                           
+                            var parsedData = JSON.parse(data);
+                           if (parsedData.output[0].lv_error_code == 1) {
+                               apex.region( "IG_LEVELS" ).widget().interactiveGrid('getViews', 'grid').model.clearChanges();
+                               apex.region( "IG_LEVELS" ).refresh();
+                           }else {
+                               apex.message.alert(parsedData.output[0].lv_error_msg);
+                           }
+                    
+                        },
+                        error: function( jqXHR, textStatus, errorThrown ) {
+                             apex.message.alert('Error Please contact Technical team.');
+                      }
+                    });
+                    
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction set-level-codes-to-null (
+        name: Set Level codes to null
+        execution {
+            sequence: 160
+        }
+        when {
+            selectionType: items
+            items: P146_LEVEL_TYPE
+        }
+
+        action native-set-value (
+            action: setValue
+            settings {
+                type: plsqlExpression
+                plsqlExpression: null
+            }
+            affectedElements {
+                selectionType: items
+                items: [
+                    P146_VF_LEVELCODEZERO
+                    P146_VF_LEVELCODEONE
+                    P146_VF_LEVELCODETWO
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction show-level (
+        name: Show Level0
+        execution {
+            sequence: 70
+        }
+        when {
+            selectionType: items
+            items: P146_LEVEL_TYPE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P146_LEVEL_TYPE
+            value: 1
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: items
+                items: [
+                    P146_VF_LEVELCODEONE
+                    P146_VF_LEVELCODETWO
+                ]
+            }
+            execution {
+                sequence: 60
+                fireOnInit: false
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: items
+                items: P146_VF_LEVELCODEZERO
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-show-2 (
+            action: show
+            affectedElements {
+                selectionType: button
+                button: @add-row
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-show-3 (
+            action: show
+            affectedElements {
+                selectionType: button
+                button: @delete-row
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+        action native-show-4 (
+            action: show
+            affectedElements {
+                selectionType: button
+                button: @save
+            }
+            execution {
+                sequence: 50
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction show-level-2 (
+        name: Show Level01
+        execution {
+            sequence: 80
+        }
+        when {
+            selectionType: items
+            items: P146_LEVEL_TYPE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P146_LEVEL_TYPE
+            value: 2
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: items
+                items: P146_VF_LEVELCODETWO
+            }
+            execution {
+                sequence: 50
+                fireOnInit: false
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: items
+                items: [
+                    P146_VF_LEVELCODEZERO
+                    P146_VF_LEVELCODEONE
+                ]
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-show-2 (
+            action: show
+            affectedElements {
+                selectionType: button
+                button: @add-row
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-show-3 (
+            action: show
+            affectedElements {
+                selectionType: button
+                button: @delete-row
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-show-4 (
+            action: show
+            affectedElements {
+                selectionType: button
+                button: @save
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction show-level-3 (
+        name: Show Level012
+        execution {
+            sequence: 90
+        }
+        when {
+            selectionType: items
+            items: P146_LEVEL_TYPE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P146_LEVEL_TYPE
+            value: 3
+        }
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: items
+                items: [
+                    P146_VF_LEVELCODEZERO
+                    P146_VF_LEVELCODEONE
+                    P146_VF_LEVELCODETWO
+                ]
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-show-2 (
+            action: show
+            affectedElements {
+                selectionType: button
+                button: @add-row
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-show-3 (
+            action: show
+            affectedElements {
+                selectionType: button
+                button: @delete-row
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-show-4 (
+            action: show
+            affectedElements {
+                selectionType: button
+                button: @save
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction show-region (
+        name: Show Region
+        execution {
+            sequence: 60
+        }
+        when {
+            selectionType: items
+            items: P146_LEVEL_TYPE
+        }
+        clientSideCondition {
+            type: item!=value
+            item: P146_LEVEL_TYPE
+            value: -
+        }
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @level-data
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction show-save-at-level-zero (
+        name: Show Save at Level Zero
+        execution {
+            sequence: 50
+        }
+        when {
+            selectionType: items
+            items: P146_LEVEL_TYPE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P146_LEVEL_TYPE
+            value: 0
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: items
+                items: [
+                    P146_VF_LEVELCODEZERO
+                    P146_VF_LEVELCODEONE
+                    P146_VF_LEVELCODETWO
+                ]
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: button
+                button: @add-row
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-show-2 (
+            action: show
+            affectedElements {
+                selectionType: button
+                button: @delete-row
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-show-3 (
+            action: show
+            affectedElements {
+                selectionType: button
+                button: @save
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    process create-collection (
+        name: Create Collection
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                V_RESULT   VARCHAR2(100);
+                CURSOR CUR_ALL_LEVELS IS 
+                SELECT LEVEL_ID,LEVEL_DESCRIPTION,LEVEL_ALIAS, 0 LEVEL_TYPE, '0' PARENTCODE
+                FROM  RIM_ITEM_LEVEL_ZERO
+                WHERE CLIENT_ID=:SESSION_COMPANY_CODE
+                UNION ALL
+                SELECT LEVEL_ID,LEVEL_DESCRIPTION,LEVEL_ALIAS , 1 LEVEL_TYPE, LEVEL_ZERO PARENTCODE
+                FROM RIM_ITEM_LEVEL_ONE
+                WHERE CLIENT_ID=:SESSION_COMPANY_CODE
+                UNION ALL
+                SELECT LEVEL_ID,LEVEL_DESCRIPTION,LEVEL_ALIAS , 2 LEVEL_TYPE, LEVEL_ONE PARENTCODE
+                FROM RIM_ITEM_LEVEL_TWO
+                WHERE CLIENT_ID=:SESSION_COMPANY_CODE
+                UNION ALL
+                SELECT LEVEL_ID,LEVEL_DESCRIPTION,LEVEL_ALIAS , 3 LEVEL_TYPE, LEVEL_TWO PARENTCODE
+                FROM   RIM_ITEM_LEVEL_THREE
+                WHERE CLIENT_ID=:SESSION_COMPANY_CODE
+                ORDER BY 4;
+                BEGIN
+                
+                PROC_COLLECTION (P_COLLECTIONNAME => 'ALL_LEVEL_COLLECTION',
+                                P_ACTION          => 'DC',
+                                P_RESULT          => V_RESULT);
+                                
+                FOR R IN CUR_ALL_LEVELS
+                LOOP
+                PROC_COLLECTION (P_COLLECTIONNAME => 'ALL_LEVEL_COLLECTION',
+                                P_ACTION          => 'AM',
+                                P_RESULT          => V_RESULT,
+                                P_PRIMARYKEY      => R.LEVEL_TYPE||R.LEVEL_ID,
+                                P_C001            => R.LEVEL_ID,
+                                P_C002            => R.LEVEL_DESCRIPTION,
+                                P_C003            => R.LEVEL_ALIAS,
+                                P_C004            => R.LEVEL_TYPE,
+                                P_C005            => R.PARENTCODE,
+                                P_C006            => 'O');
+                END LOOP;
+                                END;
+                
+                ```
+        }
+        execution {
+            sequence: 20
+            point: afterHeader
+        }
+        advanced {
+            executionMappingIdentifier: 12706975537816549
+        }
+    )
+
+    process delete-levelcode (
+        name: Delete_Levelcode
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                V_COUNT       NUMBER;
+                V_LEVELCODE   VARCHAR2(8);
+                V_RETURN      VARCHAR2(50);
+                V_ERRORCODE   NUMBER;
+                V_RESULT      VARCHAR2(100);
+                V_SEQID       VARCHAR2(1000);
+                BEGIN
+                V_COUNT:=0;
+                IF :P146_LEVEL_TYPE='0' THEN 
+                    SELECT COUNT(*)
+                    INTO   V_COUNT
+                    FROM   RIM_STOCK_ITEM
+                    WHERE  LEVEL_ZERO=:P146_SELETED_LEVELCODE;
+                ELSIF :P146_LEVEL_TYPE='1' THEN 
+                    SELECT COUNT(*)
+                    INTO   V_COUNT
+                    FROM   RIM_STOCK_ITEM
+                    WHERE  LEVEL_ONE=:P146_SELETED_LEVELCODE;
+                ELSIF :P146_LEVEL_TYPE='2' THEN 
+                    SELECT COUNT(*)
+                    INTO   V_COUNT
+                    FROM   RIM_STOCK_ITEM
+                    WHERE  LEVEL_TWO=:P146_SELETED_LEVELCODE;
+                ELSIF :P146_LEVEL_TYPE='3' THEN 
+                    SELECT COUNT(*)
+                    INTO   V_COUNT
+                    FROM   RIM_STOCK_ITEM
+                    WHERE  LEVEL_THREE=:P146_SELETED_LEVELCODE;
+                END IF;
+                
+                IF NVL(V_COUNT,0)>0 THEN 
+                   SELECT 'Item exists under Level '||DECODE(:P146_LEVEL_TYPE,'0','Zero','1','One','2','Two','3','Three')||'.  Cannot delete'
+                   INTO   V_RETURN
+                   FROM   DUAL;
+                   V_ERRORCODE:=0;
+                else 
+                  -----GET MEMBER SEQUENCE ID
+                  PROC_COLLECTION (P_COLLECTIONNAME => 'ALL_LEVEL_COLLECTION',
+                                P_ACTION          =>  'GS',
+                                P_RESULT          =>  V_SEQID,
+                                P_PRIMARYKEY      => :P146_LEVEL_TYPE||:P146_SELETED_LEVELCODE);
+                  PROC_COLLECTION (P_COLLECTIONNAME => 'ALL_LEVEL_COLLECTION',
+                                P_ACTION          =>  'UM',
+                                P_RESULT          =>  V_RESULT,
+                                P_PRIMARYKEY      => :P146_LEVEL_TYPE||:P146_SELETED_LEVELCODE,
+                                P_SEQID           => V_SEQID,
+                                P_C006            => 'D');
+                  
+                  v_return:='OK';
+                  V_ERRORCODE:=1;
+                END IF;
+                
+                /* below, the function return a JSON formatted string*/
+                  apex_json.open_object;
+                  apex_json.open_array('output');
+                  apex_json.open_object;
+                  apex_json.write('lv_error_code', V_ERRORCODE);
+                  apex_json.write('lv_error_msg', v_return);
+                  apex_json.close_object; 
+                  apex_json.close_array;
+                  apex_json.close_object;
+                
+                end ;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 12705589627816535
+        }
+    )
+
+    process delete-levels-on-save (
+        name: Delete_Levels_on_Save
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                Declare
+                V_ERRORCODE    VARCHAR2(10);
+                V_RETURN       VARCHAR2(100);
+                CURSOR CUR_DELETELEVELS IS 
+                SELECT 
+                     C001 LEVEL_ID,
+                     C002 LEVEL_DESCRIPTION,
+                     C003 LEVEL_ALIAS,
+                     C004 LEVELTYPE,
+                     C005 PARENTCODE
+                FROM  APEX_COLLECTIONS
+                WHERE COLLECTION_NAME='ALL_LEVEL_COLLECTION'
+                AND   C004 =:P146_LEVEL_TYPE
+                AND   C005 LIKE DECODE(:P146_LEVEL_TYPE,'0','0','1',:P146_VF_LEVELCODEZERO,'2',:P146_VF_LEVELCODEONE,'3',:P146_VF_LEVELCODETWO)
+                AND   NVL(C006,'O')='D' --- FLAG FOR DELETED LEVELS
+                ;
+                
+                V_RESULT   VARCHAR2(200);
+                begin
+                
+                BEGIN
+                --============DELETE LEVELS
+                FOR R IN CUR_DELETELEVELS
+                LOOP
+                   DELETE RIM_ITEM_LEVEL_ZERO
+                   WHERE  CLIENT_ID=:SESSION_COMPANY_CODE
+                   AND    LEVEL_ID=R.LEVEL_ID;
+                   
+                   DELETE RIM_ITEM_LEVEL_ONE
+                   WHERE  CLIENT_ID=:SESSION_COMPANY_CODE
+                   AND    LEVEL_ID=R.LEVEL_ID
+                   AND    LEVEL_ZERO=R.PARENTCODE;
+                
+                   DELETE RIM_ITEM_LEVEL_TWO
+                   WHERE  CLIENT_ID=:SESSION_COMPANY_CODE
+                   AND    LEVEL_ID=R.LEVEL_ID
+                   AND    LEVEL_ONE=R.PARENTCODE;
+                
+                   DELETE RIM_ITEM_LEVEL_THREE
+                   WHERE  CLIENT_ID=:SESSION_COMPANY_CODE
+                   AND    LEVEL_ID=R.LEVEL_ID
+                   AND    LEVEL_TWO=R.PARENTCODE;
+                   
+                   PROC_COLLECTION ( P_COLLECTIONNAME => 'ALL_LEVEL_COLLECTION',
+                                                    P_ACTION          => 'DM',
+                                                    P_RESULT          => V_RESULT,
+                                                    P_PRIMARYKEY      => R.LEVEL_ID||R.LEVEL_ID);
+                END LOOP;
+                V_ERRORCODE:='1';
+                V_RETURN   :='OK';
+                EXCEPTION WHEN OTHERS THEN 
+                 V_ERRORCODE:='1';
+                 V_RETURN   :=SQLERRM;
+                END;
+                /* below, the function return a JSON formatted string*/
+                  apex_json.open_object;
+                  apex_json.open_array('output');
+                  apex_json.open_object;
+                  apex_json.write('lv_error_code', V_ERRORCODE);
+                  apex_json.write('lv_error_msg', V_RETURN);
+                  apex_json.close_object; 
+                  apex_json.close_array;
+                  apex_json.close_object;
+                END;
+                ```
+        }
+        execution {
+            sequence: 20
+            point: ajaxCallback
+        }
+        successMessage {
+            successMessage: Levle(s) Created, Updated or Deleted Successfully.
+        }
+        error {
+            errorMessage: You cannot delete Levels. Child records exist. Please Delete in order of Level 3, Level 2, Level 1 and Level Zero
+        }
+        advanced {
+            executionMappingIdentifier: 12921034029795701
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+    )
+
+    process level-data-save-interactive-grid-data (
+        name: Level Data - Save Interactive Grid Data
+        type: executeCode
+        editableRegion: @level-data
+        source {
+            plsqlCode:
+                ```plsql
+                Declare
+                lcode varchar2(6);
+                n     number;
+                V_RESULT   VARCHAR2(200);
+                begin
+                
+                
+                if :APEX$ROW_STATUS='C' then
+                                if :P146_LEVEL_TYPE='0' then 
+                                  lcode :=NULL;
+                                  begin
+                                  select nvl(max(to_number(LEVEL_ID)),0)+1
+                                  into   lcode
+                                  from   RIM_ITEM_LEVEL_ZERO
+                                  where  CLIENT_ID=:SESSION_COMPANY_CODE;
+                                  Exception when no_data_found then 
+                                  lcode:=1;
+                                  end;
+                                  lcode:=LPAD(lcode,6,'0');
+                                  insert into RIM_ITEM_LEVEL_ZERO(CLIENT_ID,LEVEL_ID,LEVEL_DESCRIPTION,LEVEL_ALIAS,CREATED_BY,CREATION_DATE,TIMESTAMP)
+                                  values (:SESSION_COMPANY_CODE,lcode,:LEVEL_DESCRIPTION,:LEVEL_ALIAS,:SESSION_USER_CODE,sysdate,TO_CHAR(SYSDATE,'DD-MM-RRRR HH24:MI:SS'));
+                                  PROC_COLLECTION ( P_COLLECTIONNAME => 'ALL_LEVEL_COLLECTION',
+                                                    P_ACTION          => 'AM',
+                                                    P_RESULT          => V_RESULT,
+                                                    P_PRIMARYKEY      => :P146_LEVEL_TYPE||lcode,
+                                                    P_C001            => lcode,
+                                                    P_C002            => :LEVEL_DESCRIPTION,
+                                                    P_C003            => :LEVEL_ALIAS,
+                                                    P_C004            => :P146_LEVEL_TYPE,
+                                                    P_C005            => '0',
+                                                    P_C006            => 'O');
+                                
+                                end if;
+                                 if :P146_LEVEL_TYPE='1' then 
+                                  lcode :=NULL;
+                                  begin
+                                  select nvl(max(to_number(LEVEL_ID)),0)+1
+                                  into   lcode
+                                  from   RIM_ITEM_LEVEL_ONE
+                                  where  CLIENT_ID=:SESSION_COMPANY_CODE;
+                                  Exception when no_data_found then 
+                                  lcode:=1;
+                                  end;
+                                  lcode:=LPAD(lcode,6,'0');
+                                  insert into RIM_ITEM_LEVEL_ONE(CLIENT_ID,LEVEL_ZERO,LEVEL_ID,LEVEL_DESCRIPTION,LEVEL_ALIAS,CREATED_BY,CREATION_DATE,TIMESTAMP)
+                                  values (:SESSION_COMPANY_CODE,:P146_VF_LEVELCODEZERO,lcode,:LEVEL_DESCRIPTION,:LEVEL_ALIAS,:SESSION_USER_CODE,sysdate,TO_CHAR(SYSDATE,'DD-MM-RRRR HH24:MI:SS'));
+                                  
+                                            PROC_COLLECTION ( P_COLLECTIONNAME => 'ALL_LEVEL_COLLECTION',
+                                                    P_ACTION          => 'AM',
+                                                    P_RESULT          => V_RESULT,
+                                                    P_PRIMARYKEY      => :P146_LEVEL_TYPE||lcode,
+                                                    P_C001            => lcode,
+                                                    P_C002            => :LEVEL_DESCRIPTION,
+                                                    P_C003            => :LEVEL_ALIAS,
+                                                    P_C004            => :P146_LEVEL_TYPE,
+                                                    P_C005            => :P146_VF_LEVELCODEZERO,
+                                                    P_C006            => 'O');
+                               
+                               end if;
+                               if :P146_LEVEL_TYPE='2' then 
+                                  lcode :=NULL;
+                                  begin
+                                  select nvl(max(to_number(LEVEL_ID)),0)+1
+                                  into   lcode
+                                  from   RIM_ITEM_LEVEL_TWO
+                                  where  CLIENT_ID=:SESSION_COMPANY_CODE;
+                                  Exception when no_data_found then 
+                                  lcode:=1;
+                                  end;
+                                  lcode:=LPAD(lcode,6,'0');
+                                  insert into RIM_ITEM_LEVEL_TWO(CLIENT_ID,LEVEL_ONE,LEVEL_ID,LEVEL_DESCRIPTION,LEVEL_ALIAS,CREATED_BY,CREATION_DATE,TIMESTAMP)
+                                  values (:SESSION_COMPANY_CODE,:P146_VF_LEVELCODEONE,lcode,:LEVEL_DESCRIPTION,:LEVEL_ALIAS,:SESSION_USER_CODE,sysdate,TO_CHAR(SYSDATE,'DD-MM-RRRR HH24:MI:SS'));
+                               
+                                  PROC_COLLECTION ( P_COLLECTIONNAME => 'ALL_LEVEL_COLLECTION',
+                                                    P_ACTION          => 'AM',
+                                                    P_RESULT          => V_RESULT,
+                                                    P_PRIMARYKEY      => :P146_LEVEL_TYPE||lcode,
+                                                    P_C001            => lcode,
+                                                    P_C002            => :LEVEL_DESCRIPTION,
+                                                    P_C003            => :LEVEL_ALIAS,
+                                                    P_C004            => :P146_LEVEL_TYPE,
+                                                    P_C005            => :P146_VF_LEVELCODEONE,
+                                                    P_C006            => 'O');
+                               
+                               end if;
+                               if :P146_LEVEL_TYPE='3' then 
+                                  lcode :=NULL;
+                                  begin
+                                  select nvl(max(to_number(LEVEL_ID)),0)+1
+                                  into   lcode
+                                  from   RIM_ITEM_LEVEL_THREE
+                                  where  CLIENT_ID=:SESSION_COMPANY_CODE;
+                                  Exception when no_data_found then 
+                                  lcode:=1;
+                                  end;
+                                  lcode:=LPAD(lcode,6,'0');
+                                  insert into RIM_ITEM_LEVEL_THREE(CLIENT_ID,LEVEL_TWO,LEVEL_ID,LEVEL_DESCRIPTION,LEVEL_ALIAS,CREATED_BY,CREATION_DATE,TIMESTAMP)
+                                  values (:SESSION_COMPANY_CODE,:P146_VF_LEVELCODETWO,lcode,:LEVEL_DESCRIPTION,:LEVEL_ALIAS,:SESSION_USER_CODE,sysdate,TO_CHAR(SYSDATE,'DD-MM-RRRR HH24:MI:SS'));
+                                  PROC_COLLECTION ( P_COLLECTIONNAME => 'ALL_LEVEL_COLLECTION',
+                                                    P_ACTION          => 'AM',
+                                                    P_RESULT          => V_RESULT,
+                                                    P_PRIMARYKEY      => :P146_LEVEL_TYPE||lcode,
+                                                    P_C001            => lcode,
+                                                    P_C002            => :LEVEL_DESCRIPTION,
+                                                    P_C003            => :LEVEL_ALIAS,
+                                                    P_C004            => :P146_LEVEL_TYPE,
+                                                    P_C005            => :P146_VF_LEVELCODETWO,
+                                                    P_C006            => 'O');
+                               end if;
+                end if;
+                
+                if :APEX$ROW_STATUS='U' then
+                                if :P146_LEVEL_TYPE='0' then 
+                                  UPDATE RIM_ITEM_LEVEL_ZERO
+                                  SET    LEVEL_DESCRIPTION=:LEVEL_DESCRIPTION,
+                                         LEVEL_ALIAS=:LEVEL_ALIAS,
+                                         MODIFIED_BY=:SESSION_USER_CODE,
+                                         MODIFICATION_DATE=SYSDATE,
+                                         TIMESTAMP=TO_CHAR(SYSDATE,'DD-MM-RRRR HH24:MI:SS')
+                                  WHERE CLIENT_ID=:SESSION_COMPANY_CODE
+                                  AND   LEVEL_ID =:LEVEL_ID;
+                
+                                end if;
+                                 if :P146_LEVEL_TYPE='1' then 
+                                    UPDATE RIM_ITEM_LEVEL_ONE
+                                  SET    LEVEL_DESCRIPTION=:LEVEL_DESCRIPTION,
+                                         LEVEL_ALIAS=:LEVEL_ALIAS,
+                                         MODIFIED_BY=:SESSION_USER_CODE,
+                                         MODIFICATION_DATE=SYSDATE,
+                                         TIMESTAMP=TO_CHAR(SYSDATE,'DD-MM-RRRR HH24:MI:SS')
+                                  WHERE CLIENT_ID=:SESSION_COMPANY_CODE
+                                  AND   LEVEL_ID =:LEVEL_ID;
+                               end if;
+                               if :P146_LEVEL_TYPE='2' then 
+                                  
+                                 UPDATE RIM_ITEM_LEVEL_TWO
+                                  SET    LEVEL_DESCRIPTION=:LEVEL_DESCRIPTION,
+                                         LEVEL_ALIAS=:LEVEL_ALIAS,
+                                         MODIFIED_BY=:SESSION_USER_CODE,
+                                         MODIFICATION_DATE=SYSDATE,
+                                         TIMESTAMP=TO_CHAR(SYSDATE,'DD-MM-RRRR HH24:MI:SS')
+                                  WHERE CLIENT_ID=:SESSION_COMPANY_CODE
+                                  AND   LEVEL_ID =:LEVEL_ID;
+                               end if;
+                               if :P146_LEVEL_TYPE='3' then 
+                                 
+                                  UPDATE RIM_ITEM_LEVEL_THREE
+                                  SET    LEVEL_DESCRIPTION=:LEVEL_DESCRIPTION,
+                                         LEVEL_ALIAS=:LEVEL_ALIAS,
+                                         MODIFIED_BY=:SESSION_USER_CODE,
+                                         MODIFICATION_DATE=SYSDATE,
+                                         TIMESTAMP=TO_CHAR(SYSDATE,'DD-MM-RRRR HH24:MI:SS')
+                                  WHERE CLIENT_ID=:SESSION_COMPANY_CODE
+                                  AND   LEVEL_ID =:LEVEL_ID;
+                               end if;
+                end if;
+                
+                End;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        error {
+            errorMessage: #SQLERRM#
+        }
+        advanced {
+            executionMappingIdentifier: 12705102919816531
+        }
+    )
+
+    process set-selected-level-to-null (
+        name: Set Selected Level to null
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                :P146_SELETED_LEVELCODE :=null;
+                :P146_VF_LEVELCODEZERO  :=null;
+                :P146_VF_LEVELCODEONE   :=null;
+                :P146_VF_LEVELCODETWO   :=null;
+                :P146_LEVEL_TYPE        :='-';
+                ```
+        }
+        execution {
+            sequence: 10
+            point: afterHeader
+        }
+        advanced {
+            executionMappingIdentifier: 12705855699816538
+        }
+    )
+
+)
+

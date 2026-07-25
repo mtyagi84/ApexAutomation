@@ -1,0 +1,45 @@
+authorization administration-rights (
+    name: Administration Rights
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody: return true;
+    }
+    error {
+        errorMessage: Insufficient privileges, user is not an Administrator
+    }
+)
+
+authorization page-access-rights (
+    name: Page Access Rights
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            declare
+            l_count    number :=0;
+            Begin
+            
+            select count(*)
+            into   l_count
+            from   ric_user_menu
+            where  client_id=:SESSION_COMPANY_CODE
+            and    user_id   =:SESSION_USER_CODE
+            AND    (page_no     =:APP_PAGE_ID OR PAGE_NO =(SELECT PAGE_NO FROM ric_SUB_PAGES WHERE SUB_PAGE_NO=:APP_PAGE_ID ))
+            and    app_no         in (133,135);
+            
+            if l_count>0 then 
+               return true;
+            else 
+               return false;
+            end if;
+            end;
+            ```
+    }
+    error {
+        errorMessage: ATTENTION !! Unauthorized access detected.
+    }
+    advanced {
+        evaluationType: always
+    }
+)
+

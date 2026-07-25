@@ -1,0 +1,729 @@
+page 470 (
+    name: RM/PM Receipt in Plant List
+    alias: RM-PM-RECEIPT-IN-PLANT-LIST
+    title: RM/PM Receipt in Plant List
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region receipt-list (
+        name: Receipt List
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT 
+                    th.CLIENT_ID,
+                    th.PLANT_ID,
+                    th.LOCATION_ID,
+                    th.RECEIPT_NO,
+                    th.RECEIPT_DATE,
+                    th.ISSUE_NO,
+                    th.ISSUE_DATE,
+                    th.DEPT_ID,
+                    th.CONSUMPTION_ID,
+                    th.FROM_STORE,
+                    th.REMARKS,
+                    th.CREATED_BY,
+                    th.CREATION_DATE,
+                    th.MODIFIED_BY,
+                    th.MODIFICATION_DATE,
+                    th.AUTH_FLAG,
+                    th.AUTH_BY,
+                    th.AUTH_DATE,
+                    th.TIMESTAMP,
+                    td.SERIAL_NO,
+                    td.ITEM_ID,
+                    td.BARCODE,
+                    td.PACK_UNIT,
+                    td.PACKING,
+                    td.RECEIPT_QTY,
+                    td.ISSUE_QTY,
+                    td.COST_PRICE,
+                    td.COST_CENTER_ID,
+                    td.ACCOUNT_ID,
+                    td.FINAL_PRICE
+                FROM 
+                    RIH_PLANT_MATERIAL_RECEIPT th
+                JOIN 
+                    RID_PLANT_MATERIAL_RECEIPT td ON th.RECEIPT_NO = td.RECEIPT_NO
+                WHERE 
+                    th.CLIENT_ID = :SESSION_COMPANY_CODE;
+                
+                
+                ```
+        }
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        advanced {
+            savedReportMappingIdentifier: 16015868370820723
+        }
+
+        column ACCOUNT_ID (
+            type: plainText
+            heading {
+                heading: Account Code
+                alignment: end
+            }
+            layout {
+                sequence: 290
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AC
+            }
+        )
+
+        column AUTH_BY (
+            type: plainText
+            heading {
+                heading: Auth By
+            }
+            layout {
+                sequence: 170
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: Q
+            }
+        )
+
+        column AUTH_DATE (
+            type: plainText
+            heading {
+                heading: Auth Date
+            }
+            layout {
+                sequence: 180
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: R
+            }
+        )
+
+        column AUTH_FLAG (
+            type: plainText
+            heading {
+                heading: Authflag
+            }
+            layout {
+                sequence: 160
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column BARCODE (
+            type: plainText
+            heading {
+                heading: Bar Code
+            }
+            layout {
+                sequence: 220
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: V
+            }
+        )
+
+        column CLIENT_ID (
+            type: plainText
+            heading {
+                heading: Company Code
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column CONSUMPTION_ID (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Consumption Area
+            }
+            lov {
+                lov: @lov-consumption-area
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column COST_CENTER_ID (
+            type: plainText
+            heading {
+                heading: Cost Center Code
+            }
+            layout {
+                sequence: 280
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AB
+            }
+        )
+
+        column COST_PRICE (
+            type: plainText
+            heading {
+                heading: Cost Price
+                alignment: end
+            }
+            layout {
+                sequence: 270
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AA
+            }
+        )
+
+        column CREATED_BY (
+            type: plainText
+            heading {
+                heading: Created By
+            }
+            layout {
+                sequence: 120
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column CREATION_DATE (
+            type: plainText
+            heading {
+                heading: Creation Date
+            }
+            layout {
+                sequence: 130
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column DEPT_ID (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Dept Name
+            }
+            lov {
+                lov: @lov-departments
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column FINAL_PRICE (
+            type: plainText
+            heading {
+                heading: Final Price
+                alignment: end
+            }
+            layout {
+                sequence: 300
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AD
+            }
+        )
+
+        column FROM_STORE (
+            type: plainTextBasedOnLov
+            heading {
+                heading: From Store
+            }
+            lov {
+                lov: @lov-stores
+            }
+            layout {
+                sequence: 100
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column ISSUE_DATE (
+            type: plainText
+            heading {
+                heading: Issued Date
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column ISSUE_NO (
+            type: plainText
+            heading {
+                heading: Issue No
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column ISSUE_QTY (
+            type: plainText
+            heading {
+                heading: Issue Qty
+                alignment: end
+            }
+            layout {
+                sequence: 260
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: Z
+            }
+        )
+
+        column ITEM_ID (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Item Name
+            }
+            lov {
+                lov: @lov-all-items
+            }
+            layout {
+                sequence: 210
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: U
+            }
+        )
+
+        column LOCATION_ID (
+            type: plainText
+            heading {
+                heading: Location Code
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column MODIFICATION_DATE (
+            type: plainText
+            heading {
+                heading: Modification Date
+            }
+            layout {
+                sequence: 150
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: O
+            }
+        )
+
+        column MODIFIED_BY (
+            type: plainText
+            heading {
+                heading: Modified By
+            }
+            layout {
+                sequence: 140
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column PACKING (
+            type: plainText
+            heading {
+                heading: Packing
+                alignment: end
+            }
+            layout {
+                sequence: 240
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: X
+            }
+        )
+
+        column PACK_UNIT (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Unit
+            }
+            lov {
+                lov: @lov-unit
+            }
+            layout {
+                sequence: 230
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: W
+            }
+        )
+
+        column PLANT_ID (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Plant Name
+            }
+            lov {
+                lov: @lov-plants
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column RECEIPT_DATE (
+            type: plainText
+            heading {
+                heading: Receipt Date
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column RECEIPT_NO (
+            type: plainText
+            heading {
+                heading: Receipt No
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column RECEIPT_QTY (
+            type: plainText
+            heading {
+                heading: Receipt Qty
+                alignment: end
+            }
+            layout {
+                sequence: 250
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: Y
+            }
+        )
+
+        column REMARKS (
+            type: plainText
+            heading {
+                heading: Remark
+            }
+            layout {
+                sequence: 110
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column SERIAL_NO (
+            type: plainText
+            heading {
+                heading: Serial No
+                alignment: end
+            }
+            layout {
+                sequence: 200
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: T
+            }
+        )
+
+        column TIMESTAMP (
+            type: plainText
+            heading {
+                heading: Time Stamp
+            }
+            layout {
+                sequence: 190
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: S
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Receipt List
+        }
+
+        savedReport 160606 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn ACCOUNT_ID (
+                sequence: 16
+            )
+
+            displayColumn BARCODE (
+                sequence: 11
+            )
+
+            displayColumn CONSUMPTION_ID (
+                sequence: 8
+            )
+
+            displayColumn COST_PRICE (
+                sequence: 17
+            )
+
+            displayColumn DEPT_ID (
+                sequence: 6
+            )
+
+            displayColumn FINAL_PRICE (
+                sequence: 18
+            )
+
+            displayColumn FROM_STORE (
+                sequence: 7
+            )
+
+            displayColumn ISSUE_DATE (
+                sequence: 4
+            )
+
+            displayColumn ISSUE_NO (
+                sequence: 3
+            )
+
+            displayColumn ISSUE_QTY (
+                sequence: 15
+            )
+
+            displayColumn ITEM_ID (
+                sequence: 10
+            )
+
+            displayColumn PACKING (
+                sequence: 12
+            )
+
+            displayColumn PACK_UNIT (
+                sequence: 13
+            )
+
+            displayColumn PLANT_ID (
+                sequence: 5
+            )
+
+            displayColumn RECEIPT_DATE (
+                sequence: 2
+            )
+
+            displayColumn RECEIPT_NO (
+                sequence: 1
+            )
+
+            displayColumn RECEIPT_QTY (
+                sequence: 14
+            )
+
+            displayColumn SERIAL_NO (
+                sequence: 9
+            )
+
+            sort (
+                column: SERIAL_NO
+                sort {
+                    sequence: 1
+                }
+            )
+
+        )
+
+    )
+
+)
+

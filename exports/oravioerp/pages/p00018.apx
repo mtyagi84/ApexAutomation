@@ -1,0 +1,1134 @@
+page 18 (
+    name: Level Zero One
+    title: Level Zero One
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @apib-modal
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        resizable: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            function fn(){
+            
+            var model = apex.region("levelzero").widget().interactiveGrid("getViews", "grid").model; 
+            var CodeKey = model.getFieldKey("level_id"); 
+            var descKey = model.getFieldKey("level_description"); 
+            var total = 0; 
+            model.forEach(function(r) { 
+                /*
+                var qty = parseInt(r[qtyKey], 10);  For converting text into number
+                var qty = r[CodeKey];
+                */
+                
+                var V_DESC = r[descKey];
+                alert("Code "+V_DESC);  
+                //if (!isNaN(qty)) { 
+                   // confirm("Would you like to perform this delete action?");
+                    
+                    //total += qty; 
+               // } 
+            }); 
+            };
+            
+            
+            
+            function deleteRow(pThis){
+               $( "input.deleteRow" ).click(function(event) {$(this).closest("tr").remove(); });
+            }
+              
+            ```
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region level-one (
+        name: Level One
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            tableName: TM_STOCKITEMSLEVELONE
+            whereClause: client_id=:SESSION_COMPANY_CODE
+        }
+        layout {
+            sequence: 30
+            slot: contentBody
+            startNewRow: false
+            newColumn: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+                margin-top-none
+                margin-bottom-none
+            ]
+        }
+        masterDetail {
+            masterRegion: @level-zero
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+            ]
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        toolbar {
+            controls: [
+                searchCol
+                searchField
+                actionsMenu
+                resetButton
+            ]
+        }
+        enableUsersTo {
+            flashback: false
+            defineChartView: false
+        }
+        download {
+            formats: csv
+            sendAsEmail: false
+        }
+        heading {
+            fixedTo: region
+            fixedReportHeight: 300
+        }
+        advanced {
+            savedReportMappingIdentifier: 13709938878175223
+        }
+
+        savedReport 16059 (
+            visibility: primary
+            view {
+                default: grid
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @APEX$ROW_ACTION
+                layout {
+                    frozen: true
+                    sequence: 0
+                }
+            )
+
+            displayColumn (
+                column: @client_id
+                layout {
+                    sequence: 1
+                }
+            )
+
+            displayColumn (
+                column: @level_zero
+                layout {
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @level_id
+                layout {
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @level_alias
+                layout {
+                    width: 80
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @level_description
+                layout {
+                    width: 282
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @is_reserve
+                layout {
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @created_by
+                layout {
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @modified_by
+                layout {
+                    sequence: 9
+                }
+            )
+
+            displayColumn (
+                column: @creation_date
+                layout {
+                    sequence: 8
+                }
+            )
+
+            displayColumn (
+                column: @modification_date
+                layout {
+                    sequence: 10
+                }
+            )
+
+            displayColumn (
+                column: @timestamp
+                layout {
+                    sequence: 11
+                }
+            )
+
+        )
+
+        column APEX$ROW_ACTION (
+            type: actionsMenu
+            layout {
+                sequence: 20
+            }
+        )
+
+        column APEX$ROW_SELECTOR (
+            type: rowSelector
+            layout {
+                sequence: 10
+            }
+        )
+
+        column client_id (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: client_id
+                dataType: varchar2
+                primaryKey: true
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column created_by (
+            type: selectList
+            heading {
+                heading: Created By
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-username
+                displayExtraValues: false
+                displayNullValue: false
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                databaseColumn: created_by
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column creation_date (
+            type: displayOnly
+            heading {
+                heading: Created on
+            }
+            layout {
+                sequence: 100
+            }
+            appearance {
+                formatMask: DD-MM-RRRR
+            }
+            source {
+                databaseColumn: creation_date
+                dataType: date
+            }
+        )
+
+        column is_reserve (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                databaseColumn: is_reserve
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column level_alias (
+            type: textField
+            heading {
+                heading: Alias
+            }
+            layout {
+                sequence: 80
+            }
+            validation {
+                valueRequired: true
+                maxLength: 6
+            }
+            source {
+                databaseColumn: level_alias
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column level_description (
+            type: textField
+            heading {
+                heading: Level One Description
+            }
+            layout {
+                sequence: 70
+            }
+            validation {
+                valueRequired: true
+                maxLength: 100
+            }
+            source {
+                databaseColumn: level_description
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column level_id (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                databaseColumn: level_id
+                dataType: varchar2
+                primaryKey: true
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column level_zero (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                databaseColumn: level_zero
+                dataType: varchar2
+            }
+            masterDetail {
+                masterColumn: @level_id
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column modification_date (
+            type: displayOnly
+            heading {
+                heading: Modified on
+            }
+            layout {
+                sequence: 120
+            }
+            source {
+                databaseColumn: modification_date
+                dataType: date
+            }
+        )
+
+        column modified_by (
+            type: selectList
+            heading {
+                heading: Modified By
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-username
+                displayExtraValues: false
+                displayNullValue: false
+            }
+            layout {
+                sequence: 110
+            }
+            source {
+                databaseColumn: modified_by
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column timestamp (
+            type: displayOnly
+            heading {
+                heading: Timestamp
+            }
+            layout {
+                sequence: 130
+            }
+            source {
+                databaseColumn: timestamp
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+    )
+
+    region level-zero (
+        name: Level Zero
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            tableName: TM_STOCKITEMSLEVELZERO
+            whereClause: client_id=:SESSION_COMPANY_CODE
+        }
+        layout {
+            sequence: 20
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noBorder
+                t-Region--scrollBody
+                t-Form--noPadding
+                margin-top-none
+                margin-bottom-none
+            ]
+        }
+        advanced {
+            htmlDomId: levelzero
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+            ]
+        }
+        componentAppearance {
+            showNullValuesAs: -
+            selectFirstRow: false
+        }
+        pagination {
+            showTotalCount: false
+        }
+        messages {
+            whenNoDataFound: No Data Found
+        }
+        toolbar {
+            controls: [
+                searchCol
+                searchField
+                actionsMenu
+                resetButton
+            ]
+        }
+        enableUsersTo {
+            flashback: false
+            defineChartView: false
+        }
+        download {
+            formats: csv
+            sendAsEmail: false
+        }
+        heading {
+            fixedTo: region
+            fixedReportHeight: 300
+        }
+        advanced {
+            savedReportMappingIdentifier: 13701276091174371
+        }
+
+        savedReport 16058 (
+            visibility: primary
+            view {
+                default: grid
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @APEX$ROW_ACTION
+                layout {
+                    frozen: true
+                    width: 40
+                    sequence: 0
+                }
+            )
+
+            displayColumn (
+                column: @client_id
+                layout {
+                    sequence: 1
+                }
+            )
+
+            displayColumn (
+                column: @level_id
+                layout {
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @level_alias
+                layout {
+                    width: 80
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @level_description
+                layout {
+                    width: 245
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @is_reserve
+                layout {
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @created_by
+                layout {
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @modified_by
+                layout {
+                    sequence: 8
+                }
+            )
+
+            displayColumn (
+                column: @creation_date
+                layout {
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @modification_date
+                layout {
+                    sequence: 9
+                }
+            )
+
+            displayColumn (
+                column: @timestamp
+                layout {
+                    sequence: 10
+                }
+            )
+
+        )
+
+        column APEX$ROW_ACTION (
+            type: actionsMenu
+            layout {
+                sequence: 20
+            }
+        )
+
+        column APEX$ROW_SELECTOR (
+            type: rowSelector
+            layout {
+                sequence: 10
+            }
+        )
+
+        column client_id (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: client_id
+                dataType: varchar2
+                primaryKey: true
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column created_by (
+            type: selectList
+            heading {
+                heading: Created By
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-username
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                databaseColumn: created_by
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column creation_date (
+            type: displayOnly
+            heading {
+                heading: Created on
+            }
+            layout {
+                sequence: 100
+            }
+            source {
+                databaseColumn: creation_date
+                dataType: date
+            }
+        )
+
+        column is_reserve (
+            type: hidden
+            layout {
+                sequence: 50
+            }
+            source {
+                databaseColumn: is_reserve
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column level_alias (
+            type: textField
+            heading {
+                heading: Alias
+            }
+            layout {
+                sequence: 80
+            }
+            validation {
+                valueRequired: true
+                maxLength: 6
+            }
+            source {
+                databaseColumn: level_alias
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column level_description (
+            type: textField
+            heading {
+                heading: Level Zero Description
+            }
+            layout {
+                sequence: 70
+            }
+            validation {
+                valueRequired: true
+                maxLength: 100
+            }
+            source {
+                databaseColumn: level_description
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column level_id (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                databaseColumn: level_id
+                dataType: varchar2
+                primaryKey: true
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column modification_date (
+            type: displayOnly
+            heading {
+                heading: Modified on
+            }
+            layout {
+                sequence: 120
+            }
+            source {
+                databaseColumn: modification_date
+                dataType: date
+            }
+        )
+
+        column modified_by (
+            type: selectList
+            heading {
+                heading: Modified By
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-username
+            }
+            layout {
+                sequence: 110
+            }
+            source {
+                databaseColumn: modified_by
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column timestamp (
+            type: displayOnly
+            heading {
+                heading: Timestamp
+            }
+            layout {
+                sequence: 130
+            }
+            source {
+                databaseColumn: timestamp
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+    )
+
+    button lavel (
+        buttonName: LAVEL23
+        label: Create Level 2 and 3
+        layout {
+            sequence: 10
+            region: @level-zero
+            slot: previous
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+            ]
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 17
+                clearCache: 7
+                action: resetPagination
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Save
+        layout {
+            sequence: 20
+            region: @level-zero
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    validation validate-level-one (
+        name: Validate Level One
+        execution {
+            sequence: 20
+        }
+        validation {
+            editableRegion: @level-one
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                declare
+                cnt   number:=0;
+                begin  
+                     case :APEX$ROW_STATUS  
+                     when 'C' then 
+                      
+                       select count(*)
+                       into    cnt
+                       from   RIM_ITEM_LEVEL_ONE
+                       where  client_id=:SESSION_COMPANY_CODE
+                       and    trim(upper(level_description))=trim(upper(:level_description));
+                       
+                       if cnt>0 then 
+                          return 'Duplicate description entered : Data already exist';
+                       end if;
+                       begin
+                       select nvl(max(to_number(level_id)),0)+1
+                       into   :level_id
+                       from   RIM_ITEM_LEVEL_ONE
+                       where  client_id=:SESSION_COMPANY_CODE;
+                       exception when no_data_found then 
+                        :level_id:=1;
+                       end;
+                       
+                       select count(*)
+                       into    cnt
+                       from   RIM_ITEM_LEVEL_ONE
+                       where  client_id=:SESSION_COMPANY_CODE
+                       and    trim(upper(level_id))=trim(upper(:level_id));
+                       
+                       if cnt>0 then 
+                          return 'Duplicate description entered : Data already exist '||:level_id;
+                       end if;
+                       
+                       
+                       :client_id:=:SESSION_COMPANY_CODE;
+                       :created_by:=:SESSION_USER_CODE;
+                       :is_reserve:='N';
+                       :timestamp:=to_char(sysdate,'DD-MM-RRRR:HH24:MI:SS');
+                       :creation_date:=to_date(sysdate,'DD-MM-RRRR');
+                     when 'U' then  
+                       select count(*)
+                       into   cnt
+                       from   RIM_ITEM_LEVEL_ONE
+                       where  client_id=:SESSION_COMPANY_CODE
+                       and    trim(upper(level_description))=trim(upper(:level_description))
+                       and    trim(upper(level_id))<>trim(upper(:level_id)) ;
+                       
+                       if cnt>0 then 
+                          return 'Cannot rename : Data already exist with this name';
+                       end if;
+                       :modified_by:=:SESSION_USER_CODE;
+                       :timestamp:=to_char(sysdate,'DD-MM-RRRR:HH24:MI:SS');
+                       :modification_date:=to_date(sysdate,'DD-MM-RRRR');
+                     when 'D' then  
+                         return 'Record cannot be Deleted';
+                     end case;  
+                end;
+                ```
+            alwaysExecute: true
+        }
+    )
+
+    validation validate-level-zero (
+        name: Validate Level Zero
+        execution {
+            sequence: 10
+        }
+        validation {
+            editableRegion: @level-zero
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                declare
+                cnt   number:=0;
+                begin  
+                     case :APEX$ROW_STATUS  
+                     when 'C' then 
+                      
+                       select count(*)
+                       into    cnt
+                       from   RIM_ITEM_LEVEL_ZERO
+                       where  client_id=:SESSION_COMPANY_CODE
+                       and    trim(upper(level_description))=trim(upper(:level_description));
+                       
+                       if cnt>0 then 
+                          return 'Duplicate description entered : Data already exist';
+                       end if;
+                       begin
+                       select nvl(max(to_number(level_id)),0)+1
+                       into   :level_id
+                       from   RIM_ITEM_LEVEL_ZERO
+                       where  client_id=:SESSION_COMPANY_CODE;
+                       exception when no_data_found then 
+                        :level_id:=1;
+                       end;
+                       :client_id:=:SESSION_COMPANY_CODE;
+                       :created_by:=:SESSION_USER_CODE;
+                       :is_reserve:='N';
+                       :timestamp:=to_char(sysdate,'DD-MM-RRRR:HH24:MI:SS');
+                       :creation_date:=to_date(sysdate,'DD-MM-RRRR');
+                     when 'U' then  
+                       select count(*)
+                       into   cnt
+                       from   RIM_ITEM_LEVEL_ZERO
+                       where  client_id=:SESSION_COMPANY_CODE
+                       and    trim(upper(level_description))=trim(upper(:level_description))
+                       and    trim(upper(level_id))<>trim(upper(:level_id)) ;
+                       
+                       if cnt>0 then 
+                          return 'Cannot rename : Data already exist with this name';
+                       end if;
+                       :modified_by:=:SESSION_USER_CODE;
+                       :timestamp:=to_char(sysdate,'DD-MM-RRRR:HH24:MI:SS');
+                       :modification_date:=to_date(sysdate,'DD-MM-RRRR');
+                     when 'D' then  
+                         return 'Record cannot be Deleted';
+                     end case;  
+                end;
+                ```
+            alwaysExecute: true
+        }
+    )
+
+    process level-one-save-interactive-grid-data (
+        name: Level One - Save Interactive Grid Data
+        type: executeCode
+        editableRegion: @level-one
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                cnt   number:=0;
+                begin  
+                     case :APEX$ROW_STATUS  
+                     when 'C' then 
+                      
+                       select count(*)
+                       into    cnt
+                       from   RIM_ITEM_LEVEL_ONE
+                       where  client_id=:SESSION_COMPANY_CODE
+                       and    trim(upper(level_description))=trim(upper(:level_description));
+                       
+                       if cnt>0 then 
+                          null;--return 'Duplicate description entered : Data already exist';
+                       end if;
+                       begin
+                       select nvl(max(to_number(level_id)),0)+1
+                       into   :level_id
+                       from   RIM_ITEM_LEVEL_ONE
+                       where  client_id=:SESSION_COMPANY_CODE;
+                       exception when no_data_found then 
+                        :level_id:=1;
+                       end;
+                       
+                       select count(*)
+                       into    cnt
+                       from   RIM_ITEM_LEVEL_ONE
+                       where  client_id=:SESSION_COMPANY_CODE
+                       and    trim(upper(level_id))=trim(upper(:level_id));
+                       
+                       if cnt>0 then 
+                          null;--return 'Duplicate description entered : Data already exist '||:level_id;
+                       end if;
+                       
+                       
+                       :client_id:=:SESSION_COMPANY_CODE;
+                       :created_by:=:SESSION_USER_CODE;
+                       :is_reserve:='N';
+                       :timestamp:=to_char(sysdate,'DD-MM-RRRR:HH24:MI:SS');
+                       :creation_date:=to_date(sysdate,'DD-MM-RRRR');
+                       insert into RIM_ITEM_LEVEL_ONE(client_id,level_zero,level_id,level_alias,level_description,is_reserve,created_by,creation_date)
+                values (:client_id,:level_zero,:level_id,:level_alias,:level_description,:is_reserve,:created_by,:creation_date);
+                     when 'U' then  
+                       select count(*)
+                       into   cnt
+                       from   RIM_ITEM_LEVEL_ONE
+                       where  client_id=:SESSION_COMPANY_CODE
+                       and    trim(upper(level_description))=trim(upper(:level_description))
+                       and    trim(upper(level_id))<>trim(upper(:level_id)) ;
+                       
+                       if cnt>0 then 
+                         null;-- return 'Cannot rename : Data already exist with this name';
+                       end if;
+                       :modified_by:=:SESSION_USER_CODE;
+                       :timestamp:=to_char(sysdate,'DD-MM-RRRR:HH24:MI:SS');
+                       :modification_date:=to_date(sysdate,'DD-MM-RRRR');
+                     when 'D' then  
+                         null;--return 'Record cannot be Deleted';
+                     end case;  
+                end;
+                
+                
+                
+                
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 13718352471175250
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+    )
+
+    process level-zero-save-interactive-grid-data (
+        name: Level Zero - Save Interactive Grid Data
+        type: interactiveGridAutoRowProcessing
+        editableRegion: @level-zero
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 13708818416175187
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+    )
+
+)
+

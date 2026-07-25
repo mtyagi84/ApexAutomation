@@ -1,0 +1,633 @@
+page 112 (
+    name: Update Batch Details
+    title: Update Batch Details
+    appearance {
+        pageTemplate: @apib-standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    css {
+        fileUrls: #APP_IMAGES#TriopexBS.css
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region current-stock (
+        name: Current Stock
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select vf_storecode,vf_batchno,df_mfgdate,df_expirydate,nf_currentqty
+                from tm_batchcurrentstock
+                where vf_companycode=:SESSION_COMPANY_CODE
+                AND  vf_itemcode=:P112_VF_ITEMCODE
+                and   VF_BATCHNO||TO_CHAR(DF_MFGDATE,'DD-MM-RRRR')||TO_CHAR(DF_EXPIRYDATE,'DD-MM-RRRR')=:p112_vf_batchno;
+                ```
+            pageItemsToSubmit: [
+                P112_VF_ITEMCODE
+                P112_VF_BATCHNO
+            ]
+        }
+        layout {
+            sequence: 20
+            slot: contentBody
+            startNewRow: false
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            htmlDomId: MYIR1
+            regionDisplaySelector: true
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000010
+        }
+        advanced {
+            savedReportMappingIdentifier: 3561737391642730
+        }
+
+        column DF_EXPIRYDATE (
+            type: plainText
+            heading {
+                heading: Expiry Date
+                alignment: center
+            }
+            layout {
+                sequence: 40
+                columnAlignment: center
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column DF_MFGDATE (
+            type: plainText
+            heading {
+                heading: Mfg Date
+                alignment: center
+            }
+            layout {
+                sequence: 30
+                columnAlignment: center
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column NF_CURRENTQTY (
+            type: plainText
+            heading {
+                heading: Current Stock
+                alignment: center
+            }
+            layout {
+                sequence: 50
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column VF_BATCHNO (
+            type: plainText
+            heading {
+                heading: " Batch No"
+                alignment: center
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column VF_STORECODE (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Store
+                alignment: center
+            }
+            lov {
+                lov: @lov-stores
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        page {
+            width: 8.5
+            height: 11
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 36143 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn DF_EXPIRYDATE (
+                sequence: 4
+            )
+
+            displayColumn DF_MFGDATE (
+                sequence: 3
+            )
+
+            displayColumn NF_CURRENTQTY (
+                sequence: 5
+            )
+
+            displayColumn VF_BATCHNO (
+                sequence: 2
+            )
+
+            displayColumn VF_STORECODE (
+                sequence: 1
+            )
+
+        )
+
+    )
+
+    region filters (
+        name: Filters
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter1
+            regionDisplaySelector: true
+        }
+    )
+
+    pageItem P112_DF_EXPIRYDATE (
+        type: textField
+        label {
+            label: Expiry Date
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @filters
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        readOnly {
+            type: always
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P112_DF_MFGDATE (
+        type: textField
+        label {
+            label: Manufacturing Date
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @filters
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        readOnly {
+            type: always
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P112_DF_NEWEXPIRYDATE (
+        type: datePickerJquery
+        label {
+            label: New Expiry Date
+            alignment: left
+        }
+        layout {
+            sequence: 80
+            region: @filters
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: DD-MM-RRRR
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P112_DF_NEWMFGDATE (
+        type: datePickerJquery
+        label {
+            label: New Manufacturing Date
+            alignment: left
+        }
+        layout {
+            sequence: 70
+            region: @filters
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: DD-MM-RRRR
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P112_VF_BATCHNO (
+        type: popupLov
+        label {
+            label: Batch No
+            alignment: left
+        }
+        settings {
+            displayAs: modalDialog
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-batch
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        cascadingLov {
+            parentItems: P112_VF_ITEMCODE
+            itemsToSubmit: P112_VF_ITEMCODE
+        }
+        layout {
+            sequence: 20
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P112_VF_BATCHNOHIDEN (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 30
+            region: @filters
+            slot: regionBody
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P112_VF_ITEMCODE (
+        type: popupLov
+        label {
+            label: Item Name
+            alignment: left
+        }
+        settings {
+            displayAs: modalDialog
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select vf_itemcode||'         '||vf_barcode||'    '||vf_itemname||'      '||vf_unitdescription display, vf_itemcode return
+                from vw_stockitems
+                where vf_companycode=:SESSION_COMPANY_CODE
+                order by 1
+                ```
+        }
+        layout {
+            sequence: 10
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P112_VF_NEWBATCHNO (
+        type: textField
+        label {
+            label: New Batch No
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button updatebatch (
+        buttonName: UPDATEBATCH
+        label: Update Batch Details
+        layout {
+            sequence: 90
+            region: @filters
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction fetch-other-values (
+        name: fetch other values
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P112_VF_BATCHNO
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    begin
+                    select VF_BATCHNO,df_mfgdate,df_expirydate
+                    into  :P112_VF_BATCHNOHIDEN,:p112_df_mfgdate,:p112_df_expirydate
+                    from  tm_batchcurrentstock
+                    where vf_companycode=:session_company_code
+                    and   VF_BATCHNO||TO_CHAR(DF_MFGDATE,'DD-MM-RRRR')||TO_CHAR(DF_EXPIRYDATE,'DD-MM-RRRR')=:p112_vf_batchno;
+                    exception when others then 
+                    :P112_VF_BATCHNOHIDEN:=NULL;
+                    :p112_df_mfgdate:=null;
+                    :p112_df_expirydate:=null;
+                    end;
+                    ```
+                itemsToSubmit: P112_VF_BATCHNO
+                itemsToReturn: [
+                    P112_DF_MFGDATE
+                    P112_DF_EXPIRYDATE
+                    P112_VF_BATCHNOHIDEN
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @current-stock
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction reset-other-fields (
+        name: Reset other fields
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P112_VF_ITEMCODE
+        }
+
+        action native-set-value (
+            action: setValue
+            affectedElements {
+                selectionType: items
+                items: [
+                    P112_VF_BATCHNO
+                    P112_DF_MFGDATE
+                    P112_DF_EXPIRYDATE
+                    P112_VF_NEWBATCHNO
+                    P112_DF_NEWMFGDATE
+                    P112_DF_NEWEXPIRYDATE
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    validation validations (
+        name: Validations
+        execution {
+            sequence: 10
+        }
+        validation {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                if :P112_VF_ITEMCODE is null then 
+                return ('Please select item name');
+                end if;
+                if :P112_VF_BATCHNO is null then 
+                return ('Please select batch no');
+                end if;
+                if :P112_DF_MFGDATE is null then 
+                return ('Please select batch manufacturing  date');
+                end if;
+                if :P112_DF_EXPIRYDATE is null then 
+                return ('Please select expiry date');
+                end if;
+                if :P112_VF_NEWBATCHNO  is null then 
+                return ('Please enter new batch no');
+                end if;
+                if :P112_DF_NEWMFGDATE  is null then 
+                return ('Please select new manufacturing date');
+                end if;
+                if :P112_DF_NEWEXPIRYDATE is null then 
+                return ('Please select new expiry date');
+                end if;
+                
+                if to_date(:P112_DF_NEWMFGDATE,'dd-mm-rrrr')>=to_date(:P112_DF_NEWEXPIRYDATE ,'dd-mm-rrrr') then 
+                return ('Batch Manufacturing date cannot be greater than Expiry date');
+                end if;
+                ```
+        }
+    )
+
+    process update-batch (
+        name: UPDATE_BATCH
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                BEGIN
+                proc_updatebatch(:SESSION_COMPANY_CODE,
+                                 :P112_VF_ITEMCODE,
+                                 :P112_VF_BATCHNOHIDEN ,
+                                 TO_DATE(:P112_DF_MFGDATE,'DD-MM-RRRR'),
+                                 TO_DATE(:P112_DF_EXPIRYDATE,'DD-MM-RRRR'),
+                                 :P112_VF_NEWBATCHNO ,
+                                 TO_DATE(:P112_DF_NEWMFGDATE,'DD-MM-RRRR'),
+                                 TO_DATE(:P112_DF_NEWEXPIRYDATE,'DD-MM-RRRR')
+                                );
+                END;
+                
+                
+                
+                
+                
+                
+                
+                ```
+        }
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        successMessage {
+            successMessage: Batch Details updated successfully.
+        }
+        error {
+            errorMessage: Error : Please check
+        }
+        advanced {
+            executionMappingIdentifier: 3563389055642746
+        }
+        serverSideCondition {
+            whenButtonPressed: @updatebatch
+        }
+    )
+
+)
+

@@ -1,0 +1,647 @@
+page 465 (
+    name: FG Product Transfer to Store List
+    alias: FG-PRODUCT-TRANSFER-TO-STORE-LIST
+    title: FG Product Transfer to Store List
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 40
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region product-list (
+        name: Product List
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT 
+                    A.CLIENT_ID,
+                    A.LOCATION_ID,
+                    A.TRANSFER_NO,
+                    A.TRANSFER_DATE,
+                    A.FROM_PLANT,
+                    A.TO_STORE,
+                    A.REMARKS,
+                    A.AUTH_FLAG,
+                    A.AUTH_BY,
+                    A.AUTH_DATE,
+                    A.CREATED_BY,
+                    A.CREATION_DATE,
+                    A.MODIFIED_BY,
+                    A.MODIFICATION_DATE,
+                    A.TIMESTAMP,
+                    B.SERIAL_NO,
+                    B.PRODUCT_ID,
+                    B.BARCODE,
+                    B.PACK_UNIT,
+                    B.PACKING,
+                    B.TRANS_PACK_QTY,
+                    B.TRANS_LOOSE_QTY,
+                    B.COST_PRICE,
+                    B.FINAL_PRICE,
+                    C.ITEM_NAME,
+                    C.ITEM_ID
+                FROM 
+                    RIH_PRODUCT_TRANSFER A
+                JOIN 
+                    RID_PRODUCT_TRANSFER B ON A.TRANSFER_NO = B.TRANSFER_NO
+                JOIN 
+                    (SELECT DISTINCT ITEM_ID, ITEM_NAME FROM RIM_STOCK_ITEM) C ON B.PRODUCT_ID = C.ITEM_ID
+                WHERE 
+                    A.CLIENT_ID = :SESSION_COMPANY_CODE;
+                
+                ```
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        advanced {
+            savedReportMappingIdentifier: 14810389132834701
+        }
+
+        column AUTH_BY (
+            type: plainText
+            heading {
+                heading: Auth By
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column AUTH_DATE (
+            type: plainText
+            heading {
+                heading: Auth Date
+            }
+            layout {
+                sequence: 100
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column AUTH_FLAG (
+            type: plainText
+            heading {
+                heading: Authflag
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column BARCODE (
+            type: plainText
+            heading {
+                heading: Barcode
+            }
+            layout {
+                sequence: 180
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: R
+            }
+        )
+
+        column CLIENT_ID (
+            type: plainText
+            heading {
+                heading: Company Code
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column COST_PRICE (
+            type: plainText
+            heading {
+                heading: Cost Price
+                alignment: end
+            }
+            layout {
+                sequence: 230
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: W
+            }
+        )
+
+        column CREATED_BY (
+            type: plainText
+            heading {
+                heading: Created By
+            }
+            layout {
+                sequence: 110
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column CREATION_DATE (
+            type: plainText
+            heading {
+                heading: Creation Date
+            }
+            layout {
+                sequence: 120
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column FINAL_PRICE (
+            type: plainText
+            heading {
+                heading: Final Price
+                alignment: end
+            }
+            layout {
+                sequence: 240
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: X
+            }
+        )
+
+        column FROM_PLANT (
+            type: plainTextBasedOnLov
+            heading {
+                heading: From Plant
+            }
+            lov {
+                lov: @lov-plants
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column ITEM_ID (
+            type: plainText
+            heading {
+                heading: Item Code
+            }
+            layout {
+                sequence: 260
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: Z
+            }
+        )
+
+        column ITEM_NAME (
+            type: plainText
+            heading {
+                heading: Item Name
+            }
+            layout {
+                sequence: 250
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: Y
+            }
+        )
+
+        column LOCATION_ID (
+            type: plainText
+            heading {
+                heading: Location Code
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column MODIFICATION_DATE (
+            type: plainText
+            heading {
+                heading: Modification Date
+            }
+            layout {
+                sequence: 140
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column MODIFIED_BY (
+            type: plainText
+            heading {
+                heading: Modified By
+            }
+            layout {
+                sequence: 130
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column PACKING (
+            type: plainText
+            heading {
+                heading: Packing
+                alignment: end
+            }
+            layout {
+                sequence: 200
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: T
+            }
+        )
+
+        column PACK_UNIT (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Unit
+            }
+            lov {
+                lov: @lov-unit
+            }
+            layout {
+                sequence: 190
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: S
+            }
+        )
+
+        column PRODUCT_ID (
+            type: plainText
+            heading {
+                heading: Product Code
+            }
+            layout {
+                sequence: 170
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: Q
+            }
+        )
+
+        column REMARKS (
+            type: plainText
+            heading {
+                heading: Remarks
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column SERIAL_NO (
+            type: plainText
+            heading {
+                heading: Serial No
+                alignment: end
+            }
+            layout {
+                sequence: 160
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column TIMESTAMP (
+            type: plainText
+            heading {
+                heading: Timestamp
+            }
+            layout {
+                sequence: 150
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: O
+            }
+        )
+
+        column TO_STORE (
+            type: plainTextBasedOnLov
+            heading {
+                heading: To Store
+            }
+            lov {
+                lov: @lov-stores
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column TRANSFER_DATE (
+            type: plainText
+            heading {
+                heading: Transfer Date
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column TRANSFER_NO (
+            type: plainText
+            heading {
+                heading: Transfer No
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column TRANS_LOOSE_QTY (
+            type: plainText
+            heading {
+                heading: Loose Qty
+                alignment: end
+            }
+            layout {
+                sequence: 220
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: V
+            }
+        )
+
+        column TRANS_PACK_QTY (
+            type: plainText
+            heading {
+                heading: Transfer Qty
+                alignment: end
+            }
+            layout {
+                sequence: 210
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: U
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Product List
+        }
+
+        savedReport 148242 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn BARCODE (
+                sequence: 8
+            )
+
+            displayColumn COST_PRICE (
+                sequence: 14
+            )
+
+            displayColumn FINAL_PRICE (
+                sequence: 15
+            )
+
+            displayColumn FROM_PLANT (
+                sequence: 3
+            )
+
+            displayColumn ITEM_ID (
+                sequence: 7
+            )
+
+            displayColumn ITEM_NAME (
+                sequence: 9
+            )
+
+            displayColumn PACKING (
+                sequence: 10
+            )
+
+            displayColumn PACK_UNIT (
+                sequence: 11
+            )
+
+            displayColumn PRODUCT_ID (
+                sequence: 6
+            )
+
+            displayColumn SERIAL_NO (
+                sequence: 5
+            )
+
+            displayColumn TO_STORE (
+                sequence: 4
+            )
+
+            displayColumn TRANSFER_DATE (
+                sequence: 2
+            )
+
+            displayColumn TRANSFER_NO (
+                sequence: 1
+            )
+
+            displayColumn TRANS_LOOSE_QTY (
+                sequence: 13
+            )
+
+            displayColumn TRANS_PACK_QTY (
+                sequence: 12
+            )
+
+            sort (
+                column: TRANSFER_DATE
+                sort {
+                    direction: desc
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: SERIAL_NO
+                sort {
+                    sequence: 2
+                }
+            )
+
+        )
+
+    )
+
+)
+

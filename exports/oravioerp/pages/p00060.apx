@@ -1,0 +1,630 @@
+page 60 (
+    name: Print Day Book in pdf
+    title: Print Day Book in pdf
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            function checkboxSetAll (item,checked) {
+             $("#"+item+" input[type=checkbox]").attr('checked',checked);
+             $("#"+item).trigger("change");
+            }
+            
+            
+            function checkCheckBox(pCheckboxFieldName) {
+                    var arr = document.getElementsByName(pCheckboxFieldName);
+                    var tot = 0;
+                    var count= 0 ;
+                //console.log(arr);
+                for (var i = 0; i<arr.length; i++) {  
+                    //apex.message.alert('loop');
+                    if ($('#'+pCheckboxFieldName+'_'+i).prop('checked') == true) {    
+                        //apex.message.alert(' inside loop');
+                        count = count + 1 ;
+                        tot += parseInt(arr[i].value);
+                     }
+                         
+                  }
+                if (count <=0){
+                    apex.message.alert('Please tick at least one check box.');
+                    apex.da.cancelEvent.call(this);
+                }
+                } 
+            
+            // Function to check-un check check boxes 
+            function check_uncheck_checkbox(pFieldname,isChecked) {
+            	if(isChecked) {
+            		$('input[name="'+pFieldname+'"]').each(function() { 
+            			this.checked = true; 
+            		});
+            	} else {
+            		$('input[name="'+pFieldname+'"]').each(function() {
+            			this.checked = false;
+            		});
+            	}
+            }
+            
+            
+            ```
+    }
+    css {
+        inline:
+            ```css
+            #MYIRE .t-fht-thead{
+              overflow: auto !important;
+            }
+            
+            #MYIRP .t-fht-thead{
+              overflow: auto !important;
+            }
+            ```
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region day-book-general-pdf (
+        name: Day Book (General-Pdf)
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select vf_transno,
+                       df_transdate,
+                       vf_accountname,
+                       vf_referenceno,
+                       df_referencedate,
+                       nf_baseamountdebit,
+                       nf_baseamountcredit
+                from vw_financetransactions
+                where vf_companycode=:session_company_code
+                and   to_date(df_transdate,'dd-mm-rrrr')>=to_date(:P60_DF_FROMDATE,'dd-mm-rrrr')
+                and   to_date(df_transdate,'dd-mm-rrrr')<=to_date(:P60_DF_TODATE,'dd-mm-rrrr')
+                and instr(':'||:P60_VF_TRANSTYPE||':',':'||vf_transtype||':') > 0
+                and instr(':'||:P60_VF_CURRENCYCODE||':',':'||vf_transcurrencycode||':') > 0
+                and vf_storecode like nvl(:P60_VF_STORECODE,'%')
+                order by vf_transcurrencycode,df_transdate,vf_transno,nf_serialno
+                ```
+            pageItemsToSubmit: [
+                P60_DF_FROMDATE
+                P60_DF_TODATE
+                P60_VF_TRANSTYPE
+                P60_VF_CURRENCYCODE
+                P60_VF_STORECODE
+            ]
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            htmlDomId: MYIRP
+            regionDisplaySelector: true
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000010
+        }
+        advanced {
+            savedReportMappingIdentifier: 5975191014285374
+        }
+
+        column DF_REFERENCEDATE (
+            type: plainText
+            heading {
+                heading: Reference Date
+            }
+            layout {
+                sequence: 350
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:70px">#DF_REFERENCEDATE#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column DF_TRANSDATE (
+            type: plainText
+            heading {
+                heading: Voucher Date
+            }
+            layout {
+                sequence: 290
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:70px">#DF_TRANSDATE#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column NF_BASEAMOUNTCREDIT (
+            type: plainText
+            heading {
+                heading: Cr (Base)
+                alignment: center
+            }
+            layout {
+                sequence: 470
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column NF_BASEAMOUNTDEBIT (
+            type: plainText
+            heading {
+                heading: Dr (Base)
+                alignment: center
+            }
+            layout {
+                sequence: 460
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column VF_ACCOUNTNAME (
+            type: plainText
+            heading {
+                heading: Account Name
+            }
+            layout {
+                sequence: 380
+            }
+            columnFormatting {
+                htmlExpression:
+                    ```html
+                    
+                    <span style="display:block; width:200px">#VF_ACCOUNTNAME#</span>
+                    ```
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column VF_REFERENCENO (
+            type: plainText
+            heading {
+                heading: Reference No
+                alignment: center
+            }
+            layout {
+                sequence: 340
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column VF_TRANSNO (
+            type: plainText
+            heading {
+                heading: Voucher No
+            }
+            layout {
+                sequence: 280
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:60px">#VF_TRANSNO#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        page {
+            width: 8.5
+            height: 11
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 32564 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 100001
+            }
+
+            displayColumn DF_REFERENCEDATE (
+                sequence: 4
+            )
+
+            displayColumn DF_TRANSDATE (
+                sequence: 2
+            )
+
+            displayColumn NF_BASEAMOUNTCREDIT (
+                sequence: 7
+            )
+
+            displayColumn NF_BASEAMOUNTDEBIT (
+                sequence: 6
+            )
+
+            displayColumn VF_ACCOUNTNAME (
+                sequence: 5
+            )
+
+            displayColumn VF_REFERENCENO (
+                sequence: 3
+            )
+
+            displayColumn VF_TRANSNO (
+                sequence: 1
+            )
+
+        )
+
+    )
+
+    region filters (
+        name: filters
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    region page-header (
+        name: Page Header
+        type: plSqlDynamicContent
+        source {
+            plsqlCode:
+                ```plsql
+                Declare
+                v_companyaddress  varchar2(250):='jbhshcbcvgfnbvzxchbvv';
+                begin
+                 select vf_address
+                 into   v_companyaddress
+                 from   tm_companies
+                 where  vf_companycode=:session_company_code;
+                htp.p('<strong>&SESSION_COMPANY_NAME.</strong>');
+                htp.p('<p>'||v_companyaddress||'</p>');
+                htp.p('<p>Day Book (General)</p>');
+                htp.p('Period : '||:P60_DF_FROMDATE||' To '||to_char(to_date(:P60_DF_TODATE,'dd-mm-rrrr'),'dd-Mon-rrrr'));
+                end ;
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noBorder
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    pageItem P60_DF_FROMDATE (
+        type: textField
+        label {
+            label: Df Fromdate
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P60_DF_TODATE (
+        type: textField
+        label {
+            label: Df Todate
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P60_VF_CURRENCYCODE (
+        type: textField
+        label {
+            label: Vf Currencycode
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P60_VF_STORECODE (
+        type: textField
+        label {
+            label: Store
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P60_VF_TRANSTYPE (
+        type: textField
+        label {
+            label: Vf Transtype
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    dynamicAction new (
+        name: New
+        execution {
+            sequence: 10
+        }
+        when {
+            event: ready
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @filters
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @day-book-general-pdf
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+    )
+
+    dynamicAction new-2 (
+        name: New_1
+        execution {
+            sequence: 20
+        }
+        when {
+            event: apexafterrefresh
+            selectionType: region
+            region: @day-book-general-pdf
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    //// Collapse Left Navigation Bar If It Was Expanded ////
+                    var navCollapsed = 0;
+                    if ($("body").hasClass("js-navExpanded")) {
+                        $("#t_Button_navControl").click();
+                        navCollapsed = 1;
+                    };
+                    setTimeout(3000);
+                    
+                    
+                    
+                    //////// Hide ////////
+                    
+                    //Hide Navigation Bar List
+                    $("#t_Header").hide();
+                    
+                    //Hide Navigation Menu
+                    $("#t_Body_nav").hide();
+                    
+                    //Hide Breadcrumb
+                    $("#t_Body_title").hide();
+                    
+                    //Hide Content Offset
+                    $("#t_Body_content_offset").hide();
+                    
+                    //Hide Interactive Report Search Bar
+                    $(".a-IRR-toolbar").hide();
+                    
+                    //Hide Report Link Column Header
+                    $("#LINK").hide();
+                    
+                    //Hide Report Link Column Elements
+                    $('td[headers="LINK"]').hide();
+                    
+                    //Hide Buttons
+                    $(".t-Button").hide();
+                    
+                    //Hide Footer
+                    $(".t-Footer").hide();
+                    
+                    
+                    
+                    //////// Browser Print ////////
+                    window.print();
+                    
+                    
+                    
+                    //////// Show ////////
+                    
+                    //Show Navigation Bar List
+                    $("#t_Header").show();
+                    
+                    //Show Navigation Menu
+                    $("#t_Body_nav").show();
+                    
+                    //Show Breadcrumb
+                    $("#t_Body_title").show();
+                    
+                    //Show Content Offset
+                    $("#t_Body_content_offset").show();
+                    
+                    //Show Interactive Report Search Bar
+                    $(".a-IRR-toolbar").show();
+                    
+                    //Show Report Link Column Header
+                    $("#LINK").show();
+                    
+                    //Show Report Link Column Elements
+                    $('td[headers="LINK"]').show();
+                    
+                    //Show Buttons
+                    $(".t-Button").show();
+                    
+                    //Show Footer
+                    $(".t-Footer").show();
+                    
+                    
+                    
+                    //// Expand Left Navigation Bar If It Was Colapsed ////
+                    if ( navCollapsed == 1 ) {
+                        $("#t_Button_navControl").click();
+                    }
+                    window.open('f?p=&APP_ID.:56:&APP_SESSION.::NO:','_self');
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

@@ -1,0 +1,1658 @@
+page 45 (
+    name: Stock Adjustment List
+    title: Stock Adjustment List
+    appearance {
+        pageTemplate: @apib-standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    css {
+        fileUrls: #APP_IMAGES#TriopexBS.css
+        inline:
+            ```css
+            .t-Form-label{
+                font-weight: bolder;
+                color: red;
+            }
+            
+            #P44_REPORTCHOICE_LABEL, #P44_ISSUMMARY_LABEL{
+                 color: red;
+            }
+            
+             .a-IRR-header--group {
+                color: red;
+                border: solid 1px;
+            }
+            ```
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region filters (
+        name: Filters
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+            columnSpan: 3
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                is-expanded
+                i-h240
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter1
+            regionDisplaySelector: true
+        }
+    )
+
+    region report-choice (
+        name: Report Choice
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: contentBody
+            startNewRow: false
+            column: 10
+            columnSpan: 3
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                is-expanded
+                i-h240
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter3
+            regionDisplaySelector: true
+        }
+    )
+
+    region stock-adjustment-details (
+        name: Stock Adjustment Details
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 
+                   vf_storename,
+                   vf_adjustmentno,
+                   df_adjustmentdate,
+                   nf_serialno,
+                   vf_itemcode,
+                   vf_barcode,
+                   vf_itemname,
+                   vf_unitdescription,
+                   vf_adjustflag,
+                   nf_adjustpackqty,
+                   nf_adjustlooseqty,
+                   nf_adjustqty,
+                   nf_costprice,
+                   nf_adjustvalue
+                from vw_stockadjustments a
+                where vf_companycode=:session_company_code
+                and   to_date(df_adjustmentdate,'dd-mm-rrrr') >=to_date(:P45_DF_FROMDATE,'dd-mm-rrrr')
+                and   to_date(df_adjustmentdate,'dd-mm-rrrr') <=to_date(:P45_DF_TODATE,'dd-mm-rrrr')
+                and   instr(':'||:P45_VF_STORECODE||':',':'||a.vf_storecode||':') > 0
+                and   (:P45_AUTHFLAG like 'A'
+                       or vf_authflag like nvl(:P45_AUTHFLAG,'A'))
+                       order by 1,3,2,4
+                ```
+            pageItemsToSubmit: [
+                P45_DF_FROMDATE
+                P45_DF_TODATE
+                P45_VF_STORECODE
+                P45_AUTHFLAG
+            ]
+        }
+        layout {
+            sequence: 40
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            htmlDomId: MYIR1
+            regionDisplaySelector: true
+        }
+        headerAndFooter {
+            headerText: Stock Adjustment Details
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000010
+        }
+        advanced {
+            savedReportMappingIdentifier: 26591071583310466
+        }
+
+        column DF_ADJUSTMENTDATE (
+            type: plainText
+            heading {
+                heading: Adjustment Date
+                alignment: center
+            }
+            layout {
+                sequence: 470
+                columnAlignment: center
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: BX
+            }
+        )
+
+        column NF_ADJUSTLOOSEQTY (
+            type: plainText
+            heading {
+                heading: Adjust Loose Qty
+                alignment: center
+            }
+            layout {
+                sequence: 580
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: CI
+            }
+        )
+
+        column NF_ADJUSTPACKQTY (
+            type: plainText
+            heading {
+                heading: Adjust Pack Qty
+                alignment: center
+            }
+            layout {
+                sequence: 570
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: CH
+            }
+        )
+
+        column NF_ADJUSTQTY (
+            type: plainText
+            heading {
+                heading: Adjust Qty
+                alignment: center
+            }
+            layout {
+                sequence: 590
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: CJ
+            }
+        )
+
+        column NF_ADJUSTVALUE (
+            type: plainText
+            heading {
+                heading: Adjust Value
+                alignment: center
+            }
+            layout {
+                sequence: 600
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: CK
+            }
+        )
+
+        column NF_COSTPRICE (
+            type: plainText
+            heading {
+                heading: " Cost Price"
+                alignment: end
+            }
+            layout {
+                sequence: 250
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AT
+            }
+        )
+
+        column NF_SERIALNO (
+            type: plainText
+            heading {
+                heading: Sr No
+                alignment: center
+            }
+            layout {
+                sequence: 140
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AI
+            }
+        )
+
+        column VF_ADJUSTFLAG (
+            type: plainText
+            heading {
+                heading: In/Out
+                alignment: center
+            }
+            layout {
+                sequence: 610
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: CL
+            }
+        )
+
+        column VF_ADJUSTMENTNO (
+            type: plainText
+            heading {
+                heading: Adjustment No
+                alignment: center
+            }
+            layout {
+                sequence: 460
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BW
+            }
+        )
+
+        column VF_BARCODE (
+            type: plainText
+            heading {
+                heading: Barcode
+                alignment: center
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column VF_ITEMCODE (
+            type: plainText
+            heading {
+                heading: Item Code
+                alignment: center
+            }
+            layout {
+                sequence: 150
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AJ
+            }
+        )
+
+        column VF_ITEMNAME (
+            type: plainText
+            heading {
+                heading: Item Name
+            }
+            layout {
+                sequence: 440
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:200px;">#VF_ITEMNAME#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BM
+            }
+        )
+
+        column VF_STORENAME (
+            type: plainText
+            heading {
+                heading: Store Name
+                alignment: center
+            }
+            layout {
+                sequence: 450
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BV
+            }
+        )
+
+        column VF_UNITDESCRIPTION (
+            type: plainText
+            heading {
+                heading: Unit
+                alignment: center
+            }
+            layout {
+                sequence: 480
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BY
+            }
+        )
+
+        page {
+            width: 8.5
+            height: 11
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 49367 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 100001
+            }
+
+            displayColumn DF_ADJUSTMENTDATE (
+                sequence: 3
+            )
+
+            displayColumn NF_ADJUSTLOOSEQTY (
+                sequence: 11
+            )
+
+            displayColumn NF_ADJUSTPACKQTY (
+                sequence: 10
+            )
+
+            displayColumn NF_ADJUSTQTY (
+                sequence: 12
+            )
+
+            displayColumn NF_ADJUSTVALUE (
+                sequence: 13
+            )
+
+            displayColumn NF_COSTPRICE (
+                sequence: 9
+            )
+
+            displayColumn NF_SERIALNO (
+                sequence: 4
+            )
+
+            displayColumn VF_ADJUSTFLAG (
+                sequence: 14
+            )
+
+            displayColumn VF_ADJUSTMENTNO (
+                sequence: 2
+            )
+
+            displayColumn VF_BARCODE (
+                sequence: 5
+            )
+
+            displayColumn VF_ITEMCODE (
+                sequence: 6
+            )
+
+            displayColumn VF_ITEMNAME (
+                sequence: 7
+            )
+
+            displayColumn VF_STORENAME (
+                sequence: 1
+            )
+
+            displayColumn VF_UNITDESCRIPTION (
+                sequence: 8
+            )
+
+            sort (
+                column: NF_SERIALNO
+                sort {
+                    sequence: 1
+                }
+            )
+
+            aggregate (
+                column: NF_FINALAMOUNT
+            )
+
+            aggregate (
+                column: NF_ITEMCOSTOFSALES
+            )
+
+            aggregate (
+                column: NF_PROFIT
+            )
+
+            aggregate (
+                column: NF_SALESAMOUNT
+            )
+
+            aggregate (
+                column: NF_DISCOUNTAMOUNT
+            )
+
+            aggregate (
+                column: NF_AFTERDISCOUNTAMOUNT
+            )
+
+            aggregate (
+                column: NF_POSTVATCHARGES
+            )
+
+            aggregate (
+                column: NF_PREVATCHARGES
+            )
+
+            aggregate (
+                column: NF_VATONCHARGES
+            )
+
+            aggregate (
+                column: NF_ITEMFINALAMOUNT
+            )
+
+            aggregate (
+                column: NF_VATAMOUNT
+            )
+
+            aggregate (
+                column: NF_RECEIPTPACKQTY
+            )
+
+            aggregate (
+                column: NF_RECEIPTLOOSEQTY
+            )
+
+            aggregate (
+                column: NF_VALUE
+            )
+
+            aggregate (
+                column: NF_QTY
+            )
+
+            aggregate (
+                column: NF_DIFFERENCEVALUE
+            )
+
+            aggregate (
+                column: NF_ADJUSTVALUE
+            )
+
+            controlBreak (
+                column: VF_STORENAME
+                layout {
+                    sequence: 1
+                }
+            )
+
+            controlBreak (
+                column: VF_ADJUSTMENTNO
+                layout {
+                    sequence: 2
+                }
+            )
+
+            controlBreak (
+                column: DF_ADJUSTMENTDATE
+                layout {
+                    sequence: 3
+                }
+            )
+
+        )
+
+    )
+
+    region stock-receipt-summary (
+        name: Stock Receipt Summary
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 
+                   vf_storename,
+                   vf_adjustmentno,
+                   df_adjustmentdate,
+                    vf_createdbyname,
+                   df_creationdate,
+                   vf_authbyname,
+                   df_authdate,
+                  sum(nf_adjustvalue) nf_value
+                  from vw_stockadjustments a
+                where vf_companycode=:session_company_code
+                and   to_date(df_adjustmentdate,'dd-mm-rrrr') >=to_date(:P45_DF_FROMDATE,'dd-mm-rrrr')
+                and   to_date(df_adjustmentdate,'dd-mm-rrrr') <=to_date(:P45_DF_TODATE,'dd-mm-rrrr')
+                and   instr(':'||:P45_VF_STORECODE||':',':'||a.vf_storecode||':') > 0
+                and   (:P45_AUTHFLAG like 'A'
+                       or vf_authflag like nvl(:P45_AUTHFLAG,'A'))
+                group by  vf_storename,
+                   vf_adjustmentno,
+                   df_adjustmentdate,
+                    vf_createdbyname,
+                   df_creationdate,
+                   vf_authbyname,
+                   df_authdate
+                 order by 1,3,2
+                ```
+            pageItemsToSubmit: [
+                P45_DF_FROMDATE
+                P45_AUTHFLAG
+                P45_DF_TODATE
+                P45_VF_CHECKALLFROMSTORE
+                P45_VF_STORECODE
+            ]
+        }
+        layout {
+            sequence: 50
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            htmlDomId: MYIR2
+            regionDisplaySelector: true
+        }
+        headerAndFooter {
+            headerText: Stock Adjustment Summary
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000010
+        }
+        advanced {
+            savedReportMappingIdentifier: 19125429765160705
+        }
+
+        column DF_ADJUSTMENTDATE (
+            type: plainText
+            heading {
+                heading: Adjustment Date
+                alignment: center
+            }
+            layout {
+                sequence: 250
+                columnAlignment: center
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: AC
+            }
+        )
+
+        column DF_AUTHDATE (
+            type: plainText
+            heading {
+                heading: Authorized on
+                alignment: center
+            }
+            layout {
+                sequence: 140
+                columnAlignment: center
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column DF_CREATIONDATE (
+            type: plainText
+            heading {
+                heading: Created on
+                alignment: center
+            }
+            layout {
+                sequence: 90
+                columnAlignment: center
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column NF_VALUE (
+            type: plainText
+            heading {
+                heading: Value
+                alignment: end
+            }
+            layout {
+                sequence: 220
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: V
+            }
+        )
+
+        column VF_ADJUSTMENTNO (
+            type: plainText
+            heading {
+                heading: Adjustment No
+                alignment: center
+            }
+            layout {
+                sequence: 240
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AB
+            }
+        )
+
+        column VF_AUTHBYNAME (
+            type: plainText
+            heading {
+                heading: Authorized By
+                alignment: center
+            }
+            layout {
+                sequence: 130
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column VF_CREATEDBYNAME (
+            type: plainText
+            heading {
+                heading: Created By
+                alignment: center
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column VF_STORENAME (
+            type: plainText
+            heading {
+                heading: Store Name
+                alignment: center
+            }
+            layout {
+                sequence: 230
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AA
+            }
+        )
+
+        page {
+            width: 8.5
+            height: 11
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 49460 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn DF_ADJUSTMENTDATE (
+                sequence: 3
+            )
+
+            displayColumn DF_AUTHDATE (
+                sequence: 6
+            )
+
+            displayColumn DF_CREATIONDATE (
+                sequence: 8
+            )
+
+            displayColumn NF_VALUE (
+                sequence: 4
+            )
+
+            displayColumn VF_ADJUSTMENTNO (
+                sequence: 2
+            )
+
+            displayColumn VF_AUTHBYNAME (
+                sequence: 5
+            )
+
+            displayColumn VF_CREATEDBYNAME (
+                sequence: 7
+            )
+
+            displayColumn VF_STORENAME (
+                sequence: 1
+            )
+
+            aggregate (
+                column: NF_ITEMCOUNT
+            )
+
+            aggregate (
+                column: NF_PACKQTY
+            )
+
+            aggregate (
+                column: NF_LOOSEQTY
+            )
+
+            aggregate (
+                column: NF_VALUE
+            )
+
+        )
+
+    )
+
+    region stores (
+        name: Stores
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: contentBody
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                i-h240
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter2
+            regionDisplaySelector: true
+        }
+    )
+
+    pageItem P45_AUTHFLAG (
+        type: radioGroup
+        label {
+            label: Transaction Type
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:All;A,Un Authorized;N,Authorized;Y
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @report-choice
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P45_DF_FROMDATE (
+        type: datePickerJquery
+        label {
+            label: From Date
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P45_DF_TODATE (
+        type: datePickerJquery
+        label {
+            label: To Date
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P45_ISSUMMARY (
+        type: radioGroup
+        label {
+            label: Report Type
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Summary;S,Detail;D
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 20
+            region: @report-choice
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P45_VF_CHECKALLFROMSTORE (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:All;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 40
+            region: @stores
+            slot: regionBody
+            alignment: left
+            column: 1
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P45_VF_STORECODE (
+        type: checkboxGroup
+        label {
+            label: From Store
+            alignment: left
+        }
+        settings {
+            noOfCols: 3
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct  vf_storename  dis, vf_storecode ret
+                from   vw_usersstores a
+                where  a.vf_companycode=:session_company_code
+                and    vf_usercode=:session_user_code
+                order by 1
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 60
+            region: @stores
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button tpb-excel (
+        buttonName: TPB_EXCEL
+        label: Run Report
+        layout {
+            sequence: 30
+            region: @filters
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+            ]
+            icon: fa fa-file-excel-o
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button tpb-pdf (
+        buttonName: TPB_PDF
+        label: Run Pdf
+        layout {
+            sequence: 40
+            region: @filters
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+            ]
+            icon: fa-file-pdf-o
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+        serverSideCondition {
+            type: never
+        }
+    )
+
+    dynamicAction auto-select-all (
+        name: Auto Select All
+        execution {
+            sequence: 150
+        }
+        when {
+            event: ready
+        }
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: Y
+            }
+            affectedElements {
+                selectionType: items
+                items: P45_VF_CHECKALLFROMSTORE
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction call-rdf (
+        name: Call Rdf
+        execution {
+            sequence: 180
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-pdf
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    var v_fromdate=apex.item("P45_DF_FROMDATE").getValue();
+                    var v_todate=apex.item("P45_DF_TODATE").getValue();
+                    var v_storecode=apex.item("P45_VF_STORECODE").getValue(); 
+                    var v_authflag=apex.item("P45_AUTHFLAG").getValue();
+                    var v_summarydetail=apex.item("P45_ISSUMMARY").getValue();
+                    var v_reportname='stockadjustmentdetails';
+                    
+                    if (v_summarydetail==='S') {
+                         v_reportname='stockadjustmentsummary';
+                    }else{
+                         v_reportname='stockadjustmentdetails';
+                    }
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    javascript:window.open('HTTP://&SESSION_HOST_NAME.:9002/reports/rwservlet?report=&SESSION_SOURCEDIR.:/litelink/litelinkB/rpt/'+v_reportname+'.rdf&destype=cache&desformat=pdf&userid=apib/apiB@orcl p_fromdate='+v_fromdate+' p_todate='+v_todate+' p_storecode='+v_storecode+' p_authflag='+v_authflag+' P_COMPANYCODE=&SESSION_COMPANY_CODE. P_LOCATIONCODE=01','_blank');
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-date (
+        name: Check Date
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P45_DF_FROMDATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please enter date.');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-date-vs-system-date (
+        name: Check Date vs System Date_1
+        execution {
+            sequence: 120
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-pdf
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: checkDateVsSytemDate("P45_DF_TODATE");
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-date-vs-system-date-2 (
+        name: Check Date vs System Date
+        execution {
+            sequence: 110
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: checkDateVsSytemDate("P45_DF_TODATE");
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-from-date (
+        name: Check From Date
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-pdf
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P45_DF_FROMDATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please enter From date.');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-store-excel (
+        name: Check Store (Excel)
+        execution {
+            sequence: 40
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P45_VF_STORECODE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select at least one From Store Name.');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-store-pdf (
+        name: Check Store (Pdf)
+        execution {
+            sequence: 50
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-pdf
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P45_VF_STORECODE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select at least one Store Name.');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-to-date (
+        name: Check To Date
+        execution {
+            sequence: 30
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-pdf
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P45_DF_TODATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please enter To date.');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-report (
+        name: Refresh Report
+        execution {
+            sequence: 130
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+        clientSideCondition {
+            type: item=value
+            item: P45_ISSUMMARY
+            value: D
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @stock-adjustment-details
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh-2 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @stock-receipt-summary
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-reports (
+        name: Refresh Reports
+        execution {
+            sequence: 140
+        }
+        when {
+            selectionType: items
+            items: P45_AUTHFLAG
+        }
+        clientSideCondition {
+            type: item=value
+            item: P45_ISSUMMARY
+            value: D
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @stock-adjustment-details
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh-2 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @stock-receipt-summary
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-deselect-all-category (
+        name: Select Deselect all Category
+        execution {
+            sequence: 70
+        }
+        when {
+            selectionType: items
+            items: P45_VF_CHECKALLFROMSTORE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P45_VF_CHECKALLFROMSTORE
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P45_VF_STORECODE',true);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P45_VF_STORECODE',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction set-summary-detail (
+        name: Set Summary Detail
+        execution {
+            sequence: 160
+        }
+        when {
+            event: ready
+        }
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: A
+            }
+            affectedElements {
+                selectionType: items
+                items: P45_AUTHFLAG
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action native-set-value-2 (
+            action: setValue
+            settings {
+                value: S
+            }
+            affectedElements {
+                selectionType: items
+                items: P45_ISSUMMARY
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction show-hide-summary (
+        name: "Show Hide Summary  "
+        execution {
+            sequence: 170
+        }
+        when {
+            selectionType: items
+            items: P45_ISSUMMARY
+        }
+        clientSideCondition {
+            type: item=value
+            item: P45_ISSUMMARY
+            value: S
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @stock-receipt-summary
+            }
+            execution {
+                sequence: 30
+                fireWhenEventResultIs: false
+            }
+        )
+
+        action native-hide-2 (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @stock-adjustment-details
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @stock-receipt-summary
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh-2 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @stock-adjustment-details
+            }
+            execution {
+                sequence: 40
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @stock-receipt-summary
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-show-2 (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @stock-adjustment-details
+            }
+            execution {
+                sequence: 20
+                fireWhenEventResultIs: false
+            }
+        )
+
+    )
+
+)
+

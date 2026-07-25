@@ -1,0 +1,503 @@
+page 204 (
+    name: Trip Invoice
+    alias: TRIP-INVOICE
+    title: Trip Invoice
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region trip-invoice (
+        name: Trip Invoice
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select a.TRIP_NO, 
+                       c.TRIP_DATE,
+                       a.CUSTOMER_ID,b.ACCOUNT_NAME,a.CURRENCY_ID, sum(TRANS_AMOUNT) TRANS_AMOUNT
+                
+                       , APEX_ITEM.CHECKBOX2(
+                    p_idx                      => 1,
+                    p_value                    => (SELECT MAX('Y') 
+                                                   FROM   apex_collections 
+                                                   WHERE  COLLECTION_NAME ='APPROVE' 
+                                                   AND    A.TRIP_NO = C001 
+                                                   AND    TODATE(c.TRIP_DATE) = TODATE(C002) ),
+                    p_attributes               => 'class="selected"',
+                    p_checked_values           => 'Y',
+                    p_checked_values_delimiter => ':',
+                    p_item_id                  => A.TRIP_NO||'/'||to_char(c.TRIP_DATE,'DD-MM-RRRR'),
+                    p_item_label               => NULL) check_box
+                
+                from RID_TRIP_LOAD a,
+                     RIM_LEDGERS b,
+                     RIH_TRIP c
+                where a.CLIENT_ID=b.CLIENT_ID 
+                and   a.CUSTOMER_ID=b.ACCOUNT_ID
+                and   a.CLIENT_ID=c.CLIENT_ID
+                and   a.TRIP_NO=c.TRIP_NO
+                AND   IS_INVOICED ='N'
+                AND   IS_COMPLETED='Y'
+                group by a.TRIP_NO ,c.TRIP_DATE,a.CUSTOMER_ID,b.ACCOUNT_NAME,a.CURRENCY_ID;
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        advanced {
+            savedReportMappingIdentifier: 67050787335878904
+        }
+
+        column ACCOUNT_NAME (
+            type: plainText
+            heading {
+                heading: Customer Name
+            }
+            layout {
+                sequence: 4
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column CHECK_BOX (
+            type: plainText
+            heading {
+                heading: Select
+            }
+            layout {
+                sequence: 16
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column CURRENCY_ID (
+            type: plainText
+            heading {
+                heading: Currency
+            }
+            layout {
+                sequence: 5
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column CUSTOMER_ID (
+            type: hidden
+            heading {
+                heading: Nf Customercode
+            }
+            layout {
+                sequence: 3
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column TRANS_AMOUNT (
+            type: plainText
+            heading {
+                heading: Amount
+                alignment: end
+            }
+            layout {
+                sequence: 6
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column TRIP_DATE (
+            type: plainText
+            heading {
+                heading: Trip Date
+            }
+            layout {
+                sequence: 2
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column TRIP_NO (
+            type: plainText
+            heading {
+                heading: Trip No
+            }
+            layout {
+                sequence: 1
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Trip Invoice
+        }
+
+        savedReport 670539 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn ACCOUNT_NAME (
+                sequence: 4
+            )
+
+            displayColumn CHECK_BOX (
+                sequence: 1
+            )
+
+            displayColumn CURRENCY_ID (
+                sequence: 5
+            )
+
+            displayColumn TRANS_AMOUNT (
+                sequence: 6
+            )
+
+            displayColumn TRIP_DATE (
+                sequence: 3
+            )
+
+            displayColumn TRIP_NO (
+                sequence: 2
+            )
+
+            sort (
+                column: TRIP_NO
+                sort {
+                    sequence: 1
+                }
+            )
+
+        )
+
+    )
+
+    pageItem P204_ERROR_MESSAGE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 40
+            slot: body
+        }
+    )
+
+    pageItem P204_RESONSE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+    )
+
+    pageItem P204_SELECTED (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+    )
+
+    pageItem P204_SESSIONID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+    )
+
+    button create-invoice (
+        buttonName: CREATE_INVOICE
+        label: Create Invoice
+        layout {
+            sequence: 10
+            region: @trip-invoice
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-save
+        }
+        behavior {
+            showProcessing: true
+            warnOnUnsavedChanges: doNotCheck
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Sure you want to generate invoice?
+        }
+    )
+
+    dynamicAction select-and-deselect (
+        name: "Select and Deselect "
+        execution {
+            sequence: 10
+            eventScope: dynamic
+        }
+        when {
+            event: click
+            selectionType: jQuerySelector
+            jquerySelector: .selected
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    l_orderno     RIH_PURCHASE_ORDER.ORDER_NO%TYPE;
+                    l_orderdate   RIH_PURCHASE_ORDER.ORDER_DATE%TYPE;
+                    l_count       NUMBER;
+                    l_result      VARCHAR2(250);
+                    BEGIN
+                    IF :P204_SELECTED IS NULL THEN 
+                       :P204_ERROR_MESSAGE :='Please select Order No.';
+                       RETURN;
+                    END IF;
+                        BEGIN
+                             SELECT SUBSTR(:P204_SELECTED,1,(INSTR(:P204_SELECTED,'/')-1)),
+                                    SUBSTR(:P204_SELECTED,(INSTR(:P204_SELECTED,'/'))+1)
+                             INTO    l_orderno
+                                   , l_orderdate
+                             FROM DUAL;
+                        EXCEPTION WHEN OTHERS THEN 
+                        :P204_ERROR_MESSAGE :='Error While spliting Order No and Date';
+                        RETURN;
+                        END;
+                    
+                    BEGIN
+                    SELECT SEQ_ID
+                    INTO   l_count  
+                    FROM   apex_collections
+                    WHERE  collection_name = 'APPROVE'
+                    AND    c050            = :P468_SESSIONID
+                    AND    c001            = l_orderno
+                    AND    TODATE(c002)    = TODATE(l_orderdate);
+                    EXCEPTION WHEN NO_DATA_FOUND THEN 
+                    l_count := 0;
+                    END ;
+                    
+                    IF l_count >0 THEN 
+                        PROC_COLLECTION (P_COLLECTIONNAME => 'APPROVE',
+                                      P_ACTION            => 'DM',
+                                      P_SEQID             => l_count,
+                                      P_RESULT            => l_result);
+                    ELSE
+                      PROC_COLLECTION ( P_COLLECTIONNAME =>  'APPROVE'
+                                         , P_ACTION          =>  'AM'
+                                         , P_RESULT          =>  l_result
+                                         , P_PRIMARYKEY      =>  :P204_SELECTED
+                                         , p_c050            =>  :P468_SESSIONID
+                                         , p_c001            =>  l_orderno
+                                         , p_c002            =>  l_orderdate
+                      );
+                    END IF;
+                    
+                    IF NVL(l_result ,'OK') <>'OK' THEN 
+                       :P204_ERROR_MESSAGE :='Unexpected error occured while selecting order.';
+                       RETURN;
+                    END IF;
+                    
+                    :P204_ERROR_MESSAGE  := NULL;
+                    
+                    END;
+                    ```
+                itemsToSubmit: P204_SELECTED
+                itemsToReturn: P204_ERROR_MESSAGE
+                showProcessing: true
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                type: jsExpression
+                jsExpression: this.triggeringElement.id
+            }
+            affectedElements {
+                selectionType: items
+                items: P204_SELECTED
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction show-error (
+        name: Show Error
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P204_ERROR_MESSAGE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    if (apex.item('P204_ERROR_MESSAGE').getValue() !=''){
+                        apex.message.alert(apex.item('P204_ERROR_MESSAGE').getValue())
+                        apex.item('P204_ERROR_MESSAGE').setValue('')
+                    }
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    process create-invoices (
+        name: Create Invoices
+        type: executeCode
+        source {
+            plsqlCode: PKG_A300_P176.create_invoice();
+        }
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: &P204_SRESONSE.
+        }
+        advanced {
+            executionMappingIdentifier: 57869159504532822
+        }
+        serverSideCondition {
+            whenButtonPressed: @create-invoice
+        }
+    )
+
+    process new (
+        name: New
+        type: executeCode
+        source {
+            plsqlCode: :P204_SESSIONID :=:SESSION_COMPANY_CODE||:SESSION_USER_CODE||TO_CHAR(SYSDATE,'DDMMRRRRHH24MISS');
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 57868875748532819
+        }
+    )
+
+)
+

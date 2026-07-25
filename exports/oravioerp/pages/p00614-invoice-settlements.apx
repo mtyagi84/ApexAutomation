@@ -1,0 +1,2625 @@
+page 614 (
+    name: Invoice Settlements
+    alias: INVOICE-SETTLEMENTS
+    title: Invoice Settlements
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            function settleInvoice()
+            {
+                
+                var hasErrors =false ;
+                apex.item("P614_ERROR_MESSAGE").setValue('');
+            
+            apex.server.process( 'ALLOCATE', {
+                x01: '',
+                f01: [],
+                PAGE_ITEMS: '#P614_SELECTED_ADV_VOU_NO,#P614_SELECTED_ADV_VOU_DATE,#P614_SELECTED_ADV_AMOUNT,#P614_INV_BILL_NO,#P614_INV_BILL_DATE,#P614_NF_PENDINGTOALLOCATE,#P614_NF_ALLOCATEDAMOUNT,#P614_NF_SETTLEDNOW,#P614_ACCOUNT_NAME'
+            },
+            {
+                dataType: "text", // default is json
+                success: function( pdata )  {
+                    console.log('pdata');
+                    console.log(pdata);
+                    pdata = JSON.parse(pdata);
+                },
+                error: function( jqXHR, textStatus, errorThrown ) {
+                    // handle error
+                }
+            } 
+            ).then( function (){
+               
+                   if ( !hasErrors ) {
+                                    
+                                    } 
+            }
+            );
+            
+            
+            }
+            ```
+    }
+    css {
+        inline:
+            ```css
+            .ui-dialog {
+                position: fixed;
+                height: 700px !important;
+                width: 1701px !important;
+                top: 208px;
+                left: 0px;
+                max-width: 100%;
+            }
+            
+            /*ui-corner-all ui-widget ui-widget-content ui-front ui-dialog--inline ui-draggable ui-resizable*/
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region accounts (
+        name: Accounts
+        type: staticContent
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+                margin-top-sm
+            ]
+        }
+    )
+
+    region accounts-ig (
+        name: Accounts IG
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT 
+                                  TONUMBER(c001)  ACCOUNT_ID
+                                , c002            ACCOUNT_NAME
+                                , c003            CURRENCY_ID
+                                , c004            GROUP_NAME
+                                , TONUMBER(c005)  NF_ADVANCEAMOUNT
+                                , TONUMBER(c006)  NF_BILLAMMOUNT
+                                , c007            VF_FIFOORMANUAL
+                FROM APEX_COLLECTIONS
+                WHERE COLLECTION_NAME ='ACCOUNTS'
+                
+                
+                ```
+        }
+        layout {
+            sequence: 50
+            parentRegion: @accounts
+            slot: regionBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        edit {
+            enabled: true
+            allowedOperations: update
+        }
+        toolbar {
+            show: false
+        }
+        download {
+            formats: [
+                csv
+                html
+                excel
+                pdf
+            ]
+        }
+        advanced {
+            savedReportMappingIdentifier: 8411032450652809
+        }
+
+        savedReport 84231 (
+            visibility: primary
+            view {
+                default: grid
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @ACCOUNT_ID
+                layout {
+                    width: 101.14100000000002
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @ACCOUNT_NAME
+                layout {
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @CURRENCY_ID
+                layout {
+                    width: 131.14100000000002
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @GROUP_NAME
+                layout {
+                    width: 181.14100000000002
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @NF_ADVANCEAMOUNT
+                layout {
+                    width: 245.14100000000002
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @NF_BILLAMMOUNT
+                layout {
+                    width: 359.141
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @VF_FIFOORMANUAL
+                layout {
+                    sequence: 8
+                }
+            )
+
+            displayColumn (
+                column: @APEX$ROW_ACTION
+                layout {
+                    frozen: true
+                    sequence: 1
+                }
+            )
+
+        )
+
+        column ACCOUNT_ID (
+            type: numberField
+            heading {
+                heading: Code
+                alignment: end
+            }
+            layout {
+                sequence: 30
+                columnAlignment: end
+            }
+            source {
+                databaseColumn: ACCOUNT_ID
+                dataType: number
+                primaryKey: true
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column ACCOUNT_NAME (
+            type: textField
+            heading {
+                heading: Name
+            }
+            layout {
+                sequence: 40
+            }
+            validation {
+                maxLength: 4000
+            }
+            source {
+                databaseColumn: ACCOUNT_NAME
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column APEX$ROW_ACTION (
+            type: actionsMenu
+            layout {
+                sequence: 20
+            }
+        )
+
+        column APEX$ROW_SELECTOR (
+            type: rowSelector
+            layout {
+                sequence: 10
+            }
+        )
+
+        column CURRENCY_ID (
+            type: textField
+            heading {
+                heading: Currency
+            }
+            layout {
+                sequence: 50
+            }
+            validation {
+                maxLength: 4000
+            }
+            source {
+                databaseColumn: CURRENCY_ID
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column GROUP_NAME (
+            type: textField
+            heading {
+                heading: Group
+            }
+            layout {
+                sequence: 60
+            }
+            validation {
+                maxLength: 4000
+            }
+            source {
+                databaseColumn: GROUP_NAME
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column NF_ADVANCEAMOUNT (
+            type: numberField
+            heading {
+                heading: Pending Amount
+                alignment: end
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            source {
+                databaseColumn: NF_ADVANCEAMOUNT
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column NF_BILLAMMOUNT (
+            type: numberField
+            heading {
+                heading: Pending Bill Amount
+                alignment: end
+            }
+            layout {
+                sequence: 80
+                columnAlignment: end
+            }
+            source {
+                databaseColumn: NF_BILLAMMOUNT
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column VF_FIFOORMANUAL (
+            type: selectList
+            heading {
+                heading: Adjustment Type
+            }
+            lov {
+                type: staticValues
+                staticValues: STATIC2:Do Nothing;N,First in First Out;F
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                databaseColumn: VF_FIFOORMANUAL
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Accounts IG
+        }
+    )
+
+    region bills (
+        name: Bills
+        type: staticContent
+        layout {
+            sequence: 60
+            slot: body
+        }
+        appearance {
+            template: @/inline-dialog
+            templateOptions: [
+                js-modal
+                js-draggable
+                js-resizable
+                js-dialog-size720x480
+            ]
+        }
+        advanced {
+            htmlDomId: Bills
+        }
+    )
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region filters (
+        name: Filters
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region message (
+        name: Message
+        type: staticContent
+        source {
+            htmlCode: <p style="color:green;">None of the field is mandatory. you can leave them blank and click "Show" button</p>
+        }
+        layout {
+            sequence: 20
+            parentRegion: @filters
+            slot: regionBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region outstandind-advances-ir (
+        name: Outstandind Advances IR
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select CLIENT_ID,
+                       STORE_ID,
+                       ACCOUNT_ID,
+                       ACCOUNT_NAME,
+                       CURRENCY_ID,
+                       GROUP_ID,
+                       CATEGORY_ID,
+                       TRANS_NO,
+                       TRANS_DATE,
+                       PARTY_AMOUNT,
+                       SETTLED_AMOUNT,
+                       NVL(PARTY_AMOUNT,0) - NVL(SETTLED_AMOUNT,0) BALANCE_AMOUNT,
+                       APEX_ITEM.CHECKBOX2(
+                         p_idx                       => 1
+                       , p_value                     =>   NVL(PARTY_AMOUNT,0) - NVL(SETTLED_AMOUNT,0) 
+                       , p_attributes                => 'class = selected-Advance'
+                       , p_checked_values            => 'Y'
+                       , p_checked_values_delimiter  => ':'
+                       , p_item_id                   => TRANS_NO||'__'||TO_CHAR(TRANS_DATE,'DD-MM-RRRR')||'__'||rownum
+                       , p_item_label                => 'Selected Advance') VF_SELECTED_ADVANCE,
+                       APEX_ITEM.TEXT(
+                    p_idx         => 4,
+                    p_value       => NULL,
+                    p_size        => 20,
+                    p_maxlength   => 20,
+                    p_attributes  => 'disabled',
+                    p_item_id     => TRANS_NO||'__'||TO_CHAR(TRANS_DATE,'DD-MM-RRRR')||'__'||rownum||'__SN',
+                    p_item_label  => NULL)  NF_SETTLEDNOW
+                  from VW_OUTSTANDING_ADVANCE
+                 where ACCOUNT_ID = TONUMBER(:P614_ACCOUNT_NAME) 
+                 and   CLIENT_ID = :SESSION_COMPANY_CODE
+                ```
+            pageItemsToSubmit: P614_ACCOUNT_NAME
+        }
+        layout {
+            sequence: 10
+            parentRegion: @bills
+            slot: subRegions
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        advanced {
+            savedReportMappingIdentifier: 8414658890652845
+        }
+
+        column ACCOUNT_ID (
+            type: hidden
+            heading {
+                heading: Nf Accountcode
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column ACCOUNT_NAME (
+            type: hidden
+            heading {
+                heading: Vf ACCOUNT_NAME
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column BALANCE_AMOUNT (
+            type: plainText
+            heading {
+                heading: Balance Amount
+                alignment: end
+            }
+            layout {
+                sequence: 120
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column CATEGORY_ID (
+            type: hidden
+            heading {
+                heading: Vf Categorycode
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column CLIENT_ID (
+            type: hidden
+            heading {
+                heading: Vf Companycode
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column CURRENCY_ID (
+            type: hidden
+            heading {
+                heading: Vf Currencycode
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column GROUP_ID (
+            type: hidden
+            heading {
+                heading: Vf GROUP_ID
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column NF_SETTLEDNOW (
+            type: plainText
+            heading {
+                heading: Settled Now
+            }
+            layout {
+                sequence: 140
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: N
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column PARTY_AMOUNT (
+            type: plainText
+            heading {
+                heading: Advance Amount
+                alignment: end
+            }
+            layout {
+                sequence: 100
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column SETTLED_AMOUNT (
+            type: plainText
+            heading {
+                heading: Settled Amount
+                alignment: end
+            }
+            layout {
+                sequence: 110
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column STORE_ID (
+            type: hidden
+            heading {
+                heading: Vf Storecode
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column TRANS_DATE (
+            type: plainText
+            heading {
+                heading: Voucher Date
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column TRANS_NO (
+            type: plainText
+            heading {
+                heading: Voucher No
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column VF_SELECTED_ADVANCE (
+            type: plainText
+            heading {
+                heading: Select
+            }
+            layout {
+                sequence: 130
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: M
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Outstandind Advances IR
+        }
+
+        savedReport 84981 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn BALANCE_AMOUNT (
+                sequence: 5
+            )
+
+            displayColumn NF_SETTLEDNOW (
+                sequence: 7
+            )
+
+            displayColumn PARTY_AMOUNT (
+                sequence: 3
+            )
+
+            displayColumn SETTLED_AMOUNT (
+                sequence: 4
+            )
+
+            displayColumn TRANS_DATE (
+                sequence: 2
+            )
+
+            displayColumn TRANS_NO (
+                sequence: 1
+            )
+
+            displayColumn VF_SELECTED_ADVANCE (
+                sequence: 6
+            )
+
+        )
+
+    )
+
+    region outstandind-bills-ir (
+        name: Outstandind Bills IR
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select CLIENT_ID,
+                       ACCOUNT_ID,
+                       ACCOUNT_NAME,
+                       CURRENCY_ID,
+                       GROUP_ID,
+                       CATEGORY_ID,
+                       TRANS_NO,
+                       TRANS_DATE,
+                       INV_BILL_NO,
+                       INV_BILL_DATE,
+                       PARTY_AMOUNT,
+                       PAID_AMOUNT,
+                       NVL(PARTY_AMOUNT,0)- NVL(PAID_AMOUNT,0) NF_BALANCE_AMOUNT,
+                       CREATED_BY,
+                       STORE_ID,
+                       STORE_NAME,
+                       APEX_ITEM.CHECKBOX2(
+                         p_idx                       => 2
+                       , p_value                     =>   NVL(PARTY_AMOUNT,0)- NVL(PAID_AMOUNT,0) 
+                       , p_attributes                => 'class = selected-Invoice'
+                       , p_checked_values            => 'Y'
+                       , p_checked_values_delimiter  => ':'
+                       , p_item_id                   => INV_BILL_NO||'__'||TO_CHAR(INV_BILL_DATE,'DD-MM-RRRR')||'__'||rownum
+                       , p_item_label                => 'Selected Invoice') VF_SELINVOICE,
+                       APEX_ITEM.TEXT(
+                    p_idx         => 3,
+                    p_value       => NULL,
+                    p_size        => 20,
+                    p_maxlength   => 20,
+                    p_attributes  => 'disabled class=allocated-Now',
+                    p_item_id     => INV_BILL_NO||'__'||TO_CHAR(INV_BILL_DATE,'DD-MM-RRRR')||'__'||rownum||'__AL',
+                    p_item_label  => NULL)  NF_ALLOCATEDAMOUNT,
+                     APEX_ITEM.TEXT(
+                    p_idx         => 4,
+                    p_value       => NVL(PARTY_AMOUNT,0)- NVL(PAID_AMOUNT,0),
+                    p_size        => 20,
+                    p_maxlength   => 20,
+                    p_attributes  => 'disabled class=allocated-Now',
+                    p_item_id     => INV_BILL_NO||'__'||TO_CHAR(INV_BILL_DATE,'DD-MM-RRRR')||'__'||rownum||'__PN',
+                    p_item_label  => NULL)  NF_PENDINGTOALLOCATE
+                  from VW_OUTSTANDING_BILL
+                  where ACCOUNT_ID = TONUMBER(:P614_ACCOUNT_NAME) 
+                 and   CLIENT_ID = :SESSION_COMPANY_CODE
+                ```
+            pageItemsToSubmit: P614_ACCOUNT_NAME
+        }
+        layout {
+            sequence: 20
+            parentRegion: @bills
+            slot: subRegions
+            startNewRow: false
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        accessibility {
+            landmarkType: region
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        advanced {
+            savedReportMappingIdentifier: 8475838583907906
+        }
+
+        column ACCOUNT_ID (
+            type: hidden
+            heading {
+                heading: Nf Accountcode
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column ACCOUNT_NAME (
+            type: hidden
+            heading {
+                heading: Vf ACCOUNT_NAME
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column CATEGORY_ID (
+            type: hidden
+            heading {
+                heading: Vf Categorycode
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column CLIENT_ID (
+            type: hidden
+            heading {
+                heading: Vf Companycode
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column CREATED_BY (
+            type: hidden
+            heading {
+                heading: Vf CREATED_BY
+            }
+            layout {
+                sequence: 130
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column CURRENCY_ID (
+            type: hidden
+            heading {
+                heading: Vf Currencycode
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column GROUP_ID (
+            type: hidden
+            heading {
+                heading: Vf GROUP_ID
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column INV_BILL_DATE (
+            type: plainText
+            heading {
+                heading: Bill Date
+            }
+            layout {
+                sequence: 100
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column INV_BILL_NO (
+            type: plainText
+            heading {
+                heading: Bill No
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column NF_ALLOCATEDAMOUNT (
+            type: plainText
+            heading {
+                heading: Allocated  Now
+            }
+            layout {
+                sequence: 180
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: R
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column NF_BALANCE_AMOUNT (
+            type: plainText
+            heading {
+                heading: Balance Amount
+                alignment: end
+            }
+            layout {
+                sequence: 160
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column NF_PENDINGTOALLOCATE (
+            type: plainText
+            heading {
+                heading: Still Pending
+            }
+            layout {
+                sequence: 190
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: S
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column PAID_AMOUNT (
+            type: plainText
+            heading {
+                heading: Paid Amount
+                alignment: end
+            }
+            layout {
+                sequence: 120
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column PARTY_AMOUNT (
+            type: plainText
+            heading {
+                heading: Party Amount
+                alignment: end
+            }
+            layout {
+                sequence: 110
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column STORE_ID (
+            type: hidden
+            heading {
+                heading: Vf Storecode
+            }
+            layout {
+                sequence: 140
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column STORE_NAME (
+            type: hidden
+            heading {
+                heading: Vf Storename
+            }
+            layout {
+                sequence: 150
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: O
+            }
+        )
+
+        column TRANS_DATE (
+            type: hidden
+            heading {
+                heading: Df TRANS_DATE
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column TRANS_NO (
+            type: hidden
+            heading {
+                heading: Vf TRANS_NO
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column VF_SELINVOICE (
+            type: plainText
+            heading {
+                heading: Select
+            }
+            layout {
+                sequence: 170
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: Q
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Outstandind Advances IR
+        }
+
+        savedReport 84987 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn INV_BILL_DATE (
+                sequence: 2
+            )
+
+            displayColumn INV_BILL_NO (
+                sequence: 1
+            )
+
+            displayColumn NF_ALLOCATEDAMOUNT (
+                sequence: 6
+            )
+
+            displayColumn NF_BALANCE_AMOUNT (
+                sequence: 5
+            )
+
+            displayColumn NF_PENDINGTOALLOCATE (
+                sequence: 8
+            )
+
+            displayColumn PAID_AMOUNT (
+                sequence: 4
+            )
+
+            displayColumn PARTY_AMOUNT (
+                sequence: 3
+            )
+
+            displayColumn VF_SELINVOICE (
+                sequence: 7
+            )
+
+        )
+
+    )
+
+    pageItem P614_ACCOUNT_ID (
+        type: selectList
+        label {
+            label: Account Name
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT ACCOUNT_NAME,ACCOUNT_ID
+                FROM   RIM_LEDGERS 
+                WHERE  CLIENT_ID = :SESSION_COMPANY_CODE
+                AND    GROUP_ID    LIKE NVL(:P614_GROUP_ID,'%')
+                AND    CURRENCY_ID LIKE NVL(:P614_CURRENCY_ID,'%')
+                AND    CATEGORY_ID LIKE NVL(:P614_CATEGORY_ID,'%')
+                AND    ACCOUNT_TYPE    = DECODE(NVL(:P614_CUST_OR_SUP,'S'),'C', 'Customer' , 'Supplier' )
+                ORDER BY ACCOUNT_NAME
+                
+                
+                
+                ```
+        }
+        cascadingLov {
+            parentItems: [
+                P614_CURRENCY
+                P614_CUST_OR_SUP
+                P614_GROUP_ID
+                P614_CATEGORY_ID
+            ]
+            itemsToSubmit: [
+                P614_CUST_OR_SUP
+                P614_CURRENCY
+                P614_GROUP_ID
+                P614_CATEGORY_ID
+                P614_CURRENCY_ID
+            ]
+            parentRequired: false
+        }
+        layout {
+            sequence: 60
+            region: @filters
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+    )
+
+    pageItem P614_ACCOUNT_NAME (
+        type: selectList
+        label {
+            label: Account Name
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-accounts
+        }
+        layout {
+            sequence: 10
+            region: @bills
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+    )
+
+    pageItem P614_CATEGORY_ID (
+        type: selectList
+        label {
+            label: Category
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT DESCRIPTION,DESCRIPTION_ID
+                FROM   RIM_COMMON_LOV A
+                WHERE  CLIENT_ID    = :SESSION_COMPANY_CODE
+                AND    EXISTS( SELECT  1 
+                               FROM    RIM_LEDGERS B 
+                               WHERE   A.CLIENT_ID       = B.CLIENT_ID
+                               AND     A.DESCRIPTION_ID  = B.CATEGORY_ID
+                               AND     B.GROUP_ID        LIKE NVL(:P614_GROUP_ID,'%')
+                               AND     B.ACCOUNT_TYPE    LIKE DECODE(NVL(:P614_CUST_OR_SUP,'S'),'C', 'Customer%' , 'Supplier%' )
+                               )
+                ORDER BY DESCRIPTION
+                
+                
+                
+                ```
+        }
+        cascadingLov {
+            parentItems: P614_CUST_OR_SUP
+            itemsToSubmit: P614_CUST_OR_SUP
+        }
+        layout {
+            sequence: 50
+            region: @filters
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+    )
+
+    pageItem P614_CURRENCY (
+        type: selectList
+        label {
+            label: Currency
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-all-currencies
+        }
+        layout {
+            sequence: 20
+            region: @bills
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+    )
+
+    pageItem P614_CURRENCY_ID (
+        type: selectList
+        label {
+            label: Currency
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-active-currency
+        }
+        layout {
+            sequence: 30
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+    )
+
+    pageItem P614_CUST_OR_SUP (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 10
+            region: @filters
+            slot: regionBody
+        }
+        default {
+            type: static
+            staticValue: S
+        }
+    )
+
+    pageItem P614_ERROR_MESSAGE (
+        type: textField
+        label {
+            label: Error Message
+            alignment: left
+        }
+        layout {
+            sequence: 140
+            region: @bills
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P614_GROUP_ID (
+        type: selectList
+        label {
+            label: Group Name
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT distinct a.GROUP_NAME,a.GROUP_ID
+                FROM   RIM_LEDGER_GROUP A,
+                       rim_ledgers b
+                WHERE  a.CLIENT_ID  = :SESSION_COMPANY_CODE
+                AND    A.CLIENT_ID = B.CLIENT_ID
+                AND    A.GROUP_ID  = B.GROUP_ID
+                AND    B.ACCOUNT_TYPE LIKE DECODE(NVL(:P614_CUST_OR_SUP,'S'),'C', 'Customer%' , 'Supplier%' )
+                ORDER BY 1,2
+                ```
+        }
+        cascadingLov {
+            parentItems: P614_CUST_OR_SUP
+            itemsToSubmit: P614_CUST_OR_SUP
+        }
+        layout {
+            sequence: 40
+            region: @filters
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+    )
+
+    pageItem P614_INV_BILL_DATE (
+        type: textField
+        label {
+            label: Bill Date
+            alignment: left
+        }
+        layout {
+            sequence: 110
+            region: @bills
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P614_INV_BILL_NO (
+        type: textField
+        label {
+            label: Bill No
+            alignment: left
+        }
+        layout {
+            sequence: 100
+            region: @bills
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P614_NF_ALLOCATEDAMOUNT (
+        type: numberField
+        label {
+            label: Allocate Now
+            alignment: left
+        }
+        layout {
+            sequence: 90
+            region: @bills
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P614_NF_PENDINGTOALLOCATE (
+        type: numberField
+        label {
+            label: Pending to Allocate
+            alignment: left
+        }
+        layout {
+            sequence: 80
+            region: @bills
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P614_NF_SETTLEDNOW (
+        type: textField
+        label {
+            label: Settled Now
+            alignment: left
+        }
+        layout {
+            sequence: 120
+            region: @bills
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P614_SELECTED_ADV_AMOUNT (
+        type: numberField
+        label {
+            label: Select Advance Amount
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @bills
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P614_SELECTED_ADV_VOU_DATE (
+        type: textField
+        label {
+            label: Select Advance Voucher Date
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @bills
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 3
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P614_SELECTED_ADV_VOU_NO (
+        type: textField
+        label {
+            label: Select Advance Voucher No
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @bills
+            slot: regionBody
+            alignment: left
+            columnSpan: 3
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P614_VF_ADV_ROW_ID (
+        type: textField
+        label {
+            label: Advance Row ID
+            alignment: left
+        }
+        layout {
+            sequence: 130
+            region: @bills
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P614_VF_FIFOORMANUAL (
+        type: selectList
+        label {
+            label: Adjustment Type
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:First In First Out;F,Do Nothing;N
+        }
+        layout {
+            sequence: 10
+            region: @accounts-ig
+            slot: regionBody
+            alignment: left
+            columnSpan: 2
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        default {
+            type: static
+            staticValue: N
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 70
+            region: @bills
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--warning
+                t-Button--gapTop
+            ]
+        }
+        behavior {
+            action: definedByDynamicAction
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: It will reset all allocation for this Account. Sure you want to cancel?
+            style: warning
+        }
+    )
+
+    button clear (
+        buttonName: CLEAR
+        label: Clear
+        layout {
+            sequence: 80
+            region: @filters
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-refresh
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button ok (
+        buttonName: OK
+        label: Ok
+        layout {
+            sequence: 60
+            region: @bills
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--success
+                t-Button--gapTop
+            ]
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Save
+        layout {
+            sequence: 90
+            region: @filters
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-save
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button show-accounts (
+        buttonName: SHOW_ACCOUNTS
+        label: Show
+        layout {
+            sequence: 70
+            region: @filters
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-refresh
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction clear-filters (
+        name: Clear Filters
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @clear
+        }
+
+        action native-set-value (
+            action: setValue
+            affectedElements {
+                selectionType: items
+                items: [
+                    P614_CATEGORY_ID
+                    P614_ACCOUNT_ID
+                    P614_CURRENCY
+                    P614_GROUP_ID
+                    P614_CURRENCY_ID
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction close-modal (
+        name: Close Modal
+        execution {
+            sequence: 50
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancel
+        }
+
+        action native-close-region (
+            action: closeRegion
+            affectedElements {
+                selectionType: region
+                region: @bills
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    Declare
+                    	alt  number;
+                    begin
+                    
+                    		
+                    		delete RIT_INVOICE_BILL_SETTLEMENT
+                    		where  CLIENT_ID         = :SESSION_COMPANY_CODE
+                    		and    ACCOUNT_ID         = :P614_ACCOUNT_NAME
+                    		and    CREATED_BY           = :SESSION_USER_CODE
+                    		and    trunc(CREATION_DATE) = trunc(sysdate);
+                    end ;
+                    ```
+                itemsToSubmit: P614_ACCOUNT_NAME
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction populate-data (
+        name: Populate Data
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @show-accounts
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    Declare
+                    	cursor cur_customers is 
+                    	select a.ACCOUNT_ID,
+                               a.ACCOUNT_NAME,
+                               a.CURRENCY_ID,
+                               a.GROUP_ID,
+                               sum(nvl(PARTY_AMOUNT,0)-nvl(SETTLED_AMOUNT,0)) NF_ADVANCEAMOUNT
+                    	from   VW_OUTSTANDING_ADVANCE a
+                    	where  a.CLIENT_ID  = :SESSION_COMPANY_CODE
+                    	and    a.CURRENCY_ID LIKE NVL(:P614_CURRENCY_ID,'%')
+                    	and    a.CATEGORY_ID like nvl(:P614_CATEGORY_ID,'%')
+                    	and    a.GROUP_ID    like nvl(:P614_GROUP_ID,'%')
+                    	
+                    	/* Decoding Supplier or Customer groups */
+                    	and   account_type = decode(:P614_CUST_OR_SUP,'C','Customer','Supplier')
+                    	
+                    	and    to_char(a.ACCOUNT_ID) like nvl(to_char(:P614_ACCOUNT_ID),'%')
+                    	and    trunc(a.TRANS_DATE)<=trunc(SYSDATE)
+                    	and    exists (select 1 from VW_OUTSTANDING_BILL b
+                    	               where  a.CLIENT_ID=b.CLIENT_ID
+                    	               and    a.ACCOUNT_ID=b.ACCOUNT_ID
+                    	               and    trunc(b.INV_BILL_DATE)<=trunc(SYSDATE))
+                    	group by a.ACCOUNT_ID,a.ACCOUNT_NAME,a.CURRENCY_ID,a.GROUP_ID
+                    	having sum(nvl(PARTY_AMOUNT,0)-nvl(SETTLED_AMOUNT,0))<>0
+                    	order by 2;
+                    
+                        V_RESULT        VARCHAR2(250);
+                        l_BILLAMMOUNT   NUMBER;
+                    	               
+                    begin
+                       
+                       PROC_COLLECTION (P_COLLECTIONNAME => 'ACCOUNTS',
+                                       P_ACTION          => 'DC',
+                                       P_RESULT          => V_RESULT);
+                       for r in cur_customers
+                       loop
+                       
+                    
+                       begin
+                    			  select sum(nvl(PARTY_AMOUNT,0)-nvl(PAID_AMOUNT,0))
+                    			  into   l_BILLAMMOUNT  
+                    			  from   VW_OUTSTANDING_BILL
+                    			  where  CLIENT_ID=:SESSION_COMPANY_CODE
+                    			  and    ACCOUNT_ID=r.ACCOUNT_ID;
+                    	  exception when others then 
+                    	   l_BILLAMMOUNT  :=0;
+                    	  end ;	
+                    	  
+                    PROC_COLLECTION ( P_COLLECTIONNAME => 'ACCOUNTS'
+                                    , P_ACTION          => 'AM'
+                                    , P_RESULT          => V_RESULT
+                                    , P_PRIMARYKEY      => R.ACCOUNT_ID
+                                    , p_c050            => NULL
+                                    , p_c001  =>  R.ACCOUNT_ID
+                                    , p_c002  =>  R.ACCOUNT_NAME
+                                    , p_c003  =>  R.CURRENCY_ID
+                                    , p_c004  =>  FUN_MASTERNAMES(:SESSION_COMPANY_CODE,R.GROUP_ID,'FINGROUPNAME')
+                                    , p_c005  =>  r.NF_ADVANCEAMOUNT
+                                    , p_c006  =>  l_BILLAMMOUNT
+                                    , p_c007  =>  'N'
+                    );
+                      
+                    
+                    end loop;
+                    
+                    :P614_SELECTED_ADV_VOU_NO    := NULL;
+                    :P614_SELECTED_ADV_VOU_DATE  := NULL;
+                    :P614_SELECTED_ADV_AMOUNT    := NULL;
+                    :P614_INV_BILL_NO           := NULL;
+                    :P614_INV_BILL_DATE         := NULL;
+                    :P614_NF_PENDINGTOALLOCATE   := NULL;
+                    :P614_NF_ALLOCATEDAMOUNT     := NULL;
+                    :P614_NF_SETTLEDNOW          := NULL;
+                    :P614_ACCOUNT_NAME            := NULL;
+                    
+                    
+                    end;
+                    ```
+                itemsToSubmit: [
+                    P614_CATEGORY_ID
+                    P614_ACCOUNT_ID
+                    P614_CURRENCY_ID
+                    P614_GROUP_ID
+                ]
+                itemsToReturn: [
+                    P614_SELECTED_ADV_VOU_NO
+                    P614_SELECTED_ADV_VOU_DATE
+                    P614_SELECTED_ADV_AMOUNT
+                    P614_INV_BILL_NO
+                    P614_INV_BILL_DATE
+                    P614_NF_PENDINGTOALLOCATE
+                    P614_NF_ALLOCATEDAMOUNT
+                    P614_NF_SETTLEDNOW
+                    P614_ACCOUNT_NAME
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @accounts-ig
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction selected-advance (
+        name: selected-Advance
+        execution {
+            sequence: 60
+            eventScope: dynamic
+        }
+        when {
+            event: click
+            selectionType: jQuerySelector
+            jquerySelector: .selected-Advance
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    var id = this.triggeringElement.id;
+                    apex.item('P614_VF_ADV_ROW_ID').setValue(id)
+                    
+                     var checkbox = document.getElementById(id);
+                        if (checkbox.checked) {
+                           var voucherNo = id.split("__");
+                           apex.item('P614_SELECTED_ADV_VOU_NO').setValue(voucherNo[0])
+                           apex.item('P614_SELECTED_ADV_VOU_DATE').setValue(voucherNo[1])
+                           apex.item('P614_SELECTED_ADV_AMOUNT').setValue(this.triggeringElement.value)
+                           apex.item('P614_NF_SETTLEDNOW').setValue($('#'+id+'__SN').val());
+                    
+                        } else {
+                           apex.item('P614_SELECTED_ADV_VOU_NO').setValue('')
+                           apex.item('P614_SELECTED_ADV_VOU_DATE').setValue('')
+                           apex.item('P614_SELECTED_ADV_AMOUNT').setValue('')
+                           apex.item('P614_NF_SETTLEDNOW').setValue('');
+                        }
+                    
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction selected-invoice (
+        name: selected-Invoice
+        execution {
+            sequence: 70
+            eventScope: dynamic
+        }
+        when {
+            event: click
+            selectionType: jQuerySelector
+            jquerySelector: .selected-Invoice
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    var id = this.triggeringElement.id;
+                    var voucherNo = id.split("__");
+                    apex.item('P614_INV_BILL_NO').setValue(voucherNo[0])
+                    apex.item('P614_INV_BILL_DATE').setValue(voucherNo[1])
+                    apex.item('P614_NF_PENDINGTOALLOCATE').setValue($('#'+id+'__PN').val())
+                    var rowNo = voucherNo[2]
+                    settleInvoice();
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction show-manual-form (
+        name: Show Manual Form
+        execution {
+            sequence: 30
+        }
+        when {
+            selectionType: columns
+            interactiveGrid: @accounts-ig
+            columns: VF_FIFOORMANUAL
+        }
+        clientSideCondition {
+            type: itemColumn=value
+            column: VF_FIFOORMANUAL
+            value: M
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    
+                    V_RESULT     VARCHAR2(250);
+                    
+                    BEGIN
+                    
+                    delete RIT_INVOICE_BILL_SETTLEMENT
+                    where  CLIENT_ID = :SESSION_COMPANY_CODE
+                    AND    ACCOUNT_ID = :ACCOUNT_ID;
+                    
+                    PROC_COLLECTION ( P_COLLECTIONNAME  => 'ACCOUNTS'
+                                    , P_ACTION          => 'UM'
+                                    , P_RESULT          => V_RESULT
+                                    , P_PRIMARYKEY      => :ACCOUNT_ID
+                                    , p_c007            =>  :VF_FIFOORMANUAL );
+                    END;
+                    ```
+                itemsToSubmit: [
+                    ACCOUNT_ID
+                    VF_FIFOORMANUAL
+                ]
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+        action native-execute-plsql-code-2 (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    V_RESULT     VARCHAR2(250);
+                    BEGIN
+                    :P614_ACCOUNT_NAME := :ACCOUNT_ID ;
+                    :P614_CURRENCY    := :CURRENCY_ID;
+                    
+                    PROC_COLLECTION ( P_COLLECTIONNAME => 'ACCOUNTS'
+                                    , P_ACTION          => 'UM'
+                                    , P_RESULT          => V_RESULT
+                                    , P_PRIMARYKEY      => :ACCOUNT_ID
+                                    , p_c007            =>  'M'
+                    );
+                    END;
+                    ```
+                itemsToSubmit: [
+                    ACCOUNT_ID
+                    CURRENCY_ID
+                ]
+                itemsToReturn: [
+                    P614_ACCOUNT_NAME
+                    P614_CURRENCY
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-open-region (
+            action: openRegion
+            affectedElements {
+                selectionType: region
+                region: @bills
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @outstandind-bills-ir
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh-2 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @outstandind-advances-ir
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction update-collection (
+        name: Update Collection
+        execution {
+            sequence: 40
+        }
+        when {
+            selectionType: items
+            items: P614_VF_FIFOORMANUAL
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    CURSOR cur_accounts 
+                    is 
+                    SELECT 
+                    seq_id
+                    FROM APEX_COLLECTIONS
+                    WHERE COLLECTION_NAME ='ACCOUNTS';
+                    
+                    V_RESULT   VARCHAR2(250);
+                    
+                    BEGIN
+                      FOR ac in cur_accounts
+                      LOOP
+                          PROC_COLLECTION ( P_COLLECTIONNAME => 'ACCOUNTS'
+                                    , P_ACTION          => 'UM'
+                                    , P_RESULT          => V_RESULT
+                                    , p_SEQID           => ac.seq_id
+                                    , p_c007            => :P614_VF_FIFOORMANUAL
+                    );
+                      END LOOP;
+                    END;
+                    
+                    ```
+                itemsToSubmit: P614_VF_FIFOORMANUAL
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @accounts-ig
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    process allocate (
+        name: ALLOCATE
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                Declare
+                	v_serialno          NUMBER;
+                    L_SELINVOICE        VARCHAR2(1);
+                begin 
+                     /* Check if user has selected Advance voucher or selected advance amunt is grater than zero */
+                	 if  :P614_SELECTED_ADV_VOU_NO is null then 
+                	 	  :P614_ERROR_MESSAGE :='Please select Advance voucher No first' ;
+                	 	  return;
+                	 end if;
+                
+                     if  :P614_SELECTED_ADV_VOU_DATE is null then 
+                	 	  :P614_ERROR_MESSAGE :='Please select Advance voucher date first' ;
+                	 	  return;
+                	 end if;
+                	 
+                	 if  nvl(:P614_SELECTED_ADV_AMOUNT,0) <= 0  then 
+                	 	  :P614_ERROR_MESSAGE := 'Advance amount is zero or already allocated';
+                	 	  return;
+                	 end if;
+                	
+                	
+                	 if  nvl(:P614_NF_PENDINGTOALLOCATE,0) > 0 then 
+                	 	  
+                           IF nvl(:P614_NF_PENDINGTOALLOCATE,0) >= nvl(:P614_SELECTED_ADV_AMOUNT,0) then
+                	 	  	
+                	 	  	 select nvl(max(SERIAL_NO),0)+1
+                	 	  	 into   v_serialno
+                	 	  	 from   RIT_INVOICE_BILL_SETTLEMENT
+                	 	  	 where  CLIENT_ID  = :SESSION_COMPANY_CODE
+                	 	  	 and    ACCOUNT_ID  = :P614_ACCOUNT_NAME
+                	 	  	 and    INV_BILL_NO    = :P614_INV_BILL_NO
+                	 	  	 and    INV_BILL_DATE  = :P614_INV_BILL_DATE;
+                	 	  	 
+                	 	  	 insert into RIT_INVOICE_BILL_SETTLEMENT(CLIENT_ID,
+                                                                                      LOCATION_ID ,
+                                                                                      TRANS_NO ,
+                                                                                      TRANS_DATE ,
+                                                                                      TRANS_TYPE ,
+                                                                                      ACCOUNT_ID ,
+                                                                                      INV_BILL_NO ,
+                                                                                      INV_BILL_DATE,
+                                                                                      SERIAL_NO  ,
+                                                                                      WAS_BALANCE ,
+                                                                                      PAID_AMOUNT ,
+                                                                                      CREATED_BY  ,
+                                                                                      CREATION_DATE ,
+                                                                                      MODIFIED_BY ,
+                                                                                      MODIFICATION_DATE ,
+                                                                                      TIMESTAMP) 
+                                                                        VALUES (:SESSION_COMPANY_CODE,
+                                                                                :SESSION_LOCATION_CODE ,
+                                                                                :P614_SELECTED_ADV_VOU_NO ,
+                                                                                TODATE(:P614_SELECTED_ADV_VOU_DATE) ,
+                                                                               'A' ,
+                                                                                :P614_ACCOUNT_NAME ,
+                                                                                :P614_INV_BILL_NO ,
+                                                                                TODATE(:P614_INV_BILL_DATE),
+                                                                                v_serialno  ,
+                                                                                :P614_NF_PENDINGTOALLOCATE ,
+                                                                                TONUMBER(:P614_SELECTED_ADV_AMOUNT),
+                                                                                :SESSION_USER_CODE  ,
+                                                                                sysdate ,
+                                                                                :SESSION_USER_CODE  ,
+                                                                                sysdate ,
+                                                                                to_char(sysdate ,'dd-mm-rrrr:hh24:mi:ss')) ;
+                	 	  	
+                	 	  	
+                	 	  	:P614_NF_ALLOCATEDAMOUNT   := nvl(:P614_NF_ALLOCATEDAMOUNT,0) + TONUMBER(:P614_SELECTED_ADV_AMOUNT);
+                	 	  	:P614_NF_SETTLEDNOW        := nvl(:P614_NF_SETTLEDNOW,0)+ TONUMBER(:P614_SELECTED_ADV_AMOUNT);
+                	 	  	:P614_SELECTED_ADV_AMOUNT  :=0;
+                            :P614_NF_PENDINGTOALLOCATE := TONUMBER(:P614_NF_PENDINGTOALLOCATE)- TONUMBER(:P614_SELECTED_ADV_AMOUNT);
+                	 	  
+                	 	  	
+                	 	  else
+                	 	  	
+                	 	  	 select nvl(max(SERIAL_NO),0)+1
+                	 	  	 into   v_serialno
+                	 	  	 from   RIT_INVOICE_BILL_SETTLEMENT
+                	 	  	 where  CLIENT_ID = :SESSION_COMPANY_CODE
+                	 	  	 and    ACCOUNT_ID = :P614_ACCOUNT_NAME
+                	 	  	 and    INV_BILL_NO   = :P614_INV_BILL_NO
+                	 	  	 and    INV_BILL_DATE = TODATE(:P614_INV_BILL_DATE);
+                	 	  	 
+                	 	  	 insert into RIT_INVOICE_BILL_SETTLEMENT(CLIENT_ID,
+                                                                                      LOCATION_ID ,
+                                                                                      TRANS_NO ,
+                                                                                      TRANS_DATE ,
+                                                                                      TRANS_TYPE ,
+                                                                                      ACCOUNT_ID ,
+                                                                                      INV_BILL_NO ,
+                                                                                      INV_BILL_DATE,
+                                                                                      SERIAL_NO  ,
+                                                                                      WAS_BALANCE ,
+                                                                                      PAID_AMOUNT ,
+                                                                                      CREATED_BY  ,
+                                                                                      CREATION_DATE ,
+                                                                                      MODIFIED_BY ,
+                                                                                      MODIFICATION_DATE ,
+                                                                                      TIMESTAMP) 
+                                                                        VALUES (:SESSION_COMPANY_CODE,
+                                                                                :SESSION_LOCATION_CODE ,
+                                                                                :P614_SELECTED_ADV_VOU_NO ,
+                                                                                TODATE(:P614_SELECTED_ADV_VOU_DATE) ,
+                                                                               'A' ,
+                                                                                :P614_ACCOUNT_NAME ,
+                                                                                :P614_INV_BILL_NO ,
+                                                                                TODATE(:P614_INV_BILL_DATE),
+                                                                                v_serialno  ,
+                                                                                :P614_NF_PENDINGTOALLOCATE ,
+                                                                                :P614_NF_PENDINGTOALLOCATE ,
+                                                                                :SESSION_USER_CODE  ,
+                                                                                sysdate ,
+                                                                                :SESSION_USER_CODE  ,
+                                                                                sysdate ,
+                                                                                to_char(sysdate ,'dd-mm-rrrr:hh24:mi:ss')) ;
+                
+                        :P614_SELECTED_ADV_AMOUNT  := TONUMBER(:P614_SELECTED_ADV_AMOUNT)- nvl(:P614_NF_PENDINGTOALLOCATE,0);	  
+                        :P614_NF_SETTLEDNOW        := nvl(:P614_NF_SETTLEDNOW,0) + nvl(:P614_NF_PENDINGTOALLOCATE,0);	                                                
+                	 	:P614_NF_ALLOCATEDAMOUNT   := nvl(:P614_NF_ALLOCATEDAMOUNT,0) + nvl(:P614_NF_PENDINGTOALLOCATE,0);
+                        :P614_NF_PENDINGTOALLOCATE := 0;
+                	 	    
+                	 	end if;
+                	 	  
+                	 	  
+                	 	  
+                	 	  
+                	 	  
+                	 	if round(nvl(:P614_NF_PENDINGTOALLOCATE,0),3)<=0 then 
+                	 	      L_SELINVOICE :='Y';
+                	    else
+                	 	     L_SELINVOICE :='N';
+                	    end if;
+                	 
+                	 end if ;
+                
+                      apex_json.open_object;
+                      apex_json.write( 'Result'                     , 'Success' );
+                      apex_json.write( 'select_invoice'             , NVL(L_SELINVOICE,'N') );
+                      apex_json.write( 'P614_SELECTED_ADV_AMOUNT'   , TONUMBER(:P614_SELECTED_ADV_AMOUNT));
+                      apex_json.write( 'P614_NF_ALLOCATEDAMOUNT'    , TONUMBER(:P614_NF_ALLOCATEDAMOUNT ));
+                      apex_json.write( 'P614_NF_SETTLEDNOW'         , TONUMBER(:P614_NF_SETTLEDNOW) );
+                      apex_json.write( 'P614_NF_PENDINGTOALLOCATE'  , TONUMBER(:P614_NF_PENDINGTOALLOCATE) );
+                      apex_json.close_object;
+                	 
+                	
+                exception when others then 
+                      apex_json.open_object;
+                      apex_json.write( 'Result'                  , 'Error' );
+                      apex_json.close_object;
+                	RAISE;
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 8478215633907930
+        }
+    )
+
+    process delete-existing-collection (
+        name: Delete Existing Collection
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                V_RESULT    VARCHAR2(250);
+                BEGIN
+                PROC_COLLECTION ( P_COLLECTIONNAME => 'ACCOUNTS'  , P_ACTION          => 'DC'   , P_RESULT          => V_RESULT );
+                
+                DELETE RIT_INVOICE_BILL_SETTLEMENT
+                WHERE  CLIENT_ID = :SESSION_COMPANY_CODE
+                AND    SESSION_ID   = V('APP_SESSION');
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 8413440751652833
+        }
+    )
+
+    process save-settlements (
+        name: SAVE_SETTLEMENTS
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                v_serialno   number  := 0;
+                V_RESULT     VARCHAR2(250);
+                CURSOR cur_account
+                IS
+                SELECT 
+                                  TONUMBER(c001)  ACCOUNT_ID
+                                , c002            ACCOUNT_NAME
+                                , c003            CURRENCY_ID
+                                , c004            GROUP_NAME
+                                , TONUMBER(c005)  NF_ADVANCEAMOUNT
+                                , TONUMBER(c006)  NF_BILLAMMOUNT
+                                , c007            VF_FIFOORMANUAL
+                FROM APEX_COLLECTIONS
+                WHERE COLLECTION_NAME ='ACCOUNTS'
+                AND   NVL(c007,'N') <>'N';
+                
+                
+                BEGIN
+                
+                  FOR ac IN cur_account
+                
+                  LOOP
+                  	
+                  	/* For Fisrt in First Out */
+                  	IF NVL(ac.VF_FIFOORMANUAL,'N')='F' THEN 
+                			  		declare
+                				  		 	cursor cur_advances is 
+                				  		 	select * from VW_OUTSTANDING_ADVANCE
+                				  		 	where  CLIENT_ID = :SESSION_COMPANY_CODE
+                				  		 	and    ACCOUNT_ID = ac.ACCOUNT_ID
+                				  		 	order by TRANS_DATE;
+                			  		 begin
+                					  		 for r in cur_advances
+                					  		 loop 
+                					  		 proc_fifoinvbillsettlement(:SESSION_COMPANY_CODE,
+                					                                  ac.ACCOUNT_ID, 
+                					                                  r.TRANS_NO, 
+                					                                  r.TRANS_DATE ,
+                					                                  (r.PARTY_AMOUNT-r.SETTLED_AMOUNT),
+                					                                  :SESSION_USER_CODE );
+                					                                 
+                					      end loop;
+                			  		 end;
+                		/* For Maunal Adjustments */	  		 
+                		ELSIF  NVL(ac.VF_FIFOORMANUAL,'N')='M' THEN 	 
+                			  	declare
+                				  		 	cursor cur_settlements is 
+                				  		 	select  * 
+                                            from    RIT_INVOICE_BILL_SETTLEMENT
+                				  		 	where  CLIENT_ID = :SESSION_COMPANY_CODE
+                				  		 	and    ACCOUNT_ID = ac.ACCOUNT_ID
+                				  		 	and    CREATED_BY   = :SESSION_USER_CODE
+                                            and    SESSION_ID   = V('APP_SESSION')
+                				  		 	order by INV_BILL_DATE,INV_BILL_NO,SERIAL_NO;
+                			  		 begin
+                					  		 for r in cur_settlements
+                					  		 loop 
+                					  		 select nvl(max(SERIAL_NO),0)+1
+                					 	  	 into   v_serialno
+                					 	  	 from   RID_INVOICE_BILL_SETTLEMENT
+                					 	  	 where  CLIENT_ID  = r.CLIENT_ID
+                					 	  	 and    ACCOUNT_ID  = r.ACCOUNT_ID
+                					 	  	 and    INV_BILL_NO    = r.INV_BILL_NO
+                					 	  	 and    INV_BILL_DATE  = r.INV_BILL_DATE;
+                	 	  	 
+                	 	  	 insert into RID_INVOICE_BILL_SETTLEMENT(CLIENT_ID,
+                                                          LOCATION_ID ,
+                                                          TRANS_NO ,
+                                                          TRANS_DATE ,
+                                                          TRANS_TYPE ,
+                                                          ACCOUNT_ID ,
+                                                          INV_BILL_NO ,
+                                                          INV_BILL_DATE,
+                                                          SERIAL_NO  ,
+                                                          WAS_BALANCE ,
+                                                          PAID_AMOUNT ,
+                                                          CREATED_BY  ,
+                                                          CREATION_DATE ,
+                                                          MODIFIED_BY ,
+                                                          MODIFICATION_DATE ,
+                                                          TIMESTAMP) 
+                                                  VALUES (r.CLIENT_ID,
+                                                          r.LOCATION_ID ,
+                                                          R.TRANS_NO ,
+                                                          r.TRANS_DATE ,
+                                                          r.TRANS_TYPE ,
+                                                          r.ACCOUNT_ID ,
+                                                          r.INV_BILL_NO ,
+                                                          r.INV_BILL_DATE,
+                                                          v_serialno  ,
+                                                          r.WAS_BALANCE ,
+                                                          r.PAID_AMOUNT ,
+                                                          r.CREATED_BY  ,
+                                                          r.CREATION_DATE ,
+                                                          r.MODIFIED_BY ,
+                                                          r.MODIFICATION_DATE ,
+                                                          r.TIMESTAMP) ;
+                	 	  	
+                					                                 
+                					      end loop;
+                			  		 end;		
+                  	END IF;
+                  	END LOOP;
+                
+                    PROC_COLLECTION ( P_COLLECTIONNAME => 'ACCOUNTS'  , P_ACTION          => 'DC'   , P_RESULT          => V_RESULT );
+                           
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: Invoice/Bill Adjustment Saved successfully
+        }
+        advanced {
+            executionMappingIdentifier: 8412841097652827
+        }
+        serverSideCondition {
+            whenButtonPressed: @save
+        }
+    )
+
+)
+

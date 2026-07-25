@@ -1,0 +1,981 @@
+page 243 (
+    name: Vehicle Odo Meter Entry
+    alias: VEHICLE-ODO-METER-ENTRY
+    title: Vehicle Odo Meter Entry
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region audit-details (
+        name: Audit Details
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            outputAs: text
+        }
+    )
+
+    region existing-readings (
+        name: Existing Readings
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select ODO_ID,
+                       CLIENT_ID,
+                       DRIVER_ID,
+                       VEHICLE_ID,
+                       ODO_METER_DATE,
+                       CREATED_BY,
+                       CREATION_DATE,
+                       MODIFIED_BY,
+                       MODIFICATION_DATE,
+                       TIMESTAMP,
+                       ODO_METER_READING
+                  from RIM_VEHICLE_ODO_METER
+                  WHERE CLIENT_ID = :SESSION_COMPANY_CODE
+                  AND   (DRIVER_ID = :P243_DRIVER_ID  OR :P243_DRIVER_ID IS NULL)
+                  AND   (VEHICLE_ID = :P243_VEHICLE_ID  OR :P243_VEHICLE_ID IS NULL)
+                ```
+            pageItemsToSubmit: [
+                P243_DRIVER_ID
+                P243_VEHICLE_ID
+            ]
+        }
+        layout {
+            sequence: 70
+            parentRegion: @vehicle-odo-meter-entry
+            slot: regionBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        searchBar {
+            includeSearchBar: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 70288638669150001
+        }
+
+        column CLIENT_ID (
+            type: hidden
+            heading {
+                heading: Vf CLIENT_ID
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                primaryKey: true
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column CREATED_BY (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Created By
+            }
+            lov {
+                lov: @lov-username
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column CREATION_DATE (
+            type: plainText
+            heading {
+                heading: Created On
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column DRIVER_ID (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Driver Name
+            }
+            lov {
+                lov: @lov-drivers
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column MODIFICATION_DATE (
+            type: plainText
+            heading {
+                heading: Modified On
+            }
+            layout {
+                sequence: 100
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column MODIFIED_BY (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Modified By
+            }
+            lov {
+                lov: @lov-username
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column ODO_ID (
+            type: hidden
+            heading {
+                heading: Vf Odo Id
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                primaryKey: true
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column ODO_METER_DATE (
+            type: plainText
+            heading {
+                heading: Odo Meter Date
+            }
+            layout {
+                sequence: 50
+            }
+            appearance {
+                formatMask: DD-MON-YYYY HH24:MI:SS
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column ODO_METER_READING (
+            type: plainText
+            heading {
+                heading: Odo Meter Reading
+                alignment: end
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column TIMESTAMP (
+            type: plainText
+            heading {
+                heading: Timestamp
+            }
+            layout {
+                sequence: 110
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column VEHICLE_ID (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Vehicle Name
+            }
+            lov {
+                lov: @lov-vehicles
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        savedReport 703085 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn DRIVER_ID (
+                sequence: 1
+            )
+
+            displayColumn ODO_METER_DATE (
+                sequence: 3
+            )
+
+            displayColumn ODO_METER_READING (
+                sequence: 4
+            )
+
+            displayColumn VEHICLE_ID (
+                sequence: 2
+            )
+
+            sort (
+                column: VEHICLE_ID
+                sort {
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: ODO_METER_DATE
+                sort {
+                    direction: desc
+                    sequence: 2
+                }
+            )
+
+        )
+
+    )
+
+    region vehicle-odo-meter-entry (
+        name: Vehicle Odo Meter Entry
+        type: form
+        source {
+            location: localDatabase
+            tableName: RIM_VEHICLE_ODO_METER
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    pageItem P243_CLIENT_ID (
+        type: hidden
+        layout {
+            sequence: 20
+            region: @vehicle-odo-meter-entry
+            slot: regionBody
+        }
+        source {
+            formRegion: @vehicle-odo-meter-entry
+            column: CLIENT_ID
+            dataType: varchar2
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P243_CREATED_BY (
+        type: selectList
+        label {
+            label: Created By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 70
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @vehicle-odo-meter-entry
+            column: CREATED_BY
+            dataType: varchar2
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P243_CREATION_DATE (
+        type: datePicker
+        label {
+            label: Created On
+            alignment: left
+        }
+        layout {
+            sequence: 80
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @vehicle-odo-meter-entry
+            column: CREATION_DATE
+            dataType: date
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P243_DRIVER_ID (
+        type: popupLov
+        label {
+            label: Driver Name
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-drivers
+        }
+        layout {
+            sequence: 30
+            region: @vehicle-odo-meter-entry
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 8
+        }
+        source {
+            formRegion: @vehicle-odo-meter-entry
+            column: DRIVER_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P243_MODIFICATION_DATE (
+        type: datePicker
+        label {
+            label: Modified on
+            alignment: left
+        }
+        layout {
+            sequence: 110
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @vehicle-odo-meter-entry
+            column: MODIFICATION_DATE
+            dataType: date
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P243_MODIFIED_BY (
+        type: selectList
+        label {
+            label: Modified By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 90
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @vehicle-odo-meter-entry
+            column: MODIFIED_BY
+            dataType: varchar2
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P243_ODO_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @vehicle-odo-meter-entry
+            slot: regionBody
+        }
+        source {
+            formRegion: @vehicle-odo-meter-entry
+            column: ODO_ID
+            dataType: varchar2
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P243_ODO_METER_DATE (
+        type: datePicker
+        label {
+            label: Reading Date
+            alignment: left
+        }
+        settings {
+            showTime: true
+        }
+        layout {
+            sequence: 50
+            region: @vehicle-odo-meter-entry
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            formatMask: DD-MON-YYYY HH24:MI:SS
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @vehicle-odo-meter-entry
+            column: ODO_METER_DATE
+            dataType: timestamp
+        }
+    )
+
+    pageItem P243_ODO_METER_READING (
+        type: numberField
+        label {
+            label: Odo Meter Reading
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @vehicle-odo-meter-entry
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @vehicle-odo-meter-entry
+            column: ODO_METER_READING
+            dataType: number
+        }
+    )
+
+    pageItem P243_TIMESTAMP (
+        type: textField
+        label {
+            label: Timestamp
+            alignment: left
+        }
+        layout {
+            sequence: 120
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 19
+        }
+        source {
+            formRegion: @vehicle-odo-meter-entry
+            column: TIMESTAMP
+            dataType: varchar2
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P243_VEHICLE_ID (
+        type: popupLov
+        label {
+            label: Vehicle
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-vehicles
+        }
+        layout {
+            sequence: 40
+            region: @vehicle-odo-meter-entry
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 8
+        }
+        source {
+            formRegion: @vehicle-odo-meter-entry
+            column: VEHICLE_ID
+            dataType: varchar2
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 40
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: expression
+            language: sql
+            sqlExpression: :P243_ODO_ID is null or :P243_CLIENT_ID is null
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Apply Changes
+        layout {
+            sequence: 30
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: expression
+            language: sql
+            sqlExpression: :P243_ODO_ID is not null and :P243_CLIENT_ID is not null
+        }
+    )
+
+    dynamicAction cancel-dialog (
+        name: Cancel Dialog
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancel
+        }
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-existing-readings (
+        name: Refresh Existing Readings
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: [
+                P243_DRIVER_ID
+                P243_VEHICLE_ID
+            ]
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @existing-readings
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    validation p243-odo-meter-date-must-be-timestamp (
+        name: P243_ODO_METER_DATE must be timestamp
+        execution {
+            sequence: 30
+        }
+        validation {
+            type: itemIsAValidTimestamp
+            item: P243_ODO_METER_DATE
+        }
+        error {
+            errorMessage: #LABEL# must be a valid timestamp.
+            associatedItem: @P243_ODO_METER_DATE
+        }
+    )
+
+    computation p243-client-id (
+        itemName: P243_CLIENT_ID
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_COMPANY_CODE
+        }
+        serverSideCondition {
+            type: request=Value
+            value: CREATE
+        }
+    )
+
+    computation p243-created-by (
+        itemName: P243_CREATED_BY
+        execution {
+            sequence: 40
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_USER_CODE
+        }
+        serverSideCondition {
+            type: request=Value
+            value: CREATE
+        }
+    )
+
+    computation p243-creation-date (
+        itemName: P243_CREATION_DATE
+        execution {
+            sequence: 70
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: SYSDATE
+        }
+        serverSideCondition {
+            type: request=Value
+            value: CREATE
+        }
+    )
+
+    computation p243-modification-date (
+        itemName: P243_MODIFICATION_DATE
+        execution {
+            sequence: 80
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: SYSDATE
+        }
+        serverSideCondition {
+            type: request=Value
+            value: SAVE
+        }
+    )
+
+    computation p243-modified-by (
+        itemName: P243_MODIFIED_BY
+        execution {
+            sequence: 60
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_USER_CODE
+        }
+        serverSideCondition {
+            type: request=Value
+            value: SAVE
+        }
+    )
+
+    computation p243-odo-id (
+        itemName: P243_ODO_ID
+        execution {
+            sequence: 20
+            point: afterSubmit
+        }
+        computation {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                declare
+                cnt   number:=0;
+                Next_no varchar2(8);
+                begin  
+                
+                   
+                       begin
+                       select nvl(max(to_number(ODO_ID)),0)+1
+                       into   Next_no
+                       from   RIM_VEHICLE_ODO_METER
+                       where  CLIENT_ID=:SESSION_COMPANY_CODE;
+                       exception 
+                       when no_data_found then 
+                        Next_no:=1;
+                       end;
+                
+                       return Next_no;
+                       end;
+                ```
+        }
+        serverSideCondition {
+            type: request=Value
+            value: CREATE
+        }
+    )
+
+    computation p243-timestamp (
+        itemName: P243_TIMESTAMP
+        execution {
+            sequence: 50
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: TO_CHAR(SYSDATE,'DD-MM-RRRR HH24:MI:SS')
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        execution {
+            sequence: 50
+        }
+        advanced {
+            executionMappingIdentifier: 70281720121199771
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE
+        }
+    )
+
+    process initialize-form-vehicle-odo-meter-entry (
+        name: Initialize form Vehicle Odo Meter Entry
+        type: formInitialization
+        formRegion: @vehicle-odo-meter-entry
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 70280938823199771
+        }
+    )
+
+    process process-form-vehicle-odo-meter-entry (
+        name: Process form Vehicle Odo Meter Entry
+        type: formAutoRowProcessing
+        formRegion: @vehicle-odo-meter-entry
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: Odo Reading Saved Successfully.
+        }
+        advanced {
+            executionMappingIdentifier: 70281327990199771
+        }
+    )
+
+)
+

@@ -1,0 +1,1457 @@
+page 119 (
+    name: Download Quotation in Excel
+    title: Download Quotation in Excel
+    appearance {
+        pageTemplate: @apib-standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    css {
+        fileUrls: #APP_IMAGES#TriopexBS.css
+        inline:
+            ```css
+            body {
+                    width: 100%;
+                    height: 100%;
+                    margin: 0;
+                    padding: 0;
+                    /*background-color: #FAFAFA;*/
+                    font: 12pt "Tahoma";
+                }
+                * {
+                    box-sizing: border-box;
+                    -moz-box-sizing: border-box;
+                }
+                /*.page {
+                    width: 210mm;
+                    min-height: 297mm;
+                    
+                    width: 297mm;
+                    min-height: 210mm;
+                    padding: 20mm;
+                    margin: 10mm auto;
+                    border: 1px #D3D3D3 solid;
+                    border-radius: 5px;
+                    background: white;
+                    box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
+                }
+            */
+                .subpage {
+                    padding: 1cm;
+                    border: 1px red solid;
+                    /*height: 257mm;*/
+                    outline: 1cm #FFEAEA solid;
+                    counter-increment: page;
+                    
+                    @bottom-right {
+            padding-right:20px;
+                    content: "subpage " counter(page);
+                  }
+                }
+                
+                @page {
+                    size: A4;
+                    margin: 0;
+                }
+                @media print {
+                    html, body {
+                        width: 210mm;
+                        /*height: 297mm;   */     
+                    }
+                    .page {
+                        margin: 0;
+                        border: initial;
+                        border-radius: initial;
+                        width: initial;
+                        min-height: initial;
+                        box-shadow: initial;
+                        background: initial;
+                        page-break-after: always;
+                    }
+                }
+            .complogo{padding: 2px;}
+            .compLogoBundle{display: flex;
+                flex: 2;
+                border: solid .5px;
+                border-radius: 10px;
+                background-color: #f2f2f2;
+            }
+            .compName{flex: 2;}
+            .ledger{display: flex;
+                flex: 1;
+                border: solid .5px;
+                border-radius: 10px;
+                background-color: #f2f2f2;}
+            /*
+            .voucher tr:nth-child(even) {
+              background-color: #f2f2f2;
+            }
+            
+            ..body tr:nth-child(even) {
+              background-color: #f2f2f2;
+            }
+            */
+            
+            
+            /* Create three equal columns that floats next to each other */
+            .column {
+              float: left;
+              width: 100%;
+              padding: 10px;
+               /* Should be removed. Only for demonstration */
+            }
+            ```
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region filters (
+        name: Filters
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter1
+            regionDisplaySelector: true
+        }
+    )
+
+    region invoice-print (
+        name: Invoice Print
+        type: plSqlDynamicContent
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                  i  number:=0;
+                  v_sumsalesamount  number;
+                  v_sumfinalamount  number;
+                  v_sumdiscountamount  number;
+                  v_sumafterdiscountamount  number;
+                  v_sumvatamount            number;
+                  v_companyaddress  varchar2(500);
+                 cursor quote_items is 
+                SELECT a.nf_serialno,
+                       a.vf_itemcode,
+                       ''||a.vf_barcode vf_barcode,
+                       b.vf_itemname,
+                       fun_masternames(a.vf_companycode,a.vf_packunit,'CM') vf_unit,
+                       a.nf_invpackqty,
+                       a.nf_invlooseqty,
+                       a.nf_salesprice,
+                       a.nf_salesamount,
+                       a.nf_discountamount,
+                       a.nf_afterdiscountamount,
+                       nvl(a.nf_vatamount,0)+nvl(a.nf_vatoncharges,0) nf_vatamount,
+                       a.nf_finalprice,
+                       a.nf_finalamount
+                FROM td_salesinvoices a,
+                     tm_stockitems b
+                where a.vf_Companycode=b.vf_companycode
+                and   a.vf_itemcode=b.vf_itemcode
+                and   a.vf_companycode=:SESSION_COMPANY_CODE
+                and   vf_invoiceno||to_date(df_invoicedate,'dd-mm-rrrr')=:P119_VF_INVOICENO
+                order by a.nf_serialno;
+                
+                cursor cur_charges is 
+                select fun_masternames(:SESSION_COMPANY_CODE, vf_chargecode, 'ADDITIONALCHARGES')||'( c'||nf_serialno||') : ' vf_chargename, 
+                       nf_amount nf_chargeamount
+                from   td_sinvoicecharges
+                where   vf_companycode = :SESSION_COMPANY_CODE
+                and   vf_invoiceno||to_date(df_invoicedate,'dd-mm-rrrr')=:P119_VF_INVOICENO
+                order by nf_serialno asc;
+                begin
+                  
+                  Begin
+                    select vf_address
+                    into   v_companyaddress
+                    from   tm_companies
+                    where  vf_companycode=:session_company_code;
+                  exception when others then 
+                     null;
+                  end ;
+                sys.htp.p('<div id="Invoice" class="book">
+                    <div class="page">
+                        <div class="subpage">');
+                         
+                  sys.htp.p('<div class="header">');
+                  sys.htp.p('<div class="outer" style="display: flex;">');
+                  sys.htp.p('<div class="compLogoBundle" style="display: flex;">');
+                  sys.htp.p('<div class="complogo">');
+                  sys.htp.p('<img id="TCL" src="r/triopexb/300/files/static/v4/TriopexBS.jpg" style="height: 50px;width: 86px;">');
+                  sys.htp.p('</div>');
+                  
+                  sys.htp.p('<div class="compName">');
+                  sys.htp.p('<strong>'||fun_masternames (:session_company_code,:session_company_code ,'COMPANY')||'</strong>');
+                  sys.htp.p('<br/>');
+                  sys.htp.p('<strong>'||v_companyaddress||'</strong>');
+                  sys.htp.p('</div>');
+                  sys.htp.p('</div>');
+                         sys.htp.p('<div class="ledger">');
+                  for x in (select a.vf_invoiceno,
+                                   a.df_invoicedate,
+                                   a.vf_storename,
+                                   null vf_custrefno,
+                                   null df_custrefdate,
+                                   a.vf_currencycode,
+                                   null vf_payterms,
+                                   a.vf_remarks,
+                                   a.vf_customername,
+                                   b.vf_address
+                            from   vw_salessummary a,
+                                   tm_accounts b
+                            where  a.vf_companycode=:session_company_code 
+                            and   vf_invoiceno||to_date(df_invoicedate,'dd-mm-rrrr')=:P119_VF_INVOICENO
+                           and    a.vf_companycode=b.vf_companycode(+)
+                           and    a.nf_customercode=b.nf_accountcode(+)
+                           and    rownum<=1) 
+                    loop
+                    sys.htp.p('<table  widht="30%" cellspacing="0" cellpadding="1" border="0">');
+                    sys.htp.p('
+                     <tr>
+                         <th align="left">'||apex_escape.html(x.vf_customername)||'</th>
+                     </tr>
+                      <tr>
+                      <th align="left">'||apex_escape.html(x.vf_address) || '</th>
+                      </tr>     
+                     </table>');
+                     
+                              
+                  end loop;
+                sys.htp.p('</div>');
+                
+                sys.htp.p('</div>');
+                --=========================
+                
+                  
+                       
+                
+                  sys.htp.p('</div>');
+                --========================
+                sys.htp.p('<div class="quot">');
+                  for x in (select a.vf_invoiceno,
+                                   a.df_invoicedate,
+                                   a.vf_storename,
+                                   null vf_custrefno,
+                                   null df_custrefdate,
+                                   a.vf_currencycode,
+                                   null vf_payterms,
+                                   a.vf_remarks,
+                                   a.vf_customername,
+                                   b.vf_address
+                            from   vw_salessummary a,
+                                   tm_accounts b
+                            where  a.vf_companycode=:session_company_code 
+                            and   vf_invoiceno||to_date(df_invoicedate,'dd-mm-rrrr')=:P119_VF_INVOICENO
+                            
+                           and    a.vf_companycode=b.vf_companycode(+)
+                           and    a.nf_customercode=b.nf_accountcode(+)
+                           and    rownum<=1) 
+                    loop
+                    
+                     /* Quotation Details */
+                     sys.htp.p('<table  width="100%" border="1px solid" >');
+                    sys.htp.p('
+                     
+                      <tr>
+                         <th  align="left">Store Name:</th>
+                         <th  colspan="5" align="left">'||apex_escape.html(x.vf_storename)||'</th>
+                     </tr>
+                     <tr>
+                         <th  align="left">Invoice No:</th>
+                         <th  align="left">'||apex_escape.html(x.vf_invoiceno)||'</th>
+                         <th   align="left">Reference No:</th>
+                         <th   align="left">'||apex_escape.html(x.vf_custrefno)||'</th>
+                         <th   align="left">Currency:</th>
+                         <th   align="left">'||apex_escape.html(x.vf_currencycode)||'</th>
+                     </tr>
+                      <tr>
+                      <th  align="left"> Invoice Date: </th>
+                      <th  align="left"> '||apex_escape.html(x.df_invoicedate) || '</th>
+                      <th   align="left"> Reference Date:</th>
+                      <th   align="left"> '||apex_escape.html(x.df_custrefdate) || '</th>
+                      <th   align="left">Payment Terms:</th>
+                         <th   align="left">'||apex_escape.html(x.vf_payterms)||'</th>
+                      </tr>  
+                      
+                       <tr>
+                         <th  align="left">Remarks:</th>
+                         <th  colspan="5" align="left">'||apex_escape.html(x.vf_remarks)||'</th>
+                     </tr>
+                     </table>');
+                              
+                  end loop;
+                  
+                   sys.htp.p('</div>');
+                
+                sys.htp.p('<div class="voucher">');
+                sys.htp.p('<table width="100%" cellspacing="0" cellpadding="0" border="1">');
+                sys.htp.p('<tr>');
+                            
+                                 sys.htp.p('
+                                 <th class="left">Serial No</th>
+                                 <th class="left">Article Code</th>
+                                 <th class="left">SKU Code</th>
+                                 <th class="left">Particulars</th>
+                                 <th class="left">UOM</th>
+                                 <th class="left">Pack Qty</th>
+                                 <th class="left">Loose Qty</th>
+                                 <th class="left">Final Price</th>
+                                 <th class="left">Final Amount</th>
+                                 </tr>');
+                
+                
+                for l in quote_items loop
+                
+                   
+                   
+                   
+                   
+                   
+                   sys.htp.p('<tr>
+                              <td align="center">'||l.nf_serialno||'</td>
+                              <td align="left">'||l.vf_itemcode||'</td>
+                              <td align="left">'||l.vf_barcode||'</td>
+                              <td align="left">'||l.vf_itemname||'</td>
+                              <td align="center">'||l.vf_unit||'</td>
+                              <td align="right">'||trim(to_char(l.nf_invpackqty,'999G999G990D00'))||'</td>
+                              <td align="right">'||trim(to_char(l.nf_invlooseqty,'999G999G990D00'))||'</td>
+                              <td align="right">'||trim(to_char(abs(l.nf_salesprice),'999G999G990D00'))||'</td>
+                              <td align="right">'||trim(to_char(abs(l.nf_salesamount),'999G999G990D00'))||'</td>
+                            
+                             
+                          </tr>');
+                  v_sumsalesamount:=nvl(v_sumsalesamount,0)+nvl(l.nf_salesamount,0);
+                  v_sumfinalamount:=nvl(v_sumfinalamount,0)+nvl(l.nf_finalamount,0);
+                  v_sumdiscountamount:=nvl(v_sumdiscountamount,0)+nvl(l.nf_discountamount,0);
+                  v_sumafterdiscountamount:=nvl(v_sumafterdiscountamount,0)+nvl(l.nf_afterdiscountamount,0);
+                  v_sumvatamount:=nvl(v_sumvatamount,0)+nvl(l.nf_vatamount,0);
+                  i:=i+1;
+                  end loop;
+                 
+                 
+                sys.htp.p('<tr>
+                              
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="right"><strong>Total Amount (A) </strong></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="right"><strong>'||trim(to_char(v_sumsalesamount,'999G999G990D00'))||'</strong></td>
+                              </tr> 
+                          
+                              <tr>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="right"><strong>Total Discount (B) </strong></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="right"><strong>'||trim(to_char(v_sumdiscountamount,'999G999G990D00'))||'</strong></td>
+                              </tr>
+                          
+                              <tr>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="right"><strong>After Discount (C) </strong></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="right"><strong>'||trim(to_char(v_sumafterdiscountamount,'999G999G990D00'))||'</strong></td>
+                              </tr>');
+                              
+                              for c in cur_charges
+                              loop
+                                 sys.htp.p('<tr>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="right"><strong>'||apex_escape.html(c.vf_chargename)||' </strong></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="right"><strong>'||trim(to_char(c.nf_chargeamount,'999G999G990D00'))||'</strong></td>
+                              </tr>');
+                              end loop;
+                          
+                              sys.htp.p('<tr>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="right"><strong>Total TAX (D) </strong></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="right"><strong>'||trim(to_char(v_sumvatamount,'999G999G990D00'))||'</strong></td>
+                              </tr>
+                          
+                             <tr>
+                             <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="right"><strong>Grand Total(A-B+D) </strong></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="right"><strong>'||trim(to_char(v_sumfinalamount,'999G999G990D00'))||'</strong></td>
+                             
+                          </tr>');
+                
+                sys.htp.p('</table>');
+                sys.htp.p('</div>');
+                sys.htp.p('<br />');
+                sys.htp.p('Print Date and Time'||to_CHAR(sysdate,'DD-MM-RRRR:HH24 MI:SS'));
+                end;
+                
+                
+                          
+                          
+                          
+                          
+                          
+                         sys.htp.p('</div>    
+                    </div>
+                  
+                </div>');
+                
+                ```
+        }
+        layout {
+            sequence: 30
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    region quotation-print (
+        name: Quotation Print
+        type: plSqlDynamicContent
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                  i  number:=0;
+                  v_sumsalesamount  number;
+                  v_sumfinalamount  number;
+                  v_sumdiscountamount  number;
+                  v_sumafterdiscountamount  number;
+                  v_sumvatamount            number;
+                  v_companyaddress  varchar2(500);
+                 cursor quote_items is 
+                SELECT a.nf_serialno,
+                       a.vf_itemcode,
+                       ''||a.vf_barcode vf_barcode,
+                       b.vf_itemname,
+                       fun_masternames(a.vf_companycode,a.vf_packunit,'CM') vf_unit,
+                       a.nf_quotpackqty,
+                       a.nf_quotlooseqty,
+                       a.nf_salesprice,
+                       a.nf_salesamount,
+                       a.nf_discountamount,
+                       a.nf_afterdiscountamount,
+                       nvl(a.nf_vatamount,0)+nvl(a.nf_vatoncharges,0) nf_vatamount,
+                       a.nf_finalprice,
+                       a.nf_finalamount
+                FROM td_salesquotations a,
+                     tm_stockitems b
+                where a.vf_Companycode=b.vf_companycode
+                and   a.vf_itemcode=b.vf_itemcode
+                and   a.vf_companycode=:SESSION_COMPANY_CODE
+                and   vf_quotationno||to_date(df_quotationdate,'dd-mm-rrrr')=:P119_VF_QUOTATIONNO
+                order by a.nf_serialno;
+                
+                cursor cur_charges is 
+                select fun_masternames(:SESSION_COMPANY_CODE, vf_chargecode, 'ADDITIONALCHARGES')||'( c'||nf_serialno||') : ' vf_chargename, 
+                       nf_amount nf_chargeamount
+                from   td_squotationcharges
+                where   vf_companycode = :SESSION_COMPANY_CODE
+                and   vf_quotationno||to_date(df_quotationdate,'dd-mm-rrrr')=:P119_VF_QUOTATIONNO
+                order by nf_serialno asc;
+                begin
+                  
+                  Begin
+                    select vf_address
+                    into   v_companyaddress
+                    from   tm_companies
+                    where  vf_companycode=:session_company_code;
+                  exception when others then 
+                     null;
+                  end ;
+                sys.htp.p('<div id="book" class="book">
+                    <div class="page">
+                        <div class="subpage">');
+                         
+                  sys.htp.p('<div class="header">');
+                  sys.htp.p('<div class="outer" style="display: flex;">');
+                  sys.htp.p('<div class="compLogoBundle" style="display: flex;">');
+                  sys.htp.p('<div class="complogo">');
+                  sys.htp.p('<img id="TCL" src="r/triopexb/300/files/static/v4/TriopexBS.jpg" style="height: 50px;width: 86px;">');
+                  sys.htp.p('</div>');
+                  
+                  sys.htp.p('<div class="compName">');
+                  sys.htp.p('<strong>'||fun_masternames (:session_company_code,:session_company_code ,'COMPANY')||'</strong>');
+                  sys.htp.p('<br/>');
+                  sys.htp.p('<strong>'||v_companyaddress||'</strong>');
+                  sys.htp.p('</div>');
+                  sys.htp.p('</div>');
+                         sys.htp.p('<div class="ledger">');
+                  for x in (select a.vf_quotationno,
+                                   a.df_quotationdate,
+                                   a.vf_storename,
+                                   a.vf_custrefno,
+                                   a.df_custrefdate,
+                                   a.vf_currencycode,
+                                   a.vf_payterms,
+                                   a.vf_remarks,
+                                   a.vf_customername,
+                                   b.vf_address
+                            from   vw_salesquotations a,
+                                   tm_accounts b
+                            where  a.vf_companycode=:session_company_code 
+                            and   vf_quotationno||to_date(df_quotationdate,'dd-mm-rrrr')=:P119_VF_QUOTATIONNO
+                           and    a.vf_companycode=b.vf_companycode(+)
+                           and    decode(a.vf_quotfor,'Prospect',0,a.vf_custproscode)=b.nf_accountcode(+)
+                           and    rownum<=1) 
+                    loop
+                    sys.htp.p('<table  widht="30%" cellspacing="0" cellpadding="1" border="0">');
+                    sys.htp.p('
+                     <tr>
+                         <th align="left">'||apex_escape.html(x.vf_customername)||'</th>
+                     </tr>
+                      <tr>
+                      <th align="left">'||apex_escape.html(x.vf_address) || '</th>
+                      </tr>     
+                     </table>');
+                     
+                              
+                  end loop;
+                sys.htp.p('</div>');
+                
+                sys.htp.p('</div>');
+                --=========================
+                
+                  
+                       
+                
+                  sys.htp.p('</div>');
+                --========================
+                sys.htp.p('<div class="quot">');
+                  for x in (select a.vf_quotationno,
+                                   a.df_quotationdate,
+                                   a.vf_storename,
+                                   a.vf_custrefno,
+                                   a.df_custrefdate,
+                                   a.vf_currencycode,
+                                   a.vf_payterms,
+                                   a.vf_remarks,
+                                   a.vf_customername,
+                                   b.vf_address
+                            from   vw_salesquotations a,
+                                   tm_accounts b
+                            where  a.vf_companycode=:session_company_code 
+                            and   vf_quotationno||to_date(df_quotationdate,'dd-mm-rrrr')=:P119_VF_QUOTATIONNO
+                            
+                           and    a.vf_companycode=b.vf_companycode(+)
+                           and    decode(a.vf_quotfor,'Prospect',0,a.vf_custproscode)=b.nf_accountcode(+)
+                           and    rownum<=1) 
+                    loop
+                    
+                     /* Quotation Details */
+                     sys.htp.p('<table  width="100%" border="1px solid" >');
+                    sys.htp.p('
+                     
+                      <tr>
+                         <th  align="left">Store Name:</th>
+                         <th  colspan="5" align="left">'||apex_escape.html(x.vf_storename)||'</th>
+                     </tr>
+                     <tr>
+                         <th  align="left">Quotation No:</th>
+                         <th  align="left">'||apex_escape.html(x.vf_quotationno)||'</th>
+                         <th   align="left">Reference No:</th>
+                         <th   align="left">'||apex_escape.html(x.vf_quotationno)||'</th>
+                         <th   align="left">Currency:</th>
+                         <th   align="left">'||apex_escape.html(x.vf_currencycode)||'</th>
+                     </tr>
+                      <tr>
+                      <th  align="left"> Quotation Date: </th>
+                      <th  align="left"> '||apex_escape.html(x.df_quotationdate) || '</th>
+                      <th   align="left"> Reference Date:</th>
+                      <th   align="left"> '||apex_escape.html(x.df_quotationdate) || '</th>
+                      <th   align="left">Payment Terms:</th>
+                         <th   align="left">'||apex_escape.html(x.vf_payterms)||'</th>
+                      </tr>  
+                      
+                       <tr>
+                         <th  align="left">Remarks:</th>
+                         <th  colspan="5" align="left">'||apex_escape.html(x.vf_remarks)||'</th>
+                     </tr>');
+                    -- </table>');
+                              
+                  end loop;
+                  
+                   sys.htp.p('</div>');
+                /*
+                sys.htp.p('<div class="voucher">');
+                
+                sys.htp.p('<table width="100%" cellspacing="0" cellpadding="0" border="1">');
+                */
+                
+                sys.htp.p('
+                                 <th class="left">Serial No</th>
+                                 <th class="left">Article Code</th>
+                                 <th class="left">SKU Code</th>
+                                 <th class="left">Particulars</th>
+                                 <th class="left">UOM</th>
+                                 <th class="left">Pack Qty</th>
+                                 <th class="left">Loose Qty</th>
+                                 <th class="left">Final Price</th>
+                                 <th class="left">Final Amount</th>
+                                 </tr>');
+                for l in quote_items loop
+                /*
+                   sys.htp.p('<tr>');
+                            if i=0 then 
+                                 sys.htp.p('
+                                 <th class="left">Serial No</th>
+                                 <th class="left">Article Code</th>
+                                 <th class="left">SKU Code</th>
+                                 <th class="left">Particulars</th>
+                                 <th class="left">UOM</th>
+                                 <th class="left">Pack Qty</th>
+                                 <th class="left">Loose Qty</th>
+                                 <th class="left">Final Price</th>
+                                 <th class="left">Final Amount</th>
+                                 </tr>');
+                          
+                   end if;
+                   */
+                   
+                   
+                   
+                   sys.htp.p('<tr>
+                              <td align="center">'||l.nf_serialno||'</td>
+                             
+                          
+                              <td align="left">'||l.vf_itemcode||'</td>
+                              <td align="left">'||l.vf_barcode||'</td>
+                              <td align="left">'||l.vf_itemname||'</td>
+                              <td align="center">'||l.vf_unit||'</td>
+                              <td align="right">'||trim(to_char(l.nf_quotpackqty,'999G999G990D00'))||'</td>
+                              <td align="right">'||trim(to_char(l.nf_quotlooseqty,'999G999G990D00'))||'</td>
+                              <td align="right">'||trim(to_char(abs(l.nf_salesprice),'999G999G990D00'))||'</td>
+                              <td align="right">'||trim(to_char(abs(l.nf_salesamount),'999G999G990D00'))||'</td>
+                             </tr>');
+                             
+                         
+                  v_sumsalesamount:=nvl(v_sumsalesamount,0)+nvl(l.nf_salesamount,0);
+                  v_sumfinalamount:=nvl(v_sumfinalamount,0)+nvl(l.nf_finalamount,0);
+                  v_sumdiscountamount:=nvl(v_sumdiscountamount,0)+nvl(l.nf_discountamount,0);
+                  v_sumafterdiscountamount:=nvl(v_sumafterdiscountamount,0)+nvl(l.nf_afterdiscountamount,0);
+                  v_sumvatamount:=nvl(v_sumvatamount,0)+nvl(l.nf_vatamount,0);
+                  i:=i+1;
+                  end loop;
+                 
+                 
+                sys.htp.p('<tr>
+                              
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="right"><strong>Total Amount (A) </strong></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="right"><strong>'||trim(to_char(v_sumsalesamount,'999G999G990D00'))||'</strong></td>
+                              </tr> 
+                          
+                              <tr>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="right"><strong>Total Discount (B) </strong></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="right"><strong>'||trim(to_char(v_sumdiscountamount,'999G999G990D00'))||'</strong></td>
+                              </tr>
+                          
+                              <tr>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="right"><strong>After Discount (C) </strong></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="right"><strong>'||trim(to_char(v_sumafterdiscountamount,'999G999G990D00'))||'</strong></td>
+                              </tr>');
+                              
+                              for c in cur_charges
+                              loop
+                                 sys.htp.p('<tr>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="right"><strong>'||apex_escape.html(c.vf_chargename)||' </strong></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="right"><strong>'||trim(to_char(c.nf_chargeamount,'999G999G990D00'))||'</strong></td>
+                              </tr>');
+                              end loop;
+                          
+                              sys.htp.p('<tr>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="right"><strong>Total TAX (D) </strong></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="right"><strong>'||trim(to_char(v_sumvatamount,'999G999G990D00'))||'</strong></td>
+                              </tr>
+                          
+                             <tr>
+                             <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="right"><strong>Grand Total(A-B+D) </strong></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="center"></td>
+                              <td align="right"><strong>'||trim(to_char(v_sumfinalamount,'999G999G990D00'))||'</strong></td>
+                             
+                          </tr>');
+                
+                sys.htp.p('</table>');
+                /*sys.htp.p('</div>');
+                */
+                sys.htp.p('<br />');
+                sys.htp.p('Print Date and Time'||to_CHAR(sysdate,'DD-MM-RRRR:HH24 MI:SS'));
+                end;
+                
+                
+                          
+                          
+                          
+                          
+                          
+                         sys.htp.p('</div>    
+                    </div>
+                  
+                </div>');
+                
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    pageItem P119_DF_INVOICEDATE (
+        type: textField
+        label {
+            label: Invoice Date
+            alignment: left
+        }
+        layout {
+            sequence: 90
+            region: @filters
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 3
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        readOnly {
+            type: always
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P119_DF_QUOTATIONDATE (
+        type: textField
+        label {
+            label: Quotation Date
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @filters
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 3
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        readOnly {
+            type: always
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P119_VF_CUSTOMERNAME (
+        type: textField
+        label {
+            label: Customer
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @filters
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        readOnly {
+            type: always
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P119_VF_INVCUSTOMERNAME (
+        type: textField
+        label {
+            label: Customer Name
+            alignment: left
+        }
+        layout {
+            sequence: 100
+            region: @filters
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        readOnly {
+            type: always
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P119_VF_INVOICENO (
+        type: popupLov
+        label {
+            label: Invoice No
+            alignment: left
+        }
+        settings {
+            displayAs: modalDialog
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-invoices
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 80
+            region: @filters
+            slot: regionBody
+            alignment: left
+            columnSpan: 3
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        default {
+            type: static
+            staticValue: SQT0000001
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P119_VF_INVQUOT (
+        type: radioGroup
+        label {
+            label: Print
+            alignment: left
+        }
+        settings {
+            noOfCols: 2
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:Quotation;Q,Invoice;I
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        default {
+            type: static
+            staticValue: Q
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P119_VF_QUOTATIONNO (
+        type: popupLov
+        label {
+            label: Quotation No
+            alignment: left
+        }
+        settings {
+            displayAs: modalDialog
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-quotations
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 20
+            region: @filters
+            slot: regionBody
+            alignment: left
+            columnSpan: 3
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        default {
+            type: static
+            staticValue: SQT0000001
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button downloadexcel (
+        buttonName: DownloadExcel
+        label: Download Excel
+        layout {
+            sequence: 20
+            region: @filters
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+            ]
+            icon: fa-file-excel-o
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button print (
+        buttonName: Print
+        label: Print
+        layout {
+            sequence: 10
+            region: @filters
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+            ]
+            icon: fa-print
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction download-excel (
+        name: Download Excel
+        execution {
+            sequence: 60
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @downloadexcel
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    var v_invquot  =apex.item( "P119_VF_INVQUOT" ).getValue();
+                    
+                    if (v_invquot=='Q') {
+                    window.open('data:application/vnd.ms-excel,' + encodeURIComponent($('div[id=book]').html()));
+                                //e.preventDefault();
+                    }
+                    else{
+                        window.open('data:application/vnd.ms-excel,' + encodeURIComponent($('div[id=Invoice]').html()));
+                    }
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction hide-invoiceitems (
+        name: Hide_InvoiceItems
+        execution {
+            sequence: 70
+        }
+        when {
+            selectionType: items
+            items: P119_VF_INVQUOT
+        }
+        clientSideCondition {
+            type: item=value
+            item: P119_VF_INVQUOT
+            value: Q
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: items
+                items: [
+                    P119_VF_INVOICENO
+                    P119_DF_INVOICEDATE
+                    P119_VF_INVCUSTOMERNAME
+                ]
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+        action native-hide-2 (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @invoice-print
+            }
+            execution {
+                sequence: 40
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: items
+                items: [
+                    P119_VF_QUOTATIONNO
+                    P119_DF_QUOTATIONDATE
+                    P119_VF_CUSTOMERNAME
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-show-2 (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @quotation-print
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+    )
+
+    dynamicAction hide-quotitems (
+        name: Hide_QuotItems
+        execution {
+            sequence: 80
+        }
+        when {
+            selectionType: items
+            items: P119_VF_INVQUOT
+        }
+        clientSideCondition {
+            type: item=value
+            item: P119_VF_INVQUOT
+            value: I
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: items
+                items: [
+                    P119_VF_QUOTATIONNO
+                    P119_DF_QUOTATIONDATE
+                    P119_VF_CUSTOMERNAME
+                ]
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+        action native-hide-2 (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @quotation-print
+            }
+            execution {
+                sequence: 40
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: items
+                items: [
+                    P119_VF_INVOICENO
+                    P119_DF_INVOICEDATE
+                    P119_VF_INVCUSTOMERNAME
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-show-2 (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @invoice-print
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+    )
+
+    dynamicAction print (
+        name: Print
+        execution {
+            sequence: 30
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @print
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    //// Collapse Left Navigation Bar If It Was Expanded ////
+                    var navCollapsed = 0;
+                    if ($("body").hasClass("js-navExpanded")) {
+                        $("#t_Button_navControl").click();
+                        navCollapsed = 1;
+                    };
+                    setTimeout(3000);
+                    
+                    
+                    
+                    //////// Hide ////////
+                    
+                    //Hide Navigation Bar List
+                    $("#t_Header").hide();
+                    
+                    //Hide Navigation Menu
+                    $("#t_Body_nav").hide();
+                    
+                    //Hide Breadcrumb
+                    $("#t_Body_title").hide();
+                    
+                    //Hide Content Offset
+                    $("#t_Body_content_offset").hide();
+                    
+                    //Hide Report Column Edit Link
+                    $(".apex-edit-page").hide();
+                    
+                    //Hide Report Download Links
+                    $(".t-Report-links").hide();
+                    
+                    //Hide Buttons
+                    $(".t-Button").hide();
+                    
+                    //Hide Footer
+                    $(".t-Footer").hide();
+                    
+                    
+                    
+                    //////// Browser Print ////////
+                    window.print();
+                    //////// Show ////////
+                    
+                    //Show Navigation Bar List
+                    $("#t_Header").show();
+                    
+                    //Show Navigation Menu
+                    $("#t_Body_nav").show();
+                    
+                    //Show Breadcrumb
+                    $("#t_Body_title").show();
+                    
+                    //Show Content Offset
+                    $("#t_Body_content_offset").show();
+                    
+                    //Show Report Column Edit Link
+                    $(".apex-edit-page").show();
+                    
+                    //Show Report Download Links
+                    $(".t-Report-links").show();
+                    
+                    //Show Buttons
+                    $(".t-Button").show();
+                    
+                    //Show Footer
+                    $(".t-Footer").show();
+                    
+                    
+                    
+                    //// Expand Left Navigation Bar If It Was Colapsed ////
+                    if ( navCollapsed = 1 ) {
+                        $("#t_Button_navControl").click();
+                    }
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-page (
+        name: Refresh Page
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P119_VF_QUOTATIONNO
+        }
+
+        action native-submit-page (
+            action: submitPage
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-page-2 (
+        name: Refresh Page_1
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: [
+                P119_VF_QUOTATIONNO
+                P119_VF_INVOICENO
+            ]
+        }
+
+        action native-submit-page (
+            action: submitPage
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction set-values (
+        name: Set Values
+        execution {
+            sequence: 40
+        }
+        when {
+            selectionType: items
+            items: P119_VF_QUOTATIONNO
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    BEGIN
+                    select distinct vf_customername,df_quotationdate
+                    into  :P119_VF_CUSTOMERNAME,:P119_DF_QUOTATIONDATE
+                    FROM  VW_SALESQUOTATIONS
+                    WHERE VF_COMPANYCODE=:SESSION_COMPANY_CODE
+                    AND   VF_QUOTATIONNO||TO_CHAR(DF_QUOTATIONDATE,'dd-mm-rrrr')=:P119_VF_QUOTATIONNO
+                    and rownum<=1;
+                    EXCEPTION WHEN OTHERS THEN 
+                    NULL;
+                    END ;
+                    ```
+                itemsToSubmit: P119_VF_QUOTATIONNO
+                itemsToReturn: [
+                    P119_DF_QUOTATIONDATE
+                    P119_VF_CUSTOMERNAME
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction set-values-2 (
+        name: Set Values_1
+        execution {
+            sequence: 50
+        }
+        when {
+            selectionType: items
+            items: P119_VF_INVOICENO
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    BEGIN
+                    select distinct vf_customername,df_invoicedate
+                    into  :P119_VF_INVCUSTOMERNAME,:P119_DF_INVOICEDATE
+                    FROM  VW_SALESSUMMARY
+                    WHERE VF_COMPANYCODE=:SESSION_COMPANY_CODE
+                    AND   VF_INVOICENO||TO_CHAR(DF_INVOICEDATE,'dd-mm-rrrr')=:P119_VF_INVOICENO
+                    and rownum<=1;
+                    EXCEPTION WHEN OTHERS THEN 
+                    NULL;
+                    END ;
+                    ```
+                itemsToSubmit: P119_VF_INVOICENO
+                itemsToReturn: [
+                    P119_DF_INVOICEDATE
+                    P119_VF_INVCUSTOMERNAME
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

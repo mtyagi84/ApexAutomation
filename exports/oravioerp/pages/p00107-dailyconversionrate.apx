@@ -1,0 +1,878 @@
+page 107 (
+    name: Daily Conversion Rate
+    alias: DAILYCONVERSIONRATE
+    title: Daily Conversion Rate
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+             $('#checkAll').click(function () { 
+               $('input:checkbox').prop('checked', this.checked); 
+            });
+            ```
+    }
+    css {
+        fileUrls: #APP_IMAGES#TriopexBS.css
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 30
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region currency-rates (
+        name: Currency Rates
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct 
+                AS_ON_DATE,
+                FROM_CURRENCY_ID,
+                TO_CURRENCY_ID,
+                B_PURCHASE_RATE,
+                B_SALE_RATE,
+                PREV_PURCHASE_RATE,
+                P_SALE_RATE ,
+                TO_CURRENCY_ID FROMCURRENCY ,
+                FROM_CURRENCY_ID TO_CURRENCY,
+                1/B_PURCHASE_RATE BPurchaseRate,
+                1/B_SALE_RATE  BsalesRate,
+                1/PREV_PURCHASE_RATE PPurchaseRate,
+                1/P_SALE_RATE PsalesRate
+                from RID_CURRENCY_EXCHANGE_RATE A
+                where  a.CLIENT_ID=:SESSION_COMPANY_CODE
+                and   to_date(AS_ON_DATE,'dd-mm-rrrr') between to_date(:P107_FROMDATE,'DD-MM-RRRR') AND to_date(:P107_TODATE,'DD-MM-RRRR')
+                and   (instr(':'||:P107_CURRENCY_ID||':',':'||a.FROM_CURRENCY_ID||':') > 0
+                       OR 
+                       instr(':'||:P107_CURRENCY_ID||':',':'||a.TO_CURRENCY_ID||':') > 0)
+                       
+                ```
+            pageItemsToSubmit: P107_CURRENCY_ID
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            htmlDomId: MYIR1
+            regionDisplaySelector: true
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000010
+        }
+        download {
+            formats: [
+                csv
+                html
+                excel
+            ]
+            sendAsEmail: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 22353806778742087
+        }
+
+        column AS_ON_DATE (
+            type: plainText
+            heading {
+                heading: Effective Date
+                alignment: center
+            }
+            layout {
+                sequence: 10
+                columnAlignment: center
+            }
+            columnFormatting {
+                htmlExpression: <span style="display_block;width:90px;>#AS_ON_DATE#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: BV
+            }
+        )
+
+        column BPURCHASERATE (
+            type: plainText
+            heading {
+                heading: Back Office (Purchase Rate)
+                alignment: center
+            }
+            layout {
+                sequence: 100
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00000
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: CE
+            }
+        )
+
+        column BSALESRATE (
+            type: plainText
+            heading {
+                heading: Back Office (Sale Rate)
+                alignment: center
+            }
+            layout {
+                sequence: 110
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00000
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: CF
+            }
+        )
+
+        column B_PURCHASE_RATE (
+            type: plainText
+            heading {
+                heading: Back Office (Purchase Rate)
+                alignment: center
+            }
+            layout {
+                sequence: 40
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00000
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: BY
+            }
+        )
+
+        column B_SALE_RATE (
+            type: plainText
+            heading {
+                heading: Back Office (Sale Rate)
+                alignment: center
+            }
+            layout {
+                sequence: 50
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00000
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: BZ
+            }
+        )
+
+        column FROMCURRENCY (
+            type: plainText
+            heading {
+                heading: From Currency
+                alignment: center
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: CC
+            }
+        )
+
+        column FROM_CURRENCY_ID (
+            type: plainText
+            heading {
+                heading: From Currency
+                alignment: center
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BW
+            }
+        )
+
+        column PPURCHASERATE (
+            type: plainText
+            heading {
+                heading: POS (Purchase Rate)
+                alignment: center
+            }
+            layout {
+                sequence: 120
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00000
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: CG
+            }
+        )
+
+        column PREV_PURCHASE_RATE (
+            type: plainText
+            heading {
+                heading: POS (Purchase Rate)
+                alignment: center
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00000
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: CA
+            }
+        )
+
+        column PSALESRATE (
+            type: plainText
+            heading {
+                heading: POS (Sale Rate)
+                alignment: center
+            }
+            layout {
+                sequence: 130
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00000
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: CH
+            }
+        )
+
+        column P_SALE_RATE (
+            type: plainText
+            heading {
+                heading: POS (Sale Rate)
+                alignment: center
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00000
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: CB
+            }
+        )
+
+        column TO_CURRENCY (
+            type: plainText
+            heading {
+                heading: To Currency
+                alignment: center
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: CD
+            }
+        )
+
+        column TO_CURRENCY_ID (
+            type: plainText
+            heading {
+                heading: To Currency
+                alignment: center
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BX
+            }
+        )
+
+        page {
+            width: 8.5
+            height: 11
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 24747 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn AS_ON_DATE (
+                sequence: 1
+            )
+
+            displayColumn BPURCHASERATE (
+                sequence: 10
+            )
+
+            displayColumn BSALESRATE (
+                sequence: 11
+            )
+
+            displayColumn B_PURCHASE_RATE (
+                sequence: 4
+            )
+
+            displayColumn B_SALE_RATE (
+                sequence: 5
+            )
+
+            displayColumn FROMCURRENCY (
+                sequence: 8
+            )
+
+            displayColumn FROM_CURRENCY_ID (
+                sequence: 2
+            )
+
+            displayColumn PPURCHASERATE (
+                sequence: 12
+            )
+
+            displayColumn PREV_PURCHASE_RATE (
+                sequence: 6
+            )
+
+            displayColumn PSALESRATE (
+                sequence: 13
+            )
+
+            displayColumn P_SALE_RATE (
+                sequence: 7
+            )
+
+            displayColumn TO_CURRENCY (
+                sequence: 9
+            )
+
+            displayColumn TO_CURRENCY_ID (
+                sequence: 3
+            )
+
+            sort (
+                column: DEPT_NAME
+                sort {
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: CONSUMPTION_AREA
+                sort {
+                    sequence: 2
+                }
+            )
+
+            sort (
+                column: CATEGORY_NAME
+                sort {
+                    sequence: 3
+                }
+            )
+
+        )
+
+    )
+
+    region filters (
+        name: Filters
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                is-expanded
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter1
+            regionDisplaySelector: true
+        }
+    )
+
+    pageItem P107_ALLCURRENCY (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:All Currencies;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 60
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P107_CURRENCY_ID (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct CURRENCY_NAME,CURRENCY_ID
+                from RIM_CURRENCY a
+                where a.CLIENT_ID=:SESSION_COMPANY_CODE
+                and   a.CURRENCY_ID in (select b.FROM_CURRENCY_ID
+                                            from  RID_CURRENCY_EXCHANGE_RATE b
+                                            where b.CLIENT_ID=:SESSION_COMPANY_CODE
+                                            and   to_date(AS_ON_DATE,'dd-mm-rrrr') between to_date(:P107_FROMDATE,'DD-MM-RRRR') AND to_date(:P107_TODATE,'DD-MM-RRRR')
+                                            UNION ALL
+                                            select b.TO_CURRENCY_ID
+                                            from  RID_CURRENCY_EXCHANGE_RATE b
+                                            where b.CLIENT_ID=:SESSION_COMPANY_CODE
+                                            and   to_date(AS_ON_DATE,'dd-mm-rrrr') between to_date(:P107_FROMDATE,'DD-MM-RRRR') AND to_date(:P107_TODATE,'DD-MM-RRRR'));
+                ```
+            displayExtraValues: false
+        }
+        cascadingLov {
+            parentItems: P107_FROMDATE
+            itemsToSubmit: P107_TODATE
+        }
+        layout {
+            sequence: 70
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P107_FROMDATE (
+        type: datePicker
+        label {
+            label: From Date
+            alignment: left
+        }
+        settings {
+            maxDate: static
+            maxStatic: +0d
+        }
+        layout {
+            sequence: 40
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P107_TODATE (
+        type: datePicker
+        label {
+            label: To Date
+            alignment: left
+        }
+        settings {
+            maxDate: static
+            maxStatic: +0d
+        }
+        layout {
+            sequence: 50
+            region: @filters
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button runreport (
+        buttonName: RunReport
+        label: Run Report
+        layout {
+            sequence: 80
+            region: @filters
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction refresh (
+        name: Refresh
+        execution {
+            sequence: 30
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @runreport
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @currency-rates
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-report (
+        name: Refresh Report
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P107_SCHEME_ID
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @currency-rates
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refreshreport (
+        name: RefreshReport
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P107_STORE_ID
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @currency-rates
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-all-areas (
+        name: Select all Areas
+        execution {
+            sequence: 50
+        }
+        when {
+            selectionType: items
+            items: P107_ALLREQ
+        }
+        clientSideCondition {
+            type: item=value
+            item: P107_ALLREQ
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P107_VF_REQ',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P107_VF_REQ',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-all-category (
+        name: Select all Category
+        execution {
+            sequence: 60
+        }
+        when {
+            selectionType: items
+            items: P107_ALLCATEGORY
+        }
+        clientSideCondition {
+            type: item=value
+            item: P107_ALLCATEGORY
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P107_CATEGORY_ID',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P107_CATEGORY_ID',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-all-currencies (
+        name: Select all Currencies
+        execution {
+            sequence: 40
+        }
+        when {
+            selectionType: items
+            items: P107_ALLCURRENCY
+        }
+        clientSideCondition {
+            type: item=value
+            item: P107_ALLCURRENCY
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P107_CURRENCY_ID',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P107_CURRENCY_ID',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction submit-page (
+        name: Submit Page
+        execution {
+            sequence: 70
+        }
+        when {
+            selectionType: items
+            items: P107_ALLCURRENCY
+        }
+
+        action native-submit-page (
+            action: submitPage
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

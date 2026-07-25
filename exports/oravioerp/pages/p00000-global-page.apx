@@ -1,0 +1,958 @@
+page 0 (
+    name: Global Page - Desktop
+    appearance {
+        templateOptions: #DEFAULT#
+    }
+
+    region js-pdf (
+        name: JS PDF
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <meta charset="UTF-8" />
+                    <title>title</title>
+                </head>
+                <body>
+                      <!--input  type="button" value="Download Pdf" onclick="fetchDataAndProcess()"-->
+                </body>
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.2.1/jquery.min.js"> </script>
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+                <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+                
+                </html> 
+                
+                
+                ```
+        }
+        layout {
+            sequence: 30
+            slot: footer
+        }
+    )
+
+    region license (
+        name: License
+        type: staticContent
+        source {
+            htmlCode: " <h3 style=\"color:red;\">&SESSION_LICENSE_MESSAGE.<span class=\"fa fa-window-close-o\"></span></h3>"
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        serverSideCondition {
+            type: expression
+            plsqlExpression: :SESSION_LICENSE_MESSAGE IS NOT NULL
+        }
+    )
+
+    region plant-list (
+        name: Plant List
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: footer
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            htmlDomId: plantList
+        }
+    )
+
+    region spinner (
+        name: Spinner
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <div id="spinnerModal" class="modal" style="display:block;">
+                    <div class="modal-content">
+                        <div id="spinner-img"> </div>
+                    </div>
+                </div>
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        serverSideCondition {
+            type: currentPageInList
+            pages: 182
+        }
+    )
+
+    region toolbar (
+        name: TOOLBAR
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: [
+                #DEFAULT#
+                t-ButtonRegion--slimPadding
+                t-ButtonRegion--noUI
+                margin-top-none
+                margin-bottom-none
+            ]
+        }
+        accessibility {
+            landmarkType: navigation
+        }
+        serverSideCondition {
+            type: currentPageInList
+            pages: [
+                0
+                156
+                148
+                159
+                164
+                165
+                38
+                28
+                182
+                35
+                187
+                192
+                198
+                199
+                194
+                600
+                452
+                451
+                453
+                456
+                455
+                458
+                461
+                462
+                601
+                603
+                602
+                191
+                606
+                605
+                " 604"
+                607
+                190
+                609
+                188
+                615
+                255
+                253
+                258
+                261
+                262
+                265
+                270
+                272
+                274
+                276
+                277
+                278
+                279
+                282
+                284
+                286
+                306
+            ]
+        }
+    )
+
+    pageItem P0_ACCESS_RIGHTS (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+    )
+
+    pageItem P0_CLIENT_ID (
+        type: popupLov
+        label {
+            label: Company
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT COMPANY_NAME,CLIENT_ID
+                FROM   RIM_CLIENT_SETUP 
+                where  CLIENT_ID = :session_company_code
+                ORDER BY 1
+                ```
+        }
+        layout {
+            sequence: 10
+            region: @plant-list
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional
+            templateOptions: [
+                #DEFAULT#
+                t-Form-fieldContainer--stretchInputs
+            ]
+            cssClasses: medium-text-field
+            width: 30
+        }
+        default {
+            type: expression
+            plsqlExpression: :SESSION_COMPANY_CODE
+        }
+        serverSideCondition {
+            type: never
+        }
+    )
+
+    pageItem P0_CLIENT_NAME (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 60
+            region: @plant-list
+            slot: regionBody
+        }
+    )
+
+    pageItem P0_DEPARTMENT_NAME (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 50
+            region: @plant-list
+            slot: regionBody
+        }
+    )
+
+    pageItem P0_FORM_NAME (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 70
+            region: @plant-list
+            slot: regionBody
+        }
+    )
+
+    pageItem P0_PLANT_ID (
+        type: selectList
+        label {
+            label: Plant
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-plants
+        }
+        layout {
+            sequence: 20
+            region: @plant-list
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        default {
+            type: expression
+            plsqlExpression: :SESSION_PLANT_CODE
+        }
+        serverSideCondition {
+            type: never
+        }
+    )
+
+    pageItem P0_PLANT_NAME (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 40
+            region: @plant-list
+            slot: regionBody
+        }
+        default {
+            type: expression
+            plsqlExpression: :SESSION_PLANT_CODE
+        }
+    )
+
+    button ai-agent (
+        buttonName: AI_AGENT
+        label: Ai Agent
+        layout {
+            sequence: 40
+            slot: afterNavigationBar
+        }
+        appearance {
+            buttonTemplate: @/icon
+            templateOptions: [
+                #DEFAULT#
+                t-Button--success
+            ]
+            icon: fa-ai-sparkle-message
+        }
+        behavior {
+            action: triggerAction
+        }
+        serverSideCondition {
+            type: currentPage=page
+            page: 1
+        }
+
+        triggerAction native-open-ai-assistant (
+            action: showAiAssistant
+            genAI {
+                agent: @oravio
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    button approve (
+        buttonName: APPROVE
+        label: Approve
+        layout {
+            sequence: 80
+            region: @toolbar
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--mobileHideLabel
+                t-Button--success
+                t-Button--simple
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+                t-Button--pill
+                t-Button--padLeft
+            ]
+            icon: fa-file-signature
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Sure you want to Approve?
+            style: warning
+        }
+        advanced {
+            htmlDomId: approve
+        }
+    )
+
+    button clear (
+        buttonName: CLEAR
+        label: Clear
+        layout {
+            sequence: 90
+            region: @toolbar
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--mobileHideLabel
+                t-Button--success
+                t-Button--simple
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+                t-Button--pill
+                t-Button--padLeft
+            ]
+            icon: fa-circle-o
+        }
+        behavior {
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Sure you want to Clear Screen?
+            style: warning
+        }
+        advanced {
+            htmlDomId: clear
+        }
+    )
+
+    button close (
+        buttonName: CLOSE
+        label: Close
+        layout {
+            sequence: 100
+            region: @toolbar
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--mobileHideLabel
+                t-Button--success
+                t-Button--simple
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+                t-Button--pillEnd
+                t-Button--padLeft
+            ]
+            icon: fa-circle-arrow-out-west
+        }
+        behavior {
+            action: redirectOtherApp
+            target: {
+                app: &APP_ID.
+                page: 1
+            }
+            warnOnUnsavedChanges: doNotCheck
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Sure you want to Close?
+            style: warning
+        }
+        advanced {
+            htmlDomId: close
+        }
+    )
+
+    button copy (
+        buttonName: COPY
+        label: Copy
+        layout {
+            sequence: 10
+            region: @toolbar
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--mobileHideLabel
+                t-Button--success
+                t-Button--simple
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+                t-Button--pillStart
+            ]
+            icon: fa-copy
+        }
+        behavior {
+            action: definedByDynamicAction
+            executeValidations: false
+        }
+        advanced {
+            htmlDomId: copy
+        }
+    )
+
+    button document (
+        buttonName: DOCUMENT
+        label: Document
+        layout {
+            sequence: 60
+            region: @toolbar
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--mobileHideLabel
+                t-Button--success
+                t-Button--simple
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+                t-Button--pill
+                t-Button--padLeft
+            ]
+            icon: fa-cloud-upload
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+        advanced {
+            htmlDomId: document
+        }
+    )
+
+    button edit (
+        buttonName: EDIT
+        label: Edit
+        layout {
+            sequence: 40
+            region: @toolbar
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--mobileHideLabel
+                t-Button--success
+                t-Button--simple
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+                t-Button--pill
+                t-Button--padLeft
+            ]
+            icon: fa-pencil-square-o
+        }
+        behavior {
+            action: definedByDynamicAction
+            executeValidations: false
+        }
+        advanced {
+            htmlDomId: edit
+        }
+    )
+
+    button excel (
+        buttonName: Excel
+        label: Excel
+        layout {
+            sequence: 20
+            region: @toolbar
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--mobileHideLabel
+                t-Button--success
+                t-Button--simple
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+                t-Button--pill
+                t-Button--padLeft
+            ]
+            icon: fa-file-excel-o
+        }
+        behavior {
+            action: definedByDynamicAction
+            executeValidations: false
+        }
+        advanced {
+            htmlDomId: excel
+        }
+    )
+
+    button print (
+        buttonName: PRINT
+        label: Print
+        layout {
+            sequence: 50
+            region: @toolbar
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--mobileHideLabel
+                t-Button--success
+                t-Button--simple
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+                t-Button--pill
+                t-Button--padLeft
+            ]
+            icon: fa-print
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+        advanced {
+            htmlDomId: print
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Save
+        layout {
+            sequence: 70
+            region: @toolbar
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--mobileHideLabel
+                t-Button--success
+                t-Button--simple
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+                t-Button--pill
+                t-Button--padLeft
+            ]
+            icon: fa-save
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Sure you want to Save?
+            style: warning
+        }
+        advanced {
+            htmlDomId: save
+        }
+    )
+
+    button view (
+        buttonName: VIEW
+        label: View
+        layout {
+            sequence: 30
+            region: @toolbar
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--mobileHideLabel
+                t-Button--success
+                t-Button--simple
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+                t-Button--pill
+                t-Button--padLeft
+            ]
+            icon: fa-eye
+        }
+        behavior {
+            action: definedByDynamicAction
+            executeValidations: false
+        }
+        advanced {
+            htmlDomId: view
+        }
+    )
+
+    dynamicAction display-error-message (
+        name: Display Error Message
+        execution {
+            sequence: 30
+        }
+        when {
+            selectionType: items
+            items: P0_ERRORMESSAGE
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P0_ERRORMESSAGE
+        }
+
+        action plugin-be-ctb-alertify (
+            action: plugin/alertify
+            settings {
+                messageType: notification
+                notificationType: error
+                message: &P0_ERRORMESSAGE.
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction hide-license-region (
+        name: Hide License Region
+        execution {
+            sequence: 60
+        }
+        when {
+            event: click
+            selectionType: jQuerySelector
+            jquerySelector: .fa-window-close-o
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @license
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction move-items-to-navbar (
+        name: Move Items to Navbar
+        execution {
+            sequence: 40
+        }
+        when {
+            event: ready
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: $( "#plantList" ).insertAfter( ".t-Header-logo" );
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction set-company-to-session-state (
+        name: Set Company to session state
+        execution {
+            sequence: 70
+        }
+        when {
+            selectionType: items
+            items: P0_CLIENT_ID
+        }
+        clientSideCondition {
+            type: jsExpression
+            javaScriptExpression: '&SESSION_COMPANY_CODE.' != apex.item('P0_CLIENT_ID').getValue()
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    L_COMPANYNAME  RIM_CLIENT_SETUP.COMPANY_NAME%TYPE;
+                    L_COMPANYCODE  RIM_CLIENT_SETUP.CLIENT_ID%TYPE;
+                    BEGIN
+                    SELECT COMPANY_NAME
+                    INTO   L_COMPANYNAME
+                    FROM   RIM_CLIENT_SETUP 
+                    WHERE  CLIENT_ID = :P0_CLIENT_ID ;
+                    
+                    APEX_UTIL.SET_SESSION_STATE('SESSION_COMPANY_NAME',L_COMPANYNAME);
+                    APEX_UTIL.SET_SESSION_STATE('SESSION_COMPANY_CODE',:P0_CLIENT_ID);
+                    APEX_UTIL.SET_SESSION_STATE('P1_COMPANYCODE',:P0_CLIENT_ID);
+                    APEX_UTIL.SET_SESSION_STATE('P0_CLIENT_ID',L_COMPANYCODE);
+                    
+                    END;
+                    ```
+                itemsToSubmit: P0_CLIENT_ID
+                itemsToReturn: P1_COMPANYCODE
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-submit-page (
+            action: submitPage
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction set-page-not-ready-color (
+        name: Set Page not Ready Color
+        execution {
+            sequence: 10
+            eventScope: dynamic
+        }
+        when {
+            event: click
+            selectionType: jQuerySelector
+            jquerySelector: .a-TreeView-toggle
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: pageNotReady();
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction set-page-not-ready-color-on-load (
+        name: Set Page not Ready Color on load
+        execution {
+            sequence: 20
+        }
+        when {
+            event: ready
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: pageNotReady();
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction set-plant-code-in-session-state (
+        name: Set Plant Code in session state
+        execution {
+            sequence: 50
+        }
+        when {
+            selectionType: items
+            items: P0_PLANT_ID
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    l_departmentname       RIC_SYSTEM_MODULE.DEPARTMENT_NAME%TYPE;
+                    
+                    BEGIN
+                    
+                    IF :P0_PLANT_ID IS NULL THEN 
+                       RETURN;
+                    END IF;
+                    
+                    SELECT DEPARTMENT_NAME
+                    INTO   l_departmentname
+                    FROM   RIC_SYSTEM_MODULE
+                    WHERE  DEPARTMENT_ID = :SESSION_DEPARTMENT_CODE;
+                    
+                    
+                    IF :P1_DEPARTMENTCODE ='PD' AND :P0_PLANT_ID IS NOT NULL THEN 
+                        BEGIN
+                        SELECT 'Plant '||PLANT_NAME
+                        INTO   :P0_PLANT_NAME
+                        FROM   RIM_PLANT
+                        WHERE  PLANT_ID =: P0_PLANT_ID;
+                        EXCEPTION WHEN OTHERS THEN 
+                        :P0_PLANT_NAME := 'Error';
+                        END;
+                        :P1_DEPARTMENTNAME := l_departmentname||'-'||:P0_PLANT_NAME;
+                    ELSE 
+                       :P1_PLANTNAME :=NULL;
+                    END IF;
+                    
+                    
+                    -------
+                    :P0_CLIENT_NAME     := :SESSION_COMPANY_NAME;
+                    :P0_DEPARTMENT_NAME  := :P1_DEPARTMENTNAME;
+                    apex_util.set_session_state('SESSION_PLANT_CODE',:P0_PLANT_ID);
+                    apex_util.set_session_state('SESSION_DEPARTMENT_NAME',:P0_DEPARTMENT_NAME);
+                    END;
+                    ```
+                itemsToSubmit: [
+                    P1_COMPANYCODE
+                    P1_DEPARTMENTCODE
+                    P0_PLANT_ID
+                ]
+                itemsToReturn: [
+                    P0_DEPARTMENT_NAME
+                    P1_DEPARTMENTNAME
+                    P0_PLANT_NAME
+                    P0_CLIENT_NAME
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    var cName = apex.item('P0_CLIENT_NAME').getValue();
+                    var dName = apex.item('P0_DEPARTMENT_NAME').getValue();
+                    var vtext = cName + ' - ('+dName+')'
+                    //alert(vtext)
+                    $('#DTCT').text(vtext)
+                    ```
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

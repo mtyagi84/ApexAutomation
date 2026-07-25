@@ -1,0 +1,1893 @@
+page 76 (
+    name: Stock Comparision
+    title: Stock Comparision
+    appearance {
+        pageTemplate: @apib-standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    css {
+        fileUrls: #APP_IMAGES#TriopexBS.css
+        inline:
+            ```css
+            .t-Form-checkboxLabel, .t-Form-inputContainer .checkbox_group label, .t-Form-inputContainer .radio_group label, .t-Form-label, .t-Form-radioLabel {
+                color: #262626;
+                color: blue;
+                font-weight: bolder;
+            }
+            
+            
+            .t-Form-label{
+                font-weight: bolder;
+                color: red;
+            }
+            
+            #P76_VF_STORECODE_LABEL, #P76_VF_LEVELZERO_LABEL, #P76_VF_LEVELONE_LABEL{
+                 color: red;
+            }
+            
+             .a-IRR-header--group {
+                color: red;
+                border: solid 1px;
+            }
+            
+            #btn1{margin-bottom: 4px;
+                width: inherit;
+            }
+            
+            #btn2{margin-bottom: 4px;
+                width: inherit;
+            }
+            
+            
+            
+            
+            #filter5{background-color: blue;
+                background-image: linear-gradient(180deg, white, PowderBlue);
+            }
+            
+            ```
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region company (
+        name: Company
+        type: staticContent
+        layout {
+            sequence: 10
+            parentRegion: @filters
+            slot: subRegions
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter4
+        }
+    )
+
+    region current-stock-all-company (
+        name: Current Stock All Company
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 
+                       store_id,
+                       store_name,
+                       level_zero,
+                       level_zero_description,
+                       level_one,
+                       level_one_description,
+                       level_two,
+                       level_two_description,
+                       level_three,
+                       level_three_description,
+                       item_id,
+                       barcode,
+                       item_name,
+                       unit_description,
+                       sum(current_qty)current_qty,
+                       sum(value)/sum(current_qty)current_cost,
+                       sum(value)value
+                  from VW_CURRENT_STOCK a
+                  where  instr(':'||:P76_CLIENT_ID||':',':'||a.client_id||':') > 0
+                  and instr(':'||:P76_STORE_ID||':',':'||a.store_id||':') > 0
+                  and instr(':'||:P76_LEVEL_ZERO||':',':'||a.level_zero||':') > 0
+                  and instr(':'||:P76_LEVEL_ONE||':',':'||a.level_one||':') > 0
+                  and current_qty<>0
+                           
+                group by store_id_2,
+                       store_name_2,
+                       level_zero_2,
+                       level_zero_description_2,
+                       level_one_2,
+                       level_one_description_2,
+                       level_two_2,
+                       level_two_description_2,
+                       level_three_2,
+                       level_three_description_2,
+                       item_id_2,
+                       barcode_2,
+                       item_name_2,
+                       unit_description_2
+                  ORDER BY 3,5,7,9,11
+                ```
+            pageItemsToSubmit: [
+                P76_STORE_ID
+                P76_LEVEL_ZERO
+                P76_LEVEL_ONE
+                P76_CLIENT_ID
+            ]
+        }
+        layout {
+            sequence: 60
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: customAlternatingRow
+        }
+        advanced {
+            htmlDomId: MYIR1
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+            displayPosition: topAndBottomRight
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        actionsMenu {
+            flashback: false
+            subscription: false
+        }
+        download {
+            formats: [
+                csv
+                excel
+            ]
+            sendAsEmail: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 15449462601267400
+        }
+
+        column barcode (
+            type: plainText
+            heading {
+                heading: Barcode
+            }
+            layout {
+                sequence: 13
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column current_cost (
+            type: plainText
+            heading {
+                heading: Cost
+                alignment: end
+            }
+            layout {
+                sequence: 17
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: Q
+            }
+        )
+
+        column current_qty (
+            type: plainText
+            heading {
+                heading: Qty
+                alignment: end
+            }
+            layout {
+                sequence: 16
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column item_id (
+            type: plainText
+            heading {
+                heading: Item Code
+            }
+            layout {
+                sequence: 12
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column item_name (
+            type: plainText
+            heading {
+                heading: Item Name
+            }
+            layout {
+                sequence: 14
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column level_one (
+            type: hidden
+            heading {
+                heading: Vf Levelone
+            }
+            layout {
+                sequence: 6
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column level_one_description (
+            type: plainText
+            heading {
+                heading: Level One
+            }
+            layout {
+                sequence: 7
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column level_three (
+            type: hidden
+            heading {
+                heading: Vf Levelthree
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: J
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column level_three_description (
+            type: plainText
+            heading {
+                heading: Level Three
+            }
+            layout {
+                sequence: 11
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column level_two (
+            type: hidden
+            heading {
+                heading: Vf Leveltwo
+            }
+            layout {
+                sequence: 8
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column level_two_description (
+            type: plainText
+            heading {
+                heading: Level Two
+            }
+            layout {
+                sequence: 9
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column level_zero (
+            type: hidden
+            heading {
+                heading: Vf Levelzero
+            }
+            layout {
+                sequence: 4
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column level_zero_description (
+            type: plainText
+            heading {
+                heading: Level Zero
+            }
+            layout {
+                sequence: 5
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column store_id (
+            type: hidden
+            heading {
+                heading: Vf Storecode
+            }
+            layout {
+                sequence: 2
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column store_name (
+            type: plainText
+            heading {
+                heading: Store
+            }
+            layout {
+                sequence: 3
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column unit_description (
+            type: plainText
+            heading {
+                heading: Unit
+            }
+            layout {
+                sequence: 15
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: O
+            }
+        )
+
+        column value (
+            type: plainText
+            heading {
+                heading: Value
+                alignment: end
+            }
+            layout {
+                sequence: 18
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: R
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport 57682 (
+            visibility: primaryDefault
+            view {
+                groupBy: true
+                pivot: true
+                default: pivot
+                rowsPerPage: 50
+            }
+
+            displayColumn NF_CURRENTCOST (
+                sequence: 16
+            )
+
+            displayColumn "barcode" (
+                sequence: 12
+            )
+
+            displayColumn "current_qty" (
+                sequence: 15
+            )
+
+            displayColumn "item_id" (
+                sequence: 11
+            )
+
+            displayColumn "item_name" (
+                sequence: 13
+            )
+
+            displayColumn "level_one" (
+                sequence: 5
+            )
+
+            displayColumn "level_one_description" (
+                sequence: 6
+            )
+
+            displayColumn "level_three" (
+                sequence: 9
+            )
+
+            displayColumn "level_three_description" (
+                sequence: 10
+            )
+
+            displayColumn "level_two" (
+                sequence: 7
+            )
+
+            displayColumn "level_two_description" (
+                sequence: 8
+            )
+
+            displayColumn "level_zero" (
+                sequence: 3
+            )
+
+            displayColumn "level_zero_description" (
+                sequence: 4
+            )
+
+            displayColumn "store_id" (
+                sequence: 1
+            )
+
+            displayColumn "store_name" (
+                sequence: 2
+            )
+
+            displayColumn "unit_description" (
+                sequence: 14
+            )
+
+            displayColumn "value" (
+                sequence: 17
+            )
+
+            aggregate (
+                column: "current_qty"
+            )
+
+            aggregate (
+                column: "value"
+            )
+
+            groupByColumn (
+                column: "store_name"
+                layout {
+                    sequence: 1
+                }
+            )
+
+            groupByColumn (
+                column: "level_zero_description"
+                layout {
+                    sequence: 2
+                }
+            )
+
+            groupByColumn (
+                column: "level_one_description"
+                layout {
+                    sequence: 3
+                }
+            )
+
+            groupByColumn (
+                column: "level_two_description"
+                layout {
+                    sequence: 4
+                }
+            )
+
+            groupByColumn (
+                column: "level_three_description"
+                layout {
+                    sequence: 5
+                }
+            )
+
+            groupByAggregate (
+                heading: Total Value
+                aggregate {
+                    column: "value"
+                    displaySum: true
+                }
+                appearance {
+                    formatMask: 999G999G999G999G990
+                }
+                layout {
+                    sequence: 1
+                }
+            )
+
+            pivotColumn (
+                column: "store_name"
+                layout {
+                    sequence: 1
+                }
+            )
+
+            pivotRowColumn (
+                column: "barcode"
+                layout {
+                    sequence: 1
+                }
+            )
+
+            pivotRowColumn (
+                column: "item_name"
+                layout {
+                    sequence: 2
+                }
+            )
+
+            pivotRowColumn (
+                column: "unit_description"
+                layout {
+                    sequence: 3
+                }
+            )
+
+            pivotAggregate ir-pivot-agg (
+                heading: Qty
+                aggregate {
+                    function: sum
+                    column: "current_qty"
+                    displaySum: true
+                }
+                appearance {
+                    formatMask: 999G999G999G999G990
+                }
+                layout {
+                    sequence: 1
+                }
+            )
+
+            pivotAggregate ir-pivot-agg-2 (
+                heading: Value
+                aggregate {
+                    function: sum
+                    column: "value"
+                    displaySum: true
+                }
+                appearance {
+                    formatMask: 999G999G999G999G990
+                }
+                layout {
+                    sequence: 2
+                }
+            )
+
+        )
+
+    )
+
+    region current-stock-company-wise (
+        name: Current Stock Company Wise
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select company_name,
+                       store_id,
+                       store_name,
+                       level_zero,
+                       level_zero_description,
+                       level_one,
+                       level_one_description,
+                       level_two,
+                       level_two_description,
+                       level_three,
+                       level_three_description,
+                       item_id,
+                       barcode,
+                       item_name,
+                       unit_description,
+                       sum(current_qty)current_qty,
+                       sum(value)/sum(current_qty)current_cost,
+                       sum(value)value
+                  from VW_CURRENT_STOCK a
+                  where  instr(':'||:P76_CLIENT_ID||':',':'||a.client_id||':') > 0
+                  and instr(':'||:P76_STORE_ID||':',':'||a.store_id||':') > 0
+                  and instr(':'||:P76_LEVEL_ZERO||':',':'||a.level_zero||':') > 0
+                  and instr(':'||:P76_LEVEL_ONE||':',':'||a.level_one||':') > 0
+                   and current_qty<>0
+                           
+                group by 
+                       company_name_2,
+                       store_id_2,
+                       store_name_2,
+                       level_zero_2,
+                       level_zero_description_2,
+                       level_one_2,
+                       level_one_description_2,
+                       level_two_2,
+                       level_two_description_2,
+                       level_three_2,
+                       level_three_description_2,
+                       item_id_2,
+                       barcode_2,
+                       item_name_2,
+                       unit_description_2
+                  ORDER BY 3,5,7,9,11
+                ```
+            pageItemsToSubmit: [
+                P76_STORE_ID
+                P76_LEVEL_ZERO
+                P76_LEVEL_ONE
+                P76_CLIENT_ID
+            ]
+        }
+        layout {
+            sequence: 70
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: customAlternatingRow
+        }
+        advanced {
+            htmlDomId: MYIR2
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+            displayPosition: topAndBottomRight
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        actionsMenu {
+            flashback: false
+            subscription: false
+        }
+        download {
+            formats: [
+                csv
+                excel
+            ]
+            sendAsEmail: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 11445943886643963
+        }
+
+        column barcode (
+            type: plainText
+            heading {
+                heading: Barcode
+            }
+            layout {
+                sequence: 130
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column company_name (
+            type: plainText
+            heading {
+                heading: Company
+                alignment: center
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: R
+            }
+        )
+
+        column current_cost (
+            type: plainText
+            heading {
+                heading: Cost
+                alignment: end
+            }
+            layout {
+                sequence: 170
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column current_qty (
+            type: plainText
+            heading {
+                heading: Qty
+                alignment: end
+            }
+            layout {
+                sequence: 160
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: O
+            }
+        )
+
+        column item_id (
+            type: plainText
+            heading {
+                heading: Item Code
+            }
+            layout {
+                sequence: 120
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column item_name (
+            type: plainText
+            heading {
+                heading: Item Name
+            }
+            layout {
+                sequence: 140
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column level_one (
+            type: hidden
+            heading {
+                heading: Vf Levelone
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column level_one_description (
+            type: plainText
+            heading {
+                heading: Level One
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column level_three (
+            type: hidden
+            heading {
+                heading: Vf Levelthree
+            }
+            layout {
+                sequence: 100
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: I
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column level_three_description (
+            type: plainText
+            heading {
+                heading: Level Three
+            }
+            layout {
+                sequence: 110
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column level_two (
+            type: hidden
+            heading {
+                heading: Vf Leveltwo
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column level_two_description (
+            type: plainText
+            heading {
+                heading: Level Two
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column level_zero (
+            type: hidden
+            heading {
+                heading: Vf Levelzero
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column level_zero_description (
+            type: plainText
+            heading {
+                heading: Level Zero
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column store_id (
+            type: hidden
+            heading {
+                heading: Vf Storecode
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column store_name (
+            type: plainText
+            heading {
+                heading: Store
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column unit_description (
+            type: plainText
+            heading {
+                heading: Unit
+            }
+            layout {
+                sequence: 150
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column value (
+            type: plainText
+            heading {
+                heading: Value
+                alignment: end
+            }
+            layout {
+                sequence: 180
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: Q
+            }
+        )
+
+        page {
+            width: 8.5
+            height: 11
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 57764 (
+            visibility: primaryDefault
+            view {
+                pivot: true
+                default: pivot
+                rowsPerPage: 50
+            }
+
+            displayColumn NF_CURRENTQTY (
+                sequence: 16
+            )
+
+            displayColumn "barcode" (
+                sequence: 13
+            )
+
+            displayColumn "company_name" (
+                sequence: 1
+            )
+
+            displayColumn "current_cost" (
+                sequence: 17
+            )
+
+            displayColumn "item_id" (
+                sequence: 12
+            )
+
+            displayColumn "item_name" (
+                sequence: 14
+            )
+
+            displayColumn "level_one" (
+                sequence: 6
+            )
+
+            displayColumn "level_one_description" (
+                sequence: 7
+            )
+
+            displayColumn "level_three" (
+                sequence: 10
+            )
+
+            displayColumn "level_three_description" (
+                sequence: 11
+            )
+
+            displayColumn "level_two" (
+                sequence: 8
+            )
+
+            displayColumn "level_two_description" (
+                sequence: 9
+            )
+
+            displayColumn "level_zero" (
+                sequence: 4
+            )
+
+            displayColumn "level_zero_description" (
+                sequence: 5
+            )
+
+            displayColumn "store_id" (
+                sequence: 2
+            )
+
+            displayColumn "store_name" (
+                sequence: 3
+            )
+
+            displayColumn "unit_description" (
+                sequence: 15
+            )
+
+            displayColumn "value" (
+                sequence: 18
+            )
+
+            pivotColumn (
+                column: "company_name"
+                layout {
+                    sequence: 1
+                }
+            )
+
+            pivotColumn (
+                column: "store_name"
+                layout {
+                    sequence: 2
+                }
+            )
+
+            pivotRowColumn (
+                column: "barcode"
+                layout {
+                    sequence: 1
+                }
+            )
+
+            pivotRowColumn (
+                column: "item_name"
+                layout {
+                    sequence: 2
+                }
+            )
+
+            pivotRowColumn (
+                column: "unit_description"
+                layout {
+                    sequence: 3
+                }
+            )
+
+            pivotAggregate ir-pivot-agg (
+                heading: Qty
+                aggregate {
+                    function: sum
+                    column: "current_qty"
+                    displaySum: true
+                }
+                appearance {
+                    formatMask: 999G999G999G999G990
+                }
+                layout {
+                    sequence: 1
+                }
+            )
+
+            pivotAggregate ir-pivot-agg-2 (
+                heading: Values
+                aggregate {
+                    function: sum
+                    column: "value"
+                    displaySum: true
+                }
+                appearance {
+                    formatMask: 999G999G999G999G990
+                }
+                layout {
+                    sequence: 2
+                }
+            )
+
+        )
+
+    )
+
+    region filters (
+        name: Filters
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                is-expanded
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter1
+            regionDisplaySelector: true
+        }
+    )
+
+    region level-one-selection (
+        name: Level One Selection
+        type: staticContent
+        layout {
+            sequence: 40
+            parentRegion: @filters
+            slot: subRegions
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter3
+        }
+    )
+
+    region lever-zero-selection (
+        name: Lever Zero Selection
+        type: staticContent
+        layout {
+            sequence: 30
+            parentRegion: @filters
+            slot: subRegions
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter2
+        }
+    )
+
+    region store-selection (
+        name: Store Selection
+        type: staticContent
+        layout {
+            sequence: 20
+            parentRegion: @filters
+            slot: subRegions
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter5
+        }
+    )
+
+    pageItem P76_CLIENT_ID (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select company_name,client_id
+                from  RIM_CLIENT_SETUP a
+                where exists (select 1 from RIC_USER_MENU b
+                             where a.client_id=b.client_id
+                             and   b.user_id=:session_user_code)
+                             order by 1
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 20
+            region: @company
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P76_LEVEL_ONE (
+        type: checkboxGroup
+        label {
+            label: Level One
+            alignment: left
+        }
+        settings {
+            noOfCols: 2
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct  level_one_description  dis, level_one ret
+                from   VW_CURRENT_STOCK a
+                where  a.client_id=:session_company_code
+                order by 1
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 130
+            region: @level-one-selection
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P76_LEVEL_ZERO (
+        type: checkboxGroup
+        label {
+            label: Level Zero
+            alignment: left
+        }
+        settings {
+            noOfCols: 2
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct  level_zero_description  dis, level_zero ret
+                from   VW_CURRENT_STOCK a
+                where  a.client_id=:session_company_code
+                order by 1
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 120
+            region: @lever-zero-selection
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P76_STORE_ID (
+        type: checkboxGroup
+        label {
+            label: Store
+            alignment: left
+        }
+        settings {
+            noOfCols: 2
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct  store_name  dis, store_id ret
+                from   VW_SALES_SUMMARY_BASE a
+                where  a.client_id=:session_company_code
+                and    exists (select 1 from VW_USER_STORE_LINK b
+                              where a.client_id=b.client_id
+                              and   a.store_id=b.store_id
+                              and   b.user_id=:SESSION_USER_CODE)
+                order by 1
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 90
+            region: @store-selection
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P76_VF_CHECKALLCOMPANY (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:All;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 10
+            region: @company
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P76_VF_CHECKALLLEVELONE (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:All;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 90
+            region: @level-one-selection
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P76_VF_CHECKALLLEVELZERO (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:All;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 80
+            region: @lever-zero-selection
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P76_VF_CHECKALLSTORE (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:All;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 70
+            region: @store-selection
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button tpb-excel (
+        buttonName: TPB_EXCEL
+        label: Run
+        layout {
+            sequence: 100
+            region: @company
+            slot: belowBox
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+            ]
+            icon: fa fa-file-excel-o
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction check-company-selection (
+        name: Check Company selection
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P76_VF_CHECKALLCOMPANY
+        }
+        clientSideCondition {
+            type: item=value
+            item: P76_VF_CHECKALLCOMPANY
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P76_CLIENT_ID',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P76_CLIENT_ID',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-level-one-selection (
+        name: Check level one selection
+        execution {
+            sequence: 40
+        }
+        when {
+            selectionType: items
+            items: P76_VF_CHECKALLLEVELONE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P76_VF_CHECKALLLEVELONE
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P76_LEVEL_ONE',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P76_LEVEL_ONE',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-level-zero-selection (
+        name: Check Level Zero selection
+        execution {
+            sequence: 30
+        }
+        when {
+            selectionType: items
+            items: P76_VF_CHECKALLLEVELZERO
+        }
+        clientSideCondition {
+            type: item=value
+            item: P76_VF_CHECKALLLEVELZERO
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P76_LEVEL_ZERO',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P76_LEVEL_ZERO',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-store-selection (
+        name: Check Store selection
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P76_VF_CHECKALLSTORE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P76_VF_CHECKALLSTORE
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P76_STORE_ID',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P76_STORE_ID',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-stock (
+        name: Refresh Stock
+        execution {
+            sequence: 50
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @current-stock-all-company
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh-2 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @current-stock-company-wise
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction set-initial-values (
+        name: Set Initial Values
+        execution {
+            sequence: 60
+        }
+        when {
+            event: ready
+        }
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: Y
+            }
+            affectedElements {
+                selectionType: items
+                items: [
+                    P76_VF_CHECKALLCOMPANY
+                    P76_VF_CHECKALLSTORE
+                    P76_VF_CHECKALLLEVELZERO
+                    P76_VF_CHECKALLLEVELONE
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+)
+

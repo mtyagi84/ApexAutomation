@@ -1,0 +1,1545 @@
+page 53 (
+    name: Trial Balance
+    title: Trial Balance
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            function fetchDataAndPrint(){
+                
+            var hasError = false;
+            
+                if(apex.item("P53_DF_FROMDATE").getValue() == ''){
+                    apex.message.alert('Please Select From Date');
+                    return
+                }
+            
+                if(apex.item("P53_DF_TODATE").getValue() == ''){
+                    apex.message.alert('Please Select To Date');
+                    return
+                }
+            
+                if(apex.item("P53_VF_STORECODE").getValue() == ''){
+                    apex.message.alert('Please Select Store Name');
+                    return
+                }
+            
+                if(apex.item("P53_CURRENCY").getValue() == ''){
+                    apex.message.alert('Please Select Currency');
+                    return
+                }
+            
+                if(apex.item("P53_VF_GROUPNAME").getValue() == ''){
+                    apex.message.alert('Please Select Group Name');
+                    return
+                }
+            
+                if(apex.item("P53_VF_MERGEACCOUNT").getValue() == ''){
+                    apex.message.alert('Please Select Merge Account');
+                    return
+                }
+            
+                var rowData = [];
+                apex.server.process( "PRINT", {
+                x01: '',
+                f01: '',
+                pageItems: "#P53_DF_FROMDATE,#P53_DF_TODATE,#P53_VF_STORECODE,#P53_CURRENCY, #P53_VF_GROUPNAME, #P53_VF_MERGEACCOUNT, #P53_VF_AUTHFLAG"
+                },
+                {
+                dataType: "text", // default is json
+                success: function( pdata )  {
+                console.log(pdata)
+                pdata = JSON.parse(pdata);
+                if ( pdata.hasOwnProperty('Success') )
+                    {
+                       returndata = pdata;
+                       generateReport('Portrait', pdata);
+                    }
+                    },
+            
+                error: function( jqXHR, textStatus, errorThrown ) {
+                console.log('Error in Json');
+                console.log(errorThrown);
+                
+            
+                }
+            } 
+            ).then( function() {
+               
+               
+             }
+            );
+            }
+            
+            
+            ```
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region filters (
+        name: filters
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    region run-tb (
+        name: Run TB
+        type: staticContent
+        layout {
+            sequence: 40
+            slot: body
+            startNewRow: false
+            columnSpan: 3
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: Region1
+            regionDisplaySelector: true
+        }
+    )
+
+    region transaction-types (
+        name: Transaction Types
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    region trial-balance (
+        name: Trial Balance
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select
+                                C001 vf_groupcode,
+                                C002 vf_groupname,
+                                TO_NUMBER(C003) nf_accountcode, 
+                                C004 vf_accountname,
+                                abs(TO_NUMBER(C005)) nf_opening    ,
+                                C006 vf_openingnature,
+                                TO_NUMBER(C007) nf_debit,
+                                TO_NUMBER(C008) nf_credit ,
+                                abs(TO_NUMBER(C009)) nf_closing,
+                                C010 vf_closingnature
+                                from apex_collections
+                                where collection_name = 'CL_TRIALBALANCE'
+                ```
+        }
+        layout {
+            sequence: 60
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        actionsMenu {
+            subscription: false
+        }
+        download {
+            formats: [
+                csv
+                excel
+            ]
+            sendAsEmail: false
+        }
+        heading {
+            fixedTo: none
+        }
+        advanced {
+            savedReportMappingIdentifier: 4273286451807432
+        }
+
+        column NF_ACCOUNTCODE (
+            type: hidden
+            heading {
+                heading: Account Code
+            }
+            layout {
+                sequence: 3
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: C
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column NF_CLOSING (
+            type: plainText
+            heading {
+                heading: Closing
+                alignment: end
+            }
+            layout {
+                sequence: 95
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column NF_CREDIT (
+            type: plainText
+            heading {
+                heading: Credit
+                alignment: end
+            }
+            layout {
+                sequence: 85
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column NF_DEBIT (
+            type: plainText
+            heading {
+                heading: Debit
+                alignment: end
+            }
+            layout {
+                sequence: 75
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column NF_OPENING (
+            type: plainText
+            heading {
+                heading: Opening
+                alignment: end
+            }
+            layout {
+                sequence: 65
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column VF_ACCOUNTNAME (
+            type: link
+            heading {
+                heading: Account Name
+            }
+            layout {
+                sequence: 4
+            }
+            link {
+                target: {
+                    page: 51
+                    items: {
+                        P51_DF_FROMDATE: &P53_DF_FROMDATE.
+                        P51_DF_TODATE: &P53_DF_TODATE.
+                        P51_VF_AUTHFLAG: &P53_VF_AUTHFLAG.
+                        P51_NF_ACCOUNTCODE: #NF_ACCOUNTCODE#
+                    }
+                    clearCache: 51
+                    action: resetPagination
+                }
+                linkText: #VF_ACCOUNTNAME#
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column VF_CLOSINGNATURE (
+            type: plainText
+            heading {
+                heading: Dr/Cr
+                alignment: center
+            }
+            layout {
+                sequence: 55
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column VF_GROUPCODE (
+            type: hidden
+            heading {
+                heading: Group Code
+            }
+            layout {
+                sequence: 1
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column VF_GROUPNAME (
+            type: link
+            heading {
+                heading: Group Name
+            }
+            layout {
+                sequence: 2
+            }
+            link {
+                target: {
+                    type: url
+                    url: javascript:window.open('f?p=&APP_ID.:51:&APP_SESSION.::NO:RP:P51_DF_FROMDATE,P51_DF_TODATE,P51_NF_ACCOUNTCODE,P51_VF_AUTHFLAG:&P53_DF_FROMDATE.,&P53_DF_TODATE.,#NF_ACCOUNTCODE#,&P53_VF_AUTHFLAG.','_blank');
+                }
+                linkText: #VF_GROUPNAME#
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column VF_OPENINGNATURE (
+            type: plainText
+            heading {
+                heading: Dr/Cr.
+                alignment: center
+            }
+            layout {
+                sequence: 15
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        output {
+            viewFileAs: inline
+        }
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 1760024 (
+            visibility: alternativeDefault
+            name: Pivot Report
+            view {
+                pivot: true
+                default: pivot
+                rowsPerPage: 100001
+            }
+
+            displayColumn NF_CLOSING (
+                sequence: 7
+            )
+
+            displayColumn NF_CREDIT (
+                sequence: 6
+            )
+
+            displayColumn NF_DEBIT (
+                sequence: 5
+            )
+
+            displayColumn NF_OPENING (
+                sequence: 3
+            )
+
+            displayColumn VF_ACCOUNTNAME (
+                sequence: 2
+            )
+
+            displayColumn VF_CLOSINGNATURE (
+                sequence: 8
+            )
+
+            displayColumn VF_GROUPNAME (
+                sequence: 1
+            )
+
+            displayColumn VF_OPENINGNATURE (
+                sequence: 4
+            )
+
+            sort (
+                column: VF_GROUPCODE
+                sort {
+                    nulls: last
+                    sequence: 1
+                }
+            )
+
+            aggregate (
+                column: NF_OPENINGBALANCE
+            )
+
+            aggregate (
+                column: NF_BASEAMOUNTDEBIT
+            )
+
+            aggregate (
+                column: NF_BASEAMOUNTCREDIT
+            )
+
+            aggregate (
+                column: NF_CLOSINGBALANCE
+            )
+
+            aggregate (
+                column: NF_DEBIT
+            )
+
+            aggregate (
+                column: NF_CREDIT
+            )
+
+            pivotColumn (
+                column: VF_GROUPNAME
+                layout {
+                    sequence: 1
+                }
+            )
+
+            pivotRowColumn (
+                column: VF_ACCOUNTNAME
+                layout {
+                    sequence: 1
+                }
+            )
+
+            pivotAggregate ir-pivot-agg (
+                heading: Closing
+                aggregate {
+                    function: sum
+                    column: NF_CLOSING
+                }
+                appearance {
+                    formatMask: 999G999G999G999G990
+                }
+                layout {
+                    sequence: 1
+                }
+            )
+
+        )
+
+        savedReport 21446 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 100001
+            }
+
+            displayColumn NF_CLOSING (
+                sequence: 7
+            )
+
+            displayColumn NF_CREDIT (
+                sequence: 6
+            )
+
+            displayColumn NF_DEBIT (
+                sequence: 5
+            )
+
+            displayColumn NF_OPENING (
+                sequence: 3
+            )
+
+            displayColumn VF_ACCOUNTNAME (
+                sequence: 2
+            )
+
+            displayColumn VF_CLOSINGNATURE (
+                sequence: 8
+            )
+
+            displayColumn VF_GROUPNAME (
+                sequence: 1
+            )
+
+            displayColumn VF_OPENINGNATURE (
+                sequence: 4
+            )
+
+            sort (
+                column: VF_GROUPCODE
+                sort {
+                    nulls: last
+                    sequence: 1
+                }
+            )
+
+            aggregate (
+                column: NF_OPENINGBALANCE
+            )
+
+            aggregate (
+                column: NF_BASEAMOUNTDEBIT
+            )
+
+            aggregate (
+                column: NF_BASEAMOUNTCREDIT
+            )
+
+            aggregate (
+                column: NF_CLOSINGBALANCE
+            )
+
+            aggregate (
+                column: NF_DEBIT
+            )
+
+            aggregate (
+                column: NF_CREDIT
+            )
+
+        )
+
+    )
+
+    region with-or-without-zero (
+        name: With or Without Zero
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: body
+            startNewRow: false
+            columnSpan: 2
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    pageItem P53_CURRENCY (
+        type: selectList
+        label {
+            label: Currency
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:ZMW;ZMW,USD;USD
+        }
+        layout {
+            sequence: 50
+            region: @transaction-types
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+    )
+
+    pageItem P53_DF_FROMDATE (
+        type: datePicker
+        label {
+            label: " From Date"
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P53_DF_TODATE (
+        type: datePicker
+        label {
+            label: To Date
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @filters
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P53_VF_AUTHFLAG (
+        type: radioGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Authorized;Y,Un-Authorized;N,All;A
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 40
+            region: @transaction-types
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        default {
+            type: static
+            staticValue: A
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P53_VF_GROUPNAME (
+        type: popupLov
+        label {
+            label: Group Name
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select group_name,group_id
+                from rim_ledger_group a
+                where a.client_id=:SESSION_COMPANY_CODE
+                UNION ALL 
+                SELECT 'ALL' group_name,'A' group_id
+                FROM DUAL
+                ORDER BY 1
+                ```
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 60
+            region: @transaction-types
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P53_VF_MERGEACCOUNT (
+        type: radioGroup
+        label {
+            label: Merge Account ?
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Yes;Y,No;N
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 20
+            region: @with-or-without-zero
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        default {
+            type: static
+            staticValue: N
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P53_VF_STORECODE (
+        type: selectList
+        label {
+            label: Store Name
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select store_name,store_id
+                from   VW_USER_STORE_LINK
+                where  client_id=:SESSION_COMPANY_CODE
+                AND    user_id=:SESSION_USER_CODE
+                union all
+                select 'All' store_name,'A' store_id
+                from dual
+                ```
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 40
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P53_VF_WITHZERO (
+        type: radioGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:With Zero;Y,Without Zero;N
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @with-or-without-zero
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        default {
+            type: static
+            staticValue: N
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button tbs-pdf (
+        buttonName: TBS_PDF
+        label: Pdf
+        layout {
+            sequence: 60
+            region: @run-tb
+            slot: belowBox
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+            ]
+            icon: fa-print
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button tpb-excel (
+        buttonName: TPB_excel
+        label: Excel
+        layout {
+            sequence: 50
+            region: @run-tb
+            slot: belowBox
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+        advanced {
+            htmlDomId: tpb
+        }
+    )
+
+    dynamicAction check-from-date (
+        name: Check from Date
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tbs-pdf
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P53_DF_FROMDATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please enter from date');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-from-date-excel (
+        name: Check from Date excel
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P53_DF_FROMDATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please enter from date');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-group (
+        name: Check group
+        execution {
+            sequence: 50
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P53_VF_GROUPNAME
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select group name');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-store (
+        name: Check Store
+        execution {
+            sequence: 60
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P53_VF_STORECODE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select store name');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-to-date (
+        name: Check to Date
+        execution {
+            sequence: 30
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tbs-pdf
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P53_DF_TODATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please enter to date');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-to-date-excel (
+        name: Check to Date excel
+        execution {
+            sequence: 40
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P53_DF_TODATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please enter to date');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction execute-procedure-and-refresh-excel (
+        name: Execute Procedure and Refresh excel
+        execution {
+            sequence: 100
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    begin
+                    proc_trialbalance(:SESSION_COMPANY_CODE,
+                                      :P53_VF_GROUPNAME,
+                                      TO_DATE(:P53_DF_FROMDATE,'DD-MM-RRRR'),
+                                      TO_DATE(:P53_DF_TODATE,'DD-MM-RRRR'),
+                                      NVL(:P53_VF_AUTHFLAG,'A'),
+                                      NVL(:P53_VF_WITHZERO,'N'),
+                                      'A',
+                                     NVL(:P53_VF_STORECODE,'A'),
+                                     nvl(:P53_VF_MERGEACCOUNT,'N'));
+                    end;
+                    ```
+                itemsToSubmit: [
+                    P53_DF_FROMDATE
+                    P53_DF_TODATE
+                    P53_VF_AUTHFLAG
+                    P53_VF_WITHZERO
+                    P53_VF_GROUPNAME
+                    P53_VF_MERGEACCOUNT
+                    P53_VF_STORECODE
+                    P53_CURRENCY
+                ]
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @trial-balance
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction hide-all-region (
+        name: Hide all region
+        execution {
+            sequence: 70
+        }
+        when {
+            event: ready
+        }
+    )
+
+    dynamicAction print-tb-in-pdf (
+        name: Print TB in Pdf
+        execution {
+            sequence: 90
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tbs-pdf
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: fetchDataAndPrint();
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction show-hide-region (
+        name: Show Hide Region
+        execution {
+            sequence: 80
+        }
+        when {
+            selectionType: items
+            items: P53_VF_EXLPDF
+        }
+        clientSideCondition {
+            type: item=value
+            item: P53_VF_EXLPDF
+            value: E
+        }
+    )
+
+    validation check-dates (
+        name: Check Dates
+        execution {
+            sequence: 10
+        }
+        validation {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                if :p53_df_fromdate is null then 
+                   return('Please enter from date');
+                end if;
+                
+                if :p53_df_todate is null then 
+                   return('Please enter To date');
+                end if;
+                
+                if to_date(:p53_df_todate,'dd-mm-rrrr')< to_date(:p53_df_fromdate,'dd-mm-rrrr') then 
+                   return('Check dates. From date cannot be greater than To date');
+                end if;
+                ```
+            alwaysExecute: true
+        }
+        error {
+            associatedItem: @P53_DF_FROMDATE
+        }
+    )
+
+    process print (
+        name: PRINT
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                -- ============================================================
+                -- fun_trial_balance_json
+                -- Produces JSON for the lightweight apex-pdf-engine (print_utility.js)
+                -- Call: generateReport('Landscape', <this JSON>)
+                -- ============================================================
+                DECLARE
+                  l_companyName    VARCHAR2(100);
+                  l_companyAddress VARCHAR2(250);
+                  l_logoUrl        VARCHAR2(500);
+                
+                  CURSOR cur_data IS
+                    SELECT
+                      c001                 AS vf_groupcode,
+                      c002                 AS vf_groupname,
+                      TO_NUMBER(c003)      AS nf_accountcode,
+                      c004                 AS vf_accountname,
+                      ABS(TO_NUMBER(c005)) AS nf_opening,
+                      c006                 AS vf_openingnature,
+                      TO_NUMBER(c007)      AS nf_debit,
+                      TO_NUMBER(c008)      AS nf_credit,
+                      ABS(TO_NUMBER(c009)) AS nf_closing,
+                      c010                 AS vf_closingnature
+                    FROM apex_collections
+                    WHERE collection_name = 'CL_TRIALBALANCE';
+                
+                BEGIN
+                  -- 1. Populate collection
+                  proc_trialbalance_usd(
+                    :SESSION_COMPANY_CODE,
+                    :P53_VF_GROUPNAME,
+                    TO_DATE(:P53_DF_FROMDATE, 'DD-MM-RRRR'),
+                    TO_DATE(:P53_DF_TODATE,   'DD-MM-RRRR'),
+                    NVL(:P53_VF_AUTHFLAG,     'A'),
+                    NVL(:P53_VF_WITHZERO,     'N'),
+                    'A',
+                    NVL(:P53_VF_STORECODE,    'A'),
+                    NVL(:P53_VF_MERGEACCOUNT, 'N'),
+                    :P53_CURRENCY
+                  );
+                
+                  -- 2. Company info
+                  SELECT company_name, address, logo_path
+                    INTO l_companyName, l_companyAddress, l_logoUrl
+                    FROM rim_client_setup
+                   WHERE client_id = :SESSION_COMPANY_CODE;
+                
+                  -- ============================================================
+                  -- 3. Build JSON
+                  -- ============================================================
+                  apex_json.open_object;
+                
+                  -- ── Success: drives the page-header band on every page ──────
+                  apex_json.open_array('Success');
+                  apex_json.open_object;
+                    apex_json.write('COMPANY_NAME',     l_companyName);
+                    apex_json.write('ADDRESS',          l_companyAddress);
+                    apex_json.write('LOGO_URL',         l_logoUrl);
+                    apex_json.write('USERNAME',         v('APP_USER'));
+                    -- Currency filter shown on the right side of the header (omit if null)
+                    apex_json.write('REPORT_SUB_TITLE',
+                      CASE WHEN :P53_CURRENCY IS NOT NULL
+                           THEN 'Currency: ' || :P53_CURRENCY
+                           ELSE NULL
+                      END);
+                    apex_json.write('REPORT_FROM_DATE',
+                      TO_CHAR(TO_DATE(:P53_DF_FROMDATE, 'DD-MM-RRRR'), 'YYYY-MM-DD"T"HH24:MI:SS"Z"'));
+                    apex_json.write('REPORT_TO_DATE',
+                      TO_CHAR(TO_DATE(:P53_DF_TODATE,   'DD-MM-RRRR'), 'YYYY-MM-DD"T"HH24:MI:SS"Z"'));
+                  apex_json.close_object;
+                  apex_json.close_array;
+                
+                  -- ── Column definition (widths are ratios — engine scales to landscape width) ──
+                  -- Two Dr/Cr columns must have distinct names: "Op Dr/Cr" and "Cl Dr/Cr"
+                  apex_json.open_array('columns_details_tb');
+                  apex_json.open_object;
+                    apex_json.write('Group Name',   '1.80,left,text');
+                    apex_json.write('Account Name', '2.80,left,text');
+                    apex_json.write('Opening',      '1.40,right,number');
+                    apex_json.write('Op Dr/Cr',     '0.60,center,text');
+                    apex_json.write('Debit',        '1.40,right,number');
+                    apex_json.write('Credit',       '1.40,right,number');
+                    apex_json.write('Closing',      '1.40,right,number');
+                    apex_json.write('Cl Dr/Cr',     '0.60,center,text');
+                  apex_json.close_object;
+                  apex_json.close_array;
+                
+                  -- ── Data rows ──────────────────────────────────────────────
+                  apex_json.open_array('tb');
+                  FOR r IN cur_data LOOP
+                    apex_json.open_object;
+                      apex_json.write('VF_GROUPNAME',     NVL(r.vf_groupname,     '-'));
+                      apex_json.write('VF_ACCOUNTNAME',   NVL(r.vf_accountname,   '-'));
+                      apex_json.write('NF_OPENING',       NVL(ROUND(r.nf_opening, 2), 0));
+                      apex_json.write('VF_OPENINGNATURE', NVL(r.vf_openingnature, '-'));
+                      apex_json.write('NF_DEBIT',         NVL(ROUND(r.nf_debit,   2), 0));
+                      apex_json.write('NF_CREDIT',        NVL(ROUND(r.nf_credit,  2), 0));
+                      apex_json.write('NF_CLOSING',       NVL(ROUND(r.nf_closing, 2), 0));
+                      apex_json.write('VF_CLOSINGNATURE', NVL(r.vf_closingnature, '-'));
+                    apex_json.close_object;
+                  END LOOP;
+                  apex_json.close_array;
+                
+                  -- ── Global field mapping ────────────────────────────────────
+                  apex_json.open_object('field_mapping');
+                    apex_json.write('Group Name',   'VF_GROUPNAME');
+                    apex_json.write('Account Name', 'VF_ACCOUNTNAME');
+                    apex_json.write('Opening',      'NF_OPENING');
+                    apex_json.write('Op Dr/Cr',     'VF_OPENINGNATURE');
+                    apex_json.write('Debit',        'NF_DEBIT');
+                    apex_json.write('Credit',       'NF_CREDIT');
+                    apex_json.write('Closing',      'NF_CLOSING');
+                    apex_json.write('Cl Dr/Cr',     'VF_CLOSINGNATURE');
+                  apex_json.close_object;
+                
+                  -- ── report_config ───────────────────────────────────────────
+                  apex_json.open_object('report_config');
+                    apex_json.write('report_title',      'Trial Balance');
+                    apex_json.write('period_from_label', 'Period From');
+                    apex_json.write('period_to_label',   'To');
+                    apex_json.write('printed_by_label',  'Printed By');
+                    apex_json.write('page_label',        'Page');
+                    apex_json.write('of_label',          'of');
+                    apex_json.write('total_label',       'Total');
+                    apex_json.write('continued_label',   'Continued');
+                
+                    apex_json.open_array('sections_order');
+                      apex_json.write('tb');
+                    apex_json.close_array;
+                
+                    -- Empty label = no section title bar (just column headers → data rows)
+                    apex_json.open_object('section_labels');
+                      apex_json.write('tb', '');
+                    apex_json.close_object;
+                
+                    apex_json.open_object('columns_details_keys');
+                      apex_json.write('tb', 'columns_details_tb');
+                    apex_json.close_object;
+                
+                    -- Total Debit and Credit only — summing Opening/Closing balances
+                    -- is misleading because Dr and Cr entries would offset each other
+                    apex_json.open_object('total_columns');
+                      apex_json.open_array('tb');
+                        apex_json.write('Debit');
+                        apex_json.write('Credit');
+                      apex_json.close_array;
+                    apex_json.close_object;
+                
+                  apex_json.close_object; -- report_config
+                
+                  apex_json.close_all;
+                
+                EXCEPTION WHEN OTHERS THEN
+                  apex_json.open_object;
+                  apex_json.open_array('Error');
+                  apex_json.open_object;
+                    apex_json.write('error', SQLERRM);
+                  apex_json.close_object;
+                  apex_json.close_array;
+                  apex_json.close_all;
+                END;
+                
+                ```
+        }
+        execution {
+            sequence: 10
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 148354877197240806
+        }
+    )
+
+    process print-2 (
+        name: PRINT_1
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE 
+                
+                l_companyName        varchar2(100);
+                l_companyAddress     varchar2(250);
+                
+                CURSOR cur_data is 
+                
+                select
+                                C001 vf_groupcode,
+                                C002 vf_groupname,
+                                TO_NUMBER(C003) nf_accountcode, 
+                                C004 vf_accountname,
+                                abs(TO_NUMBER(C005)) nf_opening    ,
+                                C006 vf_openingnature,
+                                TO_NUMBER(C007) nf_debit,
+                                TO_NUMBER(C008) nf_credit ,
+                                abs(TO_NUMBER(C009)) nf_closing,
+                                C010 vf_closingnature
+                                from apex_collections
+                                where collection_name = 'CL_TRIALBALANCE';
+                           
+                
+                
+                BEGIN
+                
+                      begin
+                      proc_trialbalance_usd(:SESSION_COMPANY_CODE,
+                                   :P53_VF_GROUPNAME,
+                                    TO_DATE(:P53_DF_FROMDATE,'DD-MM-RRRR'),
+                                    TO_DATE(:P53_DF_TODATE,'DD-MM-RRRR'),
+                                    NVL(:P53_VF_AUTHFLAG,'A'),
+                                    NVL(:P53_VF_WITHZERO,'N'),
+                                    'A',
+                                       NVL(:P53_VF_STORECODE,'A'),
+                                       nvl(:P53_VF_MERGEACCOUNT,'N'),
+                                       :P53_CURRENCY
+                                   );
+                       
+                     
+                      end;
+                
+                    BEGIN
+                        select 
+                        company_name, address
+                        into l_companyName, l_companyAddress
+                        from rim_client_setup
+                        where client_id=:session_company_code;
+                    END;
+                
+                
+                
+                
+                apex_json.open_object;
+                apex_json.open_array( 'Success' );
+                 for r in cur_data
+                 loop
+                  apex_json.open_object;
+                  apex_json.write( 'VF_COMPANYNAME'            , l_companyName );	
+                  apex_json.write( 'VF_ADDRESS'                , l_companyAddress );	
+                
+                  apex_json.write( 'VF_GROUPNAME'              , r.VF_GROUPNAME );
+                  apex_json.write( 'VF_ACCOUNTNAME'            , r.VF_ACCOUNTNAME );
+                  apex_json.write( 'NF_OPENING'                , NVL(round(r.NF_OPENING,2),0) );
+                  apex_json.write( 'VF_OPENINGNATURE'          , NVL(r.VF_OPENINGNATURE, '-') );
+                  apex_json.write( 'NF_DEBIT'                 , NVL(round(r.NF_DEBIT, 2),0) );
+                  apex_json.write( 'NF_CREDIT'                , NVL(round(r.NF_CREDIT,2),0) );
+                  apex_json.write( 'NF_CLOSING'               , NVL(round(r.NF_CLOSING,2),0) );
+                  apex_json.write( 'VF_CLOSINGNATURE'         , NVL(r.VF_CLOSINGNATURE , '-') );
+                  
+                  apex_json.close_object;
+                 end loop;
+                 apex_json.close_array;
+                 apex_json.close_all;
+                
+                
+                EXCEPTION WHEN OTHERS THEN 
+                apex_json.open_object;
+                apex_json.open_array( 'Error' );
+                apex_json.open_object;
+                apex_json.write( 'error'              , 'error' );
+                apex_json.close_object;
+                apex_json.close_array;
+                apex_json.close_all;
+                
+                
+                
+                END ;
+                
+                
+                ```
+        }
+        execution {
+            sequence: 20
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 162624408973999932
+        }
+    )
+
+)
+

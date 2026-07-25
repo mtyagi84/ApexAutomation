@@ -1,0 +1,755 @@
+page 466 (
+    name: Plant Stock Adjustment List(RM/PM)
+    alias: PLANT-STOCK-ADJUSTMENT-LIST
+    title: Plant Stock Adjustment List
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region adjustment-list (
+        name: Adjustment List
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT 
+                    Td.CLIENT_ID,
+                    Td.LOCATION_ID,
+                    Td.ADJUSTMENT_NO,
+                    Td.ADJUSTMENT_DATE,
+                    Td.SERIAL_NO,
+                    Td.ITEM_ID,
+                    Td.BARCODE,
+                    Td.PACK_UNIT,
+                    Td.PACKING,
+                    Td.SYSTEM_PACK_QTY,
+                    Td.SYSTEM_LOOSE_QTY,
+                    Td.ADJUST_FLAG,
+                    Td.ADJUST_PACK_QTY,
+                    Td.ADJUST_LOOSE_QTY,
+                    Td.DIFFERENCE_PACK_QTY,
+                    Td.DIFFERENCE_LOOSE_QTY,
+                    Td.COST_PRICE,
+                    Td.REASON_ID,
+                    Th.PLANT_ID,
+                    Th.REASON_ID AS Th_REASONCODE, -- Rename duplicate column
+                    Th.REMARKS,
+                    Th.CREATED_BY,
+                    Th.CREATION_DATE,
+                    Th.MODIFIED_BY,
+                    Th.MODIFICATION_DATE,
+                    Th.AUTH_FLAG,
+                    Th.AUTH_BY,
+                    Th.AUTH_DATE,
+                    Th.TIMESTAMP,
+                    Th.ADJUST_OR_STOCK_TAKE,
+                    Th.PRODUCT_TYPE
+                FROM 
+                    RID_PLANT_STOCK_ADJUSTMENT Td
+                JOIN 
+                    RIH_PLANT_STOCK_ADJUSTMENT Th
+                ON 
+                    Td.ADJUSTMENT_NO = Th.ADJUSTMENT_NO
+                WHERE 
+                    Td.CLIENT_ID = :SESSION_COMPANY_CODE;
+                
+                
+                ```
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        advanced {
+            savedReportMappingIdentifier: 14813317933834731
+        }
+
+        column ADJUSTMENT_DATE (
+            type: plainText
+            heading {
+                heading: Adjustment Date
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column ADJUSTMENT_NO (
+            type: plainText
+            heading {
+                heading: Adjustment No
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column ADJUST_FLAG (
+            type: plainText
+            heading {
+                heading: Adjust Flag
+            }
+            layout {
+                sequence: 250
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: Z
+            }
+        )
+
+        column ADJUST_LOOSE_QTY (
+            type: plainText
+            heading {
+                heading: Adj Loose Qty
+                alignment: end
+            }
+            layout {
+                sequence: 270
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AB
+            }
+        )
+
+        column ADJUST_OR_STOCK_TAKE (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Adjust Type
+            }
+            lov {
+                lov: @lov-type
+            }
+            layout {
+                sequence: 170
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: Q
+            }
+        )
+
+        column ADJUST_PACK_QTY (
+            type: plainText
+            heading {
+                heading: Adj Pack Qty
+                alignment: end
+            }
+            layout {
+                sequence: 260
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AA
+            }
+        )
+
+        column AUTH_BY (
+            type: plainText
+            heading {
+                heading: Auth By
+            }
+            layout {
+                sequence: 140
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column AUTH_DATE (
+            type: plainText
+            heading {
+                heading: Auth Date
+            }
+            layout {
+                sequence: 150
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: O
+            }
+        )
+
+        column AUTH_FLAG (
+            type: plainText
+            heading {
+                heading: Authflag
+            }
+            layout {
+                sequence: 130
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column BARCODE (
+            type: plainText
+            heading {
+                heading: Barcode
+            }
+            layout {
+                sequence: 200
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: U
+            }
+        )
+
+        column CLIENT_ID (
+            type: plainText
+            heading {
+                heading: Company Code
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column COST_PRICE (
+            type: plainText
+            heading {
+                heading: Cost Price
+                alignment: end
+            }
+            layout {
+                sequence: 300
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AE
+            }
+        )
+
+        column CREATED_BY (
+            type: plainText
+            heading {
+                heading: Created By
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column CREATION_DATE (
+            type: plainText
+            heading {
+                heading: Creation Date
+            }
+            layout {
+                sequence: 100
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column DIFFERENCE_LOOSE_QTY (
+            type: plainText
+            heading {
+                heading: Difference Loose Qty
+                alignment: end
+            }
+            layout {
+                sequence: 290
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AD
+            }
+        )
+
+        column DIFFERENCE_PACK_QTY (
+            type: plainText
+            heading {
+                heading: Difference Pack Qty
+                alignment: end
+            }
+            layout {
+                sequence: 280
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AC
+            }
+        )
+
+        column ITEM_ID (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Item Name
+            }
+            lov {
+                lov: @lov-all-items
+            }
+            layout {
+                sequence: 180
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: R
+            }
+        )
+
+        column LOCATION_ID (
+            type: plainText
+            heading {
+                heading: Location Code
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column MODIFICATION_DATE (
+            type: plainText
+            heading {
+                heading: Modification Date
+            }
+            layout {
+                sequence: 120
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column MODIFIED_BY (
+            type: plainText
+            heading {
+                heading: Modified By
+            }
+            layout {
+                sequence: 110
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column PACKING (
+            type: plainText
+            heading {
+                heading: Packing
+                alignment: end
+            }
+            layout {
+                sequence: 220
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: W
+            }
+        )
+
+        column PACK_UNIT (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Unit
+            }
+            lov {
+                lov: @lov-unit
+            }
+            layout {
+                sequence: 210
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: V
+            }
+        )
+
+        column PLANT_ID (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Plant Name
+            }
+            lov {
+                lov: @lov-plants
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column PRODUCT_TYPE (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Product Type
+            }
+            lov {
+                lov: @lov-all-products
+            }
+            layout {
+                sequence: 320
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AG
+            }
+        )
+
+        column REASON_ID (
+            type: plainText
+            heading {
+                heading: Reason Code
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column REMARKS (
+            type: plainText
+            heading {
+                heading: Remarks
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column SERIAL_NO (
+            type: plainText
+            heading {
+                heading: Serial No
+                alignment: end
+            }
+            layout {
+                sequence: 190
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: T
+            }
+        )
+
+        column SYSTEM_LOOSE_QTY (
+            type: plainText
+            heading {
+                heading: System loose Qty
+                alignment: end
+            }
+            layout {
+                sequence: 240
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: Y
+            }
+        )
+
+        column SYSTEM_PACK_QTY (
+            type: plainText
+            heading {
+                heading: System Pack Qty
+                alignment: end
+            }
+            layout {
+                sequence: 230
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: X
+            }
+        )
+
+        column TH_REASONCODE (
+            type: plainText
+            heading {
+                heading: Reason Code
+            }
+            layout {
+                sequence: 310
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AF
+            }
+        )
+
+        column TIMESTAMP (
+            type: plainText
+            heading {
+                heading: Timestamp
+            }
+            layout {
+                sequence: 160
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Adjustment List
+        }
+
+        savedReport 148498 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn ADJUSTMENT_DATE (
+                sequence: 2
+            )
+
+            displayColumn ADJUSTMENT_NO (
+                sequence: 1
+            )
+
+            displayColumn ADJUST_LOOSE_QTY (
+                sequence: 14
+            )
+
+            displayColumn ADJUST_OR_STOCK_TAKE (
+                sequence: 12
+            )
+
+            displayColumn ADJUST_PACK_QTY (
+                sequence: 13
+            )
+
+            displayColumn BARCODE (
+                sequence: 5
+            )
+
+            displayColumn COST_PRICE (
+                sequence: 19
+            )
+
+            displayColumn DIFFERENCE_LOOSE_QTY (
+                sequence: 16
+            )
+
+            displayColumn DIFFERENCE_PACK_QTY (
+                sequence: 15
+            )
+
+            displayColumn ITEM_ID (
+                sequence: 4
+            )
+
+            displayColumn NF_SYSTEMPACKQTY (
+                sequence: 17
+            )
+
+            displayColumn PACKING (
+                sequence: 8
+            )
+
+            displayColumn PACK_UNIT (
+                sequence: 9
+            )
+
+            displayColumn PLANT_ID (
+                sequence: 3
+            )
+
+            displayColumn PRODUCT_TYPE (
+                sequence: 11
+            )
+
+            displayColumn REASON_ID (
+                sequence: 7
+            )
+
+            displayColumn SERIAL_NO (
+                sequence: 6
+            )
+
+            displayColumn SYSTEM_LOOSE_QTY (
+                sequence: 18
+            )
+
+            displayColumn TH_REASONCODE (
+                sequence: 10
+            )
+
+        )
+
+    )
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 40
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+)
+

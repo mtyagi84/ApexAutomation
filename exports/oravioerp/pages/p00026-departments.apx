@@ -1,0 +1,609 @@
+page 26 (
+    name: Departments
+    alias: DEPARTMENTS
+    title: Departments
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 30
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region consumption-area (
+        name: Consumption Area
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select CONSUMPTION_ID,CONSUMPTION_AREA
+                from RIM_CONSUMPTION_AREA
+                where CLIENT_ID=:session_company_code
+                and   DEPT_ID=:P26_DEPT_ID
+                ORDER BY 2
+                ```
+            pageItemsToSubmit: P26_DEPT_ID
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+                t-Form--noPadding
+                margin-top-none
+                margin-bottom-none
+            ]
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            htmlDomId: AREA
+            regionDisplaySelector: true
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--altRowsDefault
+                t-Report--rowHighlight
+            ]
+            showNullValuesAs: -
+        }
+        download {
+            csvExportEnabled: true
+        }
+
+        column CONSUMPTION_AREA (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Consumption Area
+                alignment: center
+            }
+            layout {
+                sequence: 2
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column CONSUMPTION_ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: Code
+                alignment: center
+            }
+            layout {
+                sequence: 1
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+    )
+
+    region departments (
+        name: Departments
+        type: interactiveReport
+        source {
+            location: localDatabase
+            tableName: RIM_DEPARTMENT
+            includeRowidColumn: true
+            whereClause: CLIENT_ID=:SESSION_COMPANY_CODE
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            htmlDomId: MYIR1
+        }
+        headerAndFooter {
+            headerText: Click on Department name to Create Consumption Area.
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 27
+                items: {
+                    P27_ROWID: #ROWID#
+                }
+                clearCache: 27
+                action: resetPagination
+            }
+            linkIcon: <span aria-label="Edit"><span class="fa fa-edit" aria-hidden="true" title="Edit"></span></span>
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        actionsMenu {
+            subscription: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 15328323885987228
+        }
+
+        column CLIENT_ID (
+            type: hidden
+            heading {
+                heading: Vf Companycode
+            }
+            layout {
+                sequence: 1
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column CREATED_BY (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Created By
+            }
+            lov {
+                lov: @lov-username
+            }
+            layout {
+                sequence: 5
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column CREATION_DATE (
+            type: plainText
+            heading {
+                heading: Creation Date
+                alignment: center
+            }
+            layout {
+                sequence: 15
+                columnAlignment: center
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column DEPT_ID (
+            type: plainText
+            heading {
+                heading: Department Code
+            }
+            layout {
+                sequence: 2
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column DEPT_NAME (
+            type: link
+            heading {
+                heading: Department Name
+            }
+            layout {
+                sequence: 3
+            }
+            link {
+                target: {
+                    page: 30
+                    items: {
+                        P30_DEPT_ID: #DEPT_ID#
+                        P30_CLIENT_ID: #CLIENT_ID#
+                    }
+                    clearCache: [
+                        Y
+                        30
+                    ]
+                }
+                linkText: #DEPT_NAME#
+                linkAttributes: class="dept" data-id="#DEPT_ID#"
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column IS_ACTIVE (
+            type: plainText
+            heading {
+                heading: Active
+            }
+            layout {
+                sequence: 4
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column MODIFICATION_DATE (
+            type: plainText
+            heading {
+                heading: Modification Date
+                alignment: center
+            }
+            layout {
+                sequence: 35
+                columnAlignment: center
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column MODIFIED_BY (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Modified By
+            }
+            lov {
+                lov: @lov-username
+            }
+            layout {
+                sequence: 25
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column ROWID (
+            type: hidden
+            heading {
+                heading: Rowid
+            }
+            layout {
+                sequence: 55
+            }
+            source {
+                dataType: OTHER
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column TIMESTAMP (
+            type: plainText
+            heading {
+                heading: Timestamp
+            }
+            layout {
+                sequence: 45
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport 153368 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn CLIENT_ID (
+                sequence: 1
+            )
+
+            displayColumn CREATED_BY (
+                sequence: 5
+            )
+
+            displayColumn CREATION_DATE (
+                sequence: 6
+            )
+
+            displayColumn DEPT_ID (
+                sequence: 2
+            )
+
+            displayColumn DEPT_NAME (
+                sequence: 3
+            )
+
+            displayColumn IS_ACTIVE (
+                sequence: 4
+            )
+
+            displayColumn MODIFICATION_DATE (
+                sequence: 8
+            )
+
+            displayColumn MODIFIED_BY (
+                sequence: 7
+            )
+
+            displayColumn TIMESTAMP (
+                sequence: 9
+            )
+
+        )
+
+    )
+
+    pageItem P26_DEPT_ID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 10
+            region: @departments
+            slot: regionBody
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create Department
+        layout {
+            sequence: 10
+            region: @breadcrumb
+            slot: copy
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-plus-square
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 27
+                clearCache: 27
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction apend-consumption-area-to-department (
+        name: Apend consumption area to department
+        execution {
+            sequence: 30
+            eventScope: dynamic
+        }
+        when {
+            event: apexafterrefresh
+            selectionType: region
+            region: @consumption-area
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    var vThis = gThis;
+                    var vTRID = $(vThis).attr("data-DEPT_NO");
+                    var vColSpan = $(vThis).closest("tr").find("td").length;
+                    var vClass = $(vThis).closest("td").attr("class");
+                    var vTR = $(vThis).closest("tr");
+                    var vReportHTML = $('#AREA').clone();
+                    vReportHTML = $(vReportHTML).removeAttr("id");
+                    vReportHTML = $(vReportHTML).css("display", "block");
+                    var vReportHTMLFinal = $('<div>').append($(vReportHTML)).html();
+                    $(vTR).after('<tr id="AREA'+vTRID+'" class="my_custom_row" style="display: none;"><td class="'+vClass+'" colspan="'+vColSpan+'" style="padding: 15px;">'+vReportHTMLFinal+'</td></tr>');
+                    $('tr.my_custom_row').show(500);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction edit-report-dialog-closed (
+        name: Edit Report - Dialog Closed
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @departments
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @departments
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction get-department (
+        name: Get Department
+        execution {
+            sequence: 20
+            eventScope: dynamic
+        }
+        when {
+            event: click
+            selectionType: jQuerySelector
+            jquerySelector: .dept
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    $('tr.my_custom_row').hide(500, function(){$(this).remove();});
+                    gThis = $(this.triggeringElement);
+                    ```
+            }
+            affectedElements {
+                selectionType: items
+                items: P26_DEPT_ID
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @consumption-area
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                type: jsExpression
+                jsExpression: $(this.triggeringElement).attr("data-id")
+            }
+            affectedElements {
+                selectionType: items
+                items: P26_DEPT_ID
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+    )
+
+    dynamicAction hide-consumption-area (
+        name: Hide Consumption Area
+        execution {
+            sequence: 40
+        }
+        when {
+            event: ready
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @consumption-area
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+)
+

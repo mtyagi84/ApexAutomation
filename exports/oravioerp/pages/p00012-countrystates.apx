@@ -1,0 +1,358 @@
+page 12 (
+    name: Country States
+    alias: COUNTRYSTATES
+    title: Country States
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            function setPageItems(p_countrycode,p_statecode){
+                apex.item('P12_COUNTRY_ID').setValue(p_countrycode);
+                apex.item('P12_STATE_ID').setValue(p_statecode);
+            }
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region countries (
+        name: Countries
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct a.COUNTRY_ID,
+                UPPER(a.COUNTRY_NAME) COUNTRY_NAME,
+                b.STATE_ID,
+                UPPER(b.STATE_NAME)STATE_NAME
+                from   RIM_COUNTRY a,
+                        RIM_STATE_CITY b
+                where a.COUNTRY_ID=b.COUNTRY_ID
+                and   a.CLIENT_ID=b.CLIENT_ID
+                and   upper(b.STATE_NAME)=upper(b.CITY_NAME)
+                and   a.CLIENT_ID=:SESSION_COMPANY_CODE
+                order by 2,4;
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            htmlDomId: MYIR1
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        actionsMenu {
+            subscription: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 13326108227450937
+        }
+
+        column COUNTRY_ID (
+            type: hidden
+            heading {
+                heading: Vf Countrycode
+            }
+            layout {
+                sequence: 0
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column COUNTRY_NAME (
+            type: plainText
+            heading {
+                heading: Country Name
+            }
+            layout {
+                sequence: 2
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column STATE_ID (
+            type: hidden
+            heading {
+                heading: Vf Statecode
+            }
+            layout {
+                sequence: 3
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column STATE_NAME (
+            type: link
+            heading {
+                heading: State Name
+            }
+            layout {
+                sequence: 4
+            }
+            link {
+                target: {
+                    type: url
+                    url: javascript:setPageItems("#COUNTRY_ID#","#STATE_ID#")
+                }
+                linkText: #STATE_NAME#
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                htmlDomId: StateId
+                endUserAlias: D
+            }
+            help {
+                helpText: Click on the State name and then click on the "Create City" button to create City under the selected state.
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport 133293 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn COUNTRY_ID (
+                sequence: 1
+            )
+
+            displayColumn COUNTRY_NAME (
+                sequence: 2
+            )
+
+            displayColumn STATE_ID (
+                sequence: 3
+            )
+
+            displayColumn STATE_NAME (
+                sequence: 4
+            )
+
+        )
+
+    )
+
+    pageItem P12_COUNTRY_ID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 10
+            region: @countries
+            slot: regionBody
+        }
+    )
+
+    pageItem P12_STATE_ID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 20
+            region: @countries
+            slot: regionBody
+        }
+    )
+
+    button create-city (
+        buttonName: CREATE_CITY
+        label: Create City
+        layout {
+            sequence: 40
+            region: @countries
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-plus-square
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 14
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button create-state (
+        buttonName: CREATE_STATE
+        label: Create State
+        layout {
+            sequence: 20
+            region: @countries
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-plus-square
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 13
+                clearCache: 13
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button return (
+        buttonName: RETURN
+        label: Close
+        layout {
+            sequence: 10
+            region: @countries
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--warning
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-circle-arrow-out-west
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 1
+                clearCache: 13
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction edit-report-dialog-closed (
+        name: Edit Report - Dialog Closed
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @countries
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @countries
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction new (
+        name: New
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P12_STATE_ID
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode: null;
+                itemsToSubmit: [
+                    P12_COUNTRY_ID
+                    P12_STATE_ID
+                ]
+                itemsToReturn: [
+                    P12_COUNTRY_ID
+                    P12_STATE_ID
+                ]
+                suppressChangeEvent: true
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

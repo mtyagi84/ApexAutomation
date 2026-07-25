@@ -1,0 +1,533 @@
+page 98 (
+    name: Scheme Details
+    alias: SCHEME-DETAILS
+    title: Scheme Details
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 30
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region filters (
+        name: Filters
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter1
+            regionDisplaySelector: true
+        }
+    )
+
+    region scheme-details (
+        name: Scheme Details
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select a.SCHEME_NAME,
+                       a.SERIAL_NO,
+                       a.MAIN_ITEM_ID,
+                       a.MAIN_BARCODE,
+                       b.ITEM_NAME vf_mainitemname,
+                       a.QTY,
+                       c.SCHEME_ITEM_ID,
+                       c.SCHEME_BARCODE,
+                       d.ITEM_NAME,
+                       c.SCHEME_QTY,
+                       a.FROM_DATE,
+                       a.TO_DATE
+                from RIH_SCHEME_DETAIL a,
+                     VW_STOCK_ITEM b,
+                     RID_SCHEME_DETAIL c,
+                     VW_STOCK_ITEM d
+                where a.CLIENT_ID=b.CLIENT_ID
+                and   a.MAIN_ITEM_ID=b.ITEM_ID
+                and a.CLIENT_ID=c.CLIENT_ID
+                and a.SCHEME_ID=c.SCHEME_ID
+                and  a.MAIN_ITEM_ID=c.MAIN_ITEM_ID
+                and  c.CLIENT_ID=d.CLIENT_ID
+                and   c.SCHEME_ITEM_ID=d.ITEM_ID
+                and  a.CLIENT_ID=:SESSION_COMPANY_CODE
+                and  a.STORE_ID like NVL(:P98_STORE_ID,'%')
+                and  a.SCHEME_ID LIKE NVL(:P98_SCHEME_ID,'%')
+                order by a.SERIAL_NO;
+                ```
+            pageItemsToSubmit: [
+                P98_STORE_ID
+                P98_SCHEME_ID
+            ]
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000010
+        }
+        download {
+            formats: [
+                csv
+                html
+                excel
+            ]
+            sendAsEmail: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 2018834597316032
+        }
+
+        column FROM_DATE (
+            type: plainText
+            heading {
+                heading: From Date
+            }
+            layout {
+                sequence: 110
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column ITEM_NAME (
+            type: plainText
+            heading {
+                heading: Scheme Item Name
+                alignment: center
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column MAIN_BARCODE (
+            type: plainText
+            heading {
+                heading: Main Barcode
+                alignment: center
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column MAIN_ITEM_ID (
+            type: plainText
+            heading {
+                heading: Main Item Code
+                alignment: center
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column QTY (
+            type: plainText
+            heading {
+                heading: Qty
+                alignment: center
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column SCHEME_BARCODE (
+            type: plainText
+            heading {
+                heading: Scheme Barcode
+                alignment: center
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column SCHEME_ITEM_ID (
+            type: plainText
+            heading {
+                heading: Scheme Item Code
+                alignment: center
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column SCHEME_NAME (
+            type: plainText
+            heading {
+                heading: Scheme Name
+                alignment: center
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column SCHEME_QTY (
+            type: plainText
+            heading {
+                heading: Scheme Qty
+                alignment: center
+            }
+            layout {
+                sequence: 100
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column SERIAL_NO (
+            type: plainText
+            heading {
+                heading: Serial No
+                alignment: center
+            }
+            layout {
+                sequence: 20
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column TO_DATE (
+            type: plainText
+            heading {
+                heading: To Date
+            }
+            layout {
+                sequence: 120
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column VF_MAINITEMNAME (
+            type: plainText
+            heading {
+                heading: Main Item Name
+                alignment: center
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        page {
+            width: 8.5
+            height: 11
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 21054 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn FROM_DATE (
+                sequence: 2
+            )
+
+            displayColumn ITEM_NAME (
+                sequence: 11
+            )
+
+            displayColumn MAIN_BARCODE (
+                sequence: 6
+            )
+
+            displayColumn MAIN_ITEM_ID (
+                sequence: 5
+            )
+
+            displayColumn QTY (
+                sequence: 8
+            )
+
+            displayColumn SCHEME_BARCODE (
+                sequence: 10
+            )
+
+            displayColumn SCHEME_ITEM_ID (
+                sequence: 9
+            )
+
+            displayColumn SCHEME_NAME (
+                sequence: 1
+            )
+
+            displayColumn SCHEME_QTY (
+                sequence: 12
+            )
+
+            displayColumn SERIAL_NO (
+                sequence: 4
+            )
+
+            displayColumn TO_DATE (
+                sequence: 3
+            )
+
+            displayColumn VF_MAINITEMNAME (
+                sequence: 7
+            )
+
+        )
+
+    )
+
+    pageItem P98_SCHEME_ID (
+        type: popupLov
+        label {
+            label: Scheme Name
+            alignment: left
+        }
+        settings {
+            displayAs: modalDialog
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-schemes
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        cascadingLov {
+            parentItems: P98_STORE_ID
+        }
+        layout {
+            sequence: 20
+            region: @filters
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P98_STORE_ID (
+        type: selectList
+        label {
+            label: Store Name
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct b.STORE_NAME,a.STORE_ID
+                from RIH_SCHEME_DETAIL a,
+                     RIM_STORE b
+                where a.CLIENT_ID=b.CLIENT_ID
+                and   a.STORE_ID=b.STORE_ID
+                and   a.CLIENT_ID=:SESSION_COMPANY_CODE
+                and    exists (select 1 from VW_USER_STORE_LINK c
+                              where a.CLIENT_ID=c.CLIENT_ID
+                              and   a.STORE_ID=c.STORE_ID
+                              and   c.USER_ID=:SESSION_USER_CODE)
+                order by 1
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 10
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    dynamicAction refresh-report (
+        name: Refresh Report
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P98_SCHEME_ID
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @scheme-details
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction submit-page (
+        name: Submit Page
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P98_STORE_ID
+        }
+
+        action native-submit-page (
+            action: submitPage
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

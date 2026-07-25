@@ -1,0 +1,2196 @@
+page 25 (
+    name: SKU Details
+    title: SKU Details
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @apib-modal
+        templateOptions: #DEFAULT#
+    }
+    dialog {
+        resizable: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            var htmldb_delete_message='"DELETE_CONFIRM_MSG"';
+            
+            function VALIDATE_BARCODE() {
+               
+                var lSpinner$ = apex.util.showSpinner( $( "#STOCKITEMS" ) );
+              
+                apex.server.process("VALIDATE_BARCODE", { // the ajax callback process name
+                    f01 : 1, /* The order id passed from the report link */
+                    f02 : 1,
+                    pageItems: "#P25_VF_BARCODE,#P25_VF_ITEMCODE" // The page item that we want to submit before calling the process.
+                }, {
+                    success: function(pData) {
+                        /* now we can remove the spinner */
+                        lSpinner$.remove();
+                        
+                        /* The Ajax process will return lv_error_msg and lv_error_code, if lv_error_code = 0 
+                        show the successful message, if not show the error */ 
+                        var errorMsg = pData.output[0].lv_error_msg; 
+                        if (pData.output[0].lv_error_code == '0') {
+                            apex.message.clearErrors();
+                            //apex.message.alert( 'Order processed successfully' );
+                        } else {
+                            /*
+                            apex.message.clearErrors();
+                            apex.message.showErrors([{
+                                type: "error",
+                                location: ["page"],
+                                message: errorMsg,
+                                unsafe: true
+                            }]);
+                            */
+                            apex.message.alert( 'This barcode is already exists :' );
+                            $s('P25_VF_BARCODE',null);
+                        }
+                    }
+                });
+            }
+            
+            
+            
+            function isNumber(event) {
+              if (event) {
+              var charCode = (event.which) ? event.which : event.keyCode;
+              if (charCode != 190 && charCode > 31 &&
+              (charCode < 48 || charCode > 57) &&
+              (charCode < 96 || charCode > 105) &&
+              (charCode < 37 || charCode > 40) &&
+              charCode != 110 && charCode != 8 && charCode != 46 )
+              return false;
+              }
+              return true;
+            }
+            
+            ```
+    }
+    css {
+        inline:
+            ```css
+            #Mbarcodes {
+                margin-top: 1em;
+                margin-left: 0px;
+                height: 4em;
+                padding: 1em;
+            }
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            outputAs: text
+        }
+    )
+
+    region footer (
+        name: Footer
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noBorder
+                t-Region--scrollBody
+                t-Form--noPadding
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    region multiple-barcodes (
+        name: Multiple Barcodes
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select vf_companycode,vf_itemcode,vf_barcode,vf_packunit,nf_packing,vf_createdby,df_creationdate,vf_modifiedby,df_modificationdate,vf_timestamp from tm_multiplebarcodes
+                where vf_companycode=:SESSION_COMPANY_CODE
+                AND   vf_itemcode=:P25_VF_ITEMCODE
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--noBorders
+                t-Form--noPadding
+            ]
+        }
+        headerAndFooter {
+            headerText: Please Define Multiple Barcodes
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+            ]
+        }
+        componentAppearance {
+            showNullValuesAs: -
+            selectFirstRow: false
+        }
+        toolbar {
+            show: false
+        }
+        enableUsersTo {
+            flashback: false
+            defineChartView: false
+            download: false
+        }
+        heading {
+            fixedTo: region
+            fixedReportHeight: 200
+        }
+        advanced {
+            savedReportMappingIdentifier: 14411347077230844
+        }
+
+        savedReport 16069 (
+            visibility: primary
+            view {
+                default: grid
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @VF_COMPANYCODE
+                layout {
+                    sequence: 1
+                }
+            )
+
+            displayColumn (
+                column: @VF_ITEMCODE
+                layout {
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @VF_BARCODE
+                layout {
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @VF_PACKUNIT
+                layout {
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @NF_PACKING
+                layout {
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @VF_CREATEDBY
+                layout {
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @DF_CREATIONDATE
+                layout {
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @VF_MODIFIEDBY
+                layout {
+                    sequence: 8
+                }
+            )
+
+            displayColumn (
+                column: @DF_MODIFICATIONDATE
+                layout {
+                    sequence: 9
+                }
+            )
+
+            displayColumn (
+                column: @VF_TIMESTAMP
+                layout {
+                    sequence: 10
+                }
+            )
+
+            displayColumn (
+                column: @APEX$ROW_ACTION
+                layout {
+                    sequence: 0
+                }
+            )
+
+        )
+
+        column APEX$ROW_ACTION (
+            type: actionsMenu
+            layout {
+                sequence: 20
+            }
+        )
+
+        column APEX$ROW_SELECTOR (
+            type: rowSelector
+            layout {
+                sequence: 10
+            }
+        )
+
+        column DF_CREATIONDATE (
+            type: datePickerJquery
+            heading {
+                heading: Created on
+                alignment: center
+            }
+            layout {
+                sequence: 90
+                columnAlignment: center
+            }
+            source {
+                databaseColumn: DF_CREATIONDATE
+                dataType: date
+            }
+            readOnly {
+                type: always
+            }
+        )
+
+        column DF_MODIFICATIONDATE (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 110
+            }
+            source {
+                databaseColumn: DF_MODIFICATIONDATE
+                dataType: date
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column NF_PACKING (
+            type: numberField
+            heading {
+                heading: Packing
+                alignment: end
+            }
+            settings {
+                numberAlignment: end
+                virtualKeyboard: text
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: NF_PACKING
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+            enableUsersTo {
+                controlBreakAggregate: false
+            }
+        )
+
+        column VF_BARCODE (
+            type: textField
+            heading {
+                heading: Barcode
+            }
+            layout {
+                sequence: 50
+            }
+            validation {
+                valueRequired: true
+                maxLength: 25
+            }
+            source {
+                databaseColumn: VF_BARCODE
+                dataType: varchar2
+                primaryKey: true
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column VF_COMPANYCODE (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: VF_COMPANYCODE
+                dataType: varchar2
+            }
+            default {
+                type: item
+                item: P25_VF_COMPANYCODE
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column VF_CREATEDBY (
+            type: selectList
+            heading {
+                heading: Created By
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-username
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                databaseColumn: VF_CREATEDBY
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+            readOnly {
+                type: always
+            }
+        )
+
+        column VF_ITEMCODE (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                databaseColumn: VF_ITEMCODE
+                dataType: varchar2
+            }
+            default {
+                type: item
+                item: P25_VF_ITEMCODE
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column VF_MODIFIEDBY (
+            type: selectList
+            heading {
+                heading: Modified By
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-username
+            }
+            layout {
+                sequence: 100
+            }
+            source {
+                databaseColumn: VF_MODIFIEDBY
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+            readOnly {
+                type: always
+            }
+        )
+
+        column VF_PACKUNIT (
+            type: selectList
+            heading {
+                heading: Unit
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-unit
+            }
+            layout {
+                sequence: 60
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: VF_PACKUNIT
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column VF_TIMESTAMP (
+            type: textField
+            heading {
+                heading: Timestamp
+            }
+            layout {
+                sequence: 120
+            }
+            validation {
+                maxLength: 19
+            }
+            source {
+                databaseColumn: VF_TIMESTAMP
+                dataType: varchar2
+            }
+            default {
+                type: expression
+                plsqlExpression: to_char(sysdate,'DD-MM-RRRR:HH24:MI:SS')
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+            readOnly {
+                type: always
+            }
+        )
+
+    )
+
+    region sku-details (
+        name: SKU Details
+        type: form
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select VF_COMPANYCODE,
+                					 	                                   VF_ITEMCODE,
+                					 	                                   VF_ITEMNAME,
+                					 	                                   VF_LONGDESCRIPTION,
+                					 	                                   VF_SUPPLIERITEMCODE,
+                					 	                                   VF_BARCODE,
+                					 	                                   VF_LEVELZERO,
+                					 	                                   VF_LEVELONE,
+                					 	                                   VF_LEVELTWO,
+                					 	                                   VF_LEVELTHREE,
+                					 	                                   VF_UNITCODE,
+                					 	                                   VF_BRANDCODE,
+                					 	                                   VF_ITEMTYPE,
+                					 	                                   VF_ITEMSIZE,
+                					 	                                   VF_MAINSUPPLIERCODE,
+                					 	                                   NF_AVERAGECOST,
+                					 	                                   NF_WEIGHT,
+                					 	                                   NF_VOLUME,
+                					 	                                   VF_ISACTIVE,
+                					 	                                   VF_ISTAXABLE,
+                					 	                                   VF_ISDISCOUNTED,
+                					 	                                   VF_ISSCABLEBLE,
+                					 	                                   VF_ISNEGATIVE,
+                					 	                                   VF_ISBATCHREQ,
+                					 	                                   VF_CREATEDBY,
+                					 	                                   DF_CREATIONDATE,
+                                                                           VF_MODIFIEDBY,
+                                                                           DF_MODIFICATIONDATE,
+                					 	                                   VF_TIMESTAMP
+                                                                           from tm_stockitems where vf_companycode=:SESSION_COMPANY_CODE
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            htmlDomId: STOCKITEMS
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    pageItem P25_DF_CREATIONDATE (
+        type: datePickerJquery
+        label {
+            label: Created on
+            alignment: left
+        }
+        layout {
+            sequence: 270
+            region: @footer
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 2
+        }
+        source {
+            formRegion: @sku-details
+            column: DF_CREATIONDATE
+            dataType: date
+        }
+        readOnly {
+            type: always
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P25_DF_MODIFICATIONDATE (
+        type: datePickerJquery
+        label {
+            label: Modified on
+            alignment: left
+        }
+        layout {
+            sequence: 290
+            region: @footer
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @sku-details
+            column: DF_MODIFICATIONDATE
+            dataType: date
+        }
+        readOnly {
+            type: always
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P25_NF_AVERAGECOST (
+        type: numberField
+        label {
+            label: Average Cost
+            alignment: left
+        }
+        settings {
+            numberAlignment: end
+            virtualKeyboard: text
+        }
+        layout {
+            sequence: 170
+            region: @sku-details
+            slot: regionBody
+            alignment: left
+            columnAttributes: [
+                onkeydown="return
+                isNumber(event);"
+            ]
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G999G990D0000
+            width: 32
+        }
+        validation {
+            maxLength: 18
+        }
+        source {
+            formRegion: @sku-details
+            column: NF_AVERAGECOST
+            dataType: number
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P25_NF_VOLUME (
+        type: numberField
+        label {
+            label: Volume
+            alignment: left
+        }
+        settings {
+            numberAlignment: end
+            virtualKeyboard: text
+        }
+        layout {
+            sequence: 190
+            region: @sku-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnAttributes: [
+                onkeydown="return
+                isNumber(event);"
+            ]
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G999G990D0000
+            width: 32
+        }
+        validation {
+            maxLength: 18
+        }
+        source {
+            formRegion: @sku-details
+            column: NF_VOLUME
+            dataType: number
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P25_NF_WEIGHT (
+        type: numberField
+        label {
+            label: Weight
+            alignment: left
+        }
+        settings {
+            numberAlignment: end
+            virtualKeyboard: text
+        }
+        layout {
+            sequence: 180
+            region: @sku-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnAttributes: [
+                onkeydown="return
+                isNumber(event);"
+            ]
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: 999G999G999G999G990D0000
+            width: 32
+        }
+        validation {
+            maxLength: 18
+        }
+        source {
+            formRegion: @sku-details
+            column: NF_WEIGHT
+            dataType: number
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P25_VF_BARCODE (
+        type: textField
+        label {
+            label: Barcode
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @sku-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 25
+        }
+        source {
+            formRegion: @sku-details
+            column: VF_BARCODE
+            dataType: varchar2
+        }
+        readOnly {
+            type: itemIsNotNull
+            item: P25_VF_ITEMCODE
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P25_VF_BRANDCODE (
+        type: selectList
+        label {
+            label: Brand
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-brand
+        }
+        layout {
+            sequence: 120
+            region: @sku-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @sku-details
+            column: VF_BRANDCODE
+            dataType: varchar2
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P25_VF_COMPANYCODE (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @sku-details
+            slot: regionBody
+        }
+        source {
+            formRegion: @sku-details
+            column: VF_COMPANYCODE
+            dataType: varchar2
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P25_VF_CREATEDBY (
+        type: selectList
+        label {
+            label: Created By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 260
+            region: @footer
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @sku-details
+            column: VF_CREATEDBY
+            dataType: varchar2
+        }
+        readOnly {
+            type: always
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P25_VF_ISACTIVE (
+        type: switch
+        label {
+            label: Active
+            alignment: left
+        }
+        layout {
+            sequence: 200
+            region: @sku-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @sku-details
+            column: VF_ISACTIVE
+            dataType: varchar2
+        }
+        default {
+            type: static
+            staticValue: Y
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P25_VF_ISBATCHREQ (
+        type: switch
+        label {
+            label: Batch Required
+            alignment: left
+        }
+        layout {
+            sequence: 250
+            region: @sku-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @sku-details
+            column: VF_ISBATCHREQ
+            dataType: varchar2
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P25_VF_ISDISCOUNTED (
+        type: switch
+        label {
+            label: Discounted
+            alignment: left
+        }
+        layout {
+            sequence: 220
+            region: @sku-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @sku-details
+            column: VF_ISDISCOUNTED
+            dataType: varchar2
+        }
+        default {
+            type: static
+            staticValue: Y
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P25_VF_ISNEGATIVE (
+        type: switch
+        label {
+            label: Negative transaction
+            alignment: left
+        }
+        layout {
+            sequence: 240
+            region: @sku-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @sku-details
+            column: VF_ISNEGATIVE
+            dataType: varchar2
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P25_VF_ISSCABLEBLE (
+        type: switch
+        label {
+            label: Scableble
+            alignment: left
+        }
+        layout {
+            sequence: 230
+            region: @sku-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @sku-details
+            column: VF_ISSCABLEBLE
+            dataType: varchar2
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P25_VF_ISTAXABLE (
+        type: switch
+        label {
+            label: Taxable
+            alignment: left
+        }
+        layout {
+            sequence: 210
+            region: @sku-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @sku-details
+            column: VF_ISTAXABLE
+            dataType: varchar2
+        }
+        default {
+            type: static
+            staticValue: Y
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P25_VF_ITEMCODE (
+        type: displayOnly
+        label {
+            label: SKU Code
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @sku-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @sku-details
+            column: VF_ITEMCODE
+            dataType: varchar2
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P25_VF_ITEMNAME (
+        type: textField
+        label {
+            label: SKU Description
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @sku-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 60
+        }
+        validation {
+            valueRequired: true
+            maxLength: 150
+        }
+        source {
+            formRegion: @sku-details
+            column: VF_ITEMNAME
+            dataType: varchar2
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P25_VF_ITEMSIZE (
+        type: selectList
+        label {
+            label: Size
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-size
+        }
+        layout {
+            sequence: 160
+            region: @sku-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @sku-details
+            column: VF_ITEMSIZE
+            dataType: varchar2
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P25_VF_ITEMTYPE (
+        type: selectList
+        label {
+            label: Item Type
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-type
+        }
+        layout {
+            sequence: 140
+            region: @sku-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @sku-details
+            column: VF_ITEMTYPE
+            dataType: varchar2
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P25_VF_LEVELONE (
+        type: selectList
+        label {
+            label: Level one
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-levelone
+        }
+        layout {
+            sequence: 110
+            region: @sku-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @sku-details
+            column: VF_LEVELONE
+            dataType: varchar2
+        }
+        readOnly {
+            type: itemIsNotNull
+            item: P25_VF_ITEMCODE
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P25_VF_LEVELTHREE (
+        type: selectList
+        label {
+            label: Level Three
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-levelthree
+        }
+        layout {
+            sequence: 150
+            region: @sku-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @sku-details
+            column: VF_LEVELTHREE
+            dataType: varchar2
+        }
+        readOnly {
+            type: itemIsNotNull
+            item: P25_VF_ITEMCODE
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P25_VF_LEVELTWO (
+        type: selectList
+        label {
+            label: Level Two
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-leveltwo
+        }
+        layout {
+            sequence: 130
+            region: @sku-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @sku-details
+            column: VF_LEVELTWO
+            dataType: varchar2
+        }
+        readOnly {
+            type: itemIsNotNull
+            item: P25_VF_ITEMCODE
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P25_VF_LEVELZERO (
+        type: selectList
+        label {
+            label: Level Zero
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-levelzero
+        }
+        layout {
+            sequence: 90
+            region: @sku-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @sku-details
+            column: VF_LEVELZERO
+            dataType: varchar2
+        }
+        readOnly {
+            type: itemIsNotNull
+            item: P25_VF_ITEMCODE
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P25_VF_LONGDESCRIPTION (
+        type: textField
+        label {
+            label: Long Description
+            alignment: left
+        }
+        layout {
+            sequence: 80
+            region: @sku-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 60
+        }
+        validation {
+            valueRequired: true
+            maxLength: 250
+        }
+        source {
+            formRegion: @sku-details
+            column: VF_LONGDESCRIPTION
+            dataType: varchar2
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P25_VF_MAINSUPPLIERCODE (
+        type: selectList
+        label {
+            label: Principal
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-princ
+        }
+        layout {
+            sequence: 100
+            region: @sku-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @sku-details
+            column: VF_MAINSUPPLIERCODE
+            dataType: varchar2
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P25_VF_MODIFIEDBY (
+        type: selectList
+        label {
+            label: Modified By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 280
+            region: @footer
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @sku-details
+            column: VF_MODIFIEDBY
+            dataType: varchar2
+        }
+        readOnly {
+            type: always
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P25_VF_SUPPLIERITEMCODE (
+        type: textField
+        label {
+            label: Supplier Code
+            alignment: left
+        }
+        settings {
+            trimSpaces: none
+        }
+        layout {
+            sequence: 50
+            region: @sku-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 25
+        }
+        source {
+            formRegion: @sku-details
+            column: VF_SUPPLIERITEMCODE
+            dataType: varchar2
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P25_VF_TIMESTAMP (
+        type: textField
+        label {
+            label: Timestamp
+            alignment: left
+        }
+        settings {
+            trimSpaces: none
+        }
+        layout {
+            sequence: 300
+            region: @footer
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 19
+        }
+        source {
+            formRegion: @sku-details
+            column: VF_TIMESTAMP
+            dataType: varchar2
+        }
+        readOnly {
+            type: always
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P25_VF_UNITCODE (
+        type: selectList
+        label {
+            label: Unit
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-unit
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 70
+            region: @sku-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 4
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @sku-details
+            column: VF_UNITCODE
+            dataType: varchar2
+        }
+        readOnly {
+            type: itemIsNotNull
+            item: P25_VF_ITEMCODE
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 40
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P25_VF_COMPANYCODE
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Apply Changes
+        layout {
+            sequence: 30
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P25_VF_COMPANYCODE
+        }
+    )
+
+    dynamicAction cancel-dialog (
+        name: Cancel Dialog
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancel
+        }
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-duplicate (
+        name: Check Duplicate
+        execution {
+            sequence: 30
+        }
+        when {
+            selectionType: columns
+            interactiveGrid: @multiple-barcodes
+            columns: VF_BARCODE
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    Declare 
+                    a  number;
+                    begin
+                    
+                    a:=1/00;
+                    
+                    exception when others then 
+                    apex_error.add_error (
+                                    p_message => 'The employee does not exist in the Data Base.'||sqlerrm,
+                                    p_display_location => apex_error.c_inline_with_field_and_notif,
+                                    p_page_item_name => 'P25_VF_ISACTIVE'
+                                );
+                    end ;
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction validate-barcode (
+        name: Validate Barcode
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P25_VF_BARCODE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: VALIDATE_BARCODE();
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    validation common-validations (
+        name: Common validations
+        execution {
+            sequence: 10
+        }
+        validation {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                DECLARE
+                cnt    number(6);
+                code   varchar2(8);
+                BEGIN
+                   /*   Null Checking in Add Mode */
+                        if :P25_VF_barcode is null then 
+                            RETURN ('Item Bacode cannot be null.');
+                   	      
+                   	        
+                   	   End if;
+                       if :P25_VF_ITEMNAME is null then 
+                            RETURN ('Item Name cannot be null.');
+                   	       
+                   	        
+                       End if;
+                       if :P25_VF_LONGDESCRIPTION is null then 
+                            RETURN('Item Name cannot be null.');
+                   	        
+                   	        
+                       End if;
+                       if :P25_VF_UNITCODE is null then 
+                            RETURN('Item Unit cannot be null.');
+                   	        
+                   	        
+                       End if;
+                       
+                       if :P25_VF_LEVELZERO is null then 
+                            RETURN('Item Level Zero cannot be null.');
+                   	      
+                   	        
+                       End if;
+                       if :P25_VF_LEVELONE is null then 
+                            RETURN('Item Level one cannot be null.');
+                   	        
+                   	        
+                       End if;
+                       if :P25_VF_LEVELTWO is null then 
+                            RETURN('Item Level two cannot be null.');
+                   	       
+                   	        
+                       End if;
+                       if :P25_VF_LEVELTHREE is null then 
+                            RETURN('Item Level three cannot be null.');
+                   	     
+                   	        
+                       End if;
+                       
+                       if :P25_VF_BRANDCODE is null then 
+                            RETURN('Item Brand cannot be null.');
+                   	     
+                   	        
+                       End if;
+                       if :P25_VF_ITEMTYPE is null then 
+                            RETURN('Item Type  cannot be null.');
+                   	      
+                   	        
+                       End if;
+                       if :P25_VF_ITEMSIZE is null then 
+                            RETURN('Item Size  cannot be null.');
+                   	       
+                   	        
+                       End if;
+                       if :P25_VF_MAINSUPPLIERCODE is null then 
+                            RETURN('Item Principle/Supplier cannot be null.');
+                   	      
+                   	        
+                       End if;
+                       
+                
+                  if :P25_VF_itemcode is null then 
+                					  begin
+                					  	 select nvl(max(to_number(nvl(substr(vf_itemcode,2),'0'))),0)+1
+                					  	 into  cnt
+                					  	 from  tm_stockitems
+                					  	 where vf_companycode=:session_company_code;
+                					  exception when no_data_found then 
+                					  	cnt:=1;
+                					  when others then 
+                					  RETURN('Error while generting Item Code.');
+                					  end;
+                					  
+                			      code:='I'||lpad(to_char(cnt),7,'0');
+                			  
+                			      :P25_VF_itemcode:=code;
+                                  :P25_VF_COMPANYCODE:=:SESSION_COMPANY_CODE;
+                                  :P25_VF_CREATEDBY:=:SESSION_USER_CODE;
+                                  :P25_DF_CREATIONDATE:=TRUNC(SYSDATE);
+                                  :P25_VF_TIMESTAMP:=TO_CHAR(SYSDATE,'DD-MM-RRRR:HH24:MI:SS');
+                                  
+                  ELSIF :P25_VF_itemcode is NOT null then 
+                           :P25_VF_MODIFIEDBY:=:SESSION_USER_CODE;
+                           :P25_VF_TIMESTAMP:=TO_CHAR(SYSDATE,'DD-MM-RRRR:HH24:MI:SS');
+                           :P25_DF_MODIFICATIONDATE:=TRUNC(SYSDATE);
+                  End if;
+                
+                       
+                    
+                RETURN NULL;
+                EXCEPTION WHEN OTHERS THEN 
+                RETURN 'Unknown Error :'||SQLERRM;
+                END;
+                ```
+        }
+    )
+
+    validation duplicate-barcode (
+        name: Duplicate Barcode
+        execution {
+            sequence: 30
+        }
+        validation {
+            editableRegion: @multiple-barcodes
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                declare 
+                /* Cursor for replication of company data */
+                cursor  cur_company is 
+                select  vf_companycode
+                from    tm_companies
+                order by 1;
+                begin
+                
+                
+                /* Replicating multiple barcode */
+                for r in cur_company
+                loop 
+                	
+                	       /* Replicating Main Item Barcode in Add Mode */
+                            if :vf_barcode is not null then
+                									  update tm_multiplebarcodes
+                									  set    vf_packunit           =:vf_packunit,
+                									         nf_packing            =:nf_packing,
+                									         vf_modifiedby         =:SESSION_USER_CODE,
+                									         df_modificationdate   =sysdate,
+                									         vf_timestamp          =to_char(sysdate,'dd-mm-rrrr:hh24:mi:ss')
+                									  where  vf_companycode        =r.vf_companycode
+                									  and    vf_itemcode           =:P25_vf_itemcode
+                									  and    vf_barcode            =:vf_barcode;
+                									  
+                									  if sql%rowcount <=0 then 
+                									  	insert into tm_multiplebarcodes(vf_companycode,
+                									  	                                         vf_itemcode,
+                									  	                                         vf_barcode,
+                									  	                                         vf_packunit,
+                									  	                                         nf_packing,
+                									  	                                         vf_createdby,
+                									  	                                         df_creationdate,
+                									  	                                         vf_timestamp)
+                									  	                                  values(r.vf_companycode,
+                									  	                                         :P25_vf_itemcode,
+                									  	                                         :vf_barcode,
+                									  	                                         :vf_packunit,
+                									  	                                         :nf_packing,
+                									  	                                         :SESSION_USER_CODE,
+                									  	                                         sysdate,
+                									  	                                         to_char(sysdate,'dd-mm-rrrr:hh24:mi:ss'));
+                									  End if;
+                							End if;
+                				
+                end loop;
+                
+                
+                
+                
+                return null;
+                Exception when others then 
+                return 'Unknown Error '||sqlerrm;
+                end ;
+                ```
+        }
+    )
+
+    validation replicate-sku (
+        name: Replicate SKU
+        execution {
+            sequence: 20
+        }
+        validation {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                DECLARE
+                
+                /* Cursor for replication of company data */
+                cursor  cur_company is 
+                select  vf_companycode
+                from    tm_companies
+                order by 1;
+                
+                
+                
+                BEGIN
+                return null;
+                
+                apex_error.add_error (
+                                p_message => 'The employee does not exist in the Data Base.'||sqlerrm,
+                                p_display_location => apex_error.c_inline_with_field_and_notif,
+                                p_page_item_name => 'P25_VF_ISACTIVE'
+                            );
+                         
+                
+                EXCEPTION WHEN OTHERS THEN 
+                    apex_error.add_error (
+                                p_message => 'The employee does not exist in the Data Base.'||sqlerrm,
+                                p_display_location => apex_error.c_inline_with_field_and_notif,
+                                p_page_item_name => 'P25_VF_ISACTIVE'
+                            );
+                END;
+                ```
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        settings {
+            showSuccessMessages: false
+        }
+        execution {
+            sequence: 40
+        }
+        advanced {
+            executionMappingIdentifier: 14700169519699229
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE,DELETE
+        }
+    )
+
+    process initialize-form-sku-details (
+        name: Initialize form SKU Details
+        type: formInitialization
+        formRegion: @sku-details
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 14699306758699221
+        }
+    )
+
+    process process-form-sku-details (
+        name: Process form SKU Details
+        type: formAutoRowProcessing
+        formRegion: @sku-details
+        execution {
+            sequence: 30
+        }
+        advanced {
+            executionMappingIdentifier: 14699737002699228
+        }
+    )
+
+    process replicate-item (
+        name: REPLICATE ITEM
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                /* Cursor for replication of company data */
+                cursor  cur_company is 
+                select  vf_companycode
+                from    tm_companies
+                order by 1;
+                
+                weight   number;
+                volume   number;
+                cost     number;
+                
+                BEGIN
+                
+                --VF_COMPANYCODE,VF_ITEMCODE,VF_COMPANYCODE,VF_ITEMCODE,
+                FOR R IN CUR_COMPANY
+                LOOP
+                    weight:= to_number(REPLACE(:P25_NF_WEIGHT,',',''));
+                    volume:= to_number(REPLACE(:P25_NF_VOLUME,',',''));
+                    cost:= to_number(REPLACE(:P25_NF_AVERAGECOST,',',''));
+                	--// inserting for other than login company //
+                	IF R.VF_COMPANYCODE<>:SESSION_COMPANY_CODE THEN 
+                					UPDATE TM_STOCKITEMS
+                					SET   VF_ITEMNAME                =:P25_VF_ITEMNAME,
+                					      VF_LONGDESCRIPTION         =:P25_VF_LONGDESCRIPTION,
+                					      VF_SUPPLIERITEMCODE        =:P25_VF_SUPPLIERITEMCODE,
+                					      VF_BARCODE                 =:P25_VF_BARCODE,
+                					      VF_LEVELZERO               =:P25_VF_LEVELZERO,
+                					      VF_LEVELONE                =:P25_VF_LEVELONE,
+                					      VF_LEVELTWO                =:P25_VF_LEVELTWO,
+                					      VF_LEVELTHREE              =:P25_VF_LEVELTHREE,
+                					      VF_UNITCODE                =:P25_VF_UNITCODE,
+                					      VF_BRANDCODE               =:P25_VF_BRANDCODE,
+                					      VF_ITEMTYPE                =:P25_VF_ITEMTYPE,
+                					      VF_ITEMSIZE                =:P25_VF_ITEMSIZE,
+                					      VF_MAINSUPPLIERCODE        =:P25_VF_MAINSUPPLIERCODE,
+                					      NF_AVERAGECOST             =:COST,
+                					      NF_WEIGHT                  =weight,
+                					      NF_VOLUME                  =volume,
+                					      VF_ISACTIVE                =:P25_VF_ISACTIVE,
+                					      VF_ISTAXABLE               =:P25_VF_ISTAXABLE,
+                					      VF_ISDISCOUNTED            =:P25_VF_ISTAXABLE,
+                					      VF_ISSCABLEBLE             =:P25_VF_ISTAXABLE,
+                					      VF_ISNEGATIVE              =:P25_VF_ISTAXABLE,
+                					      VF_ISBATCHREQ              =:P25_VF_ISBATCHREQ,
+                					      VF_MODIFIEDBY              =:SESSION_USER_CODE,
+                					      DF_MODIFICATIONDATE        =SYSDATE,
+                					      VF_TIMESTAMP               =TO_CHAR(SYSDATE,'dd-mm-rrrr:hh24:mi:ss')
+                					      
+                					 WHERE VF_ITEMCODE=:P25_VF_ITEMCODE
+                					 AND   VF_COMPANYCODE=R.VF_COMPANYCODE;
+                					 
+                					 --// Inserting iF not updated 
+                					 IF SQL%ROWCOUNT <=0 THEN 
+                					 	INSERT INTO TM_STOCKITEMS(VF_COMPANYCODE,
+                					 	                                   VF_ITEMCODE,
+                					 	                                   VF_ITEMNAME,
+                					 	                                   VF_LONGDESCRIPTION,
+                					 	                                   VF_SUPPLIERITEMCODE,
+                					 	                                   VF_BARCODE,
+                					 	                                   VF_LEVELZERO,
+                					 	                                   VF_LEVELONE,
+                					 	                                   VF_LEVELTWO,
+                					 	                                   VF_LEVELTHREE,
+                					 	                                   VF_UNITCODE,
+                					 	                                   VF_BRANDCODE,
+                					 	                                   VF_ITEMTYPE,
+                					 	                                   VF_ITEMSIZE,
+                					 	                                   VF_MAINSUPPLIERCODE,
+                					 	                                   NF_AVERAGECOST,
+                					 	                                   NF_WEIGHT,
+                					 	                                   NF_VOLUME,
+                					 	                                   VF_ISACTIVE,
+                					 	                                   VF_ISTAXABLE,
+                					 	                                   VF_ISDISCOUNTED,
+                					 	                                   VF_ISSCABLEBLE,
+                					 	                                   VF_ISNEGATIVE,
+                					 	                                   VF_ISBATCHREQ,
+                					 	                                   VF_CREATEDBY,
+                					 	                                   DF_CREATIONDATE,
+                					 	                                   VF_TIMESTAMP)
+                					 	                            VALUES(R.VF_COMPANYCODE,
+                					 	                                   :P25_VF_ITEMCODE,
+                					 	                                   :P25_VF_ITEMNAME,
+                					 	                                   :P25_VF_LONGDESCRIPTION,
+                					 	                                   :P25_VF_SUPPLIERITEMCODE,
+                					 	                                   :P25_VF_BARCODE,
+                					 	                                   :P25_VF_LEVELZERO,
+                					 	                                   :P25_VF_LEVELONE,
+                					 	                                   :P25_VF_LEVELTWO,
+                					 	                                   :P25_VF_LEVELTHREE,
+                					 	                                   :P25_VF_UNITCODE,
+                					 	                                   :P25_VF_BRANDCODE,
+                					 	                                   :P25_VF_ITEMTYPE,
+                					 	                                   :P25_VF_ITEMSIZE,
+                					 	                                   :P25_VF_MAINSUPPLIERCODE,
+                					 	                                   :P25_NF_AVERAGECOST,
+                					 	                                   :P25_NF_WEIGHT,
+                					 	                                   :P25_NF_VOLUME,
+                					 	                                   :P25_VF_ISACTIVE,
+                					 	                                   :P25_VF_ISTAXABLE,
+                					 	                                   :P25_VF_ISDISCOUNTED,
+                					 	                                   :P25_VF_ISSCABLEBLE,
+                					 	                                   :P25_VF_ISNEGATIVE,
+                					 	                                   :P25_VF_ISBATCHREQ,
+                					 	                                   :SESSION_USER_CODE,
+                					 	                                   SYSDATE,
+                					 	                                   TO_CHAR(SYSDATE,'DD-MM-RRRR:HH24:MI:SS'));
+                					 END IF;
+                END IF;
+                END LOOP;
+                
+                EXCEPTION WHEN OTHERS THEN 
+                    apex_error.add_error(
+                  p_message => 'Unknown Error while replicating Data '||sqlerrm
+                , p_display_location => apex_error.c_inline_in_notification
+                );
+                    raise ;
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: Saved success
+        }
+        advanced {
+            executionMappingIdentifier: 14410759840230838
+        }
+    )
+
+    process validate-barcode (
+        name: VALIDATE_BARCODE
+        type: executeCode
+        editableRegion: @sku-details
+        source {
+            plsqlCode:
+                ```plsql
+                Declare
+                   ln_error_code         Number;
+                   lv_error_msg          varchar2(4000);   
+                   CNT                   NUMBER(6);
+                Begin
+                FOR i IN 1..apex_application.g_f01.COUNT
+                LOOP
+                begin  
+                     
+                     	       begin
+                					select count(*)
+                					into   cnt
+                					from   tm_multiplebarcodes
+                					where  vf_companycode=:SESSION_COMPANY_CODE
+                					and   trim(upper(VF_BARCODE))=trim(upper(:P25_VF_BARCODE));
+                				exception when no_data_found then 
+                					cnt:=0;
+                				when others then 
+                					cnt:=1;
+                				end ;
+                				
+                				 if nvl(cnt,0)>0 then
+                                    ln_error_code:=10;
+                                    lv_error_msg:='This barcode is already assigned to Other Item.'||CNT||trim(upper(:P25_VF_BARCODE));
+                				   	:P25_VF_BARCODE:=null;
+                                 else
+                                   ln_error_code:=0;
+                                  lv_error_msg:=null;
+                				end if;
+                  
+                   
+                   
+                exception when others then 
+                     ln_error_code:=10;
+                     lv_error_msg:=sqlerrm||' Barcode '||:P25_VF_BARCODE;
+                end ;
+                END LOOP;
+                
+                /* below, the function return a JSON formatted string with the two returned values */
+                  apex_json.open_object;
+                  apex_json.open_array('output');
+                  apex_json.open_object;
+                  apex_json.write('lv_error_code', ln_error_code);
+                  apex_json.write('lv_error_msg', lv_error_msg);
+                  apex_json.close_object; 
+                  apex_json.close_array;
+                  apex_json.close_object;
+                
+                End;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 14410166194230832
+        }
+    )
+
+)
+

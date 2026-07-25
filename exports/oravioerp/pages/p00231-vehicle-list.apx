@@ -1,0 +1,155 @@
+page 231 (
+    name: Vehicle List
+    alias: VEHICLE-LIST
+    title: Vehicle List
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region vehicle-list (
+        name: Vehicle List
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select CLIENT_ID,
+                       VEHICLE_ID,
+                       REGISTRATION_NO,
+                       REGISTRATION_DATE,
+                       DESCRIPTION,
+                       CHASSIS_NO,
+                       ENGINE_NO,
+                       MAKE_YEAR,
+                       MODEL,
+                       CATEGORY,
+                       FUEL,
+                       FUEL_TANK,
+                       OWNER_TYPE,
+                       OWNER_DETAILS,
+                       DF_INSURANCEDATE,
+                       NF_INSURANCEVALIDMONTHS,
+                       PHOTO_PATH,
+                       IS_ACTIVE,
+                       DEACTIVE_DATE,
+                       CREATED_BY,
+                       CREATION_DATE,
+                       MODIFIED_BY,
+                       MODIFICATION_DATE,
+                       TIMESTAMP
+                  from RIM_VEHICLE
+                ```
+        }
+        orderBy {
+            type: item
+            item: {
+                itemName: P231_ORDER_BY
+                orderBys: {
+                    REGISTRATION_NO: "REGISTRATION_NO" asc
+                    DESCRIPTION: "DESCRIPTION" asc
+                }
+            }
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/cards-container
+            templateOptions: [
+                #DEFAULT#
+                t-CardsRegion--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        componentAppearance {
+            layout: float
+        }
+        title {
+            column: REGISTRATION_NO
+        }
+        body {
+            advancedFormatting: true
+            htmlExpression:
+                ```html
+                &DESCRIPTION.<br>
+                Registration Date: &REGISTRATION_DATE. <br>
+                Chasis No: &CHASSIS_NO.<br>
+                Engine No: &ENGINE_NO.<br>
+                Year: &MAKE_YEAR.<br>
+                Model: &MODEL.<br>
+                Category: &CATEGORY.<br>
+                Deisel or Petrol: &FUEL.<br>
+                Tank Capacith: &FUEL_TANK.<br>
+                ```
+        }
+    )
+
+    pageItem P231_ORDER_BY (
+        type: selectList
+        label {
+            label: Order By
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Registration No;REGISTRATION_NO,Registration Date;REGISTRATION_DATE
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @vehicle-list
+            slot: sortOrder
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        default {
+            type: static
+            staticValue: REGISTRATION_NO
+        }
+    )
+
+)
+

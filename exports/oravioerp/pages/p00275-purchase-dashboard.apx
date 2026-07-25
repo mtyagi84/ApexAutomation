@@ -1,0 +1,1229 @@
+page 275 (
+    name: Purchase Dashboard
+    alias: PURCHASE-DASHBOARD
+    title: Purchase Dashboard
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    css {
+        inline:
+            ```css
+            /* ================================================================
+               ORAVIO ERP — Dashboard KPI Cards
+               RIGVEDAM INNOVATIONS
+               ================================================================ */
+            
+            /* ----------------------------------------------------------------
+               KPI GRID — 4 columns desktop, 4 tablet, 2 mobile
+               ---------------------------------------------------------------- */
+            .kpi-grid {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 10px;
+                padding: 4px 0 16px;
+                width: 100%;
+                box-sizing: border-box;
+            }
+            
+            @media (max-width: 900px) {
+                .kpi-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+            }
+            @media (max-width: 600px) {
+                .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+            }
+            
+            /* ----------------------------------------------------------------
+               KPI CARD — Compact base
+               ---------------------------------------------------------------- */
+            .kpi-card {
+                background: #e0ebe0;
+                border: 1px solid rgba(245, 197, 24, 0.22);
+                border-radius: 12px;
+                padding: 14px 12px 12px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 6px;
+                position: relative;
+                overflow: hidden;
+                transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+                cursor: default;
+            }
+            
+            /* Gold top accent bar */
+            .kpi-card::before {
+                content: '';
+                position: absolute;
+                top: 0; left: 0; right: 0;
+                height: 2px;
+                background: linear-gradient(90deg, #8a6000, #f5c518, #ffe066, #f5c518, #8a6000);
+                border-radius: 12px 12px 0 0;
+            }
+            
+            /* ----------------------------------------------------------------
+               CLICKABLE CARD — Visual affordance
+               ---------------------------------------------------------------- */
+            a.kpi-card,
+            a.kpi-card:visited {
+                text-decoration: none;
+                color: inherit;
+                cursor: pointer;
+            }
+            
+            /* Always-visible top-right link icon */
+            .kpi-card.kpi-clickable::after {
+                content: '\f08e';                /* fa-external-link */
+                font-family: FontAwesome;
+                position: absolute;
+                top: 8px;
+                right: 9px;
+                font-size: 9px;
+                color: rgba(25, 25, 22, 0.4);
+                transition: color 0.18s ease, transform 0.18s ease;
+            }
+            
+            /* Bottom-right animated chevron — always visible, pulses subtly */
+            .kpi-card.kpi-clickable .kpi-label::after {
+                content: '  ›';
+                color: rgba(245, 197, 24, 0.45);
+                font-size: 12px;
+                font-weight: 400;
+                animation: kpi-chevron-pulse 2s ease-in-out infinite;
+            }
+            
+            @keyframes kpi-chevron-pulse {
+                0%, 100% { opacity: 0.45; transform: translateX(0); }
+                50%       { opacity: 0.90; transform: translateX(2px); }
+            }
+            
+            /* On hover — brighter icon + stronger border signal */
+            .kpi-card.kpi-clickable:hover::after {
+                color: rgba(245, 197, 24, 0.90);
+                transform: scale(1.15);
+            }
+            
+            .kpi-card.kpi-clickable:hover .kpi-label::after {
+                animation: none;
+                opacity: 1;
+                color: #f5c518;
+            }
+            
+            /* Active / pressed state */
+            .kpi-card.kpi-clickable:active {
+                transform: translateY(-1px) scale(0.98);
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.40);
+            }
+            
+            .kpi-card:hover {
+                transform: translateY(-3px);
+                border-color: rgba(245, 197, 24, 0.55);
+                box-shadow:
+                    0 6px 20px rgba(0, 0, 0, 0.45),
+                    0 0 14px rgba(245, 197, 24, 0.08);
+            }
+            
+            /* ----------------------------------------------------------------
+               KPI ICON — Compact circle
+               ---------------------------------------------------------------- */
+            .kpi-icon {
+                width: 36px;
+                height: 36px;
+                border-radius: 50%;
+                background: rgba(245, 197, 24, 0.08);
+                border: 1px solid rgba(245, 197, 24, 0.18);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-shrink: 0;
+            }
+            
+            .kpi-icon .fa {
+                font-size: 15px;
+                color: rgba(8, 92, 37, 0.8);
+            }
+            
+            /* ----------------------------------------------------------------
+               KPI VALUE
+               ---------------------------------------------------------------- */
+            .kpi-value {
+                font-size: 22px;
+                font-weight: 700;
+                color: #0f0c00;
+                line-height: 1;
+                letter-spacing: -0.3px;
+                text-align: center;
+            }
+            
+            /* ----------------------------------------------------------------
+               KPI LABEL
+               ---------------------------------------------------------------- */
+            .kpi-label {
+                font-size: 9px;
+                font-weight: 600;
+                color: rgba(21, 20, 16, 0.6);
+                text-transform: uppercase;
+                letter-spacing: 0.8px;
+                text-align: center;
+                line-height: 1.3;
+            }
+            
+            /* ----------------------------------------------------------------
+               WARNING VARIANT — amber tint (pending items)
+               ---------------------------------------------------------------- */
+            .kpi-card.kpi-warning {
+                background: #e0ebe0;
+                border-color: rgba(245, 155, 24, 0.28);
+            }
+            
+            .kpi-card.kpi-warning::before {
+                background: linear-gradient(90deg, #7a3d00, #e07800, #f5a818, #e07800, #7a3d00);
+            }
+            
+            .kpi-card.kpi-warning:hover {
+                border-color: rgba(245, 155, 24, 0.60);
+                box-shadow:
+                    0 6px 20px rgba(0, 0, 0, 0.45),
+                    0 0 14px rgba(245, 140, 24, 0.10);
+            }
+            
+            .kpi-card.kpi-warning .kpi-icon {
+                background: rgba(245, 140, 24, 0.10);
+                border-color: rgba(245, 140, 24, 0.22);
+            }
+            
+            .kpi-card.kpi-warning .kpi-icon .fa {
+                color: rgba(245, 155, 24, 0.90);
+            }
+            
+            .kpi-card.kpi-warning .kpi-value {
+                color: #f5a818;
+            }
+            
+            /* ----------------------------------------------------------------
+               HIGHLIGHT VARIANT — Total Procurement Value
+               ---------------------------------------------------------------- */
+            .kpi-card.kpi-highlight {
+                background: #e0ebe0;
+                border-color: rgba(245, 197, 24, 0.40);
+            }
+            
+            .kpi-card.kpi-highlight::before {
+                height: 2px;
+                background: linear-gradient(90deg, #c47a00, #f5c518, #ffe066, #f5c518, #c47a00);
+            }
+            
+            .kpi-card.kpi-highlight .kpi-icon {
+                background: rgba(245, 197, 24, 0.10);
+                border-color: rgba(245, 197, 24, 0.30);
+                width: 38px;
+                height: 38px;
+            }
+            
+            .kpi-card.kpi-highlight .kpi-icon .fa {
+                font-size: 16px;
+                color: #f5c518;
+            }
+            
+            .kpi-card.kpi-highlight .kpi-value {
+                font-size: 18px;
+                color: #070600;
+                font-weight: 800;
+            }
+            
+            .kpi-card.kpi-highlight .kpi-label {
+                color: rgba(9, 7, 1, 0.55);
+            }
+            
+            .kpi-card.kpi-highlight:hover {
+                border-color: rgba(245, 197, 24, 0.70);
+                box-shadow:
+                    0 6px 20px rgba(0, 0, 0, 0.50),
+                    0 0 18px rgba(245, 197, 24, 0.12);
+            }
+            
+            /* ================================================================
+               APPROVAL PENDING SECTION
+               ================================================================ */
+            
+            .apv-section {
+                background: #F0EDE8;
+                border: 1px solid rgba(245, 155, 24, 0.28);
+                border-radius: 12px;
+                overflow: hidden;
+            }
+            
+            /* Header bar */
+            .apv-header {
+                background: linear-gradient(90deg, #1a0e00, #2a1400);
+                border-bottom: 1px solid rgba(245, 155, 24, 0.25);
+                padding: 10px 14px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                position: relative;
+            }
+            
+            .apv-header::before {
+                content: '';
+                position: absolute;
+                top: 0; left: 0; right: 0;
+                height: 2px;
+                background: linear-gradient(90deg, #7a3d00, #e07800, #f5a818, #e07800, #7a3d00);
+            }
+            
+            .apv-header .fa {
+                color: #f5a818;
+                font-size: 13px;
+            }
+            
+            .apv-header span {
+                color: #f5c070;
+                font-size: 11px;
+                font-weight: 700;
+                letter-spacing: 1px;
+                text-transform: uppercase;
+                flex: 1;
+            }
+            
+            /* Total badge in header */
+            .apv-header-total {
+                background: rgba(245, 140, 24, 0.18);
+                border: 1px solid rgba(245, 140, 24, 0.35);
+                border-radius: 20px;
+                color: #080500 !important;
+                font-size: 10px !important;
+                font-weight: 700 !important;
+                padding: 1px 8px;
+                letter-spacing: 0 !important;
+                flex: 0 !important;
+            }
+            
+            /* Rows list */
+            .apv-list {
+                padding: 4px 0;
+            }
+            
+            /* Individual row */
+            .apv-row {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 9px 14px;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+                text-decoration: none;
+                transition: background 0.15s ease;
+                cursor: default;
+            }
+            
+            .apv-row:last-child {
+                border-bottom: none;
+            }
+            
+            a.apv-row {
+                cursor: pointer;
+            }
+            
+            a.apv-row:hover {
+                background: rgba(245, 155, 24, 0.06);
+                text-decoration: none;
+            }
+            
+            a.apv-row:hover .apv-label {
+                color: #f5c518;
+            }
+            
+            /* Icon */
+            .apv-icon .fa {
+                font-size: 13px;
+                color: rgba(245, 155, 24, 0.55);
+                width: 16px;
+                text-align: center;
+            }
+            
+            /* Label */
+            .apv-label {
+                flex: 1;
+                font-size: 12px;
+                font-weight: 500;
+                color: rgba(5, 3, 0, 0.8);
+                letter-spacing: 0.2px;
+                transition: color 0.15s;
+            }
+            
+            /* Count badge */
+            .apv-badge {
+                background: rgba(255, 255, 255, 0.06);
+                border: 1px solid rgba(255, 255, 255, 0.10);
+                border-radius: 20px;
+                color: rgba(10, 8, 0, 0.6);
+                font-size: 10px;
+                font-weight: 700;
+                padding: 1px 8px;
+                min-width: 24px;
+                text-align: center;
+            }
+            
+            /* Badge when count > 0 — amber alert */
+            .apv-badge.apv-badge-alert {
+                background: rgba(245, 140, 24, 0.15);
+                border-color: rgba(245, 140, 24, 0.35);
+                color: #060401;
+            }
+            
+            /* Row highlight when count > 0 */
+            .apv-row.apv-urgent .apv-icon .fa {
+                color: rgba(245, 155, 24, 0.80);
+            }
+            
+            /* ================================================================
+               RECENT TRANSACTIONS SECTION
+               ================================================================ */
+            
+            .rct-section {
+                background: #0b1e0b;
+                border: 1px solid rgba(245, 197, 24, 0.22);
+                border-radius: 12px;
+                overflow: hidden;
+            }
+            
+            /* Header bar */
+            .rct-header {
+                background: linear-gradient(90deg, #071407, #0f2010);
+                border-bottom: 1px solid rgba(245, 197, 24, 0.15);
+                padding: 10px 14px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                position: relative;
+            }
+            
+            .rct-header::before {
+                content: '';
+                position: absolute;
+                top: 0; left: 0; right: 0;
+                height: 2px;
+                background: linear-gradient(90deg, #8a6000, #f5c518, #ffe066, #f5c518, #8a6000);
+            }
+            
+            .rct-header .fa {
+                color: rgba(245, 197, 24, 0.75);
+                font-size: 13px;
+            }
+            
+            .rct-header span {
+                color: #f0e8c8;
+                font-size: 11px;
+                font-weight: 700;
+                letter-spacing: 1px;
+                text-transform: uppercase;
+            }
+            
+            /* Rows list */
+            .rct-list {
+                padding: 4px 0;
+            }
+            
+            /* Individual row */
+            .rct-row {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 9px 14px;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+                text-decoration: none;
+                transition: background 0.15s ease;
+            }
+            
+            .rct-row:last-child {
+                border-bottom: none;
+            }
+            
+            a.rct-row:hover {
+                background: rgba(245, 197, 24, 0.05);
+                text-decoration: none;
+            }
+            
+            a.rct-row:hover .rct-label {
+                color: #f5c518;
+            }
+            
+            a.rct-row:hover .rct-arrow .fa {
+                color: rgba(245, 197, 24, 0.80);
+                transform: translateX(3px);
+            }
+            
+            /* Icon */
+            .rct-icon .fa {
+                font-size: 13px;
+                color: rgba(245, 197, 24, 0.45);
+                width: 16px;
+                text-align: center;
+            }
+            
+            /* Label */
+            .rct-label {
+                flex: 1;
+                font-size: 12px;
+                font-weight: 500;
+                color: rgba(220, 200, 150, 0.75);
+                letter-spacing: 0.2px;
+                transition: color 0.15s;
+            }
+            
+            /* Arrow */
+            .rct-arrow .fa {
+                font-size: 12px;
+                color: rgba(245, 197, 24, 0.25);
+                transition: color 0.15s ease, transform 0.15s ease;
+            }
+            
+            /* ================================================================
+               RECENT TRANSACTIONS — Inline Table Widget
+               ================================================================ */
+            
+            .rct-widget {
+                display: flex;
+                flex-direction: column;
+                gap: 14px;
+            }
+            
+            /* ---- Section block ---- */
+            .rct-block {
+                background: #F0EDE8;
+                border: 1px solid rgba(245, 197, 24, 0.20);
+                border-radius: 12px;
+                overflow: hidden;
+            }
+            
+            /* ---- Section header ---- */
+            .rct-block-header {
+                background: linear-gradient(90deg, #071407, #0f2010);
+                border-bottom: 1px solid rgba(245, 197, 24, 0.13);
+                padding: 9px 14px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                position: relative;
+            }
+            
+            .rct-block-header::before {
+                content: '';
+                position: absolute;
+                top: 0; left: 0; right: 0;
+                height: 2px;
+                background: linear-gradient(90deg, #8a6000, #f5c518, #ffe066, #f5c518, #8a6000);
+            }
+            
+            .rct-block-header .fa {
+                color: rgba(245, 197, 24, 0.70);
+                font-size: 12px;
+            }
+            
+            .rct-block-header span {
+                color: #f0e8c8;
+                font-size: 11px;
+                font-weight: 700;
+                letter-spacing: 0.9px;
+                text-transform: uppercase;
+            }
+            
+            /* ---- Table wrapper (scroll on small screens) ---- */
+            .rct-table-wrap {
+                overflow-x: auto;
+            }
+            
+            /* ---- Table ---- */
+            .rct-table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 12px;
+            }
+            
+            /* Header row */
+            .rct-table thead tr {
+                background: rgba(245, 197, 24, 0.04);
+                border-bottom: 1px solid rgba(245, 197, 24, 0.12);
+            }
+            
+            .rct-table th {
+                padding: 8px 12px;
+                color: rgba(5, 4, 0, 0.6);
+                font-size: 10px;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: 0.7px;
+                text-align: left;
+                white-space: nowrap;
+            }
+            
+            /* Body rows */
+            .rct-table tbody tr {
+                border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+                transition: background 0.12s ease;
+            }
+            
+            .rct-table tbody tr:last-child {
+                border-bottom: none;
+            }
+            
+            .rct-table tbody tr:hover {
+                background: rgba(195, 240, 147, 0.04);
+            }
+            
+            .rct-table td {
+                padding: 8px 12px;
+                color: #080600;
+                vertical-align: middle;
+                white-space: nowrap;
+            }
+            
+            /* Document number column */
+            .rct-table td.rct-docno {
+                color: #080600;
+                font-weight: 600;
+                font-size: 12px;
+            }
+            
+            /* Date column */
+            .rct-table td.rct-date {
+                color: #080600;
+                font-size: 11px;
+            }
+            
+            /* Amount column */
+            .rct-table td.rct-amount {
+                color: #093b03;
+                font-weight: 600;
+                text-align: right;
+            }
+            
+            /* ---- Status badges ---- */
+            .rct-status {
+                display: inline-block;
+                font-size: 9px;
+                font-weight: 700;
+                letter-spacing: 0.6px;
+                text-transform: uppercase;
+                padding: 2px 8px;
+                border-radius: 20px;
+                white-space: nowrap;
+            }
+            
+            .rct-status.rct-pending {
+                background: rgba(245, 155, 24, 0.12);
+                border: 1px solid rgba(245, 155, 24, 0.35);
+                color: #f5a818;
+            }
+            
+            .rct-status.rct-approved {
+                background: rgba(50, 180, 80, 0.10);
+                border: 1px solid rgba(50, 180, 80, 0.30);
+                color: #5fd47a;
+            }
+            
+            .rct-status.rct-closed {
+                background: rgba(100, 150, 245, 0.10);
+                border: 1px solid rgba(100, 150, 245, 0.25);
+                color: #8ab4f8;
+            }
+            
+            .rct-status.rct-cancelled {
+                background: rgba(200, 60, 60, 0.10);
+                border: 1px solid rgba(200, 60, 60, 0.25);
+                color: #e07070;
+            }
+            
+            
+            
+            
+            /* ============================================================
+               ORAVIO ERP — PI Lifecycle Report Styles
+               RIGVEDAM INNOVATIONS
+               Apply as inline CSS on the APEX page that contains the
+               FUN_PI_LIFECYCLE_HTML Dynamic Content region.
+               ============================================================ */
+            
+            
+            /* ---- Widget outer shell ----------------------------------- */
+            .pil-widget {
+                background    : #F0EDE8;
+                border        : 1px solid rgba(245, 197, 24, 0.22);
+                border-radius : 8px;
+                overflow      : hidden;
+                font-family   : inherit;
+                margin        : 0;
+            }
+            
+            
+            /* ---- Header bar ------------------------------------------- */
+            .pil-header {
+                display        : flex;
+                align-items    : center;
+                gap            : 10px;
+                padding        : 11px 18px;
+                background     : rgba(246, 245, 242, 0.07);
+                border-bottom  : 2px solid #f5c518;
+                color          : #090909;
+                font-size      : 0.92rem;
+                font-weight    : 700;
+                letter-spacing : 0.04em;
+            }
+            .pil-header .fa {
+                font-size : 0.95rem;
+                opacity   : 0.88;
+            }
+            
+            
+            /* ---- Scrollable wrapper ----------------------------------- */
+            .pil-table-wrap {
+                overflow-x                : auto;
+                overflow-y                : auto;
+                max-height                : 65vh;
+                -webkit-overflow-scrolling: touch;
+            }
+            /* Thin custom scrollbar (webkit) */
+            .pil-table-wrap::-webkit-scrollbar {
+                width  : 6px;
+                height : 6px;
+            }
+            .pil-table-wrap::-webkit-scrollbar-track { background: #0d1f0d; }
+            .pil-table-wrap::-webkit-scrollbar-thumb {
+                background    : rgba(245, 197, 24, 0.35);
+                border-radius : 3px;
+            }
+            .pil-table-wrap::-webkit-scrollbar-thumb:hover {
+                background: rgba(245, 197, 24, 0.6);
+            }
+            
+            
+            /* ---- Table base ------------------------------------------- */
+            .pil-table {
+                border-collapse : collapse;
+                font-size       : 0.78rem;
+                color           : #000700;
+                width           : max-content;
+                min-width       : 100%;
+            }
+            
+            
+            /* ============================================================
+               THEAD — Stage group row
+               ============================================================ */
+            .pil-group-row th.pil-grp {
+                padding        : 8px 16px;
+                text-align     : center;
+                font-weight    : 700;
+                font-size      : 0.80rem;
+                letter-spacing : 0.05em;
+                white-space    : nowrap;
+            }
+            .pil-group-row .fa {
+                margin-right : 5px;
+                opacity      : 0.80;
+            }
+            
+            /* Stage background tints */
+            .pil-grp-pi  { background: #F0EDE8; color: #000700; }
+            .pil-grp-rfq { background: #F0EDE8; color: #000700; }
+            .pil-grp-vq  { background: #F0EDE8; color: #000700; }
+            .pil-grp-po  { background: #F0EDE8; color: #000700; }
+            
+            
+            /* ============================================================
+               THEAD — Column label row
+               ============================================================ */
+            .pil-col-row th {
+                padding        : 6px 10px;
+                background     : #F0EDE8;
+                color          : #000400;
+                font-weight    : 600;
+                font-size      : 0.72rem;
+                text-transform : uppercase;
+                letter-spacing : 0.05em;
+                white-space    : nowrap;
+                border-bottom  : 1px solid rgba(245, 197, 24, 0.15);
+            }
+            
+            
+            /* ============================================================
+               Stage divider — shared by <th> and <td>
+               Applied to the first column of every non-PI stage group.
+               CSS class: pil-stage
+               ============================================================ */
+            .pil-table th.pil-stage,
+            .pil-table td.pil-stage {
+                border-left : 2px solid rgba(245, 197, 24, 0.38);
+            }
+            
+            
+            /* ============================================================
+               DATA ROWS
+               ============================================================ */
+            .pil-table tbody tr {
+                border-bottom : 1px solid rgba(255, 255, 255, 0.04);
+                transition    : background 0.12s;
+            }
+            .pil-table tbody tr:nth-child(even) {
+                background: rgba(255, 255, 255, 0.022);
+            }
+            .pil-table tbody tr:hover {
+                background: rgba(245, 197, 24, 0.055);
+            }
+            
+            
+            /* ---- Cell base -------------------------------------------- */
+            .pil-table td {
+                padding         : 6px 10px;
+                vertical-align  : middle;
+                white-space     : nowrap;
+                color           : #b8d0b8;
+            }
+            
+            
+            /* ---- Document number  (gold monospace) ------------------- */
+            .pil-table .pil-docno {
+                font-family    : 'Courier New', Courier, monospace;
+                font-size      : 0.76rem;
+                color          : #020202;
+                font-weight    : 600;
+                letter-spacing : 0.02em;
+            }
+            
+            /* ---- Date columns ---------------------------------------- */
+            .pil-table .pil-date {
+                font-size : 0.74rem;
+                color     : #020202;
+            }
+            
+            /* ---- User name columns (italic muted green) --------------- */
+            .pil-table .pil-user {
+                font-size  : 0.75rem;
+                color      : #020202;
+                font-style : italic;
+            }
+            
+            /* ---- Approved On date (brighter green — signals completion) */
+            .pil-table .pil-auth {
+                color       : #020202;
+                font-style  : normal;
+                font-weight : 500;
+            }
+            
+            
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region department-wise-indent-bar-chart (
+        name: Department Wise Indent  (Bar Chart)
+        type: chart
+        layout {
+            sequence: 80
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+        chartLayout {
+            height: 400
+        }
+        legend {
+            show: false
+        }
+
+        series department-wise-indent-bar-chart (
+            name: Department Wise Indent  (Bar Chart)
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT
+                        NVL(D.DEPT_NAME, 'Not Assigned')  AS DEPARTMENT_NAME,
+                        COUNT(*)                           AS INDENT_COUNT
+                    FROM
+                        RIH_PURCHASE_REQUISITION  R
+                        LEFT JOIN RIM_DEPARTMENT  D
+                            ON  D.CLIENT_ID = R.CLIENT_ID
+                            AND D.DEPT_ID   = R.DEPARTMENT_ID
+                    WHERE
+                        R.CLIENT_ID                    = :SESSION_COMPANY_CODE
+                        AND NVL(R.IS_CANCELLED, 'N')  = 'N'
+                    GROUP BY
+                        D.DEPT_NAME
+                    ORDER BY
+                        INDENT_COUNT DESC;
+                    ```
+            }
+            columnMapping {
+                label: DEPARTMENT_NAME
+                value: INDENT_COUNT
+            }
+        )
+
+        axis x (
+            name: x
+            minorTicks {
+                show: false
+            }
+        )
+
+        axis y (
+            name: y
+            value {
+                format: decimal
+                decimalPlaces: 0
+                formatScaling: none
+            }
+            minorTicks {
+                show: false
+            }
+        )
+
+    )
+
+    region kpi (
+        name: KPI
+        type: dynamicContent
+        source {
+            plsqlFunctionBody: return FUN_PROCUREMENT_KPI_HTML (P_CLIENT_ID => :SESSION_COMPANY_CODE);
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region life-cycle (
+        name: Life Cycle
+        type: dynamicContent
+        source {
+            plsqlFunctionBody:
+                ```plsql
+                return FUN_PI_LIFECYCLE_HTML (
+                    P_CLIENT_ID => :SESSION_COMPANY_CODE
+                );
+                ```
+        }
+        layout {
+            sequence: 100
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-md
+            ]
+        }
+    )
+
+    region monthly-procurement-trend-line-chart (
+        name: Monthly Procurement Trend  (Line Chart)
+        type: chart
+        layout {
+            sequence: 60
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+        chart {
+            type: lineWithArea
+        }
+        chartLayout {
+            height: 400
+        }
+        legend {
+            show: false
+        }
+
+        series monthly-procurement-trend-line-chart (
+            name: Monthly Procurement Trend  (Line Chart)
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT
+                        TO_CHAR(TRUNC(ORDER_DATE, 'MM'), 'Mon-YYYY')  AS MONTH_LABEL,
+                        NVL(SUM(FINAL_AMOUNT), 0)                      AS TOTAL_PO_VALUE,
+                        TRUNC(ORDER_DATE, 'MM')                        AS SORT_KEY
+                    FROM
+                        RIH_PURCHASE_ORDER
+                    WHERE
+                        CLIENT_ID                    = :SESSION_COMPANY_CODE
+                        AND NVL(AUTH_FLAG,   'N')   = 'Y'
+                        AND NVL(IS_CANCELED, 'N')   = 'N'
+                        AND ORDER_DATE              >= ADD_MONTHS(TRUNC(SYSDATE, 'MM'), -11)
+                    GROUP BY
+                        TRUNC(ORDER_DATE, 'MM'),
+                        TO_CHAR(TRUNC(ORDER_DATE, 'MM'), 'Mon-YYYY')
+                    ORDER BY
+                        TRUNC(ORDER_DATE, 'MM');
+                    ```
+            }
+            columnMapping {
+                label: MONTH_LABEL
+                value: TOTAL_PO_VALUE
+            }
+        )
+
+        axis x (
+            name: x
+            minorTicks {
+                show: false
+            }
+        )
+
+        axis y (
+            name: y
+            value {
+                format: decimal
+                decimalPlaces: 0
+                formatScaling: none
+            }
+            minorTicks {
+                show: false
+            }
+        )
+
+    )
+
+    region pending-for-approval (
+        name: Pending For Approval
+        type: dynamicContent
+        source {
+            plsqlFunctionBody: return FUN_PENDING_APPROVALS_HTML(P_CLIENT_ID => :SESSION_COMPANY_CODE);
+        }
+        layout {
+            sequence: 92
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: [
+                #DEFAULT#
+                margin-top-md
+            ]
+        }
+    )
+
+    region po-status-distribution-pie-chart (
+        name: PO Status Distribution  (Pie Chart)
+        type: chart
+        layout {
+            sequence: 90
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+        chart {
+            type: pie
+        }
+        chartLayout {
+            height: 400
+        }
+        value {
+            format: decimal
+            decimalPlaces: 0
+            formatScaling: none
+        }
+
+        series po-status-distribution-pie-chart (
+            name: PO Status Distribution  (Pie Chart)
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT
+                        STATUS_LABEL,
+                        COUNT(*) AS PO_COUNT
+                    FROM (
+                        SELECT
+                            CASE
+                                WHEN NVL(IS_CANCELED, 'N') = 'Y'                                        THEN 'Cancelled'
+                                WHEN NVL(CLOSE_FLAG,  'N') = 'Y'                                        THEN 'Closed'
+                                WHEN NVL(AUTH_FLAG,   'N') = 'Y' AND NVL(IS_CANCELED, 'N') = 'N'        THEN 'Approved'
+                                WHEN NVL(AUTH_FLAG,   'N') = 'N' AND NVL(IS_CANCELED, 'N') = 'N'        THEN 'Pending Approval'
+                                ELSE 'Other'
+                            END AS STATUS_LABEL
+                        FROM
+                            RIH_PURCHASE_ORDER
+                        WHERE
+                            CLIENT_ID = :SESSION_COMPANY_CODE
+                    )
+                    GROUP BY
+                        STATUS_LABEL
+                    ORDER BY
+                        CASE STATUS_LABEL
+                            WHEN 'Pending Approval' THEN 1
+                            WHEN 'Approved'         THEN 2
+                            WHEN 'Closed'           THEN 3
+                            WHEN 'Cancelled'        THEN 4
+                            ELSE                         5
+                        END;
+                    
+                    ```
+            }
+            columnMapping {
+                label: STATUS_LABEL
+                value: PO_COUNT
+            }
+            label {
+                show: true
+            }
+        )
+
+    )
+
+    region recent-transactions (
+        name: Recent Transactions
+        type: dynamicContent
+        source {
+            plsqlFunctionBody: return FUN_RECENT_TRANSACTIONS_HTML(P_CLIENT_ID => :SESSION_COMPANY_CODE);
+        }
+        layout {
+            sequence: 91
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region vendor-wise-purchase-bar-chart (
+        name: Vendor Wise Purchase  (Bar Chart)
+        type: chart
+        layout {
+            sequence: 70
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+        chartLayout {
+            height: 400
+        }
+        legend {
+            show: false
+        }
+
+        series vendor-wise-purchase-bar-chart (
+            name: Vendor Wise Purchase  (Bar Chart)
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT
+                        NVL(L.ACCOUNT_NAME, 'Unknown Vendor')  AS VENDOR_NAME,
+                        NVL(SUM(P.FINAL_AMOUNT), 0)            AS TOTAL_VALUE
+                    FROM
+                        RIH_PURCHASE_ORDER  P
+                        LEFT JOIN RIM_LEDGERS L
+                            ON  L.CLIENT_ID  = P.CLIENT_ID
+                            AND L.ACCOUNT_ID = P.SUPPLIER_ID
+                    WHERE
+                        P.CLIENT_ID                  = :SESSION_COMPANY_CODE
+                        AND NVL(P.AUTH_FLAG,   'N') = 'Y'
+                        AND NVL(P.IS_CANCELED, 'N') = 'N'
+                    GROUP BY
+                        L.ACCOUNT_NAME
+                    ORDER BY
+                        TOTAL_VALUE DESC
+                    FETCH FIRST 10 ROWS ONLY;
+                    ```
+            }
+            columnMapping {
+                label: VENDOR_NAME
+                value: TOTAL_VALUE
+            }
+        )
+
+        axis x (
+            name: x
+            minorTicks {
+                show: false
+            }
+        )
+
+        axis y (
+            name: y
+            value {
+                format: decimal
+                decimalPlaces: 0
+                formatScaling: none
+            }
+            minorTicks {
+                show: false
+            }
+        )
+
+    )
+
+    region workflow (
+        name: Workflow
+        type: dynamicContent
+        source {
+            plsqlFunctionBody: return FUN_APPROVAL_WORKFLOW_STATUS (p_client_id => :SESSION_COMPANY_CODE) ;
+        }
+        layout {
+            sequence: 110
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+)
+

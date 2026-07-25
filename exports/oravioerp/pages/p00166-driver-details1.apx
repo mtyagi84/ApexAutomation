@@ -1,0 +1,656 @@
+page 166 (
+    name: Driver Details
+    alias: DRIVER-DETAILS1
+    title: Driver Details
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    css {
+        inline: .V{display:none}
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region driver-details (
+        name: Driver Details
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                WITH MASTERDATA AS ( select  ACCOUNT_NAME, ACCOUNT_ID from RIM_LEDGERS )
+                select CLIENT_ID,
+                       DRIVER_ID,
+                       DRIVER_NAME,
+                       MOBILE_NO,
+                       DATE_OF_JOINING,
+                       NATIONAL_ID,
+                       LICENSE_NO,
+                       ISSUE_DATE,
+                       EXPIRY_DATE,
+                       ADDRESS,
+                       PHOTO_PATH,
+                       IS_ACTIVE,
+                       DEACTIVE_DATE,
+                       CREATED_BY,
+                       CREATION_DATE,
+                       MODIFIED_BY,
+                       MODIFICATION_DATE,
+                       TIMESTAMP,
+                       D.ACCOUNT_ID,
+                TOTAL_SALARY,
+                A.ACCOUNT_NAME,
+                NVL(mime_type, 'image/jpeg') as mime_type,
+                CASE 
+                         WHEN dbms_lob.getlength(PHOTO_PATH) > 0 
+                         THEN apex_util.get_blob_file_src('PHOTO_PATH', DRIVER_ID)
+                       END AS image_url
+                       
+                  from RIM_DRIVER D, MASTERDATA  A
+                  WHERE CLIENT_ID = :SESSION_COMPANY_CODE
+                  and D.ACCOUNT_ID=A.ACCOUNT_ID(+)
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 168
+                items: {
+                    P168_CLIENT_ID: \#CLIENT_ID#\
+                    P168_DRIVER_ID: \#DRIVER_ID#\
+                }
+                action: resetPagination
+            }
+            linkIcon: <span role="img" aria-label="Edit"><span class="fa fa-edit &P166_ACTION." aria-hidden="true" title="Edit"></span></span>
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        advanced {
+            savedReportMappingIdentifier: 23771810593920380
+        }
+
+        column ACCOUNT_ID (
+            type: hidden
+            heading {
+                heading: Account Code
+            }
+            layout {
+                sequence: 28
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: V
+            }
+        )
+
+        column ACCOUNT_NAME (
+            type: plainText
+            heading {
+                heading: Account Name
+            }
+            layout {
+                sequence: 68
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AA
+            }
+        )
+
+        column ADDRESS (
+            type: plainText
+            heading {
+                heading: Address
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column CLIENT_ID (
+            type: hidden
+            heading {
+                heading: Vf CLIENT_ID
+            }
+            layout {
+                sequence: 0
+            }
+            source {
+                primaryKey: true
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column CREATED_BY (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Created By
+            }
+            lov {
+                lov: @lov-username
+            }
+            layout {
+                sequence: 14
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column CREATION_DATE (
+            type: plainText
+            heading {
+                heading: Creation Date
+            }
+            layout {
+                sequence: 15
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: O
+            }
+        )
+
+        column DATE_OF_JOINING (
+            type: plainText
+            heading {
+                heading: Date of Joining
+            }
+            layout {
+                sequence: 5
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column DEACTIVE_DATE (
+            type: plainText
+            heading {
+                heading: Deactive Date
+            }
+            layout {
+                sequence: 13
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column DRIVER_ID (
+            type: hidden
+            heading {
+                heading: Vf Driverid
+            }
+            layout {
+                sequence: 0
+            }
+            source {
+                primaryKey: true
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column DRIVER_NAME (
+            type: plainText
+            heading {
+                heading: Driver Name
+            }
+            layout {
+                sequence: 3
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column EXPIRY_DATE (
+            type: plainText
+            heading {
+                heading: Expiry Date
+            }
+            layout {
+                sequence: 9
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column IMAGE_URL (
+            type: displayImage
+            heading {
+                heading: Image Url
+            }
+            layout {
+                sequence: 58
+            }
+            blobAttributes {
+                tableName: RIM_DRIVER
+                blobColumn: PHOTO_PATH
+                primaryKeyColumn1: DRIVER_ID
+                mimeTypeColumn: MIME_TYPE
+                filenameColumn: FILE_NAME
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: Z
+            }
+        )
+
+        column ISSUE_DATE (
+            type: plainText
+            heading {
+                heading: Issue Date
+            }
+            layout {
+                sequence: 8
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column IS_ACTIVE (
+            type: plainText
+            heading {
+                heading: Is Active?
+            }
+            layout {
+                sequence: 12
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column LICENSE_NO (
+            type: plainText
+            heading {
+                heading: License No
+            }
+            layout {
+                sequence: 7
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column MIME_TYPE (
+            type: plainText
+            heading {
+                heading: Mime Type
+            }
+            layout {
+                sequence: 48
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: X
+            }
+        )
+
+        column MOBILE_NO (
+            type: plainText
+            heading {
+                heading: Mobile No
+            }
+            layout {
+                sequence: 4
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column MODIFICATION_DATE (
+            type: plainText
+            heading {
+                heading: Modification Date
+            }
+            layout {
+                sequence: 17
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: Q
+            }
+        )
+
+        column MODIFIED_BY (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Modified By
+            }
+            lov {
+                lov: @lov-username
+            }
+            layout {
+                sequence: 16
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column NATIONAL_ID (
+            type: plainText
+            heading {
+                heading: National ID
+            }
+            layout {
+                sequence: 6
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column PHOTO_PATH (
+            type: plainText
+            heading {
+                heading: Photo Path
+            }
+            layout {
+                sequence: 11
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column TIMESTAMP (
+            type: plainText
+            heading {
+                heading: Timestamp
+            }
+            layout {
+                sequence: 18
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: R
+            }
+        )
+
+        column TOTAL_SALARY (
+            type: plainText
+            heading {
+                heading: Total Salary
+                alignment: end
+            }
+            layout {
+                sequence: 38
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: W
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Driver Details
+        }
+
+        savedReport 237837 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn ACCOUNT_NAME (
+                sequence: 12
+            )
+
+            displayColumn ADDRESS (
+                sequence: 8
+            )
+
+            displayColumn CREATED_BY (
+                sequence: 14
+            )
+
+            displayColumn CREATION_DATE (
+                sequence: 15
+            )
+
+            displayColumn DATE_OF_JOINING (
+                sequence: 3
+            )
+
+            displayColumn DEACTIVE_DATE (
+                sequence: 11
+            )
+
+            displayColumn DRIVER_NAME (
+                sequence: 1
+            )
+
+            displayColumn EXPIRY_DATE (
+                sequence: 7
+            )
+
+            displayColumn ISSUE_DATE (
+                sequence: 6
+            )
+
+            displayColumn IS_ACTIVE (
+                sequence: 10
+            )
+
+            displayColumn LICENSE_NO (
+                sequence: 5
+            )
+
+            displayColumn MOBILE_NO (
+                sequence: 2
+            )
+
+            displayColumn MODIFICATION_DATE (
+                sequence: 17
+            )
+
+            displayColumn MODIFIED_BY (
+                sequence: 16
+            )
+
+            displayColumn NATIONAL_ID (
+                sequence: 4
+            )
+
+            displayColumn PHOTO_PATH (
+                sequence: 9
+            )
+
+            displayColumn TOTAL_SALARY (
+                sequence: 13
+            )
+
+            displayColumn VF_TIMESTAMP (
+                sequence: 18
+            )
+
+        )
+
+    )
+
+    pageItem P166_ACTION (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 10
+            region: @driver-details
+            slot: regionBody
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 10
+            region: @driver-details
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 168
+                clearCache: 168
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: item!=value
+            item: P166_ACTION
+            value: V
+        }
+    )
+
+    dynamicAction edit-report-dialog-closed (
+        name: Edit Report - Dialog Closed
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @driver-details
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @driver-details
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

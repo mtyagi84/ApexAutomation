@@ -1,0 +1,530 @@
+page 161 (
+    name: Merge Debtors/Creditors Accounts
+    alias: MERGE-DEBTORS-CREDITORS-ACCOUNTS
+    title: Merge Debtors/Creditors Accounts
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region merge-accounts (
+        name: MERGE ACCOUNTS
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select ROWID,
+                       CLIENT_ID,
+                       CREDITORS_ACCOUNT_ID,
+                       DEBTORS_ACCOUNT_ID,
+                       CREATED_BY,
+                       CREATION_DATE,
+                       MODIFIED_BY,
+                       MODIFICATION_DATE,
+                       TIMESTAMP
+                  from RIM_MERGE_ACCOUNT
+                  where CLIENT_ID=:SESSION_COMPANY_CODE
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+        toolbar {
+            controls: [
+                searchCol
+                searchField
+                actionsMenu
+                resetButton
+                saveButton
+            ]
+        }
+        download {
+            formats: [
+                csv
+                html
+                excel
+                pdf
+            ]
+        }
+        advanced {
+            savedReportMappingIdentifier: 17450838407600143
+        }
+
+        savedReport 176835 (
+            visibility: primary
+            view {
+                default: grid
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @CLIENT_ID
+                layout {
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @CREDITORS_ACCOUNT_ID
+                layout {
+                    width: 344.475
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @DEBTORS_ACCOUNT_ID
+                layout {
+                    width: 347.475
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @CREATED_BY
+                layout {
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @CREATION_DATE
+                layout {
+                    width: 98.475
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @MODIFIED_BY
+                layout {
+                    width: 127.475
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @MODIFICATION_DATE
+                layout {
+                    width: 91.475
+                    sequence: 8
+                }
+            )
+
+            displayColumn (
+                column: @TIMESTAMP
+                layout {
+                    sequence: 9
+                }
+            )
+
+            displayColumn (
+                column: @ROWID
+                layout {
+                    sequence: 10
+                }
+            )
+
+            displayColumn (
+                column: @APEX$ROW_ACTION
+                layout {
+                    frozen: true
+                    width: 49.42500000000001
+                    sequence: 1
+                }
+            )
+
+        )
+
+        column APEX$ROW_ACTION (
+            type: actionsMenu
+            layout {
+                sequence: 20
+            }
+        )
+
+        column APEX$ROW_SELECTOR (
+            type: rowSelector
+            layout {
+                sequence: 10
+            }
+        )
+
+        column CLIENT_ID (
+            type: hidden
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: CLIENT_ID
+                dataType: varchar2
+                primaryKey: true
+            }
+            default {
+                type: expression
+                plsqlExpression: :SESSION_COMPANY_CODE
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column CREATED_BY (
+            type: selectList
+            heading {
+                heading: Created By
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-username
+            }
+            layout {
+                sequence: 60
+            }
+            appearance {
+                cssClasses: apex_disabled
+            }
+            source {
+                databaseColumn: CREATED_BY
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column CREATION_DATE (
+            type: datePicker
+            heading {
+                heading: Created On
+            }
+            layout {
+                sequence: 70
+            }
+            appearance {
+                cssClasses: apex_disabled
+            }
+            source {
+                databaseColumn: CREATION_DATE
+                dataType: date
+            }
+        )
+
+        column CREDITORS_ACCOUNT_ID (
+            type: popupLov
+            heading {
+                heading: Supplier Account
+            }
+            settings {
+                displayAs: modalDialog
+                fetchOnSearch: true
+                title: Please select Supplier Name
+            }
+            search {
+                minChars: 3
+            }
+            lov {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT ACCOUNT_NAME,ACCOUNT_ID
+                    FROM   RIM_LEDGERS
+                    WHERE  CLIENT_ID=:SESSION_COMPANY_CODE
+                    AND    GROUP_ID LIKE '1004%'
+                    ORDER BY 1
+                    ```
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                databaseColumn: CREDITORS_ACCOUNT_ID
+                dataType: number
+                primaryKey: true
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column DEBTORS_ACCOUNT_ID (
+            type: popupLov
+            heading {
+                heading: Customer Account
+            }
+            settings {
+                displayAs: modalDialog
+                fetchOnSearch: true
+                title: Please select Customer Name
+            }
+            search {
+                minChars: 3
+            }
+            lov {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT ACCOUNT_NAME,ACCOUNT_ID
+                    FROM   RIM_LEDGERS
+                    WHERE  CLIENT_ID=:SESSION_COMPANY_CODE
+                    AND    GROUP_ID LIKE '1004%'
+                    ORDER BY 1
+                    ```
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                databaseColumn: DEBTORS_ACCOUNT_ID
+                dataType: number
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column MODIFICATION_DATE (
+            type: datePicker
+            heading {
+                heading: Modified on
+            }
+            layout {
+                sequence: 90
+            }
+            appearance {
+                cssClasses: apex_disabled
+            }
+            source {
+                databaseColumn: MODIFICATION_DATE
+                dataType: date
+            }
+        )
+
+        column MODIFIED_BY (
+            type: selectList
+            heading {
+                heading: Modified By
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-username
+            }
+            layout {
+                sequence: 80
+            }
+            appearance {
+                cssClasses: apex_disabled
+            }
+            source {
+                databaseColumn: MODIFIED_BY
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column ROWID (
+            type: hidden
+            layout {
+                sequence: 110
+            }
+            source {
+                databaseColumn: ROWID
+                dataType: rowid
+                primaryKey: true
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column TIMESTAMP (
+            type: textField
+            heading {
+                heading: Timestamp
+            }
+            layout {
+                sequence: 100
+            }
+            appearance {
+                cssClasses: apex_disabled
+            }
+            validation {
+                maxLength: 19
+            }
+            source {
+                databaseColumn: TIMESTAMP
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: MERGE ACCOUNTS
+        }
+    )
+
+    button close (
+        buttonName: CLOSE
+        label: Close
+        layout {
+            sequence: 10
+            region: @breadcrumb
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--warning
+                t-Button--iconLeft
+            ]
+            icon: fa-circle-arrow-out-west
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 1
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    process merge-accounts-save-interactive-grid-data (
+        name: MERGE ACCOUNTS - Save Interactive Grid Data
+        type: executeCode
+        editableRegion: @merge-accounts
+        source {
+            plsqlCode:
+                ```plsql
+                IF :APEX$ROW_STATUS ='C' THEN 
+                   INSERT INTO RIM_MERGE_ACCOUNT(CLIENT_ID,
+                CREDITORS_ACCOUNT_ID,
+                DEBTORS_ACCOUNT_ID,
+                CREATED_BY,
+                CREATION_DATE,
+                MODIFIED_BY,
+                MODIFICATION_DATE,
+                TIMESTAMP)
+                VALUES(:SESSION_COMPANY_CODE,
+                :CREDITORS_ACCOUNT_ID,
+                :DEBTORS_ACCOUNT_ID,
+                :SESSION_USER_CODE,
+                SYSDATE,
+                NULL,
+                NULL,
+                TO_CHAR(SYSDATE,'DD-MM-RRRR HH24:MI:SS')) RETURNING ROWID INTO :ROWID ;
+                ELSIF :APEX$ROW_STATUS ='U' THEN 
+                UPDATE RIM_MERGE_ACCOUNT
+                SET CREDITORS_ACCOUNT_ID= :CREDITORS_ACCOUNT_ID,
+                    DEBTORS_ACCOUNT_ID  = :DEBTORS_ACCOUNT_ID,
+                    MODIFIED_BY =:SESSION_USER_CODE,
+                    MODIFICATION_DATE = SYSDATE,
+                    TIMESTAMP = TO_CHAR(SYSDATE,'DD-MM-RRRR HH24:MI:SS')
+                WHERE ROWID = :ROWID;
+                ELSIF :APEX$ROW_STATUS ='D' THEN 
+                 DELETE RIM_MERGE_ACCOUNT
+                 WHERE  rowid = :ROWID;
+                END IF;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 17677993871843305
+        }
+    )
+
+)
+

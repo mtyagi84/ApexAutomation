@@ -1,0 +1,1941 @@
+page 256 (
+    name: Vendor Quotation
+    alias: VENDOR-QUOTATION
+    title: Vendor Quotation
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region audit-details (
+        name: "Audit Details "
+        type: staticContent
+        layout {
+            sequence: 50
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region extras (
+        name: Extras
+        type: staticContent
+        layout {
+            sequence: 60
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region pi-details (
+        name: PI Details
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region product-details (
+        name: Product Details
+        type: staticContent
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                js-showMaximizeButton
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region product-ig (
+        name: Product IG
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT 
+                 SEQ_ID
+                ,C001 AS CLIENT_ID
+                ,C001 AS LOCATION_ID
+                ,C001 AS REQUEST_NO
+                ,TODATE(C001) AS REQUEST_DATE
+                ,TONUMBER(C001) AS SERIAL_NO
+                ,C001 AS ITEM_ID
+                ,C001 AS BARCODE
+                ,C001 AS PACK_UNIT
+                ,TONUMBER(C001) AS PACKING
+                ,TONUMBER(C001) AS PACK_QTY
+                ,TONUMBER(C001) AS LOOSE_QTY
+                FROM APEX_COLLECTIONS 
+                WHERE COLLECTION_NAME = 'PI_PRODUCTS'
+                AND   C050 = :P256_SESSIONID
+                ```
+            pageItemsToSubmit: P256_SESSIONID
+        }
+        layout {
+            sequence: 10
+            parentRegion: @product-details
+            slot: subRegions
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        advanced {
+            htmlDomId: GRID1
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+        toolbar {
+            controls: [
+                searchCol
+                searchField
+                actionsMenu
+                resetButton
+                saveButton
+            ]
+        }
+        download {
+            formats: [
+                csv
+                html
+                excel
+                pdf
+            ]
+        }
+        advanced {
+            savedReportMappingIdentifier: 195496602214028602
+        }
+
+        savedReport 976218 (
+            visibility: primary
+            view {
+                default: grid
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @CLIENT_ID
+                layout {
+                    sequence: 1
+                }
+            )
+
+            displayColumn (
+                column: @LOCATION_ID
+                layout {
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @REQUEST_NO
+                layout {
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @REQUEST_DATE
+                layout {
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @SERIAL_NO
+                layout {
+                    width: 78.9
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @ITEM_ID
+                layout {
+                    width: 350.9
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @BARCODE
+                layout {
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @PACK_UNIT
+                layout {
+                    sequence: 8
+                }
+            )
+
+            displayColumn (
+                column: @PACKING
+                layout {
+                    sequence: 9
+                }
+            )
+
+            displayColumn (
+                column: @PACK_QTY
+                layout {
+                    sequence: 10
+                }
+            )
+
+            displayColumn (
+                column: @LOOSE_QTY
+                layout {
+                    sequence: 11
+                }
+            )
+
+            displayColumn (
+                column: @SEQ_ID
+                layout {
+                    sequence: 12
+                }
+            )
+
+        )
+
+        column APEX$ROW_SELECTOR (
+            type: rowSelector
+            settings {
+                showSelectAll: false
+            }
+            layout {
+                sequence: 10
+            }
+        )
+
+        column BARCODE (
+            type: textField
+            heading {
+                heading: Barcode
+            }
+            layout {
+                sequence: 90
+            }
+            validation {
+                maxLength: 32767
+            }
+            source {
+                databaseColumn: BARCODE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+            readOnly {
+                type: always
+                execute: forEachRow
+            }
+        )
+
+        column CLIENT_ID (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: CLIENT_ID
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column ITEM_ID (
+            type: popupLov
+            heading {
+                heading: Item Code
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-all-items
+            }
+            layout {
+                sequence: 80
+            }
+            validation {
+                maxLength: 32767
+            }
+            source {
+                databaseColumn: ITEM_ID
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+            enableUsersTo {
+                sort: false
+            }
+            readOnly {
+                type: always
+                execute: forEachRow
+            }
+        )
+
+        column LOCATION_ID (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                databaseColumn: LOCATION_ID
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column LOOSE_QTY (
+            type: numberField
+            heading {
+                heading: Loose Qty
+                alignment: end
+            }
+            layout {
+                sequence: 130
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            validation {
+                maxLength: 32767
+            }
+            source {
+                databaseColumn: LOOSE_QTY
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column PACKING (
+            type: numberField
+            heading {
+                heading: Packing
+                alignment: end
+            }
+            layout {
+                sequence: 110
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            validation {
+                maxLength: 32767
+            }
+            source {
+                databaseColumn: PACKING
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+            readOnly {
+                type: always
+                execute: forEachRow
+            }
+        )
+
+        column PACK_QTY (
+            type: numberField
+            heading {
+                heading: Pack Qty
+                alignment: end
+            }
+            layout {
+                sequence: 120
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            validation {
+                maxLength: 32767
+            }
+            source {
+                databaseColumn: PACK_QTY
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column PACK_UNIT (
+            type: selectList
+            heading {
+                heading: Pack Unit
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-unit
+            }
+            layout {
+                sequence: 100
+            }
+            source {
+                databaseColumn: PACK_UNIT
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column REQUEST_DATE (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                databaseColumn: REQUEST_DATE
+                dataType: date
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column REQUEST_NO (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                databaseColumn: REQUEST_NO
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column SEQ_ID (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 140
+            }
+            source {
+                databaseColumn: SEQ_ID
+                dataType: number
+                primaryKey: true
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column SERIAL_NO (
+            type: numberField
+            heading {
+                heading: Serial No
+                alignment: end
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            validation {
+                maxLength: 32767
+            }
+            source {
+                databaseColumn: SERIAL_NO
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+            readOnly {
+                type: always
+                execute: forEachRow
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+    )
+
+    pageItem P256_ACTION (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 30
+            region: @extras
+            slot: regionBody
+        }
+    )
+
+    pageItem P256_AUTH_BY (
+        type: selectList
+        label {
+            label: Approved By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 150
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P256_AUTH_DATE (
+        type: datePicker
+        label {
+            label: Approved on
+            alignment: left
+        }
+        layout {
+            sequence: 160
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P256_AUTH_FLAG (
+        type: textField
+        label {
+            label: Is Approved
+            alignment: left
+        }
+        layout {
+            sequence: 180
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            maxLength: 1
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P256_BUSINESS_DIVISION_ID (
+        type: popupLov
+        label {
+            label: Business Division
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT BUSINESS_UNIT_NAME,BUSINESS_UNIT_ID 
+                FROM   BUSINESS_UNIT_INFO
+                WHERE  CLIENT_ID = :SESSION_COMPANY_CODE
+                ```
+        }
+        layout {
+            sequence: 70
+            region: @pi-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            maxLength: 8
+        }
+    )
+
+    pageItem P256_CLIENT_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @pi-details
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P256_CREATED_BY (
+        type: selectList
+        label {
+            label: Created By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 110
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P256_CREATION_DATE (
+        type: datePicker
+        label {
+            label: Creation Date
+            alignment: left
+        }
+        layout {
+            sequence: 120
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P256_DEPARTMENT_ID (
+        type: popupLov
+        label {
+            label: Department
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-departments
+        }
+        layout {
+            sequence: 60
+            region: @pi-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            maxLength: 8
+        }
+    )
+
+    pageItem P256_ERROR_MESSAGE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 20
+            region: @extras
+            slot: regionBody
+        }
+    )
+
+    pageItem P256_IS_CANCELLED (
+        type: switch
+        label {
+            label: Is cancelled?
+            alignment: left
+        }
+        layout {
+            sequence: 80
+            region: @pi-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P256_IS_PROCESSED (
+        type: switch
+        label {
+            label: Is Processed?
+            alignment: left
+        }
+        layout {
+            sequence: 90
+            region: @pi-details
+            slot: regionBody
+            alignment: left
+            columnSpan: 4
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P256_LOCATION_ID (
+        type: hidden
+        layout {
+            sequence: 20
+            region: @pi-details
+            slot: regionBody
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P256_MODIFICATION_DATE (
+        type: datePicker
+        label {
+            label: Modification Date
+            alignment: left
+        }
+        layout {
+            sequence: 140
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P256_MODIFIED_BY (
+        type: selectList
+        label {
+            label: Modified By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 130
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P256_REMARKS (
+        type: textarea
+        label {
+            label: Remarks
+            alignment: left
+        }
+        layout {
+            sequence: 100
+            region: @pi-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+            height: 5
+        }
+        validation {
+            maxLength: 300
+        }
+    )
+
+    pageItem P256_REQUEST_DATE (
+        type: datePicker
+        label {
+            label: PI Date
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @pi-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P256_REQUEST_NO (
+        type: textField
+        label {
+            label: PI No
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @pi-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        readOnly {
+            type: always
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P256_SESSIONID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 10
+            region: @extras
+            slot: regionBody
+        }
+    )
+
+    pageItem P256_STORE_ID (
+        type: popupLov
+        label {
+            label: Store Name
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-stores
+        }
+        layout {
+            sequence: 50
+            region: @pi-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            maxLength: 6
+        }
+    )
+
+    pageItem P256_TIMESTAMP (
+        type: textField
+        label {
+            label: Timestamp
+            alignment: left
+        }
+        layout {
+            sequence: 170
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            maxLength: 19
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P256_VF_ADDBARCODE (
+        type: textField
+        label {
+            label: Search Product
+            alignment: left
+        }
+        layout {
+            sequence: 190
+            region: @product-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: medium-text-field
+            icon: fa-plus-square
+            width: 30
+            valuePlaceholder: Scan Barcode to Add Item
+        }
+        advanced {
+            cssClasses: medium-text-field
+            customAttributes: sKey-Id="scan-barcode"
+        }
+        serverSideCondition {
+            type: item!=value
+            item: P256_ACTION
+            value: V
+        }
+    )
+
+    pageItem P256_VF_PRODUCT_LOV (
+        type: textField
+        label {
+            label: Vf Product Lov
+            alignment: left
+        }
+        layout {
+            sequence: 200
+            region: @product-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        serverSideCondition {
+            type: item!=value
+            item: P256_ACTION
+            value: V
+        }
+    )
+
+    pageItem P256_VF_SEARCHPRODUCT (
+        type: textField
+        label {
+            label: Vf Searchproduct
+            alignment: left
+        }
+        layout {
+            sequence: 210
+            region: @product-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P256_VF_SELECTEDPRODUCTS (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 220
+            region: @product-details
+            slot: regionBody
+        }
+    )
+
+    button add-multiple-rows (
+        buttonName: ADD_MULTIPLE_ROWS
+        label: Add Multiple Rows
+        layout {
+            sequence: 10
+            region: @product-details
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--success
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+                t-Button--padLeft
+                t-Button--padRight
+                t-Button--padTop
+            ]
+            icon: fa-plus-square
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 157
+                items: {
+                    P157_COLLECTION_NAME: INVOICE_PRODUCTS
+                    P157_COLLECTION_COLUMN: 7
+                    P157_SESSIONID: &P192_SESSIONID.
+                    P157_LEVEL_ZERO: 000001
+                }
+                clearCache: 157
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+        advanced {
+            htmlDomId: addmultiplerows
+        }
+        serverSideCondition {
+            type: item!=value
+            item: P256_ACTION
+            value: V
+        }
+    )
+
+    button delete-row (
+        buttonName: DELETE_ROW
+        label: Delete Row
+        layout {
+            sequence: 230
+            region: @product-details
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+        serverSideCondition {
+            type: item!=value
+            item: P256_ACTION
+            value: V
+        }
+    )
+
+    dynamicAction call-multi-selection-page (
+        name: Call Multi Selection Page
+        execution {
+            sequence: 30
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: button
+            button: @add-multiple-rows
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    checkHeader('ADD_MULTIPLE_PRODUCTS','#P256_VF_ADDBARCODE,#P256_SESSIONID,#P256_REQUEST_DATE,#P256_STORE_ID,#P256_REMARKS','GRID1');
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @product-ig
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction copy-value-to-barcode (
+        name: "Copy Value to Barcode "
+        execution {
+            sequence: 50
+        }
+        when {
+            selectionType: items
+            items: P256_VF_PRODUCT_LOV
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P256_VF_PRODUCT_LOV
+        }
+
+        action native-set-value (
+            action: setValue
+            settings {
+                type: plsqlExpression
+                plsqlExpression: :P256_VF_PRODUCT_LOV
+                itemsToSubmit: P256_VF_PRODUCT_LOV
+            }
+            affectedElements {
+                selectionType: items
+                items: P256_VF_ADDBARCODE
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction delete-products (
+        name: Delete Products
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @delete-row
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                      v_SEQIDs   apex_t_varchar2;
+                      v_SEQID     RIM_MULTIPLE_BARCODE.BARCODE%TYPE;
+                      V_RESULT      varchar2(200);
+                    
+                    BEGIN
+                      -- Turn the ':' delimeted string into a PL/SQL Array.
+                      v_SEQIDs := apex_string.split(:P256_VF_SELECTEDPRODUCTS,':');
+                      
+                      -- Loop through the PL/SQL Array.
+                      FOR i IN 1..v_SEQIDs.COUNT() LOOP
+                        
+                        -- Get the barcode for the current iteration.
+                        v_SEQID := v_SEQIDs(i);
+                        -- Get the main item code from collection based on SEQ ID
+                    
+                    
+                        -- delete from collection is seq id is not like  t001
+                        IF UPPER(v_SEQID) NOT LIKE '%T%' THEN 
+                        PROC_COLLECTION (P_COLLECTIONNAME => 'PI_PRODUCTS',
+                                    P_ACTION          => 'DM',
+                                    P_RESULT          =>  V_RESULT,
+                                    P_SEQID           =>  v_SEQID,
+                                    P_C050            =>  :P256_SESSIONID);
+                        
+                    
+                        
+                        END IF;
+                      END LOOP;
+                    
+                    
+                    END;
+                    ```
+                itemsToSubmit: [
+                    P256_VF_SELECTEDPRODUCTS
+                    P256_SESSIONID
+                ]
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    //igUtil.selectedPKs function is in javascript source file.
+                    if (!igUtil.selectedPKs("GRID1", "P256_VF_SELECTEDPRODUCTS", "Please select at least one row to delete."))
+                      {
+                        // The function will return FALSE if the user does not select at least one entity. 
+                        //apex.da.cancel() will stop the subsequent steps in the Dynamic Action from running.
+                        apex.da.cancel();
+                      }
+                    
+                      // Match a string that starts with t, lke t001 (grid primary key)
+                    var theString= apex.item("P256_VF_SELECTEDPRODUCTS").getValue();
+                    //alert(theString);
+                    if (theString.match(/^t.*$/)) 
+                    { 
+                        apex.da.cancel();
+                    }
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @product-ig
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+        action plugin-be-ctb-alertify (
+            action: plugin/alertify
+            settings {
+                dialogType: confirm
+                message: Sure you want to delete ?
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action plugin-be-ctb-alertify-2 (
+            action: plugin/alertify
+            settings {
+                messageType: notification
+                notificationType: success
+                message: Selected Row(s) deleted
+            }
+            execution {
+                sequence: 50
+            }
+        )
+
+    )
+
+    dynamicAction fetch-item-details (
+        name: Fetch Item Details
+        execution {
+            sequence: 40
+        }
+        when {
+            selectionType: items
+            items: P256_VF_ADDBARCODE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    checkHeader('SCAN_BARCODE','#P256_VF_ADDBARCODE,#P256_SESSIONID,#P256_REQUEST_DATE,#P256_STORE_ID,#P256_REMARKS','GRID1');
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-set-focus (
+            action: setFocus
+            affectedElements {
+                selectionType: items
+                items: P256_VF_ADDBARCODE
+            }
+            execution {
+                sequence: 30
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            affectedElements {
+                selectionType: items
+                items: P256_VF_ADDBARCODE
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+    )
+
+    dynamicAction search-item-in-grid (
+        name: Search Item in GRID
+        execution {
+            sequence: 60
+        }
+        when {
+            selectionType: items
+            items: P256_VF_SEARCHPRODUCT
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: apex.region('GRID1').widget().interactiveGrid("getViews", "grid").model.clearChanges();
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @product-ig
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction update-product-collection (
+        name: Update Product Collection
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: columns
+            interactiveGrid: @product-ig
+            columns: [
+                PACK_QTY
+                LOOSE_QTY
+                PACK_UNIT
+            ]
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    l_result    VARCHAR2(400);
+                    BEGIN
+                    PKG_A300_P165.UPDATE_PRODUCT_COLLECTION(p_seqid =>:SEQ_ID
+                                                      , p_result    =>l_result
+                                                      , p_itemcode  =>:ITEM_ID
+                                                      , p_barcode   =>:BARCODE
+                                                      , p_packunit  =>:PACK_UNIT
+                                                      , p_packing   =>:PACKING
+                                                      , p_packqty   =>:PACK_QTY
+                                                      , p_looseqty  =>:LOOSE_QTY
+                                                     );
+                    END;
+                    
+                                           
+                    ```
+                itemsToSubmit: [
+                    PACK_UNIT
+                    PACKING
+                    LOOSE_QTY
+                    PACK_QTY
+                    SEQ_ID
+                    ITEM_ID
+                    BARCODE
+                ]
+                itemsToReturn: P256_ERROR_MESSAGE
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    validation validate-detail (
+        name: Validate Detail
+        execution {
+            sequence: 20
+        }
+        validation {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                DECLARE
+                l_has_errors boolean := false;
+                l_entrymode  varchar2(1);
+                l_approve    varchar2(1);
+                BEGIN
+                
+                tbs_util.entry_mode (p_id =>:P256_REQUEST_NO,p_entrymode =>l_entrymode, p_approve =>l_approve);
+                
+                apex_debug.message( '## l_entrymode while check detail  ## '||l_entrymode);
+                
+                pkg_a300_p256.validate_detail(p_entrymode=> l_entrymode ,p_has_errors => l_has_errors );
+                
+                IF l_has_errors THEN 
+                   RETURN 'Please correct Error(s)';
+                END IF;
+                
+                END;
+                ```
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: SAVE,APPROVE
+        }
+    )
+
+    validation validate-header (
+        name: Validate Header
+        execution {
+            sequence: 10
+        }
+        validation {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                DECLARE
+                l_has_errors boolean := false;
+                l_entrymode  varchar2(1);
+                l_approve    varchar2(1);
+                BEGIN
+                
+                
+                tbs_util.entry_mode (p_id =>:P256_REQUEST_NO,p_entrymode =>l_entrymode, p_approve =>l_approve);
+                
+                apex_debug.message( '## l_entrymode while check header  ## '||l_entrymode);
+                
+                pkg_a300_p256.validate_header( p_entrymode=> l_entrymode ,p_has_errors => l_has_errors );
+                
+                IF l_has_errors THEN 
+                   RETURN 'Errors.. Please correct';
+                END IF;
+                END;
+                ```
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: SAVE,APPROVE
+        }
+    )
+
+    process add-multiple-products (
+        name: ADD_MULTIPLE_PRODUCTS
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                V_RESULT    VARCHAR2(200);
+                l_SERIALNO  NUMBER;
+                
+                
+                L_ERRORCOUNT NUMBER:=0;
+                L_ITEMCODE   RIM_STOCK_ITEM.ITEM_ID%TYPE;
+                L_UNITCODE   RIM_STOCK_ITEM.UNIT_ID%TYPE;
+                L_ITEMNAME   RIM_STOCK_ITEM.ITEM_NAME%TYPE;
+                L_PACKING    NUMBER;
+                L_COSTPRICE  NUMBER;
+                L_SELLINGPRICE NUMBER;
+                L_RESPONSE     VARCHAR2(200);
+                --delete produts which are not available in returned collected products collection
+                CURSOR CUR_TOBE_DELETED IS 
+                SELECT A.C007 MAIN_BARCODE
+                FROM   APEX_COLLECTIONS A
+                WHERE  A.COLLECTION_NAME='PI_PRODUCTS'
+                AND    A.C050=:P256_SESSIONID
+                AND    NOT EXISTS (SELECT 1  
+                                   FROM   APEX_COLLECTIONS B
+                                   WHERE  B.COLLECTION_NAME='COLLECTED_PRODUCTS'
+                                   AND    B.C001=A.C007 
+                                   AND    B.C050=:P256_SESSIONID);
+                --ADD produts which are not available in GRID collection
+                CURSOR CUR_TOBE_ADDED IS 
+                SELECT A.C001 BARCODE,
+                       A.C002 ITEM_ID,
+                       A.C003 UNIT_ID,
+                       A.C004 PACKING
+                FROM   APEX_COLLECTIONS A
+                WHERE  A.COLLECTION_NAME='COLLECTED_PRODUCTS'
+                AND    A.C050=:P256_SESSIONID
+                AND    NOT EXISTS (SELECT 1  
+                                   FROM   APEX_COLLECTIONS B
+                                   WHERE  B.COLLECTION_NAME='PI_PRODUCTS'
+                                   AND    B.C007=A.C001 
+                                   AND    B.C050=:P256_SESSIONID);
+                BEGIN
+                
+                 --===Open error JSON before multiple validations
+                 tbs_util.errorjson_open(p_array=>'Errors');
+                 --=========
+                --====Start writing error messages to JSON
+                IF :P256_SESSIONID IS NULL THEN 
+                    L_ERRORCOUNT:=L_ERRORCOUNT+1;
+                    tbs_util.errorjson_write(p_pageitem=>'P256_SESSIONID',p_errormessage=>'Invalid Session ID.');
+                END IF;
+                
+                IF :P256_REQUEST_DATE IS NULL THEN
+                    L_ERRORCOUNT:=L_ERRORCOUNT+1;
+                    tbs_util.errorjson_write(p_pageitem=>'P256_REQUEST_DATE',p_errormessage=>'Please enter Invoice date.');
+                END IF;
+                
+                
+                
+                IF NVL(:P256_STORE_ID,'0')='0' THEN 
+                    L_ERRORCOUNT:=L_ERRORCOUNT+1;
+                    tbs_util.errorjson_write(p_pageitem=>'P256_STORE_ID',p_errormessage=>'Please select Store name.');
+                END IF;
+                
+                
+                  --close error JSON at the end of all validations
+                  tbs_util.errorjson_close;
+                
+                IF L_ERRORCOUNT <>0 THEN 
+                   RETURN;
+                END IF;
+                
+                
+                FOR R IN CUR_TOBE_DELETED
+                LOOP
+                    PROC_COLLECTION (P_COLLECTIONNAME => 'PI_PRODUCTS',
+                                P_ACTION          => 'DM',
+                                P_RESULT          => V_RESULT,
+                                P_PRIMARYKEY      => R.MAIN_BARCODE,
+                                P_C050            => :P256_SESSIONID);
+                END LOOP;
+                
+                FOR I IN CUR_TOBE_ADDED
+                LOOP
+                BEGIN
+                PROC_FETCH_ITEMDETAILS(P_COMPANYCODE  =>:SESSION_COMPANY_CODE,
+                                       P_LOCATIONCODE =>:SESSION_SERVERNO,
+                                       P_STORECODE    =>:P256_STORE_ID,
+                                       P_BARCODE      =>I.BARCODE,
+                                       P_ITEMCODE     =>L_ITEMCODE,
+                                       P_UNITCODE     =>L_UNITCODE,
+                                       P_PACKING      =>L_PACKING,
+                                       P_ITEMNAME     =>L_ITEMNAME,
+                                       P_RETURNCOST   =>'N',
+                                       P_COSTPRICE    =>L_COSTPRICE,
+                                       P_RETURNSALEPRICE=>'N',
+                                       P_SELLINGPRICE =>L_SELLINGPRICE,
+                                       P_RESPONSE     =>L_RESPONSE);
+                EXCEPTION WHEN OTHERS THEN
+                   tbs_util.write_single_errorjson (
+                    p_array=>'Errors',
+                    p_pageitem =>'P256_REQUEST_DATE',
+                    p_errormessage=>'Unexpected errors'||sqlerrm
+                    );
+                    RETURN; 
+                END;
+                 --IF L_RESPONSE='OK' THEN 
+                
+                SELECT COUNT(*)+1
+                INTO   l_SERIALNO
+                FROM   APEX_COLLECTIONS
+                WHERE  COLLECTION_NAME='PI_PRODUCTS'
+                AND    C010 IS NOT NULL;
+                
+                PROC_COLLECTION (P_COLLECTIONNAME => 'PI_PRODUCTS',
+                                        P_ACTION          => 'AM',
+                                        P_RESULT          => V_RESULT,
+                                        P_PRIMARYKEY      => I.BARCODE
+                                        , p_c001  =>  :SESSION_COMPANY_CODE
+                                        , p_c002  =>  :SESSION_LOCATION_CODE
+                                        , p_c003  =>  null
+                                        , p_c004  =>  null
+                                        , p_c005  =>  l_SERIALNO
+                                        , p_c006  =>  l_itemcode
+                                        , p_c007  =>  I.BARCODE
+                                        , p_c008  =>  L_UNITCODE
+                                        , p_c009  =>  L_PACKING
+                                        , p_c010  =>  null
+                                        , p_c011  =>  null
+                                        );
+                END LOOP;
+                END;
+                ```
+        }
+        execution {
+            sequence: 20
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 97921185632010737
+        }
+    )
+
+    process clear-page-after-save (
+        name: CLEAR_PAGE_AFTER_SAVE
+        type: clearSessionState
+        execution {
+            sequence: 40
+        }
+        advanced {
+            executionMappingIdentifier: 97920383845010737
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: SAVE,APPROVE,CLEAR
+        }
+    )
+
+    process data-save (
+        name: DATA_SAVE
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                l_entrymode  varchar2(1);
+                l_approve    varchar2(1);
+                wrong_button exception;
+                BEGIN
+                
+                tbs_util.entry_mode (p_id =>:P256_REQUEST_NO,p_entrymode =>l_entrymode, p_approve =>l_approve);
+                apex_debug.message( '## l_entrymode while saving  ## '||l_entrymode);
+                pkg_a300_p256.data_save(p_entrymode=>l_entrymode,p_approve => l_approve);
+                
+                EXCEPTION WHEN wrong_button THEN
+                RAISE;
+                WHEN OTHERS THEN 
+                RAISE;
+                END;
+                ```
+        }
+        execution {
+            sequence: 30
+        }
+        advanced {
+            executionMappingIdentifier: 97919988149010737
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: SAVE,APPROVE
+        }
+    )
+
+    process scan-barcode (
+        name: SCAN_BARCODE
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                    L_ITEMCODE        RIM_STOCK_ITEM.ITEM_ID%TYPE;
+                    l_packunit        RIM_STOCK_ITEM.UNIT_ID%TYPE;
+                    L_PACKING         NUMBER;
+                    L_ITEMNAME        RIM_STOCK_ITEM.ITEM_NAME%TYPE;
+                    L_COSTPRICE       NUMBER;      
+                    L_SELLINGPRICE    NUMBER;
+                    L_RESPONSE        VARCHAR2(200);
+                    V_RESULT          VARCHAR2(200);
+                    L_ERRORCOUNT      NUMBER:=0;
+                    l_SERIALNO        NUMBER:=0;
+                    L_ERRORMESSAGE    VARCHAR2(500):='Please correct following error(s)';
+                BEGIN
+                 --===Open error JSON before multiple validations
+                 tbs_util.errorjson_open(p_array=>'Errors');
+                 --=========
+                --====Start writing error messages to JSON
+                IF :P256_VF_ADDBARCODE IS NULL THEN 
+                    L_ERRORCOUNT:=L_ERRORCOUNT+1;
+                    tbs_util.errorjson_write(p_pageitem=>'P256_VF_ADDBARCODE',p_errormessage=>'Please scan barcode.');
+                END IF;
+                
+                IF :P256_SESSIONID IS NULL THEN 
+                    L_ERRORCOUNT:=L_ERRORCOUNT+1;
+                    tbs_util.errorjson_write(p_pageitem=>'P256_SESSIONID',p_errormessage=>'Invalid Session ID.');
+                END IF;
+                
+                IF :P256_REQUEST_DATE IS NULL THEN
+                    L_ERRORCOUNT:=L_ERRORCOUNT+1;
+                    tbs_util.errorjson_write(p_pageitem=>'P256_REQUEST_DATE',p_errormessage=>'Please enter PI date.');
+                END IF;
+                
+                
+                
+                IF NVL(:P256_STORE_ID,'0')='0' THEN 
+                    L_ERRORCOUNT:=L_ERRORCOUNT+1;
+                    tbs_util.errorjson_write(p_pageitem=>'P256_STORE_ID',p_errormessage=>'Please select Store name.');
+                END IF;
+                
+                
+                IF NVL(:P256_REMARKS,'0')='0' THEN 
+                    L_ERRORCOUNT:=L_ERRORCOUNT+1;
+                    tbs_util.errorjson_write(p_pageitem=>'P256_REMARKS',p_errormessage=>'Please enter remarks.');
+                END IF;
+                
+                
+                
+                  --close error JSON at the end of all validations
+                  tbs_util.errorjson_close;
+                
+                IF L_ERRORCOUNT <>0 THEN 
+                   :P256_ERROR_MESSAGE:=L_ERRORMESSAGE;
+                   RETURN;
+                END IF;
+                
+                PROC_FETCH_ITEMDETAILS(P_COMPANYCODE      =>  :SESSION_COMPANY_CODE,
+                                       P_LOCATIONCODE     =>  :SESSION_SERVERNO,
+                                       P_STORECODE        =>  :P256_STORE_ID,
+                                       P_BARCODE          =>  :P256_VF_ADDBARCODE,
+                                       P_ITEMCODE         =>  L_ITEMCODE,
+                                       P_UNITCODE         =>  l_packunit,
+                                       P_PACKING          =>  L_PACKING,
+                                       P_ITEMNAME         =>  L_ITEMNAME,
+                                       P_RETURNCOST       =>  'N',
+                                       P_COSTPRICE        =>  L_COSTPRICE,
+                                       P_RETURNSALEPRICE  =>  'N',
+                                       P_SELLINGPRICE     =>  L_SELLINGPRICE,
+                                       P_RESPONSE         =>  L_RESPONSE);
+                 IF L_RESPONSE='OK' THEN 
+                
+                    --- check duplicate item
+                    PROC_COLLECTION (P_COLLECTIONNAME => 'PI_PRODUCTS',
+                                P_ACTION          => 'CD',
+                                P_RESULT          => V_RESULT,
+                                P_PRIMARYKEY      => :P256_VF_ADDBARCODE);
+                
+                    -- add item to collection
+                    if V_RESULT='OK' then 
+                        
+                        SELECT COUNT(*)+1
+                        INTO   l_SERIALNO
+                        FROM   APEX_COLLECTIONS
+                        WHERE  COLLECTION_NAME='PI_PRODUCTS'
+                        AND    C010 IS NOT NULL;
+                
+                            PROC_COLLECTION (P_COLLECTIONNAME => 'PI_PRODUCTS',
+                                        P_ACTION          => 'AM',
+                                        P_RESULT          => V_RESULT,
+                                        P_PRIMARYKEY      => :P256_VF_ADDBARCODE
+                                        , p_c001  =>  :SESSION_COMPANY_CODE
+                                        , p_c002  =>  :SESSION_LOCATION_CODE
+                                        , p_c003  =>  null
+                                        , p_c004  =>  null
+                                        , p_c005  =>  l_SERIALNO
+                                        , p_c006  =>  l_itemcode
+                                        , p_c007  =>  :P256_VF_ADDBARCODE
+                                        , p_c008  =>  l_packunit
+                                        , p_c009  =>  L_PACKING
+                                        , p_c010  =>  null
+                                        , p_c011  =>  null
+                                        );
+                    ELSE
+                            BEGIN
+                                    -- write error message to JSON
+                                    tbs_util.write_single_errorjson(p_array=>'Errors',p_pageitem=>'P256_VF_ADDBARCODE',p_errormessage=>'Duplicate barcode.');
+                             EXCEPTION WHEN OTHERS THEN 
+                                NULL;
+                             END;
+                    end if;
+                                
+                
+                 ELSE 
+                     -- write error messages to JSON
+                     tbs_util.write_single_errorjson(p_array=>'Errors',p_pageitem=>'P256_VF_ADDBARCODE',p_errormessage=>L_RESPONSE);
+                     
+                 END IF;
+                
+                
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 97920766441010737
+        }
+    )
+
+    process set-page-mode (
+        name: Set Page Mode
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                PKG_A300_P256.set_page_mode(    p_action           => NVL(:P256_ACTION,'A')
+                                              , p_transno          => :P256_REQUEST_NO
+                                              , p_transdate        => TODATE(:P256_REQUEST_DATE)
+                                        );
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 97919544421010738
+        }
+    )
+
+)
+

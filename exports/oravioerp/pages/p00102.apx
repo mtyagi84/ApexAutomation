@@ -1,0 +1,449 @@
+page 102 (
+    name: Product Grade wise Exchange Rate
+    title: Product Grade wise Exchange Rate
+    appearance {
+        pageTemplate: @apib-standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    css {
+        fileUrls: #APP_IMAGES#TriopexBS.css
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region filters (
+        name: Filters
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                is-expanded
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter1
+            regionDisplaySelector: true
+        }
+    )
+
+    region product-exchange-rate-grades (
+        name: Product Exchange Rate Grades
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select a.vf_storecode,
+                       to_number(vf_gradecode) vf_gradecode,
+                       vf_gradename,
+                       nf_exchangerate ,
+                       decode(vf_isactive,'N','No','Yes')vf_isactive,
+                vf_createdby,df_creationdate,vf_modifiedby,a.df_modificationdate,vf_timestamp
+                from tm_itemgradesexchangerate a
+                where a.vf_companycode=:SESSION_COMPANY_CODE
+                and   a.vf_storecode like nvl(:P102_VF_STORECODE,'%')
+                order by a.vf_storecode,to_number(vf_gradecode)
+                ```
+            pageItemsToSubmit: P102_VF_STORECODE
+        }
+        layout {
+            sequence: 20
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            htmlDomId: MYIR1
+            regionDisplaySelector: true
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000010
+        }
+        download {
+            formats: [
+                csv
+                html
+                excel
+            ]
+            sendAsEmail: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 10691309323202196
+        }
+
+        column DF_CREATIONDATE (
+            type: plainText
+            heading {
+                heading: Created on
+                alignment: center
+            }
+            layout {
+                sequence: 210
+                columnAlignment: center
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:90px">#DF_CREATIONDATE#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: AC
+            }
+        )
+
+        column DF_MODIFICATIONDATE (
+            type: plainText
+            heading {
+                heading: Modified on
+                alignment: center
+            }
+            layout {
+                sequence: 230
+                columnAlignment: center
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:90px">#DF_MODIFICATIONDATE#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: AE
+            }
+        )
+
+        column NF_EXCHANGERATE (
+            type: plainText
+            heading {
+                heading: Exchange Rate
+                alignment: center
+            }
+            layout {
+                sequence: 290
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AK
+            }
+        )
+
+        column VF_CREATEDBY (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Created By
+                alignment: center
+            }
+            lov {
+                lov: @lov-username
+            }
+            layout {
+                sequence: 200
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AB
+            }
+        )
+
+        column VF_GRADECODE (
+            type: plainText
+            heading {
+                heading: Grade Code
+                alignment: center
+            }
+            layout {
+                sequence: 250
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AG
+            }
+        )
+
+        column VF_GRADENAME (
+            type: plainText
+            heading {
+                heading: Grade Name
+                alignment: center
+            }
+            layout {
+                sequence: 260
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AH
+            }
+        )
+
+        column VF_ISACTIVE (
+            type: plainText
+            heading {
+                heading: Active?
+                alignment: center
+            }
+            layout {
+                sequence: 280
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AJ
+            }
+        )
+
+        column VF_MODIFIEDBY (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Modified By
+                alignment: center
+            }
+            lov {
+                lov: @lov-username
+            }
+            layout {
+                sequence: 220
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AD
+            }
+        )
+
+        column VF_STORECODE (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Store Code
+                alignment: center
+            }
+            lov {
+                lov: @lov-stores
+            }
+            layout {
+                sequence: 10
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:200px">#VF_STORECODE#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column VF_TIMESTAMP (
+            type: plainText
+            heading {
+                heading: Timestamp
+                alignment: center
+            }
+            layout {
+                sequence: 240
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:120px">#VF_TIMESTAMP#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AF
+            }
+        )
+
+        page {
+            width: 8.5
+            height: 11
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 22323 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn DF_CREATIONDATE (
+                sequence: 7
+            )
+
+            displayColumn DF_MODIFICATIONDATE (
+                sequence: 9
+            )
+
+            displayColumn NF_EXCHANGERATE (
+                sequence: 4
+            )
+
+            displayColumn VF_CREATEDBY (
+                sequence: 6
+            )
+
+            displayColumn VF_GRADECODE (
+                sequence: 2
+            )
+
+            displayColumn VF_GRADENAME (
+                sequence: 3
+            )
+
+            displayColumn VF_ISACTIVE (
+                sequence: 5
+            )
+
+            displayColumn VF_MODIFIEDBY (
+                sequence: 8
+            )
+
+            displayColumn VF_STORECODE (
+                sequence: 1
+            )
+
+            displayColumn VF_TIMESTAMP (
+                sequence: 10
+            )
+
+        )
+
+    )
+
+    pageItem P102_VF_STORECODE (
+        type: selectList
+        label {
+            label: Store Name
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct b.vf_storename,a.vf_storecode
+                from tm_itemgradesexchangerate a,
+                     tm_stores b
+                where a.vf_companycode=b.vf_companycode
+                and   a.vf_storecode=b.vf_storecode
+                and   a.vf_companycode=:SESSION_COMPANY_CODE
+                and    exists (select 1 from vw_usersstores c
+                              where a.vf_companycode=c.vf_companycode
+                              and   a.vf_storecode=c.vf_storecode
+                              and   c.vf_usercode=:SESSION_USER_CODE)
+                order by 1
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 10
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    dynamicAction refresh-report (
+        name: Refresh Report
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P102_VF_SCHEMECODE
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @product-exchange-rate-grades
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refreshreport (
+        name: RefreshReport
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P102_VF_STORECODE
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @product-exchange-rate-grades
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

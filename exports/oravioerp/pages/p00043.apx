@@ -1,0 +1,2177 @@
+page 43 (
+    name: Stock Transfer List
+    title: Stock Transfer List
+    appearance {
+        pageTemplate: @apib-standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    css {
+        fileUrls: #APP_IMAGES#TriopexBS.css
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region filters (
+        name: Filters
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+            columnSpan: 3
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                is-expanded
+                i-h240
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter1
+            regionDisplaySelector: true
+        }
+    )
+
+    region report-choice (
+        name: Report Choice
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: contentBody
+            startNewRow: false
+            column: 11
+            columnSpan: 2
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                is-expanded
+                i-h240
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter3
+            regionDisplaySelector: true
+        }
+    )
+
+    region stock-transfer-details (
+        name: Stock Transfer Details
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 
+                    vf_transferno,
+                    df_transferdate,
+                    vf_requestno,	
+                    df_requestdate,	
+                    vf_fromstorename,	
+                    vf_tostorename,	
+                    vf_remarks,	
+                	vf_createdbyname,	df_creationdate,	
+                	vf_modifiedbyname,	df_modificationdate,	
+                    vf_authflag,	vf_authbyname,	df_authdate,	
+                    vf_timestamp	,
+                    nf_serialno,vf_itemcode,vf_barcode,	vf_itemname,vf_packunit,vf_unitnane,nf_packing,	nf_transpackqty,	nf_costprice,nf_translooseqty,nf_qty,nf_value	
+                from vw_stocktransfers a
+                where vf_companycode=:session_company_code
+                and   to_date(df_transferdate,'dd-mm-rrrr') >=to_date(:P43_DF_FROMDATE,'dd-mm-rrrr')
+                and   to_date(df_transferdate,'dd-mm-rrrr') <=to_date(:P43_DF_TODATE,'dd-mm-rrrr')
+                and   instr(':'||:P43_VF_FROMSTORECODE||':',':'||a.vf_transferfrom||':') > 0
+                and   instr(':'||:P43_VF_TOSTORECODE||':',':'||a.vf_transferto||':') > 0
+                and nvl(:P43_REPORTCHOICE,'A')<>'P'
+                and nvl(:P43_REPORTCHOICE,'A')<>'T'
+                and   (:P43_REPORTCHOICE like 'A'
+                       or vf_authflag like nvl(:P43_REPORTCHOICE,'A'))
+                union all 
+                select 
+                    vf_transferno,
+                    df_transferdate,
+                    vf_requestno,	
+                    df_requestdate,	
+                    vf_fromstorename,	
+                    vf_tostorename,	
+                    vf_remarks,	
+                	vf_createdbyname,	df_creationdate,	
+                	vf_modifiedbyname,	df_modificationdate,	
+                    vf_authflag,	vf_authbyname,	df_authdate,	
+                    vf_timestamp	,
+                    nf_serialno,vf_itemcode,vf_barcode,	vf_itemname,vf_packunit,vf_unitnane,nf_packing,	nf_transpackqty,	nf_costprice,nf_translooseqty,nf_qty,nf_value
+                from vw_stocktransfers a
+                where vf_companycode=:session_company_code
+                and   to_date(df_transferdate,'dd-mm-rrrr') >=to_date(:P43_DF_FROMDATE,'dd-mm-rrrr')
+                and   to_date(df_transferdate,'dd-mm-rrrr') <=to_date(:P43_DF_TODATE,'dd-mm-rrrr')
+                and   instr(':'||:P43_VF_FROMSTORECODE||':',':'||a.vf_transferfrom||':') > 0
+                and   instr(':'||:P43_VF_TOSTORECODE||':',':'||a.vf_transferto||':') > 0
+                and nvl(:P43_REPORTCHOICE,'A')='P'
+                and   not exists ( select 1 from th_stockreceipts b
+                                 where  a.vf_companycode=b.vf_companycode
+                                 and    a.vf_transferno=b.vf_transferno
+                                 and   to_date(a.df_transferdate,'dd-mm-rrrr')=to_date(b.df_transferdate,'dd-mm-rrrr')
+                                 and    'P'=nvl(:P43_REPORTCHOICE,'A'))
+                
+                 union all 
+                select 
+                    vf_transferno,
+                    df_transferdate,
+                    vf_requestno,	
+                    df_requestdate,	
+                    vf_fromstorename,	
+                    vf_tostorename,	
+                    vf_remarks,	
+                	vf_createdbyname,	df_creationdate,	
+                	vf_modifiedbyname,	df_modificationdate,	
+                    vf_authflag,	vf_authbyname,	df_authdate,	
+                    vf_timestamp	,
+                   nf_serialno,vf_itemcode,vf_barcode,	vf_itemname,vf_packunit,vf_unitnane,nf_packing,	nf_transpackqty,	nf_costprice,nf_translooseqty,nf_qty,nf_value
+                from vw_stocktransfers a
+                where vf_companycode=:session_company_code
+                and   to_date(df_transferdate,'dd-mm-rrrr') >=to_date(:P43_DF_FROMDATE,'dd-mm-rrrr')
+                and   to_date(df_transferdate,'dd-mm-rrrr') <=to_date(:P43_DF_TODATE,'dd-mm-rrrr')
+                and   instr(':'||:P43_VF_FROMSTORECODE||':',':'||a.vf_transferfrom||':') > 0
+                and   instr(':'||:P43_VF_TOSTORECODE||':',':'||a.vf_transferto||':') > 0
+                and nvl(:P43_REPORTCHOICE,'A')='T'
+                and    exists ( select 1 from th_stockreceipts b
+                                 where  a.vf_companycode=b.vf_companycode
+                                 and    a.vf_transferno=b.vf_transferno
+                                 and   to_date(a.df_transferdate,'dd-mm-rrrr')=to_date(b.df_transferdate,'dd-mm-rrrr')
+                                 and    'T'=nvl(:P43_REPORTCHOICE,'A'))
+                order by 4
+                
+                
+                
+                ```
+            pageItemsToSubmit: [
+                P43_DF_FROMDATE
+                P43_DF_TODATE
+                P43_VF_FROMSTORECODE
+                P43_VF_TOSTORECODE
+                P43_REPORTCHOICE
+            ]
+        }
+        layout {
+            sequence: 40
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            htmlDomId: MYIR1
+            regionDisplaySelector: true
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000010
+        }
+        advanced {
+            savedReportMappingIdentifier: 16805792361687781
+        }
+
+        column DF_AUTHDATE (
+            type: plainText
+            heading {
+                heading: Authorized On
+                alignment: center
+            }
+            layout {
+                sequence: 380
+                columnAlignment: center
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:80px;">#DF_AUTHDATE#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: BG
+            }
+        )
+
+        column DF_CREATIONDATE (
+            type: plainText
+            heading {
+                heading: Created on
+                alignment: center
+            }
+            layout {
+                sequence: 310
+                columnAlignment: center
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:80px;">#DF_CREATIONDATE#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: AZ
+            }
+        )
+
+        column DF_MODIFICATIONDATE (
+            type: plainText
+            heading {
+                heading: Modified on
+                alignment: center
+            }
+            layout {
+                sequence: 340
+                columnAlignment: center
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:80px;">#DF_MODIFICATIONDATE#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: BC
+            }
+        )
+
+        column DF_REQUESTDATE (
+            type: plainText
+            heading {
+                heading: Request Date
+                alignment: center
+            }
+            layout {
+                sequence: 90
+                columnAlignment: center
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:75px;">#DF_REQUESTDATE#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: AD
+            }
+        )
+
+        column DF_TRANSFERDATE (
+            type: plainText
+            heading {
+                heading: Transfer Date
+                alignment: center
+            }
+            layout {
+                sequence: 460
+                columnAlignment: center
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:80px;">#DF_TRANSFERDATE#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: BO
+            }
+        )
+
+        column NF_COSTPRICE (
+            type: plainText
+            heading {
+                heading: " Cost Price"
+                alignment: center
+            }
+            layout {
+                sequence: 250
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AT
+            }
+        )
+
+        column NF_PACKING (
+            type: plainText
+            heading {
+                heading: Packing
+                alignment: center
+            }
+            layout {
+                sequence: 230
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AR
+            }
+        )
+
+        column NF_QTY (
+            type: plainText
+            heading {
+                heading: Qty
+                alignment: center
+            }
+            layout {
+                sequence: 270
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AV
+            }
+        )
+
+        column NF_SERIALNO (
+            type: plainText
+            heading {
+                heading: Sr No
+                alignment: center
+            }
+            layout {
+                sequence: 140
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AI
+            }
+        )
+
+        column NF_TRANSLOOSEQTY (
+            type: plainText
+            heading {
+                heading: Transfer Loose Qty
+                alignment: center
+            }
+            layout {
+                sequence: 480
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: BQ
+            }
+        )
+
+        column NF_TRANSPACKQTY (
+            type: plainText
+            heading {
+                heading: Transfer Pack Qty
+                alignment: center
+            }
+            layout {
+                sequence: 470
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: BP
+            }
+        )
+
+        column NF_VALUE (
+            type: plainText
+            heading {
+                heading: " Value"
+                alignment: center
+            }
+            layout {
+                sequence: 280
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AW
+            }
+        )
+
+        column VF_AUTHBYNAME (
+            type: plainText
+            heading {
+                heading: Authorized By
+                alignment: center
+            }
+            layout {
+                sequence: 370
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BF
+            }
+        )
+
+        column VF_AUTHFLAG (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Authorized ?
+                alignment: center
+            }
+            lov {
+                lov: @yes-no
+            }
+            layout {
+                sequence: 350
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BD
+            }
+        )
+
+        column VF_BARCODE (
+            type: plainText
+            heading {
+                heading: Barcode
+                alignment: center
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column VF_CREATEDBYNAME (
+            type: plainText
+            heading {
+                heading: Created By
+                alignment: center
+            }
+            layout {
+                sequence: 300
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AY
+            }
+        )
+
+        column VF_FROMSTORENAME (
+            type: plainText
+            heading {
+                heading: From Store
+            }
+            layout {
+                sequence: 110
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:150px;">#VF_FROMSTORENAME#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AF
+            }
+        )
+
+        column VF_ITEMCODE (
+            type: plainText
+            heading {
+                heading: Item Code
+                alignment: center
+            }
+            layout {
+                sequence: 150
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AJ
+            }
+        )
+
+        column VF_ITEMNAME (
+            type: plainText
+            heading {
+                heading: Item Name
+            }
+            layout {
+                sequence: 440
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:200px;">#VF_ITEMNAME#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BM
+            }
+        )
+
+        column VF_MODIFIEDBYNAME (
+            type: plainText
+            heading {
+                heading: Modified By
+                alignment: center
+            }
+            layout {
+                sequence: 330
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BB
+            }
+        )
+
+        column VF_PACKUNIT (
+            type: hidden
+            heading {
+                heading: Unit
+            }
+            layout {
+                sequence: 210
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AP
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column VF_REMARKS (
+            type: plainText
+            heading {
+                heading: Remarks
+            }
+            layout {
+                sequence: 170
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:300px;">#VF_REMARKS#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AL
+            }
+        )
+
+        column VF_REQUESTNO (
+            type: plainText
+            heading {
+                heading: Request No
+                alignment: center
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AC
+            }
+        )
+
+        column VF_TIMESTAMP (
+            type: plainText
+            heading {
+                heading: Timestamp
+                alignment: center
+            }
+            layout {
+                sequence: 430
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:150px;">#VF_TIMESTAMP#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BL
+            }
+        )
+
+        column VF_TOSTORENAME (
+            type: plainText
+            heading {
+                heading: To Store
+            }
+            layout {
+                sequence: 130
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block;width:150px;">#VF_TOSTORENAME#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AH
+            }
+        )
+
+        column VF_TRANSFERNO (
+            type: plainText
+            heading {
+                heading: Transfer No
+                alignment: center
+            }
+            layout {
+                sequence: 450
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BN
+            }
+        )
+
+        column VF_UNITNANE (
+            type: plainText
+            heading {
+                heading: Unit
+                alignment: center
+            }
+            layout {
+                sequence: 220
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AQ
+            }
+        )
+
+        page {
+            width: 8.5
+            height: 11
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 47123 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn DF_AUTHDATE (
+                sequence: 25
+            )
+
+            displayColumn DF_CREATIONDATE (
+                sequence: 20
+            )
+
+            displayColumn DF_MODIFICATIONDATE (
+                sequence: 22
+            )
+
+            displayColumn DF_REQUESTDATE (
+                sequence: 4
+            )
+
+            displayColumn DF_TRANSFERDATE (
+                sequence: 2
+            )
+
+            displayColumn NF_COSTPRICE (
+                sequence: 13
+            )
+
+            displayColumn NF_PACKING (
+                sequence: 12
+            )
+
+            displayColumn NF_QTY (
+                sequence: 16
+            )
+
+            displayColumn NF_SERIALNO (
+                sequence: 7
+            )
+
+            displayColumn NF_TRANSLOOSEQTY (
+                sequence: 15
+            )
+
+            displayColumn NF_TRANSPACKQTY (
+                sequence: 14
+            )
+
+            displayColumn NF_VALUE (
+                sequence: 17
+            )
+
+            displayColumn VF_AUTHBYNAME (
+                sequence: 24
+            )
+
+            displayColumn VF_AUTHFLAG (
+                sequence: 23
+            )
+
+            displayColumn VF_BARCODE (
+                sequence: 8
+            )
+
+            displayColumn VF_CREATEDBYNAME (
+                sequence: 19
+            )
+
+            displayColumn VF_FROMSTORENAME (
+                sequence: 5
+            )
+
+            displayColumn VF_ITEMCODE (
+                sequence: 9
+            )
+
+            displayColumn VF_ITEMNAME (
+                sequence: 10
+            )
+
+            displayColumn VF_MODIFIEDBYNAME (
+                sequence: 21
+            )
+
+            displayColumn VF_REMARKS (
+                sequence: 18
+            )
+
+            displayColumn VF_REQUESTNO (
+                sequence: 3
+            )
+
+            displayColumn VF_TIMESTAMP (
+                sequence: 26
+            )
+
+            displayColumn VF_TOSTORENAME (
+                sequence: 6
+            )
+
+            displayColumn VF_TRANSFERNO (
+                sequence: 1
+            )
+
+            displayColumn VF_UNITNANE (
+                sequence: 11
+            )
+
+            aggregate (
+                column: NF_FINALAMOUNT
+            )
+
+            aggregate (
+                column: NF_ITEMCOSTOFSALES
+            )
+
+            aggregate (
+                column: NF_PROFIT
+            )
+
+            aggregate (
+                column: NF_SALESAMOUNT
+            )
+
+            aggregate (
+                column: NF_DISCOUNTAMOUNT
+            )
+
+            aggregate (
+                column: NF_AFTERDISCOUNTAMOUNT
+            )
+
+            aggregate (
+                column: NF_POSTVATCHARGES
+            )
+
+            aggregate (
+                column: NF_PREVATCHARGES
+            )
+
+            aggregate (
+                column: NF_VATONCHARGES
+            )
+
+            aggregate (
+                column: NF_ITEMFINALAMOUNT
+            )
+
+            aggregate (
+                column: NF_VATAMOUNT
+            )
+
+        )
+
+    )
+
+    region stock-transfer-summary (
+        name: Stock Transfer Summary
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 
+                    vf_transferno,
+                    df_transferdate,
+                    vf_requestno,	
+                    df_requestdate,	
+                    vf_fromstorename,	
+                    vf_tostorename,	
+                    vf_remarks,	
+                	vf_createdbyname,	df_creationdate,	
+                	vf_modifiedbyname,	df_modificationdate,	
+                    vf_authflag,	vf_authbyname,	df_authdate,	
+                    vf_timestamp	,
+                    count(vf_itemcode) nf_itemcount,
+                    sum(nf_transpackqty) nf_packqty,		
+                    sum(nf_translooseqty) nf_looseqty,	
+                    sum(nf_value) nf_value
+                	
+                from vw_stocktransfers a
+                where vf_companycode=:session_company_code
+                and   to_date(df_requestdate,'dd-mm-rrrr') >=to_date(:P43_DF_FROMDATE,'dd-mm-rrrr')
+                and   to_date(df_requestdate,'dd-mm-rrrr') <=to_date(:P43_DF_TODATE,'dd-mm-rrrr')
+                and   instr(':'||:P43_VF_FROMSTORECODE||':',':'||a.vf_transferfrom||':') > 0
+                and   instr(':'||:P43_VF_TOSTORECODE||':',':'||a.vf_transferto||':') > 0
+                and nvl(:P43_REPORTCHOICE,'A')<>'P'
+                and nvl(:P43_REPORTCHOICE,'A')<>'T'
+                and   (:P43_REPORTCHOICE like 'A'
+                       or vf_authflag like nvl(:P43_REPORTCHOICE,'A'))
+                group by vf_transferno,
+                    df_transferdate,
+                    vf_requestno,	
+                    df_requestdate,	
+                    vf_fromstorename,	
+                    vf_tostorename,	
+                    vf_remarks,	
+                	vf_createdbyname,	df_creationdate,	
+                	vf_modifiedbyname,	df_modificationdate,	
+                    vf_authflag,	vf_authbyname,	df_authdate,	
+                    vf_timestamp
+                union all 
+                select 
+                    vf_transferno,
+                    df_transferdate,
+                    vf_requestno,	
+                    df_requestdate,	
+                    vf_fromstorename,	
+                    vf_tostorename,	
+                    vf_remarks,	
+                	vf_createdbyname,	df_creationdate,	
+                	vf_modifiedbyname,	df_modificationdate,	
+                    vf_authflag,	vf_authbyname,	df_authdate,	
+                    vf_timestamp	,
+                    count(vf_itemcode) nf_itemcount,
+                    sum(nf_transpackqty) nf_packqty,		
+                    sum(nf_translooseqty) nf_looseqty,	
+                    sum(nf_value) nf_value
+                from vw_stocktransfers a
+                where vf_companycode=:session_company_code
+                and   to_date(df_requestdate,'dd-mm-rrrr') >=to_date(:P43_DF_FROMDATE,'dd-mm-rrrr')
+                and   to_date(df_requestdate,'dd-mm-rrrr') <=to_date(:P43_DF_TODATE,'dd-mm-rrrr')
+                and   instr(':'||:P43_VF_FROMSTORECODE||':',':'||a.vf_transferfrom||':') > 0
+                and   instr(':'||:P43_VF_TOSTORECODE||':',':'||a.vf_transferto||':') > 0
+                and nvl(:P43_REPORTCHOICE,'A')='P'
+                and   not exists ( select 1 from th_stockreceipts b
+                                 where  a.vf_companycode=b.vf_companycode
+                                 and    a.vf_transferno=b.vf_transferno
+                                 and   to_date(a.df_transferdate,'dd-mm-rrrr')=to_date(b.df_transferdate,'dd-mm-rrrr')
+                                 and    'P'=nvl(:P43_REPORTCHOICE,'A'))
+                group by vf_transferno,
+                    df_transferdate,
+                    vf_requestno,	
+                    df_requestdate,	
+                    vf_fromstorename,	
+                    vf_tostorename,	
+                    vf_remarks,	
+                	vf_createdbyname,	df_creationdate,	
+                	vf_modifiedbyname,	df_modificationdate,	
+                    vf_authflag,	vf_authbyname,	df_authdate,	
+                    vf_timestamp
+                 union all 
+                select 
+                    vf_transferno,
+                    df_transferdate,
+                    vf_requestno,	
+                    df_requestdate,	
+                    vf_fromstorename,	
+                    vf_tostorename,	
+                    vf_remarks,	
+                	vf_createdbyname,	df_creationdate,	
+                	vf_modifiedbyname,	df_modificationdate,	
+                    vf_authflag,	vf_authbyname,	df_authdate,	
+                    vf_timestamp	,
+                    count(vf_itemcode) nf_itemcount,
+                    sum(nf_transpackqty) nf_packqty,		
+                    sum(nf_translooseqty) nf_looseqty,	
+                    sum(nf_value) nf_value
+                from vw_stocktransfers a
+                where vf_companycode=:session_company_code
+                and   to_date(df_requestdate,'dd-mm-rrrr') >=to_date(:P43_DF_FROMDATE,'dd-mm-rrrr')
+                and   to_date(df_requestdate,'dd-mm-rrrr') <=to_date(:P43_DF_TODATE,'dd-mm-rrrr')
+                and   instr(':'||:P43_VF_FROMSTORECODE||':',':'||a.vf_transferfrom||':') > 0
+                and   instr(':'||:P43_VF_TOSTORECODE||':',':'||a.vf_transferto||':') > 0
+                and nvl(:P43_REPORTCHOICE,'A')='T'
+                and    exists ( select 1 from th_stockreceipts b
+                                 where  a.vf_companycode=b.vf_companycode
+                                 and    a.vf_transferno=b.vf_transferno
+                                 and   to_date(a.df_transferdate,'dd-mm-rrrr')=to_date(b.df_transferdate,'dd-mm-rrrr')
+                                 and    'T'=nvl(:P43_REPORTCHOICE,'A'))
+                group by vf_transferno,
+                    df_transferdate,
+                    vf_requestno,	
+                    df_requestdate,	
+                    vf_fromstorename,	
+                    vf_tostorename,	
+                    vf_remarks,	
+                	vf_createdbyname,	df_creationdate,	
+                	vf_modifiedbyname,	df_modificationdate,	
+                    vf_authflag,	vf_authbyname,	df_authdate,	
+                    vf_timestamp
+                order by 4
+                ```
+            pageItemsToSubmit: [
+                P43_DF_FROMDATE
+                P43_REPORTCHOICE
+                P43_DF_TODATE
+                P43_VF_CHECKALLFROMSTORE
+                P43_VF_CHECKALLTOSTORE
+                P43_VF_FROMSTORECODE
+                P43_VF_TOSTORECODE
+            ]
+        }
+        layout {
+            sequence: 50
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            htmlDomId: MYIR2
+            regionDisplaySelector: true
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000010
+        }
+        advanced {
+            savedReportMappingIdentifier: 9340150543538020
+        }
+
+        column DF_AUTHDATE (
+            type: plainText
+            heading {
+                heading: Df Authdate
+                alignment: center
+            }
+            layout {
+                sequence: 140
+                columnAlignment: center
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column DF_CREATIONDATE (
+            type: plainText
+            heading {
+                heading: Df Creationdate
+                alignment: center
+            }
+            layout {
+                sequence: 90
+                columnAlignment: center
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column DF_MODIFICATIONDATE (
+            type: plainText
+            heading {
+                heading: Df Modificationdate
+                alignment: center
+            }
+            layout {
+                sequence: 110
+                columnAlignment: center
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column DF_REQUESTDATE (
+            type: plainText
+            heading {
+                heading: Request Date
+                alignment: center
+            }
+            layout {
+                sequence: 20
+                columnAlignment: center
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column DF_TRANSFERDATE (
+            type: plainText
+            heading {
+                heading: Transfer Date
+                alignment: center
+            }
+            layout {
+                sequence: 240
+                columnAlignment: center
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: X
+            }
+        )
+
+        column NF_ITEMCOUNT (
+            type: plainText
+            heading {
+                heading: Total Item
+                alignment: end
+            }
+            layout {
+                sequence: 190
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: S
+            }
+        )
+
+        column NF_LOOSEQTY (
+            type: plainText
+            heading {
+                heading: Total PCS
+                alignment: end
+            }
+            layout {
+                sequence: 210
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: U
+            }
+        )
+
+        column NF_PACKQTY (
+            type: plainText
+            heading {
+                heading: Total Pack
+                alignment: end
+            }
+            layout {
+                sequence: 200
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: T
+            }
+        )
+
+        column NF_VALUE (
+            type: plainText
+            heading {
+                heading: Value
+                alignment: end
+            }
+            layout {
+                sequence: 220
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: V
+            }
+        )
+
+        column VF_AUTHBYNAME (
+            type: plainText
+            heading {
+                heading: Vf Authbyname
+                alignment: center
+            }
+            layout {
+                sequence: 130
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column VF_AUTHFLAG (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Authorized ?
+                alignment: center
+            }
+            lov {
+                lov: @yes-no
+            }
+            layout {
+                sequence: 120
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column VF_CREATEDBYNAME (
+            type: plainText
+            heading {
+                heading: Vf Createdbyname
+                alignment: center
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column VF_FROMSTORENAME (
+            type: plainText
+            heading {
+                heading: From Store
+                alignment: center
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column VF_MODIFIEDBYNAME (
+            type: plainText
+            heading {
+                heading: Vf Modifiedbyname
+                alignment: center
+            }
+            layout {
+                sequence: 100
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column VF_REMARKS (
+            type: plainText
+            heading {
+                heading: Remarks
+                alignment: center
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column VF_REQUESTNO (
+            type: plainText
+            heading {
+                heading: Request No
+                alignment: center
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column VF_TIMESTAMP (
+            type: plainText
+            heading {
+                heading: Vf Timestamp
+                alignment: center
+            }
+            layout {
+                sequence: 180
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: R
+            }
+        )
+
+        column VF_TOSTORENAME (
+            type: plainText
+            heading {
+                heading: To Store
+                alignment: center
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column VF_TRANSFERNO (
+            type: plainText
+            heading {
+                heading: Transfer No
+                alignment: center
+            }
+            layout {
+                sequence: 230
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: W
+            }
+        )
+
+        page {
+            width: 8.5
+            height: 11
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 47229 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn DF_REQUESTDATE (
+                sequence: 4
+            )
+
+            displayColumn DF_TRANSFERDATE (
+                sequence: 2
+            )
+
+            displayColumn NF_ITEMCOUNT (
+                sequence: 8
+            )
+
+            displayColumn NF_LOOSEQTY (
+                sequence: 10
+            )
+
+            displayColumn NF_PACKQTY (
+                sequence: 9
+            )
+
+            displayColumn NF_VALUE (
+                sequence: 11
+            )
+
+            displayColumn VF_AUTHFLAG (
+                sequence: 7
+            )
+
+            displayColumn VF_FROMSTORENAME (
+                sequence: 5
+            )
+
+            displayColumn VF_REMARKS (
+                sequence: 12
+            )
+
+            displayColumn VF_REQUESTNO (
+                sequence: 3
+            )
+
+            displayColumn VF_TOSTORENAME (
+                sequence: 6
+            )
+
+            displayColumn VF_TRANSFERNO (
+                sequence: 1
+            )
+
+            aggregate (
+                column: NF_ITEMCOUNT
+            )
+
+            aggregate (
+                column: NF_PACKQTY
+            )
+
+            aggregate (
+                column: NF_LOOSEQTY
+            )
+
+            aggregate (
+                column: NF_VALUE
+            )
+
+        )
+
+    )
+
+    region stores (
+        name: Stores
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: contentBody
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                i-h240
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter2
+            regionDisplaySelector: true
+        }
+    )
+
+    pageItem P43_DF_FROMDATE (
+        type: datePickerJquery
+        label {
+            label: From Date
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P43_DF_TODATE (
+        type: datePickerJquery
+        label {
+            label: To Date
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P43_REPORTCHOICE (
+        type: radioGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:All;A,Pending To Transfer;P,Transfered;T,Un Authorized;N,Authorized;Y,Canceled;C,Closed;W
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @report-choice
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P43_VF_CHECKALLFROMSTORE (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:All;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 40
+            region: @stores
+            slot: regionBody
+            alignment: left
+            column: 1
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P43_VF_CHECKALLTOSTORE (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:All;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 50
+            region: @stores
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P43_VF_FROMSTORECODE (
+        type: checkboxGroup
+        label {
+            label: From Store
+            alignment: left
+        }
+        settings {
+            noOfCols: 2
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct  vf_storename  dis, vf_storecode ret
+                from   vw_usersstores a
+                where  a.vf_companycode=:session_company_code
+                and    vf_usercode=:session_user_code
+                order by 1
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 60
+            region: @stores
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P43_VF_TOSTORECODE (
+        type: checkboxGroup
+        label {
+            label: To Store
+            alignment: left
+        }
+        settings {
+            noOfCols: 2
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct  vf_storename  dis, vf_storecode ret
+                from   vw_usersstores a
+                where  a.vf_companycode=:session_company_code
+                order by 1
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 70
+            region: @stores
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P43_WHERE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 20
+            region: @report-choice
+            slot: regionBody
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button tpb-excel (
+        buttonName: TPB_EXCEL
+        label: Run Report
+        layout {
+            sequence: 30
+            region: @filters
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+                t-Button--gapTop
+            ]
+            icon: fa fa-file-excel-o
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+        advanced {
+            htmlDomId: btn
+        }
+    )
+
+    dynamicAction check-category (
+        name: Check Category
+        execution {
+            sequence: 30
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P43_VF_FROMSTORECODE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select at least one Category.');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-date (
+        name: Check Date
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P43_DF_FROMDATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please enter date.');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-date-vs-system-date (
+        name: Check Date vs System Date
+        execution {
+            sequence: 120
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: checkDateVsSytemDate("P43_DFAONDATE");
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-store (
+        name: Check Store
+        execution {
+            sequence: 40
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P43_VF_TOSTORECODE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select at least one Store.');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-report (
+        name: Refresh Report
+        execution {
+            sequence: 130
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @stock-transfer-details
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-reports (
+        name: Refresh Reports
+        execution {
+            sequence: 140
+        }
+        when {
+            selectionType: items
+            items: P43_REPORTCHOICE
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @stock-transfer-details
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh-2 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @stock-transfer-summary
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-deselect-all-category (
+        name: Select Deselect all Category
+        execution {
+            sequence: 80
+        }
+        when {
+            selectionType: items
+            items: P43_VF_CHECKALLFROMSTORE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P43_VF_CHECKALLFROMSTORE
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P43_VF_FROMSTORECODE',true);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P43_VF_FROMSTORECODE',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-deselect-all-currency (
+        name: Select Deselect all Currency
+        execution {
+            sequence: 70
+        }
+        when {
+            selectionType: items
+            items: P43_VF_CHECKALLCURRENCY
+        }
+        clientSideCondition {
+            type: item=value
+            item: P43_VF_CHECKALLCURRENCY
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    //checkboxSetAll("P56_VF_TRANSTYPE", false); //select none
+                    //checkboxSetAll("P56_VF_TRANSTYPE", true); //select all
+                    check_uncheck_checkbox('P43_VF_CURRENCYCODE',true);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    //checkboxSetAll("P56_VF_TRANSTYPE", false); //select none
+                    //checkboxSetAll("P56_VF_TRANSTYPE", true); //select all
+                    check_uncheck_checkbox('P43_VF_CURRENCYCODE',false);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-deselect-all-customers (
+        name: Select Deselect all Customers
+        execution {
+            sequence: 110
+        }
+        when {
+            selectionType: items
+            items: P43_VF_CHECKALLCUSTOMER
+        }
+        clientSideCondition {
+            type: item=value
+            item: P43_VF_CHECKALLCUSTOMER
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P43_VF_CUSTOMERCODE',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P43_VF_CUSTOMERCODE',true);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-deselect-all-groups (
+        name: Select Deselect all Groups
+        execution {
+            sequence: 90
+        }
+        when {
+            selectionType: items
+            items: P43_VF_CHECKALLTOSTORE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P43_VF_CHECKALLTOSTORE
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P43_VF_TOSTORECODE',true);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P43_VF_TOSTORECODE',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-deselect-all-level-zero (
+        name: Select Deselect all Level Zero
+        execution {
+            sequence: 100
+        }
+        when {
+            selectionType: items
+            items: P43_VF_CHECKALLLEVELZERO
+        }
+        clientSideCondition {
+            type: item=value
+            item: P43_VF_CHECKALLLEVELZERO
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P43_VF_LEVELZERO',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P43_VF_LEVELZERO',true);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

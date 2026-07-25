@@ -1,0 +1,881 @@
+page 55 (
+    name: Unposted Vouchers
+    alias: UNPOSTED-VOUCHERS
+    title: Unposted Vouchers
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region date-range (
+        name: Date Range
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    region filters-un-authorized-vouchers (
+        name: Filters- Un Authorized Vouchers
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter1
+            regionDisplaySelector: true
+        }
+    )
+
+    region header (
+        name: Header
+        type: plSqlDynamicContent
+        source {
+            plsqlCode:
+                ```plsql
+                Declare
+                v_companyaddress  varchar2(250);
+                begin
+                 select vf_address
+                 into   v_companyaddress
+                 from   tm_companies
+                 where  vf_companycode=:session_company_code;
+                htp.p('<strong>&SESSION_COMPANY_NAME.</strong>');
+                htp.p('<p>'||v_companyaddress||'</p>');
+                htp.p('<p>Unposted Voucher for the Period From '||:P55_DF_FROMDATE||' To '||:P55_DF_TODATE||'</p>');
+                end ;
+                ```
+        }
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--noBorder
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    region unposted-vouchers (
+        name: Unposted Vouchers
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select a.vf_transno,
+                       a.df_transdate,
+                       a.vf_transtype,
+                       a.vf_typedescription,
+                       a.vf_transdesc,
+                       decode(vf_prepayment,'A','On Account','B','Bill By Bill') vf_prepayment,
+                       a.vf_transcurrencycode,
+                       a.nf_accountcode,
+                       a.vf_accountname,
+                       (nf_transamountdebit) Dr ,
+                       (nf_transamountcredit) Cr,
+                       a.vf_invbillno,
+                       a.df_invbilldate,
+                       a.vf_referenceno,
+                       a.df_referencedate,
+                       vf_remarks
+                from  vw_financetransactions a
+                where nvl(a.vf_authflag,'N')='N'
+                and   a.vf_companycode=:session_company_code
+                and   to_char(a.nf_accountcode) like nvl(:P55_NF_ACCOUNTCODE,'%')
+                and   a.vf_transtype like nvl(:P55_VF_TRANSTYPE,'%')
+                and   to_date(a.df_transdate,'dd-mm-rrrr') between to_date(:P55_DF_FROMDATE,'DD-MM-RRRR') and to_date(:P55_DF_TODATE,'DD-MM-RRRR')
+                order by vf_typedescription,a.df_transdate,a.vf_transno
+                ```
+            pageItemsToSubmit: [
+                P55_VF_TRANSTYPE
+                P55_NF_ACCOUNTCODE
+                P55_DF_FROMDATE
+                P55_DF_TODATE
+            ]
+        }
+        layout {
+            sequence: 50
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            htmlDomId: MYIR1
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        actionsMenu {
+            subscription: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 2649485646699568
+        }
+
+        column CR (
+            type: plainText
+            heading {
+                heading: Cr
+                alignment: end
+            }
+            layout {
+                sequence: 11
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column DF_INVBILLDATE (
+            type: plainText
+            heading {
+                heading: Invoice/Bill Date
+            }
+            layout {
+                sequence: 13
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:90px;">#DF_INVBILLDATE#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column DF_REFERENCEDATE (
+            type: plainText
+            heading {
+                heading: Reference Date
+            }
+            layout {
+                sequence: 15
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:90px;">#DF_REFERENCEDATE#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: O
+            }
+        )
+
+        column DF_TRANSDATE (
+            type: plainText
+            heading {
+                heading: Voucher Date
+            }
+            layout {
+                sequence: 2
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:90px;">#DF_TRANSDATE#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column DR (
+            type: plainText
+            heading {
+                heading: Dr
+                alignment: end
+            }
+            layout {
+                sequence: 10
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column NF_ACCOUNTCODE (
+            type: hidden
+            heading {
+                heading: Nf Accountcode
+            }
+            layout {
+                sequence: 8
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: H
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column VF_ACCOUNTNAME (
+            type: plainText
+            heading {
+                heading: Account Name
+            }
+            layout {
+                sequence: 9
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:200px;">#VF_ACCOUNTNAME#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column VF_INVBILLNO (
+            type: plainText
+            heading {
+                heading: Invoice/Bill No
+            }
+            layout {
+                sequence: 12
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column VF_PREPAYMENT (
+            type: plainText
+            heading {
+                heading: Prepayment
+            }
+            layout {
+                sequence: 6
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column VF_REFERENCENO (
+            type: plainText
+            heading {
+                heading: Reference No
+            }
+            layout {
+                sequence: 14
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column VF_REMARKS (
+            type: plainText
+            heading {
+                heading: Remarks
+            }
+            layout {
+                sequence: 17
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:700px;">#VF_REMARKS#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: Q
+            }
+        )
+
+        column VF_TRANSCURRENCYCODE (
+            type: plainText
+            heading {
+                heading: Currency
+            }
+            layout {
+                sequence: 7
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column VF_TRANSDESC (
+            type: plainText
+            heading {
+                heading: Transaction Type
+            }
+            layout {
+                sequence: 5
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column VF_TRANSNO (
+            type: plainText
+            heading {
+                heading: Voucher No
+            }
+            layout {
+                sequence: 1
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column VF_TRANSTYPE (
+            type: hidden
+            heading {
+                heading: Voucher Type
+            }
+            layout {
+                sequence: 3
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column VF_TYPEDESCRIPTION (
+            type: plainText
+            heading {
+                heading: Voucher Type
+            }
+            layout {
+                sequence: 4
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:160px;">#VF_TYPEDESCRIPTION#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport 26611 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 100001
+            }
+
+            displayColumn CR (
+                sequence: 11
+            )
+
+            displayColumn DF_INVBILLDATE (
+                sequence: 13
+            )
+
+            displayColumn DF_REFERENCEDATE (
+                sequence: 15
+            )
+
+            displayColumn DF_TRANSDATE (
+                sequence: 2
+            )
+
+            displayColumn DR (
+                sequence: 10
+            )
+
+            displayColumn NF_ACCOUNTCODE (
+                sequence: 8
+            )
+
+            displayColumn VF_ACCOUNTNAME (
+                sequence: 9
+            )
+
+            displayColumn VF_INVBILLNO (
+                sequence: 12
+            )
+
+            displayColumn VF_PREPAYMENT (
+                sequence: 6
+            )
+
+            displayColumn VF_REFERENCENO (
+                sequence: 14
+            )
+
+            displayColumn VF_REMARKS (
+                sequence: 16
+            )
+
+            displayColumn VF_TRANSCURRENCYCODE (
+                sequence: 7
+            )
+
+            displayColumn VF_TRANSDESC (
+                sequence: 5
+            )
+
+            displayColumn VF_TRANSNO (
+                sequence: 1
+            )
+
+            displayColumn VF_TRANSTYPE (
+                sequence: 3
+            )
+
+            displayColumn VF_TYPEDESCRIPTION (
+                sequence: 4
+            )
+
+        )
+
+    )
+
+    pageItem P55_DF_FROMDATE (
+        type: datePickerJquery
+        label {
+            label: From date
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @date-range
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: DD-MM-RRRR
+            width: 10
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P55_DF_TODATE (
+        type: datePickerJquery
+        label {
+            label: To date
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @date-range
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            formatMask: DD-MM-RRRR
+            width: 10
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P55_NF_ACCOUNTCODE (
+        type: popupLov
+        label {
+            label: Account Name
+            alignment: left
+        }
+        settings {
+            displayAs: modalDialog
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-accounts
+        }
+        layout {
+            sequence: 20
+            region: @filters-un-authorized-vouchers
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P55_VF_TRANSTYPE (
+        type: selectList
+        label {
+            label: Voucher Type
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select vf_typedescription, vf_vouchertype
+                from tc_vouchersetup
+                where vf_companycode=:session_company_code
+                union all
+                select 'All' vf_typedescription,'%'vf_vouchertype
+                from dual;
+                ```
+        }
+        layout {
+            sequence: 10
+            region: @filters-un-authorized-vouchers
+            slot: regionBody
+            alignment: left
+            columnSpan: 5
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button tpb-excel (
+        buttonName: TPB_EXCEL
+        label: Excel
+        layout {
+            sequence: 20
+            region: @date-range
+            slot: belowBox
+            horizontalAlignment: left
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+                t-Button--gapTop
+            ]
+            icon: fa-file-excel-o
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button tpb-pdf (
+        buttonName: TPB_PDF
+        label: Pdf
+        layout {
+            sequence: 10
+            region: @date-range
+            slot: belowBox
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+                t-Button--gapTop
+            ]
+            icon: fa-file-pdf-o
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+        serverSideCondition {
+            type: never
+        }
+    )
+
+    dynamicAction print-report-in-pdf (
+        name: Print Report in pDF
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-pdf
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @filters-un-authorized-vouchers
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-hide-2 (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @header
+            }
+            execution {
+                sequence: 50
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    //// Collapse Left Navigation Bar If It Was Expanded ////
+                    var navCollapsed = 0;
+                    if ($("body").hasClass("js-navExpanded")) {
+                        $("#t_Button_navControl").click();
+                        navCollapsed = 1;
+                    };
+                    setTimeout(3000);
+                    
+                    
+                    
+                    //////// Hide ////////
+                    
+                    //Hide Navigation Bar List
+                    $("#t_Header").hide();
+                    
+                    //Hide Navigation Menu
+                    $("#t_Body_nav").hide();
+                    
+                    //Hide Breadcrumb
+                    $("#t_Body_title").hide();
+                    
+                    //Hide Content Offset
+                    $("#t_Body_content_offset").hide();
+                    
+                    //Hide Interactive Report Search Bar
+                    $(".a-IRR-toolbar").hide();
+                    
+                    //Hide Report Link Column Header
+                    $("#LINK").hide();
+                    
+                    //Hide Report Link Column Elements
+                    $('td[headers="LINK"]').hide();
+                    
+                    //Hide Buttons
+                    $(".t-Button").hide();
+                    
+                    //Hide Footer
+                    $(".t-Footer").hide();
+                    
+                    
+                    
+                    //////// Browser Print ////////
+                    window.print();
+                    
+                    
+                    
+                    //////// Show ////////
+                    
+                    //Show Navigation Bar List
+                    $("#t_Header").show();
+                    
+                    //Show Navigation Menu
+                    $("#t_Body_nav").show();
+                    
+                    //Show Breadcrumb
+                    $("#t_Body_title").show();
+                    
+                    //Show Content Offset
+                    $("#t_Body_content_offset").show();
+                    
+                    //Show Interactive Report Search Bar
+                    $(".a-IRR-toolbar").show();
+                    
+                    //Show Report Link Column Header
+                    $("#LINK").show();
+                    
+                    //Show Report Link Column Elements
+                    $('td[headers="LINK"]').show();
+                    
+                    //Show Buttons
+                    $(".t-Button").show();
+                    
+                    //Show Footer
+                    $(".t-Footer").show();
+                    
+                    
+                    
+                    //// Expand Left Navigation Bar If It Was Colapsed ////
+                    if ( navCollapsed == 1 ) {
+                        $("#t_Button_navControl").click();
+                    }
+                    ```
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @header
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action native-show-2 (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @filters-un-authorized-vouchers
+            }
+            execution {
+                sequence: 40
+            }
+        )
+
+    )
+
+    dynamicAction refresh-region-by-excel-button (
+        name: Refresh Region by Excel button
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @unposted-vouchers
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

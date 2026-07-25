@@ -1,0 +1,2407 @@
+page 85 (
+    name: Sales Quotation List
+    title: Sales Quotation List
+    appearance {
+        pageTemplate: @apib-standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            function functionvCallPage(p1) {
+                var url;
+                apex.submit();
+                //var scode =':'+apex.item( "P46_SUPPLIER_ID" ).getValue()+':'
+                //var storecode =':'+apex.item( "P46_NF_STORECODE" ).getValue()+':'
+                url='f?p=&APP_ID.:47:&APP_SESSION.::NO:';   //RP:P47_FROM_DATE,P47_TO_DATE,P47_SUPPLIER_ID,P47_STORE_ID:'+
+                javascript:window.open(url,'_blank');
+            }
+            ```
+    }
+    css {
+        fileUrls: #APP_IMAGES#TriopexBS.css
+        inline:
+            ```css
+            .t-Form-label{
+                font-weight: bolder;
+                color: red;
+            }
+            
+            #P85_REPORTCHOICE_LABEL, #P85_VF_STORECODE_LABEL,#P85_CURRENCY_LABEL{
+                 color: red;
+            }
+            
+             .a-IRR-header--group {
+                color: red;
+                border: solid 1px;
+            }
+            
+            #btn1{margin-bottom: 4px;
+                width: inherit;
+            }
+            
+            #btn2{margin-bottom: 4px;
+                width: inherit;
+            }
+            
+            
+            #P85_VF_CHECKALLFROMSTORE, #P85_SUMMARYDETAIL, #P85_CURRENCY_CONTAINER,#P85_CURRENCY_LABEL, #P85_REPORTCHOICE_CONTAINER,#P85_REPORTCHOICE_LABEL{padding-top:0px}
+            
+            
+            ```
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region customer-selection (
+        name: Customer Selection
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: contentBody
+            startNewRow: false
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                is-expanded
+                i-h240
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter3
+            regionDisplaySelector: true
+        }
+    )
+
+    region filters (
+        name: Filters
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+            columnSpan: 2
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                is-expanded
+                i-h240
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter1
+            regionDisplaySelector: true
+        }
+    )
+
+    region item-wise (
+        name: Item Wise
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                   
+                  
+                   select 
+                   store_name,
+                   customer_name,
+                   quotation_no,
+                   quotation_date,
+                   order_no,
+                   order_date,
+                   cust_ref_no,
+                   cust_ref_date,
+                   item_id,
+                   barcode,
+                   item_name,
+                   pack_unit_name,
+                   decode(nvl(:P85_CURRENCY,'C'),'C',currency_id,'Base')currency_id,
+                   decode(nvl(:P85_CURRENCY,'C'),'C',trans_rate,1) trans_rate,
+                  a.quot_pack_qty,
+                  a.quot_loose_qty,
+                  (decode(nvl(:P85_CURRENCY,'C'),'C',sales_amount,sales_amount)) purchase_amount,
+                  (decode(nvl(:P85_CURRENCY,'C'),'C',discount_amount,discount_amount_base)) discount_amount,
+                  (decode(nvl(:P85_CURRENCY,'C'),'C',after_discount_amount,after_discount_amount_base)) after_discount_amount,
+                  (decode(nvl(:P85_CURRENCY,'C'),'C',vat_amount,vat_amount_base)) vat_amount,
+                  (decode(nvl(:P85_CURRENCY,'C'),'C',pre_vat_charges,pre_vat_charges_base)) pre_vat_charges,
+                  (decode(nvl(:P85_CURRENCY,'C'),'C',post_vat_charges,post_vat_charges_base)) post_vat_charges,
+                  (decode(nvl(:P85_CURRENCY,'C'),'C',vat_on_charges,vat_on_charges_base)) vat_on_charges,
+                  (decode(nvl(:P85_CURRENCY,'C'),'C',item_final_amount,item_final_amount_base)) final_receipt_amount
+                from VW_SALES_QUOTATION a
+                where client_id=:session_company_code
+                and   to_date(quotation_date,'dd-mm-rrrr') >=to_date(:P85_FROM_DATE,'dd-mm-rrrr')
+                and   to_date(quotation_date,'dd-mm-rrrr') <=to_date(:P85_TO_DATE,'dd-mm-rrrr')
+                and   instr(':'||:P85_STORE_ID||':',':'||a.store_id||':') > 0
+                and   (a.cust_pros_id like NVL(:P85_VF_CUSTOMERCODE,'%') or  instr(':'||:P85_VF_CUSTOMERCODE||':',':'||a.cust_pros_id||':') > 0)
+                and   (:P85_REPORTCHOICE like 'A'  or auth_flag like nvl(:P85_REPORTCHOICE,'A')
+                      or decode(is_canceled,'Y','C','N') like nvl(:P85_REPORTCHOICE,'A')
+                      or decode(is_processed,'N','P','Y') like nvl(:P85_REPORTCHOICE,'A'))
+                
+                ```
+            pageItemsToSubmit: [
+                P85_FROM_DATE
+                P85_REPORTCHOICE
+                P85_VF_CUSTOMERCODE
+                P85_TO_DATE
+                P85_CURRENCY
+                P85_VF_CHECKALLFROMSTORE
+                P85_STORE_ID
+            ]
+        }
+        layout {
+            sequence: 70
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            htmlDomId: MYIR2
+            regionDisplaySelector: true
+        }
+        headerAndFooter {
+            headerText: <span style="color:green;font-weight:bolder">Item Wise Quotation  Reprt</span>
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToYOfZ
+            displayPosition: topAndBottomRight
+        }
+        performance {
+            maxRowsToProcess: 1000010
+        }
+        download {
+            formats: [
+                html
+                csv
+                excel
+            ]
+            sendAsEmail: false
+        }
+        componentAdvanced {
+            maxRowsPerPageInSelector: 100001000
+        }
+        advanced {
+            savedReportMappingIdentifier: 12189619045981847
+        }
+
+        column after_discount_amount (
+            type: plainText
+            heading {
+                heading: After Discount
+                alignment: end
+            }
+            layout {
+                sequence: 150
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: O
+            }
+        )
+
+        column barcode (
+            type: plainText
+            heading {
+                heading: Barcode
+                alignment: center
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column currency_id (
+            type: plainText
+            heading {
+                heading: Currency
+                alignment: center
+            }
+            layout {
+                sequence: 110
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column cust_ref_date (
+            type: plainText
+            heading {
+                heading: Customer Ref Date
+                alignment: center
+            }
+            layout {
+                sequence: 270
+                columnAlignment: center
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:80px;">#cust_ref_date#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: AA
+            }
+        )
+
+        column cust_ref_no (
+            type: plainText
+            heading {
+                heading: Customer Ref No
+                alignment: center
+            }
+            layout {
+                sequence: 260
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: Z
+            }
+        )
+
+        column customer_name (
+            type: plainText
+            heading {
+                heading: Customer Name
+                alignment: center
+            }
+            layout {
+                sequence: 210
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:150px;">#customer_name#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: U
+            }
+        )
+
+        column discount_amount (
+            type: plainText
+            heading {
+                heading: Discount
+                alignment: end
+            }
+            layout {
+                sequence: 140
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column final_receipt_amount (
+            type: plainText
+            heading {
+                heading: Net Amount
+                alignment: end
+            }
+            layout {
+                sequence: 200
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: T
+            }
+        )
+
+        column item_id (
+            type: plainText
+            heading {
+                heading: Item Code
+                alignment: center
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column item_name (
+            type: plainText
+            heading {
+                heading: Item Name
+                alignment: center
+            }
+            layout {
+                sequence: 90
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:250px;">#item_name#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column order_date (
+            type: plainText
+            heading {
+                heading: Order Date
+                alignment: center
+            }
+            layout {
+                sequence: 250
+                columnAlignment: center
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:80px;">#order_date#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: Y
+            }
+        )
+
+        column order_no (
+            type: plainText
+            heading {
+                heading: Order No
+                alignment: center
+            }
+            layout {
+                sequence: 240
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: X
+            }
+        )
+
+        column pack_unit_name (
+            type: plainText
+            heading {
+                heading: Unit
+                alignment: center
+            }
+            layout {
+                sequence: 280
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AB
+            }
+        )
+
+        column post_vat_charges (
+            type: plainText
+            heading {
+                heading: Charges (Non Vatable)
+                alignment: end
+            }
+            layout {
+                sequence: 180
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: R
+            }
+        )
+
+        column pre_vat_charges (
+            type: plainText
+            heading {
+                heading: Charges(Vatable)
+                alignment: end
+            }
+            layout {
+                sequence: 170
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: Q
+            }
+        )
+
+        column purchase_amount (
+            type: plainText
+            heading {
+                heading: Amount
+                alignment: end
+            }
+            layout {
+                sequence: 130
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column quot_loose_qty (
+            type: plainText
+            heading {
+                heading: Loose Qty
+                alignment: end
+            }
+            layout {
+                sequence: 300
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AD
+            }
+        )
+
+        column quot_pack_qty (
+            type: plainText
+            heading {
+                heading: Pack Qty
+                alignment: end
+            }
+            layout {
+                sequence: 290
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AC
+            }
+        )
+
+        column quotation_date (
+            type: plainText
+            heading {
+                heading: Quotation Date
+                alignment: center
+            }
+            layout {
+                sequence: 230
+                columnAlignment: center
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:80px;">#quotation_date#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: W
+            }
+        )
+
+        column quotation_no (
+            type: plainText
+            heading {
+                heading: Quotation No
+                alignment: center
+            }
+            layout {
+                sequence: 220
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: V
+            }
+        )
+
+        column store_name (
+            type: plainText
+            heading {
+                heading: Store
+                alignment: center
+            }
+            layout {
+                sequence: 10
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:150px;">#store_name#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column trans_rate (
+            type: plainText
+            heading {
+                heading: Rate
+                alignment: end
+            }
+            layout {
+                sequence: 120
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column vat_amount (
+            type: plainText
+            heading {
+                heading: VAT
+                alignment: end
+            }
+            layout {
+                sequence: 160
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column vat_on_charges (
+            type: plainText
+            heading {
+                heading: Vat (on Charges)
+                alignment: end
+            }
+            layout {
+                sequence: 190
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: S
+            }
+        )
+
+        page {
+            width: 8.5
+            height: 11
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 68085 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn NF_DISCOUNTAMOUNT (
+                sequence: 18
+            )
+
+            displayColumn "after_discount_amount" (
+                sequence: 19
+            )
+
+            displayColumn "barcode" (
+                sequence: 12
+            )
+
+            displayColumn "currency_id" (
+                sequence: 9
+            )
+
+            displayColumn "cust_ref_date" (
+                sequence: 8
+            )
+
+            displayColumn "cust_ref_no" (
+                sequence: 7
+            )
+
+            displayColumn "customer_name" (
+                sequence: 2
+            )
+
+            displayColumn "final_receipt_amount" (
+                sequence: 24
+            )
+
+            displayColumn "item_id" (
+                sequence: 11
+            )
+
+            displayColumn "item_name" (
+                sequence: 13
+            )
+
+            displayColumn "order_date" (
+                sequence: 6
+            )
+
+            displayColumn "order_no" (
+                sequence: 5
+            )
+
+            displayColumn "pack_unit_name" (
+                sequence: 14
+            )
+
+            displayColumn "post_vat_charges" (
+                sequence: 22
+            )
+
+            displayColumn "pre_vat_charges" (
+                sequence: 21
+            )
+
+            displayColumn "purchase_amount" (
+                sequence: 17
+            )
+
+            displayColumn "quot_loose_qty" (
+                sequence: 16
+            )
+
+            displayColumn "quot_pack_qty" (
+                sequence: 15
+            )
+
+            displayColumn "quotation_date" (
+                sequence: 4
+            )
+
+            displayColumn "quotation_no" (
+                sequence: 3
+            )
+
+            displayColumn "store_name" (
+                sequence: 1
+            )
+
+            displayColumn "trans_rate" (
+                sequence: 10
+            )
+
+            displayColumn "vat_amount" (
+                sequence: 20
+            )
+
+            displayColumn "vat_on_charges" (
+                sequence: 23
+            )
+
+            sort (
+                column: "currency_id"
+                sort {
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: "store_name"
+                sort {
+                    sequence: 2
+                }
+            )
+
+            sort (
+                column: "quotation_date"
+                sort {
+                    sequence: 3
+                }
+            )
+
+            sort (
+                column: "quotation_no"
+                sort {
+                    sequence: 4
+                }
+            )
+
+            aggregate (
+                column: "purchase_amount"
+            )
+
+            aggregate (
+                column: "discount_amount"
+            )
+
+            aggregate (
+                column: "after_discount_amount"
+            )
+
+            aggregate (
+                column: "vat_amount"
+            )
+
+            aggregate (
+                column: "pre_vat_charges"
+            )
+
+            aggregate (
+                column: "post_vat_charges"
+            )
+
+            aggregate (
+                column: "vat_on_charges"
+            )
+
+            aggregate (
+                column: "final_receipt_amount"
+            )
+
+        )
+
+    )
+
+    region quotation-summary (
+        name: Quotation Summary
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 
+                   store_name,
+                   customer_name,
+                   quotation_no,
+                   quotation_date,
+                   order_no,
+                   order_date,
+                   cust_ref_no,
+                   cust_ref_date,
+                   decode(nvl(:P85_CURRENCY,'C'),'C',currency_id,'Base')currency_id,
+                   decode(nvl(:P85_CURRENCY,'C'),'C',trans_rate,1) trans_rate,
+                  sum(decode(nvl(:P85_CURRENCY,'C'),'C',sales_amount,sales_amount)) purchase_amount,
+                  sum(decode(nvl(:P85_CURRENCY,'C'),'C',discount_amount,discount_amount_base)) discount_amount,
+                  sum(decode(nvl(:P85_CURRENCY,'C'),'C',after_discount_amount,after_discount_amount_base)) after_discount_amount,
+                  sum(decode(nvl(:P85_CURRENCY,'C'),'C',vat_amount,vat_amount_base)) vat_amount,
+                  sum(decode(nvl(:P85_CURRENCY,'C'),'C',pre_vat_charges,pre_vat_charges_base)) pre_vat_charges,
+                  sum(decode(nvl(:P85_CURRENCY,'C'),'C',post_vat_charges,post_vat_charges_base)) post_vat_charges,
+                  sum(decode(nvl(:P85_CURRENCY,'C'),'C',vat_on_charges,vat_on_charges_base)) vat_on_charges,
+                  sum(decode(nvl(:P85_CURRENCY,'C'),'C',item_final_amount,item_final_amount_base)) final_receipt_amount
+                from VW_SALES_QUOTATION a
+                where client_id=:session_company_code
+                and   to_date(quotation_date,'dd-mm-rrrr') >=to_date(:P85_FROM_DATE,'dd-mm-rrrr')
+                and   to_date(quotation_date,'dd-mm-rrrr') <=to_date(:P85_TO_DATE,'dd-mm-rrrr')
+                and   instr(':'||:P85_STORE_ID||':',':'||a.store_id||':') > 0
+                and   (a.cust_pros_id like NVL(:P85_VF_CUSTOMERCODE,'%') or  instr(':'||:P85_VF_CUSTOMERCODE||':',':'||a.cust_pros_id||':') > 0)
+                and   (:P85_REPORTCHOICE like 'A'  or auth_flag like nvl(:P85_REPORTCHOICE,'A')
+                      or decode(is_canceled,'Y','C','N') like nvl(:P85_REPORTCHOICE,'A')
+                      or decode(is_processed,'N','P','Y') like nvl(:P85_REPORTCHOICE,'A'))
+                group by 
+                   store_name,
+                   customer_name,
+                   quotation_no,
+                   quotation_date,
+                   order_no,
+                   order_date,
+                   cust_ref_no,
+                   cust_ref_date,
+                   decode(nvl(:P85_CURRENCY,'C'),'C',currency_id,'Base'),
+                   decode(nvl(:P85_CURRENCY,'C'),'C',trans_rate,1)
+                ```
+            pageItemsToSubmit: [
+                P85_FROM_DATE
+                P85_TO_DATE
+                P85_STORE_ID
+                P85_REPORTCHOICE
+                P85_CURRENCY
+                P85_VF_CUSTOMERCODE
+            ]
+        }
+        layout {
+            sequence: 60
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            htmlDomId: MYIR1
+            regionDisplaySelector: true
+        }
+        headerAndFooter {
+            headerText: <span style="color:green;font-weight:bolder">Quotation Summary Reprt</span>
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToYOfZ
+            displayPosition: topAndBottomRight
+        }
+        performance {
+            maxRowsToProcess: 1000010
+        }
+        advanced {
+            savedReportMappingIdentifier: 38435008697119028
+        }
+
+        column after_discount_amount (
+            type: plainText
+            heading {
+                heading: Amount (After Disc.)
+                alignment: end
+            }
+            layout {
+                sequence: 590
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: DC
+            }
+        )
+
+        column currency_id (
+            type: plainText
+            heading {
+                heading: Currency
+                alignment: center
+            }
+            layout {
+                sequence: 550
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: CQ
+            }
+        )
+
+        column cust_ref_date (
+            type: plainText
+            heading {
+                heading: Customer Ref. Date
+                alignment: center
+            }
+            layout {
+                sequence: 690
+                columnAlignment: center
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:80px;">#cust_ref_date#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: DM
+            }
+        )
+
+        column cust_ref_no (
+            type: plainText
+            heading {
+                heading: Customer Ref. No
+                alignment: center
+            }
+            layout {
+                sequence: 680
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: DL
+            }
+        )
+
+        column customer_name (
+            type: plainText
+            heading {
+                heading: Customer Name
+                alignment: center
+            }
+            layout {
+                sequence: 650
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:150px;">#customer_name#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: DI
+            }
+        )
+
+        column discount_amount (
+            type: plainText
+            heading {
+                heading: Discount
+                alignment: end
+            }
+            layout {
+                sequence: 580
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: DB
+            }
+        )
+
+        column final_receipt_amount (
+            type: plainText
+            heading {
+                heading: Net Amount
+                alignment: end
+            }
+            layout {
+                sequence: 640
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: DH
+            }
+        )
+
+        column order_date (
+            type: plainText
+            heading {
+                heading: Order Date
+                alignment: center
+            }
+            layout {
+                sequence: 500
+                columnAlignment: center
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:80px;">#order_date#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: CL
+            }
+        )
+
+        column order_no (
+            type: plainText
+            heading {
+                heading: Order No
+                alignment: center
+            }
+            layout {
+                sequence: 490
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: CK
+            }
+        )
+
+        column post_vat_charges (
+            type: plainText
+            heading {
+                heading: Charges (Non Vatable)
+                alignment: end
+            }
+            layout {
+                sequence: 620
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: DF
+            }
+        )
+
+        column pre_vat_charges (
+            type: plainText
+            heading {
+                heading: Charges (Vatable)
+                alignment: end
+            }
+            layout {
+                sequence: 610
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: DE
+            }
+        )
+
+        column purchase_amount (
+            type: plainText
+            heading {
+                heading: Supplier Amount
+                alignment: end
+            }
+            layout {
+                sequence: 570
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: DA
+            }
+        )
+
+        column quotation_date (
+            type: plainText
+            heading {
+                heading: Quotation Date
+                alignment: center
+            }
+            layout {
+                sequence: 670
+                columnAlignment: center
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:80px;">#quotation_date#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: DK
+            }
+        )
+
+        column quotation_no (
+            type: plainText
+            heading {
+                heading: Quotation No
+                alignment: center
+            }
+            layout {
+                sequence: 660
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: DJ
+            }
+        )
+
+        column store_name (
+            type: plainText
+            heading {
+                heading: Store Name
+                alignment: center
+            }
+            layout {
+                sequence: 450
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:150px;">#store_name#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BV
+            }
+        )
+
+        column trans_rate (
+            type: plainText
+            heading {
+                heading: Rate
+                alignment: center
+            }
+            layout {
+                sequence: 560
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: CR
+            }
+        )
+
+        column vat_amount (
+            type: plainText
+            heading {
+                heading: VAT
+                alignment: end
+            }
+            layout {
+                sequence: 600
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: DD
+            }
+        )
+
+        column vat_on_charges (
+            type: plainText
+            heading {
+                heading: VAT (on CHarges)
+                alignment: end
+            }
+            layout {
+                sequence: 630
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: DG
+            }
+        )
+
+        page {
+            width: 8.5
+            height: 11
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 68191 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn NF_VATONCHARGES (
+                sequence: 17
+            )
+
+            displayColumn "after_discount_amount" (
+                sequence: 13
+            )
+
+            displayColumn "currency_id" (
+                sequence: 9
+            )
+
+            displayColumn "cust_ref_date" (
+                sequence: 6
+            )
+
+            displayColumn "cust_ref_no" (
+                sequence: 5
+            )
+
+            displayColumn "customer_name" (
+                sequence: 2
+            )
+
+            displayColumn "discount_amount" (
+                sequence: 12
+            )
+
+            displayColumn "final_receipt_amount" (
+                sequence: 18
+            )
+
+            displayColumn "order_date" (
+                sequence: 8
+            )
+
+            displayColumn "order_no" (
+                sequence: 7
+            )
+
+            displayColumn "post_vat_charges" (
+                sequence: 16
+            )
+
+            displayColumn "pre_vat_charges" (
+                sequence: 15
+            )
+
+            displayColumn "purchase_amount" (
+                sequence: 11
+            )
+
+            displayColumn "quotation_date" (
+                sequence: 4
+            )
+
+            displayColumn "quotation_no" (
+                sequence: 3
+            )
+
+            displayColumn "store_name" (
+                sequence: 1
+            )
+
+            displayColumn "trans_rate" (
+                sequence: 10
+            )
+
+            displayColumn "vat_amount" (
+                sequence: 14
+            )
+
+            sort (
+                column: "currency_id"
+                sort {
+                    direction: desc
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: "store_name"
+                sort {
+                    sequence: 2
+                }
+            )
+
+            sort (
+                column: "quotation_date"
+                sort {
+                    sequence: 3
+                }
+            )
+
+            aggregate (
+                column: "final_amount"
+            )
+
+            aggregate (
+                column: "item_cost_of_sales"
+            )
+
+            aggregate (
+                column: NF_PROFIT
+            )
+
+            aggregate (
+                column: "sales_amount"
+            )
+
+            aggregate (
+                column: "discount_amount"
+            )
+
+            aggregate (
+                column: "after_discount_amount"
+            )
+
+            aggregate (
+                column: "post_vat_charges"
+            )
+
+            aggregate (
+                column: "pre_vat_charges"
+            )
+
+            aggregate (
+                column: "vat_on_charges"
+            )
+
+            aggregate (
+                column: "item_final_amount"
+            )
+
+            aggregate (
+                column: "vat_amount"
+            )
+
+            aggregate (
+                column: "receipt_pack_qty"
+            )
+
+            aggregate (
+                column: "receipt_loose_qty"
+            )
+
+            aggregate (
+                column: "value"
+            )
+
+            aggregate (
+                column: "qty"
+            )
+
+            aggregate (
+                column: NF_DIFFERENCEVALUE
+            )
+
+            aggregate (
+                column: "purchase_amount"
+            )
+
+            aggregate (
+                column: "final_receipt_amount"
+            )
+
+        )
+
+    )
+
+    region report-choice (
+        name: Report Choice
+        type: staticContent
+        layout {
+            sequence: 40
+            slot: contentBody
+            startNewRow: false
+            column: 11
+            columnSpan: 2
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                is-expanded
+                i-h240
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter4
+            regionDisplaySelector: true
+        }
+    )
+
+    region stores (
+        name: Stores
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: contentBody
+            startNewRow: false
+            columnSpan: 3
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                is-expanded
+                i-h240
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter2
+            regionDisplaySelector: true
+        }
+    )
+
+    pageItem P85_CURRENCY (
+        type: radioGroup
+        label {
+            label: Report Type
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Currency Wise;C,Base Currency;B
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 20
+            region: @report-choice
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P85_FROM_DATE (
+        type: datePickerJquery
+        label {
+            label: From Date
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P85_REPORTCHOICE (
+        type: radioGroup
+        label {
+            label: Transaction Type
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:All;A,Un Authorized;N,Authorized;Y,Pending For Order;P,Canceled;C
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @report-choice
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        default {
+            type: static
+            staticValue: A
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P85_STORE_ID (
+        type: checkboxGroup
+        label {
+            label: Store
+            alignment: left
+        }
+        settings {
+            noOfCols: 3
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct  store_name  dis, store_id ret
+                from   VW_USER_STORE_LINK a
+                where  a.client_id=:session_company_code
+                and    user_id=:session_user_code
+                and    exists (select 1 from VW_SALES_QUOTATION b
+                              where a.store_id=b.store_id
+                              and   a.client_id=b.client_id)
+                order by 1
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 60
+            region: @stores
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P85_SUMMARYDETAIL (
+        type: radioGroup
+        label {
+            alignment: left
+        }
+        settings {
+            noOfCols: 2
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Summary;S,Detail;D
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 30
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        default {
+            type: static
+            staticValue: S
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P85_TO_DATE (
+        type: datePickerJquery
+        label {
+            label: To Date
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P85_VF_CHECKALLFROMSTORE (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:All;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 40
+            region: @stores
+            slot: regionBody
+            alignment: left
+            column: 1
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P85_VF_CUSTOMERCODE (
+        type: popupLov
+        label {
+            label: Customers
+            alignment: left
+        }
+        settings {
+            displayAs: modalDialog
+            title: Customer List
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct customer_name||decode(a.quot_for,'Customer','','(Prospect)') customer_name,cust_pros_id
+                from   VW_SALES_QUOTATION a
+                where  client_id=:session_company_code
+                and    to_date(quotation_date,'dd-mm-rrrr')>=to_date(:P85_FROM_DATE,'dd-mm-rrrr')
+                and    to_date(quotation_date,'dd-mm-rrrr')<=to_date(:P85_TO_DATE,'dd-mm-rrrr')
+                ORDER BY 1
+                ```
+            displayExtraValues: false
+        }
+        cascadingLov {
+            parentItems: [
+                P85_FROM_DATE
+                P85_TO_DATE
+            ]
+            itemsToSubmit: [
+                P85_FROM_DATE
+                P85_TO_DATE
+            ]
+        }
+        multipleValues {
+            type: delimitedList
+        }
+        layout {
+            sequence: 20
+            region: @customer-selection
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button runreport (
+        buttonName: RunReport
+        label: "Run    "
+        layout {
+            sequence: 40
+            region: @filters
+            slot: regionBody
+            columnSpan: 12
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+            ]
+            icon: fa-file-excel-o
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+        advanced {
+            htmlDomId: btn1
+        }
+    )
+
+    dynamicAction auto-select-all (
+        name: Auto Select All
+        execution {
+            sequence: 60
+        }
+        when {
+            event: ready
+        }
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: Y
+            }
+            affectedElements {
+                selectionType: items
+                items: P85_VF_CHECKALLFROMSTORE
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-set-value-2 (
+            action: setValue
+            settings {
+                value: A
+            }
+            affectedElements {
+                selectionType: items
+                items: P85_VF_SELECTION
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+    )
+
+    dynamicAction change-color-of-radio-buttons (
+        name: Change Color of Radio Buttons
+        execution {
+            sequence: 90
+        }
+        when {
+            event: ready
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    $("label[for='P85_REPORTCHOICE_0']").attr("style", "color:green; font-weight: bolder;");
+                    $("label[for='P85_REPORTCHOICE_1']").attr("style", "color:green; font-weight: bolder;");
+                    $("label[for='P85_REPORTCHOICE_2']").attr("style", "color:green; font-weight: bolder;");
+                    $("label[for='P85_REPORTCHOICE_3']").attr("style", "color:green; font-weight: bolder;");
+                    $("label[for='P85_REPORTCHOICE_4']").attr("style", "color:red; font-weight: bolder;");
+                    ```
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction check-from-date (
+        name: Check From Date
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @runreport
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P85_FROM_DATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: apex.message.alert('Please enter from date');
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-set-focus (
+            action: setFocus
+            affectedElements {
+                selectionType: items
+                items: P85_FROM_DATE
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+    )
+
+    dynamicAction check-store (
+        name: Check Store
+        execution {
+            sequence: 30
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @runreport
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P85_STORE_ID
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: apex.message.alert('Please select at leat one store');
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-set-focus (
+            action: setFocus
+            affectedElements {
+                selectionType: items
+                items: P85_STORE_ID
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+    )
+
+    dynamicAction check-to-date (
+        name: Check To Date
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @runreport
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P85_TO_DATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: apex.message.alert('Please enter from date');
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-set-focus (
+            action: setFocus
+            affectedElements {
+                selectionType: items
+                items: P85_TO_DATE
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+    )
+
+    dynamicAction hide-and-show-region (
+        name: Hide and Show Region
+        execution {
+            sequence: 100
+        }
+        when {
+            selectionType: items
+            items: P85_SUMMARYDETAIL
+        }
+        clientSideCondition {
+            type: item=value
+            item: P85_SUMMARYDETAIL
+            value: S
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @quotation-summary
+            }
+            execution {
+                sequence: 30
+                fireWhenEventResultIs: false
+            }
+        )
+
+        action native-hide-2 (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @item-wise
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @quotation-summary
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh-2 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @item-wise
+            }
+            execution {
+                sequence: 40
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @quotation-summary
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-show-2 (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @item-wise
+            }
+            execution {
+                sequence: 20
+                fireWhenEventResultIs: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-report-based-on-currency (
+        name: Refresh Report based on Currency
+        execution {
+            sequence: 120
+        }
+        when {
+            selectionType: items
+            items: P85_CURRENCY
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @quotation-summary
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-reports (
+        name: Refresh Reports
+        execution {
+            sequence: 110
+        }
+        when {
+            selectionType: items
+            items: P85_REPORTCHOICE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P85_SUMMARYDETAIL
+            value: S
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @quotation-summary
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh-2 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @item-wise
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-deselect-all-currency (
+        name: Select Deselect all Currency
+        execution {
+            sequence: 40
+        }
+        when {
+            selectionType: items
+            items: P85_VF_CHECKALLCURRENCY
+        }
+        clientSideCondition {
+            type: item=value
+            item: P85_VF_CHECKALLCURRENCY
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    //checkboxSetAll("P56_TRANS_TYPE", false); //select none
+                    //checkboxSetAll("P56_TRANS_TYPE", true); //select all
+                    check_uncheck_checkbox('P85_CURRENCY_ID',false);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    //checkboxSetAll("P56_TRANS_TYPE", false); //select none
+                    //checkboxSetAll("P56_TRANS_TYPE", true); //select all
+                    check_uncheck_checkbox('P85_CURRENCY_ID',true);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-deselect-all-stores (
+        name: Select Deselect all Stores
+        execution {
+            sequence: 50
+        }
+        when {
+            selectionType: items
+            items: P85_VF_CHECKALLFROMSTORE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P85_VF_CHECKALLFROMSTORE
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P85_STORE_ID',true);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P85_STORE_ID',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction set-currency (
+        name: Set Currency
+        execution {
+            sequence: 70
+        }
+        when {
+            event: ready
+        }
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: B
+            }
+            affectedElements {
+                selectionType: items
+                items: P85_CURRENCY
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction show-reports (
+        name: Show Reports
+        execution {
+            sequence: 30
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @runreport
+        }
+        clientSideCondition {
+            type: item=value
+            item: P85_SUMMARYDETAIL
+            value: S
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @item-wise
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-hide-2 (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @quotation-summary
+            }
+            execution {
+                sequence: 20
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @quotation-summary
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh-2 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @item-wise
+            }
+            execution {
+                sequence: 30
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @quotation-summary
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-show-2 (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @item-wise
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

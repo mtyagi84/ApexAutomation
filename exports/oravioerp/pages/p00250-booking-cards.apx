@@ -1,0 +1,147 @@
+page 250 (
+    name: Booking Cards
+    alias: BOOKING-CARDS
+    title: Booking Cards
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region booking-cards (
+        name: Booking Cards
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select a.BOOKING_ID,b.PACKAGE_NAME,BOOKING_DATE,'Period '||TRAVEL_START ||' To '|| TRAVEL_END REMARKS  
+                from BOOKING_MASTER a,RIM_TOUR_PACKAGE_MASTER b
+                WHERE a.PACKAGE_ID = b.PACKAGE_ID
+                ```
+        }
+        orderBy {
+            type: item
+            item: {
+                itemName: P250_ORDER_BY
+                orderBys: {
+                    BOOKING_ID: "BOOKING_ID" asc
+                }
+            }
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/cards-container
+            templateOptions: [
+                #DEFAULT#
+                t-CardsRegion--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        title {
+            advancedFormatting: true
+            htmlExpression:
+                ```html
+                <H3>Booking No: &BOOKING_ID.</H3>
+                <H4>Booking Date: &BOOKING_DATE.</H4>
+                <P>&REMARKS.</P>
+                ```
+        }
+
+        action action (
+            type: fullCard
+            layout {
+                sequence: 10
+            }
+            behavior {
+                target: {
+                    page: &P250_ACTION_TYPE.
+                    items: {
+                        P249_VF_PACKAGE_NO: &BOOKING_ID.
+                    }
+                }
+            }
+        )
+
+    )
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P250_ACTION_TYPE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+    )
+
+    pageItem P250_ORDER_BY (
+        type: selectList
+        label {
+            label: Order By
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Book Id;BOOKING_ID
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @booking-cards
+            slot: sortOrder
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        default {
+            type: static
+            staticValue: BOOKING_ID
+        }
+    )
+
+)
+

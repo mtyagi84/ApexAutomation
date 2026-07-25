@@ -1,0 +1,1272 @@
+page 163 (
+    name: Company / Stores / Products Linking To Accounts
+    alias: COMPANY-STORES-PRODUCTS-LINKING-TO-ACCOUNTS
+    title: Company / Stores / Products Linking To Accounts
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            function selectionChange(pThis){
+                var i, l_linkcode , l_linkdescription, l_linktype;
+            
+            var gridView = apex.region('GRID1').widget().interactiveGrid("getViews").grid;
+            
+            var model = gridView.model;
+              // Get the currently seledcted/checked records from the IG view
+              var records = gridView.getSelectedRecords();
+            
+               console.log(records)
+               /*
+                for ( i = 0; i < pThis.data.selectedRecords.length; i++ ) {
+                l_linkcode        = model.getValue( pThis.data.selectedRecords[i], 'LINK_ID') ;
+                l_linkdescription = model.getValue( pThis.data.selectedRecords[i], 'LINK_DESCRIPTION') ;
+                l_linktype        = model.getValue( pThis.data.selectedRecords[i], 'LINK_TYPE') ;
+                }
+                */
+                l_linkcode        = records[0][1];
+                l_linkdescription = records[0][2];
+                l_linktype        = records[0][3]["v"];
+                console.log(l_linktype);
+                apex.item( 'P163_LINK_ID' ).setValue (l_linkcode);
+                apex.item( 'P163_LINK_DESCRIPTION' ).setValue (l_linkdescription);
+                apex.item( 'P163_LINK_TYPE' ).setValue (l_linktype);
+                //apex.item( 'P163_LINK_TYPE' ).setValue (l_linktype["v"]);
+            
+            apex.server.process( "POPULATE_DATA", 
+                                {
+                                    x01: 'sessionId',
+                                    f01: [],
+                                    pageItems:"#P163_LINK_ID,#P163_VF_BREADCRUMB,#P163_LINK_DESCRIPTION,#P163_LINK_TYPE"
+                                },
+                                {
+                                    dataType: "text", // default is json
+                                    success: function( pdata )  {
+                                       
+                                    pdata = JSON.parse(pdata);
+                                    apex.message.clearErrors();
+                                        
+                                        // Show errors if Json Errors has something
+                                        if ( pdata.hasOwnProperty('Errors') )
+                                        {
+                                            if (pdata.Errors.length != 0 ) {
+                                            hasErrors = true;
+                                            pdata.Errors.forEach((Errors) => {
+                                            apex.message.showErrors([
+                                                                        {
+                                                                            type:       "error",
+                                                                            location:   [ "page", "inline" ],
+                                                                            pageItem:   Errors.pageItem,
+                                                                            message:    Errors.errorMessage,
+                                                                            unsafe:     false
+                                                                        }]);
+                                                                    });
+                                            
+                                            
+                                            }
+                                        }  // end of Show errors if Json Errors has something
+                                        console.log(pdata.Errors.length);
+                                        if ( pdata.Errors.length == 0 )
+                                        {
+                                        //console.log('refresh');
+                                        apex.region('GRID2').widget().interactiveGrid("getViews", "grid").model.clearChanges();
+                                        apex.region('GRID2').refresh();
+                                        
+                                        }
+                                    }
+                                }
+            )
+            
+            }
+            ```
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region breadcrump (
+        name: Breadcrump
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 20
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        accessibility {
+            landmarkType: region
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region details (
+        name: Details
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT  SEQ_ID,
+                        c001  LINK_TYPE,
+                        c002  LINK_ID,
+                        c003  LINK_KEY,
+                        c004  vf_linkkeyname,
+                        c005  ACCOUNT_ID,
+                        c006  ACCOUNT_NAME
+                  FROM apex_collections
+                  WHERE collection_name='ACCOUNTLINKDETAILS'
+                ```
+        }
+        layout {
+            sequence: 10
+            parentRegion: @parameter-value
+            slot: subRegions
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            htmlDomId: GRID2
+        }
+        edit {
+            enabled: true
+            allowedOperations: update
+        }
+        toolbar {
+            controls: [
+                searchCol
+                searchField
+                actionsMenu
+                resetButton
+            ]
+        }
+        download {
+            formats: [
+                csv
+                html
+                excel
+                pdf
+            ]
+        }
+        advanced {
+            savedReportMappingIdentifier: 17680145031843327
+        }
+
+        savedReport 179147 (
+            visibility: primary
+            view {
+                default: grid
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @LINK_TYPE
+                layout {
+                    show: false
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @LINK_ID
+                layout {
+                    show: false
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @LINK_KEY
+                layout {
+                    show: false
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @VF_LINKKEYNAME
+                layout {
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @ACCOUNT_ID
+                layout {
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @ACCOUNT_NAME
+                layout {
+                    show: false
+                    width: 317
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @APEX$ROW_ACTION
+                layout {
+                    frozen: true
+                    width: 79
+                    sequence: 1
+                }
+            )
+
+            displayColumn (
+                column: @SEQ_ID
+                layout {
+                    show: false
+                    sequence: 8
+                }
+            )
+
+        )
+
+        column ACCOUNT_ID (
+            type: popupLov
+            heading {
+                heading: Account Code
+            }
+            settings {
+                displayAs: modalDialog
+                title: Please Select Account Name
+            }
+            lov {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT ACCOUNT_NAME, ACCOUNT_ID
+                    FROM   RIM_LEDGERS
+                    WHERE  CLIENT_ID=:session_company_code
+                    ```
+            }
+            layout {
+                sequence: 70
+            }
+            validation {
+                maxLength: 32767
+            }
+            source {
+                databaseColumn: ACCOUNT_ID
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column ACCOUNT_NAME (
+            type: textarea
+            heading {
+                heading: Account Name
+            }
+            layout {
+                sequence: 80
+            }
+            validation {
+                maxLength: 32767
+            }
+            source {
+                databaseColumn: ACCOUNT_NAME
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column APEX$ROW_ACTION (
+            type: actionsMenu
+            layout {
+                sequence: 20
+            }
+        )
+
+        column APEX$ROW_SELECTOR (
+            type: rowSelector
+            layout {
+                sequence: 10
+            }
+        )
+
+        column LINK_ID (
+            type: textarea
+            heading {
+                heading: Link Code
+            }
+            layout {
+                sequence: 40
+            }
+            validation {
+                maxLength: 32767
+            }
+            source {
+                databaseColumn: LINK_ID
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column LINK_KEY (
+            type: textarea
+            heading {
+                heading: Link Key
+            }
+            layout {
+                sequence: 50
+            }
+            validation {
+                maxLength: 32767
+            }
+            source {
+                databaseColumn: LINK_KEY
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column LINK_TYPE (
+            type: textarea
+            heading {
+                heading: Link Type
+            }
+            layout {
+                sequence: 30
+            }
+            validation {
+                maxLength: 32767
+            }
+            source {
+                databaseColumn: LINK_TYPE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column SEQ_ID (
+            type: numberField
+            heading {
+                heading: Seq Id
+                alignment: end
+            }
+            layout {
+                sequence: 90
+                columnAlignment: end
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: SEQ_ID
+                dataType: number
+                primaryKey: true
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column VF_LINKKEYNAME (
+            type: textarea
+            heading {
+                heading: Link Key Name
+            }
+            layout {
+                sequence: 60
+            }
+            validation {
+                maxLength: 32767
+            }
+            source {
+                databaseColumn: VF_LINKKEYNAME
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Details
+        }
+    )
+
+    region master (
+        name: Master
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select ROWID,
+                       CLIENT_ID,
+                       LINK_ID,
+                       LINK_DESCRIPTION,
+                       LINK_TYPE,
+                       IS_ACTIVE,
+                       CREATED_BY, 
+                       CREATION_DATE,
+                       MODIFIED_BY,
+                       MODIFICATION_DATE,
+                
+                       TIMESTAMP
+                
+                  from  RIM_LEDGER_LINK_SETUP
+                  WHERE  CLIENT_ID=:SESSION_COMPANY_CODE
+                ```
+        }
+        layout {
+            sequence: 10
+            parentRegion: @parameters
+            slot: subRegions
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            htmlDomId: GRID1
+        }
+        edit {
+            enabled: true
+            allowedOperations: update
+        }
+        toolbar {
+            controls: [
+                searchCol
+                searchField
+                actionsMenu
+                resetButton
+            ]
+        }
+        download {
+            formats: [
+                csv
+                html
+                excel
+                pdf
+            ]
+        }
+        advanced {
+            savedReportMappingIdentifier: 17678346805843309
+        }
+
+        savedReport 177176 (
+            visibility: primary
+            view {
+                default: grid
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @CLIENT_ID
+                layout {
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @LINK_ID
+                layout {
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @LINK_DESCRIPTION
+                layout {
+                    width: 439.1
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @LINK_TYPE
+                layout {
+                    width: 186.30000152587888
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @IS_ACTIVE
+                layout {
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @CREATED_BY
+                layout {
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @CREATION_DATE
+                layout {
+                    sequence: 8
+                }
+            )
+
+            displayColumn (
+                column: @MODIFIED_BY
+                layout {
+                    sequence: 9
+                }
+            )
+
+            displayColumn (
+                column: @MODIFICATION_DATE
+                layout {
+                    sequence: 10
+                }
+            )
+
+            displayColumn (
+                column: @TIMESTAMP
+                layout {
+                    sequence: 11
+                }
+            )
+
+            displayColumn (
+                column: @ROWID
+                layout {
+                    sequence: 12
+                }
+            )
+
+            displayColumn (
+                column: @APEX$ROW_ACTION
+                layout {
+                    frozen: true
+                    sequence: 1
+                }
+            )
+
+        )
+
+        column APEX$ROW_ACTION (
+            type: actionsMenu
+            layout {
+                sequence: 20
+            }
+        )
+
+        column APEX$ROW_SELECTOR (
+            type: rowSelector
+            settings {
+                enableMultiSelect: false
+            }
+            layout {
+                sequence: 10
+            }
+        )
+
+        column CLIENT_ID (
+            type: hidden
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: CLIENT_ID
+                dataType: varchar2
+                primaryKey: true
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column CREATED_BY (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                databaseColumn: CREATED_BY
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column CREATION_DATE (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                databaseColumn: CREATION_DATE
+                dataType: date
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column IS_ACTIVE (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                databaseColumn: IS_ACTIVE
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column LINK_DESCRIPTION (
+            type: textField
+            heading {
+                heading: Description
+            }
+            layout {
+                sequence: 50
+            }
+            validation {
+                valueRequired: true
+                maxLength: 50
+            }
+            source {
+                databaseColumn: LINK_DESCRIPTION
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column LINK_ID (
+            type: hidden
+            layout {
+                sequence: 40
+            }
+            source {
+                databaseColumn: LINK_ID
+                dataType: varchar2
+                primaryKey: true
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column LINK_TYPE (
+            type: selectList
+            heading {
+                heading: Link Type
+            }
+            lov {
+                type: staticValues
+                staticValues: STATIC2:Company Wise;C,Level Zero wise;L0,Level One wise;L1,Level Two wise;L2,Level Three wise;L3,Item Wise;I,Customer Wise;M,Store Wise;S
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                databaseColumn: LINK_TYPE
+                dataType: varchar2
+            }
+            default {
+                type: static
+                staticValue: C
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+        )
+
+        column MODIFICATION_DATE (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 110
+            }
+            source {
+                databaseColumn: MODIFICATION_DATE
+                dataType: date
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column MODIFIED_BY (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 100
+            }
+            source {
+                databaseColumn: MODIFIED_BY
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column ROWID (
+            type: hidden
+            layout {
+                sequence: 130
+            }
+            source {
+                databaseColumn: ROWID
+                dataType: rowid
+                primaryKey: true
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column TIMESTAMP (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 120
+            }
+            source {
+                databaseColumn: TIMESTAMP
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Master
+        }
+    )
+
+    region parameter-value (
+        name: Parameter Value
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region parameters (
+        name: Parameters
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    pageItem P163_ERROR_MESSAGE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 50
+            region: @parameters
+            slot: regionBody
+        }
+    )
+
+    pageItem P163_LINK_DESCRIPTION (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 30
+            region: @parameters
+            slot: regionBody
+        }
+    )
+
+    pageItem P163_LINK_ID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 20
+            region: @parameters
+            slot: regionBody
+        }
+    )
+
+    pageItem P163_LINK_TYPE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 10
+            region: @parameters
+            slot: regionBody
+        }
+    )
+
+    pageItem P163_VF_BREADCRUMB (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 40
+            region: @parameters
+            slot: regionBody
+        }
+    )
+
+    button close (
+        buttonName: CLOSE
+        label: Close
+        layout {
+            sequence: 50
+            region: @breadcrump
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--warning
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-circle-arrow-out-west
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 1
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button save-linking (
+        buttonName: SAVE_LINKING
+        label: Save Linking
+        layout {
+            sequence: 40
+            region: @breadcrump
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-save
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction fetch-dates (
+        name: Fetch Dates
+        execution {
+            sequence: 40
+        }
+        when {
+            selectionType: items
+            items: P163_FINYEAR
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    SELECT TO_DATE(OPENING_DATE,'DD-MM-RRRR') DIS,TO_DATE(CLOSING_DATE,'DD-MM-RRRR')RET
+                    INTO :P163_OPENINGDATE,:P163_CLOSINGDATE
+                    FROM RIM_FINANCIAL_YEAR
+                    WHERE CLIENT_ID=:SESSION_COMPANY_CODE
+                    AND  TO_DATE(OPENING_DATE,'DD-MM-RRRR')=TO_DATE(:P163_FINYEAR,'DD-MM-RRRR');
+                    ```
+                itemsToSubmit: P163_FINYEAR
+                itemsToReturn: [
+                    P163_OPENINGDATE
+                    P163_CLOSINGDATE
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction set-page-items-on-selection-change (
+        name: Set Page Items on selection change
+        execution {
+            sequence: 60
+        }
+        when {
+            event: region/interactiveGrid/interactivegridselectionchange
+            selectionType: region
+            region: @master
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: selectionChange(this);
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction show-error (
+        name: Show Error
+        execution {
+            sequence: 90
+        }
+        when {
+            selectionType: items
+            items: P163_ERROR_MESSAGE
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P163_ERROR_MESSAGE
+        }
+
+        action plugin-be-ctb-alertify (
+            action: plugin/alertify
+            settings {
+                messageType: notification
+                notificationType: error
+                message: &P163_ERROR_MESSAGE.
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+            clientSideCondition {
+                type: itemIsNotNull
+                item: P163_ERROR_MESSAGE
+            }
+        )
+
+    )
+
+    dynamicAction update-collection (
+        name: Update Collection
+        execution {
+            sequence: 80
+        }
+        when {
+            selectionType: columns
+            interactiveGrid: @details
+            columns: ACCOUNT_ID
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    L_ACCOUNTNAME    RIM_LEDGERS.ACCOUNT_NAME%TYPE;
+                    L_RESULT         VARCHAR2(400);
+                    BEGIN
+                    
+                    IF :ACCOUNT_ID IS NOT NULL THEN 
+                    SELECT ACCOUNT_NAME
+                    INTO   L_ACCOUNTNAME
+                    FROM   RIM_LEDGERS
+                    WHERE  CLIENT_ID = :SESSION_COMPANY_CODE
+                    AND    ACCOUNT_ID = :ACCOUNT_ID;
+                    
+                    :ACCOUNT_NAME := L_ACCOUNTNAME;
+                    PROC_COLLECTION(P_COLLECTIONNAME => 'ACCOUNTLINKDETAILS' ,
+                                    P_ACTION         => 'UM', 
+                                    P_SEQID          => :SEQ_ID,
+                                    P_PRIMARYKEY     => :SEQ_ID,
+                                    P_RESULT         => L_RESULT,
+                                    P_C005           => :ACCOUNT_ID,
+                                    P_C006           => L_ACCOUNTNAME);
+                    :P163_ERROR_MESSAGE := null;
+                    ELSE
+                    :P163_ERROR_MESSAGE :='Invalid Account Code '||:SEQ_ID||' Account Code '||:ACCOUNT_ID;
+                    END IF ;
+                    END;
+                    
+                    
+                    ```
+                itemsToSubmit: [
+                    SEQ_ID
+                    ACCOUNT_ID
+                ]
+                itemsToReturn: [
+                    ACCOUNT_NAME
+                    P163_ERROR_MESSAGE
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    process details-save-interactive-grid-data (
+        name: Details - Save Interactive Grid Data
+        type: interactiveGridAutoRowProcessing
+        editableRegion: @details
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 17681952891843345
+        }
+        serverSideCondition {
+            type: never
+        }
+    )
+
+    process master-save-interactive-grid-data (
+        name: Master - Save Interactive Grid Data
+        type: interactiveGridAutoRowProcessing
+        editableRegion: @master
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 17679759603843323
+        }
+        serverSideCondition {
+            type: never
+        }
+    )
+
+    process populate-data (
+        name: POPULATE_DATA
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                L_ERRORCOUNT  NUMBER;
+                BEGIN
+                
+                --===Open error JSON before multiple validations
+                 tbs_util.errorjson_open(p_array=>'Errors');
+                
+                IF :P163_LINK_TYPE IS NULL THEN 
+                    L_ERRORCOUNT:=L_ERRORCOUNT+1;
+                    tbs_util.errorjson_write(p_pageitem=>'P163_LINK_TYPE',p_errormessage=>'Link Type cannot be null');
+                END IF;
+                IF :P163_LINK_ID IS NULL THEN 
+                    L_ERRORCOUNT:=L_ERRORCOUNT+1;
+                    tbs_util.errorjson_write(p_pageitem=>'P163_LINK_ID',p_errormessage=>'Link Code cannot be null');
+                END IF;
+                IF :P163_LINK_DESCRIPTION IS NULL THEN 
+                    L_ERRORCOUNT:=L_ERRORCOUNT+1;
+                    tbs_util.errorjson_write(p_pageitem=>'P163_LINK_DESCRIPTION',p_errormessage=>'Link Description cannot be null');
+                END IF;
+                  --close error JSON at the end of all validations
+                  tbs_util.errorjson_close;
+                PKG_A300_P163.POPULATE_DATA(p_linktype=> :P163_LINK_TYPE,
+                              p_linkcode=> :P163_LINK_ID, 
+                              p_linkdescription => :P163_LINK_DESCRIPTION,
+                              p_breadcrumb => :P163_VF_BREADCRUMB);
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 17681627125843342
+        }
+    )
+
+    process save-linking (
+        name: SAVE LINKING
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                PKG_A300_P163.data_save(p_entrymode =>'A', p_approve => 'Y');
+                end;
+                
+                ```
+        }
+        execution {
+            sequence: 30
+        }
+        successMessage {
+            successMessage: Account Linking Saved Successfully
+        }
+        advanced {
+            executionMappingIdentifier: 17682196808843347
+        }
+        serverSideCondition {
+            whenButtonPressed: @save-linking
+        }
+    )
+
+)
+

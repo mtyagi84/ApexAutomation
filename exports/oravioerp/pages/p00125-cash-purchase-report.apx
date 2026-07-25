@@ -1,0 +1,2576 @@
+page 125 (
+    name: Cash Purchase Report
+    alias: CASH-PURCHASE-REPORT
+    title: Cash Purchase Report
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            function functionvCallPage(p1) {
+                var url;
+                apex.submit();
+                //var scode =':'+apex.item( "P46_NF_SUPPLIERCODE" ).getValue()+':'
+                //var storecode =':'+apex.item( "P46_NF_STORECODE" ).getValue()+':'
+                url='f?p=&APP_ID.:47:&APP_SESSION.::NO:';   //RP:P47_DF_FROMDATE,P47_DF_TODATE,P47_NF_SUPPLIERCODE,P47_VF_STORECODE:'+
+                javascript:window.open(url,'_blank');
+            }
+            ```
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region filters (
+        name: Filters
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+            columnSpan: 2
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                is-expanded
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter1
+            regionDisplaySelector: true
+        }
+    )
+
+    region grn-item-wise (
+        name: GRN Item Wise
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 
+                   vf_storename,
+                   vf_suppliername,
+                   vf_transno,
+                   df_transdate,
+                   vf_suppbillno,
+                   df_suppbilldate,
+                   vf_itemcode,
+                   vf_barcode,
+                   vf_itemname,
+                   vf_unit,
+                  
+                   decode(nvl(:P125_CURRENCY,'C'),'C',vf_currencycode,'Base Currency')vf_currencycode,
+                   decode(nvl(:P125_CURRENCY,'C'),'C',nf_transrate,1) nf_transrate,
+                   sum(decode(nvl(:P125_CURRENCY,'C'),'C',nf_purchaseamount,nf_purchaseamountbase)) nf_purchaseamount,
+                  sum(decode(nvl(:P125_CURRENCY,'C'),'C',nf_discountamount,nf_discountamountbase)) nf_discountamount,
+                  sum(decode(nvl(:P125_CURRENCY,'C'),'C',nf_afterdiscountamount,nf_afterdiscountamountbase)) nf_afterdiscountamount,
+                  sum(decode(nvl(:P125_CURRENCY,'C'),'C',nf_vatamount,nf_vatamountbase)) nf_vatamount,
+                  sum(decode(nvl(:P125_CURRENCY,'C'),'C',nf_prevatcharges,nf_prevatchargesbase)) nf_prevatcharges,
+                  sum(decode(nvl(:P125_CURRENCY,'C'),'C',nf_postvatcharges,nf_postvatchargesbase)) nf_postvatcharges,
+                  sum(decode(nvl(:P125_CURRENCY,'C'),'C',nf_vatoncharges,nf_vatonchargesbase)) nf_vatoncharges,
+                 sum(decode(nvl(:P125_CURRENCY,'C'),'C',nf_afterdiscountamount,nf_afterdiscountamountbase)) nf_finalreceiptamount
+                from vw_cashpurchasedetails a
+                where vf_companycode=:session_company_code
+                and   to_date(df_transdate,'dd-mm-rrrr') >=to_date(:P125_DF_FROMDATE,'dd-mm-rrrr')
+                and   to_date(df_transdate,'dd-mm-rrrr') <=to_date(:P125_DF_TODATE,'dd-mm-rrrr')
+                and   instr(':'||:P125_VF_STORECODE||':',':'||a.vf_storecode||':') > 0
+                and   instr(':'||:P125_NF_SUPPLIERCODE||':',':'||a.nf_suppliercode||':') > 0
+                and   (:P125_REPORTCHOICE like 'A'
+                     or NVL(vf_authflag, 'N') like nvl(:P125_REPORTCHOICE,'A'))
+                group by 
+                   vf_storename,
+                   vf_suppliername,
+                  vf_transno,
+                   df_transdate,
+                   vf_suppbillno,
+                   df_suppbilldate,
+                   decode(nvl(:P125_CURRENCY,'C'),'C',vf_currencycode,'Base Currency'),
+                   decode(nvl(:P125_CURRENCY,'C'),'C',nf_transrate,1),
+                    vf_itemcode,
+                   vf_barcode,
+                   vf_itemname,
+                   vf_unit 
+                       order by 1,3,2,4
+                ```
+            pageItemsToSubmit: [
+                P125_DF_FROMDATE
+                P125_REPORTCHOICE
+                P125_NF_SUPPLIERCODE
+                P125_DF_TODATE
+                P125_CURRENCY
+                P125_VF_CHECKALLFROMSTORE
+                P125_VF_STORECODE
+            ]
+        }
+        layout {
+            sequence: 70
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            htmlDomId: MYIR2
+            regionDisplaySelector: true
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToYOfZ
+            displayPosition: topAndBottomRight
+        }
+        performance {
+            maxRowsToProcess: 1000010
+        }
+        download {
+            formats: [
+                html
+                csv
+                excel
+            ]
+            sendAsEmail: false
+        }
+        componentAdvanced {
+            maxRowsPerPageInSelector: 100001000
+        }
+        advanced {
+            savedReportMappingIdentifier: 12339308859595334
+        }
+
+        column DF_SUPPBILLDATE (
+            type: plainText
+            heading {
+                heading: Bill Date
+                alignment: center
+            }
+            layout {
+                sequence: 240
+                columnAlignment: center
+            }
+            appearance {
+                formatMask: DD-MON-YYYY
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:90px;">#DF_SUPPBILLDATE#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: X
+            }
+        )
+
+        column DF_TRANSDATE (
+            type: plainText
+            heading {
+                heading: Date
+                alignment: center
+            }
+            layout {
+                sequence: 220
+                columnAlignment: center
+            }
+            appearance {
+                formatMask: DD-MON-YYYY
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:90px;">#DF_TRANSDATE#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: V
+            }
+        )
+
+        column NF_AFTERDISCOUNTAMOUNT (
+            type: plainText
+            heading {
+                heading: After Discount
+                alignment: end
+            }
+            layout {
+                sequence: 150
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: O
+            }
+        )
+
+        column NF_DISCOUNTAMOUNT (
+            type: plainText
+            heading {
+                heading: Discount
+                alignment: end
+            }
+            layout {
+                sequence: 140
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column NF_FINALRECEIPTAMOUNT (
+            type: plainText
+            heading {
+                heading: Net Amount
+                alignment: end
+            }
+            layout {
+                sequence: 200
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: T
+            }
+        )
+
+        column NF_POSTVATCHARGES (
+            type: plainText
+            heading {
+                heading: Charges (Non Vatable)
+                alignment: end
+            }
+            layout {
+                sequence: 180
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: R
+            }
+        )
+
+        column NF_PREVATCHARGES (
+            type: plainText
+            heading {
+                heading: Charges(Vatable)
+                alignment: end
+            }
+            layout {
+                sequence: 170
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: Q
+            }
+        )
+
+        column NF_PURCHASEAMOUNT (
+            type: plainText
+            heading {
+                heading: Amount
+                alignment: end
+            }
+            layout {
+                sequence: 130
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column NF_TRANSRATE (
+            type: plainText
+            heading {
+                heading: Rate
+                alignment: end
+            }
+            layout {
+                sequence: 120
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column NF_VATAMOUNT (
+            type: plainText
+            heading {
+                heading: VAT
+                alignment: end
+            }
+            layout {
+                sequence: 160
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column NF_VATONCHARGES (
+            type: plainText
+            heading {
+                heading: Vat (on Charges)
+                alignment: end
+            }
+            layout {
+                sequence: 190
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: S
+            }
+        )
+
+        column VF_BARCODE (
+            type: plainText
+            heading {
+                heading: Barcode
+                alignment: center
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column VF_CURRENCYCODE (
+            type: plainText
+            heading {
+                heading: Currency
+                alignment: center
+            }
+            layout {
+                sequence: 110
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column VF_ITEMCODE (
+            type: plainText
+            heading {
+                heading: Item Code
+                alignment: center
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column VF_ITEMNAME (
+            type: plainText
+            heading {
+                heading: Item Name
+                alignment: center
+            }
+            layout {
+                sequence: 90
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:150px;">#VF_ITEMNAME#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column VF_STORENAME (
+            type: plainText
+            heading {
+                heading: Store
+                alignment: center
+            }
+            layout {
+                sequence: 10
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:150px;">#VF_STORENAME#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column VF_SUPPBILLNO (
+            type: plainText
+            heading {
+                heading: Bill No
+                alignment: center
+            }
+            layout {
+                sequence: 230
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: W
+            }
+        )
+
+        column VF_SUPPLIERNAME (
+            type: plainText
+            heading {
+                heading: Supplier
+                alignment: center
+            }
+            layout {
+                sequence: 20
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:150px;">#VF_SUPPLIERNAME#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column VF_TRANSNO (
+            type: plainText
+            heading {
+                heading: Purchase No
+                alignment: center
+            }
+            layout {
+                sequence: 210
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: U
+            }
+        )
+
+        column VF_UNIT (
+            type: plainText
+            heading {
+                heading: Unit
+                alignment: center
+            }
+            layout {
+                sequence: 250
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: Y
+            }
+        )
+
+        page {
+            width: 8.5
+            height: 11
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 69581 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn DF_SUPPBILLDATE (
+                sequence: 6
+            )
+
+            displayColumn DF_TRANSDATE (
+                sequence: 4
+            )
+
+            displayColumn NF_AFTERDISCOUNTAMOUNT (
+                sequence: 15
+            )
+
+            displayColumn NF_DISCOUNTAMOUNT (
+                sequence: 14
+            )
+
+            displayColumn NF_FINALRECEIPTAMOUNT (
+                sequence: 20
+            )
+
+            displayColumn NF_POSTVATCHARGES (
+                sequence: 18
+            )
+
+            displayColumn NF_PREVATCHARGES (
+                sequence: 17
+            )
+
+            displayColumn NF_PURCHASEAMOUNT (
+                sequence: 13
+            )
+
+            displayColumn NF_TRANSRATE (
+                sequence: 8
+            )
+
+            displayColumn NF_VATAMOUNT (
+                sequence: 16
+            )
+
+            displayColumn NF_VATONCHARGES (
+                sequence: 19
+            )
+
+            displayColumn VF_BARCODE (
+                sequence: 10
+            )
+
+            displayColumn VF_CURRENCYCODE (
+                sequence: 7
+            )
+
+            displayColumn VF_ITEMCODE (
+                sequence: 9
+            )
+
+            displayColumn VF_ITEMNAME (
+                sequence: 11
+            )
+
+            displayColumn VF_STORENAME (
+                sequence: 1
+            )
+
+            displayColumn VF_SUPPBILLNO (
+                sequence: 5
+            )
+
+            displayColumn VF_SUPPLIERNAME (
+                sequence: 2
+            )
+
+            displayColumn VF_TRANSNO (
+                sequence: 3
+            )
+
+            displayColumn VF_UNIT (
+                sequence: 12
+            )
+
+            sort (
+                column: VF_STORENAME
+                sort {
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: DF_TRANSDATE
+                sort {
+                    sequence: 2
+                }
+            )
+
+            sort (
+                column: DF_SUPPBILLDATE
+                sort {
+                    sequence: 3
+                }
+            )
+
+            aggregate (
+                column: NF_PURCHASEAMOUNT
+            )
+
+            aggregate (
+                column: NF_DISCOUNTAMOUNT
+            )
+
+            aggregate (
+                column: NF_AFTERDISCOUNTAMOUNT
+            )
+
+            aggregate (
+                column: NF_VATAMOUNT
+            )
+
+            aggregate (
+                column: NF_PREVATCHARGES
+            )
+
+            aggregate (
+                column: NF_POSTVATCHARGES
+            )
+
+            aggregate (
+                column: NF_VATONCHARGES
+            )
+
+            aggregate (
+                column: NF_FINALRECEIPTAMOUNT
+            )
+
+        )
+
+    )
+
+    region grn-summary (
+        name: GRN Summary
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 
+                   vf_storename,
+                   vf_suppliername,
+                   vf_transno,
+                   df_transdate,
+                   vf_suppbillno,
+                   df_suppbilldate,
+                   decode(nvl(:P125_CURRENCY,'C'),'C',vf_currencycode,'Base Currency')vf_currencycode,
+                   decode(nvl(:P125_CURRENCY,'C'),'C',nf_transrate,1) nf_transrate,
+                  sum(decode(nvl(:P125_CURRENCY,'C'),'C',nf_purchaseamount,nf_purchaseamountbase)) nf_purchaseamount,
+                  sum(decode(nvl(:P125_CURRENCY,'C'),'C',nf_discountamount,nf_discountamountbase)) nf_discountamount,
+                  sum(decode(nvl(:P125_CURRENCY,'C'),'C',nf_afterdiscountamount,nf_afterdiscountamountbase)) nf_afterdiscountamount,
+                  sum(decode(nvl(:P125_CURRENCY,'C'),'C',nf_vatamount,nf_vatamountbase)) nf_vatamount,
+                  sum(decode(nvl(:P125_CURRENCY,'C'),'C',nf_prevatcharges,nf_prevatchargesbase)) nf_prevatcharges,
+                  sum(decode(nvl(:P125_CURRENCY,'C'),'C',nf_postvatcharges,nf_postvatchargesbase)) nf_postvatcharges,
+                  sum(decode(nvl(:P125_CURRENCY,'C'),'C',nf_vatoncharges,nf_vatonchargesbase)) nf_vatoncharges,
+                 sum(decode(nvl(:P125_CURRENCY,'C'),'C',nf_afterdiscountamount,nf_afterdiscountamountbase)) nf_finalreceiptamount
+                from vw_cashpurchasedetails a
+                where vf_companycode=:session_company_code
+                and   to_date(df_transdate,'dd-mm-rrrr') >=to_date(:P125_DF_FROMDATE,'dd-mm-rrrr')
+                and   to_date(df_transdate,'dd-mm-rrrr') <=to_date(:P125_DF_TODATE,'dd-mm-rrrr')
+                and   instr(':'||:P125_VF_STORECODE||':',':'||a.vf_storecode||':') > 0
+                and   instr(':'||:P125_NF_SUPPLIERCODE||':',':'||a.nf_suppliercode||':') > 0
+                and   (:P125_REPORTCHOICE like 'A'
+                       or nvl(vf_authflag, 'N') like nvl(:P125_REPORTCHOICE,'A'))
+                group by 
+                   vf_storename,
+                   vf_suppliername,
+                   vf_transno,
+                   df_transdate,
+                   vf_suppbillno,
+                   df_suppbilldate,
+                   decode(nvl(:P125_CURRENCY,'C'),'C',vf_currencycode,'Base Currency'),
+                   decode(nvl(:P125_CURRENCY,'C'),'C',nf_transrate,1) 
+                       order by 1,3,2,4
+                ```
+            pageItemsToSubmit: [
+                P125_DF_FROMDATE
+                P125_DF_TODATE
+                P125_VF_STORECODE
+                P125_REPORTCHOICE
+                P125_CURRENCY
+                P125_NF_SUPPLIERCODE
+            ]
+        }
+        layout {
+            sequence: 60
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            htmlDomId: MYIR1
+            regionDisplaySelector: true
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToYOfZ
+            displayPosition: topAndBottomRight
+        }
+        performance {
+            maxRowsToProcess: 1000010
+        }
+        advanced {
+            savedReportMappingIdentifier: 38584698510732515
+        }
+
+        column DF_SUPPBILLDATE (
+            type: plainText
+            heading {
+                heading: Bill Date
+                alignment: center
+            }
+            layout {
+                sequence: 680
+                columnAlignment: center
+            }
+            appearance {
+                formatMask: DD-MON-YYYY
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:90px;">#DF_SUPPBILLDATE#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: DL
+            }
+        )
+
+        column DF_TRANSDATE (
+            type: plainText
+            heading {
+                heading: Date
+                alignment: center
+            }
+            layout {
+                sequence: 660
+                columnAlignment: center
+            }
+            appearance {
+                formatMask: DD-MON-YYYY
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:90px;">#DF_TRANSDATE#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: DJ
+            }
+        )
+
+        column NF_AFTERDISCOUNTAMOUNT (
+            type: plainText
+            heading {
+                heading: Amount (After Disc.)
+                alignment: end
+            }
+            layout {
+                sequence: 590
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: DC
+            }
+        )
+
+        column NF_DISCOUNTAMOUNT (
+            type: plainText
+            heading {
+                heading: Discount
+                alignment: end
+            }
+            layout {
+                sequence: 580
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: DB
+            }
+        )
+
+        column NF_FINALRECEIPTAMOUNT (
+            type: plainText
+            heading {
+                heading: Net Amount
+                alignment: end
+            }
+            layout {
+                sequence: 640
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: DH
+            }
+        )
+
+        column NF_POSTVATCHARGES (
+            type: plainText
+            heading {
+                heading: Charges (Non Vatable)
+                alignment: end
+            }
+            layout {
+                sequence: 620
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: DF
+            }
+        )
+
+        column NF_PREVATCHARGES (
+            type: plainText
+            heading {
+                heading: Charges (Vatable)
+                alignment: end
+            }
+            layout {
+                sequence: 610
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: DE
+            }
+        )
+
+        column NF_PURCHASEAMOUNT (
+            type: plainText
+            heading {
+                heading: Supplier Amount
+                alignment: end
+            }
+            layout {
+                sequence: 570
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: DA
+            }
+        )
+
+        column NF_TRANSRATE (
+            type: plainText
+            heading {
+                heading: Rate
+                alignment: center
+            }
+            layout {
+                sequence: 560
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: CR
+            }
+        )
+
+        column NF_VATAMOUNT (
+            type: plainText
+            heading {
+                heading: VAT
+                alignment: end
+            }
+            layout {
+                sequence: 600
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: DD
+            }
+        )
+
+        column NF_VATONCHARGES (
+            type: plainText
+            heading {
+                heading: VAT (on CHarges)
+                alignment: end
+            }
+            layout {
+                sequence: 630
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: DG
+            }
+        )
+
+        column VF_CURRENCYCODE (
+            type: plainText
+            heading {
+                heading: Currency
+                alignment: center
+            }
+            layout {
+                sequence: 550
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: CQ
+            }
+        )
+
+        column VF_STORENAME (
+            type: plainText
+            heading {
+                heading: Store Name
+                alignment: center
+            }
+            layout {
+                sequence: 450
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:150px;">#VF_STORENAME#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BV
+            }
+        )
+
+        column VF_SUPPBILLNO (
+            type: plainText
+            heading {
+                heading: Bill No
+                alignment: center
+            }
+            layout {
+                sequence: 670
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: DK
+            }
+        )
+
+        column VF_SUPPLIERNAME (
+            type: plainText
+            heading {
+                heading: Supplier
+                alignment: center
+            }
+            layout {
+                sequence: 460
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:150px;">#VF_SUPPLIERNAME#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: CH
+            }
+        )
+
+        column VF_TRANSNO (
+            type: link
+            heading {
+                heading: Purchase No
+                alignment: center
+            }
+            layout {
+                sequence: 650
+            }
+            link {
+                target: {
+                    page: 165
+                    items: {
+                        P165_VF_ORDERNO: #VF_TRANSNO#
+                        P165_DF_ORDERDATE: #DF_TRANSDATE#
+                    }
+                }
+                linkText: #VF_TRANSNO#
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: DI
+            }
+        )
+
+        page {
+            width: 8.5
+            height: 11
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 69690 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn DF_SUPPBILLDATE (
+                sequence: 6
+            )
+
+            displayColumn DF_TRANSDATE (
+                sequence: 4
+            )
+
+            displayColumn NF_AFTERDISCOUNTAMOUNT (
+                sequence: 11
+            )
+
+            displayColumn NF_DISCOUNTAMOUNT (
+                sequence: 10
+            )
+
+            displayColumn NF_FINALRECEIPTAMOUNT (
+                sequence: 16
+            )
+
+            displayColumn NF_POSTVATCHARGES (
+                sequence: 14
+            )
+
+            displayColumn NF_PREVATCHARGES (
+                sequence: 13
+            )
+
+            displayColumn NF_PURCHASEAMOUNT (
+                sequence: 9
+            )
+
+            displayColumn NF_TRANSRATE (
+                sequence: 8
+            )
+
+            displayColumn NF_VATAMOUNT (
+                sequence: 12
+            )
+
+            displayColumn NF_VATONCHARGES (
+                sequence: 15
+            )
+
+            displayColumn VF_CURRENCYCODE (
+                sequence: 7
+            )
+
+            displayColumn VF_STORENAME (
+                sequence: 1
+            )
+
+            displayColumn VF_SUPPBILLNO (
+                sequence: 5
+            )
+
+            displayColumn VF_SUPPLIERNAME (
+                sequence: 2
+            )
+
+            displayColumn VF_TRANSNO (
+                sequence: 3
+            )
+
+            sort (
+                column: VF_STORENAME
+                sort {
+                    direction: desc
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: DF_TRANSDATE
+                sort {
+                    sequence: 2
+                }
+            )
+
+            sort (
+                column: DF_SUPPBILLDATE
+                sort {
+                    sequence: 3
+                }
+            )
+
+            aggregate (
+                column: NF_FINALAMOUNT
+            )
+
+            aggregate (
+                column: NF_ITEMCOSTOFSALES
+            )
+
+            aggregate (
+                column: NF_PROFIT
+            )
+
+            aggregate (
+                column: NF_SALESAMOUNT
+            )
+
+            aggregate (
+                column: NF_DISCOUNTAMOUNT
+            )
+
+            aggregate (
+                column: NF_AFTERDISCOUNTAMOUNT
+            )
+
+            aggregate (
+                column: NF_POSTVATCHARGES
+            )
+
+            aggregate (
+                column: NF_PREVATCHARGES
+            )
+
+            aggregate (
+                column: NF_VATONCHARGES
+            )
+
+            aggregate (
+                column: NF_ITEMFINALAMOUNT
+            )
+
+            aggregate (
+                column: NF_VATAMOUNT
+            )
+
+            aggregate (
+                column: NF_RECEIPTPACKQTY
+            )
+
+            aggregate (
+                column: NF_RECEIPTLOOSEQTY
+            )
+
+            aggregate (
+                column: NF_VALUE
+            )
+
+            aggregate (
+                column: NF_QTY
+            )
+
+            aggregate (
+                column: NF_DIFFERENCEVALUE
+            )
+
+            aggregate (
+                column: NF_PURCHASEAMOUNT
+            )
+
+            aggregate (
+                column: NF_FINALRECEIPTAMOUNT
+            )
+
+        )
+
+    )
+
+    region report-choice (
+        name: Report Choice
+        type: staticContent
+        layout {
+            sequence: 40
+            slot: body
+            startNewRow: false
+            column: 11
+            columnSpan: 2
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                is-expanded
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter3
+            regionDisplaySelector: true
+        }
+    )
+
+    region stores (
+        name: Stores
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: body
+            startNewRow: false
+            columnSpan: 3
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                is-expanded
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter2
+            regionDisplaySelector: true
+        }
+    )
+
+    region supplier-selection (
+        name: Supplier Selection
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                is-expanded
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter2
+            regionDisplaySelector: true
+        }
+    )
+
+    pageItem P125_CURRENCY (
+        type: radioGroup
+        label {
+            label: Report Type
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Currency Wise;C,Base Currency;B
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 20
+            region: @report-choice
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P125_DF_FROMDATE (
+        type: datePickerJquery
+        label {
+            label: From Date
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P125_DF_TODATE (
+        type: datePickerJquery
+        label {
+            label: To Date
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P125_NF_SUPPLIERCODE (
+        type: shuttle
+        label {
+            label: Suppliers
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct vf_suppliername,nf_suppliercode
+                from   vw_cashpurchasedetails a
+                where  vf_companycode=:session_company_code
+                and    to_date(df_transdate,'dd-mm-rrrr')>=to_date(:P125_DF_FROMDATE,'dd-mm-rrrr')
+                and    to_date(df_transdate,'dd-mm-rrrr')<=to_date(:P125_DF_TODATE,'dd-mm-rrrr')
+                ORDER BY 1
+                ```
+            displayExtraValues: false
+        }
+        cascadingLov {
+            parentItems: [
+                P125_DF_FROMDATE
+                P125_DF_TODATE
+            ]
+            itemsToSubmit: [
+                P125_DF_FROMDATE
+                P125_DF_TODATE
+            ]
+        }
+        layout {
+            sequence: 20
+            region: @supplier-selection
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 5
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P125_REPORTCHOICE (
+        type: radioGroup
+        label {
+            label: Transaction Type
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:All;A,Un Authorized;N,Authorized;Y
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @report-choice
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P125_VF_CHECKALLFROMSTORE (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:All;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 40
+            region: @stores
+            slot: regionBody
+            alignment: left
+            column: 1
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P125_VF_STORECODE (
+        type: checkboxGroup
+        label {
+            label: From Store
+            alignment: left
+        }
+        settings {
+            noOfCols: 3
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct  vf_storename  dis, vf_storecode ret
+                from   vw_usersstores a
+                where  a.vf_companycode=:session_company_code
+                and    vf_usercode=:session_user_code
+                order by 1
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 60
+            region: @stores
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button grnwiseitemwise (
+        buttonName: GRNWiseItemWise
+        label: GRN Wise Item Wise
+        layout {
+            sequence: 30
+            region: @filters
+            slot: regionBody
+            columnSpan: 12
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+        advanced {
+            htmlDomId: btn1
+        }
+    )
+
+    button grnwisesummary (
+        buttonName: GRNWiseSummary
+        label: GRN Wise Summary
+        layout {
+            sequence: 40
+            region: @filters
+            slot: regionBody
+            columnSpan: 12
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--padTop
+            ]
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+        advanced {
+            htmlDomId: btn2
+        }
+    )
+
+    button printdetails-pdf (
+        buttonName: PrintDetails_Pdf_1
+        label: Print Details
+        layout {
+            sequence: 60
+            region: @filters
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+                t-Button--hoverIconPush
+                t-Button--stretch
+                t-Button--gapTop
+            ]
+            icon: fa-file-pdf-o
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+        serverSideCondition {
+            type: never
+        }
+    )
+
+    button printsummary-pdf (
+        buttonName: PrintSummary_Pdf
+        label: Print Summary
+        layout {
+            sequence: 50
+            region: @filters
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+                t-Button--stretch
+            ]
+            icon: fa-file-pdf-o
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+        serverSideCondition {
+            type: never
+        }
+    )
+
+    dynamicAction auto-select-all (
+        name: Auto Select All
+        execution {
+            sequence: 150
+        }
+        when {
+            event: ready
+        }
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: Y
+            }
+            affectedElements {
+                selectionType: items
+                items: P125_VF_CHECKALLFROMSTORE
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-set-value-2 (
+            action: setValue
+            settings {
+                value: A
+            }
+            affectedElements {
+                selectionType: items
+                items: P125_VF_SELECTION
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+    )
+
+    dynamicAction call-rdf (
+        name: Call Rdf
+        execution {
+            sequence: 330
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @printsummary-pdf
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    var v_storecode=apex.item("P125_VF_STORECODE").getValue();
+                    var v_suppliercode=apex.item("P125_NF_SUPPLIERCODE").getValue();
+                    var v_currency=apex.item("P125_CURRENCY").getValue();
+                    var v_authflag=apex.item("P125_REPORTCHOICE").getValue();
+                    var v_fromdate=apex.item("P125_DF_FROMDATE").getValue();
+                    var v_todate=apex.item("P125_DF_TODATE").getValue();
+                     
+                    javascript:window.open('HTTP://&SESSION_HOST_NAME.:9002/reports/rwservlet?report=&SESSION_SOURCEDIR.:/litelink/litelinkB/rpt/vw_cashpurchasesummary.rdf&destype=cache&desformat=pdf&userid=apib/apiB@orcl p_fromdate='+v_fromdate+' p_todate='+v_todate+' p_storecode='+v_storecode+' p_suppliercode='+v_suppliercode+' p_authflag='+v_authflag+' p_currency='+v_currency+' P_COMPANYCODE=&SESSION_COMPANY_CODE. P_LOCATIONCODE=01','_blank');
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction call-rdf-2 (
+        name: Call Rdf_1
+        execution {
+            sequence: 340
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @printdetails-pdf
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    var v_storecode=apex.item("P125_VF_STORECODE").getValue();
+                    var v_suppliercode=apex.item("P125_NF_SUPPLIERCODE").getValue();
+                    var v_currency=apex.item("P125_CURRENCY").getValue();
+                    var v_authflag=apex.item("P125_REPORTCHOICE").getValue();
+                    var v_fromdate=apex.item("P125_DF_FROMDATE").getValue();
+                    var v_todate=apex.item("P125_DF_TODATE").getValue();
+                     
+                    javascript:window.open('HTTP://&SESSION_HOST_NAME.:9002/reports/rwservlet?report=&SESSION_SOURCEDIR.:/litelink/litelinkB/rpt/vw_cashpurchasedetails.rdf&destype=cache&desformat=pdf&userid=apib/apiB@orcl p_fromdate='+v_fromdate+' p_todate='+v_todate+' p_storecode='+v_storecode+' p_suppliercode='+v_suppliercode+' p_authflag='+v_authflag+' p_currency='+v_currency+' P_COMPANYCODE=&SESSION_COMPANY_CODE. P_LOCATIONCODE=01','_blank');
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-from-date (
+        name: check from date
+        execution {
+            sequence: 250
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @printsummary-pdf
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P125_DF_FROMDATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please enter from date.');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-from-date-2 (
+        name: check from date_1
+        execution {
+            sequence: 260
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @printdetails-pdf
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P125_DF_FROMDATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please enter from date.');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-store (
+        name: check store
+        execution {
+            sequence: 290
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @printsummary-pdf
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P125_VF_STORECODE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select at least one store.');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-store-2 (
+        name: check store_1
+        execution {
+            sequence: 300
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @printdetails-pdf
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P125_VF_STORECODE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select at least one store.');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-supplier (
+        name: check Supplier
+        execution {
+            sequence: 310
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @printsummary-pdf
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P125_NF_SUPPLIERCODE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select at least one Supplier.');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-supplier-2 (
+        name: check Supplier_1
+        execution {
+            sequence: 320
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @printdetails-pdf
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P125_NF_SUPPLIERCODE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select at least one Supplier.');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-to-date (
+        name: check to date
+        execution {
+            sequence: 270
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @printsummary-pdf
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P125_DF_TODATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please enter to date.');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-to-date-2 (
+        name: check to date_1
+        execution {
+            sequence: 280
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @printdetails-pdf
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P125_DF_TODATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please enter to date.');
+                    apex.da.cancelEvent.call(this);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction new (
+        name: New
+        execution {
+            sequence: 240
+        }
+        when {
+            event: apexafterrefresh
+            selectionType: region
+            region: @grn-item-wise
+        }
+
+        action plugin-jmr-freeze-header-column (
+            action: plugin/insumFreezeHeadersColumn
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-deselect-all-category (
+        name: Select Deselect all Category
+        execution {
+            sequence: 80
+        }
+        when {
+            selectionType: items
+            items: P125_VF_CHECKALLFROMSTORE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P125_VF_CHECKALLFROMSTORE
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P125_VF_STORECODE',true);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P125_VF_STORECODE',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-deselect-all-currency (
+        name: Select Deselect all Currency
+        execution {
+            sequence: 70
+        }
+        when {
+            selectionType: items
+            items: P125_VF_CHECKALLCURRENCY
+        }
+        clientSideCondition {
+            type: item=value
+            item: P125_VF_CHECKALLCURRENCY
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    //checkboxSetAll("P56_VF_TRANSTYPE", false); //select none
+                    //checkboxSetAll("P56_VF_TRANSTYPE", true); //select all
+                    check_uncheck_checkbox('P125_VF_CURRENCYCODE',false);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    //checkboxSetAll("P56_VF_TRANSTYPE", false); //select none
+                    //checkboxSetAll("P56_VF_TRANSTYPE", true); //select all
+                    check_uncheck_checkbox('P125_VF_CURRENCYCODE',true);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-deselect-all-customers (
+        name: Select Deselect all Customers
+        execution {
+            sequence: 110
+        }
+        when {
+            selectionType: items
+            items: P125_VF_CHECKALLCUSTOMER
+        }
+        clientSideCondition {
+            type: item=value
+            item: P125_VF_CHECKALLCUSTOMER
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P125_VF_CUSTOMERCODE',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P125_VF_CUSTOMERCODE',true);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-deselect-all-groups (
+        name: Select Deselect all Groups
+        execution {
+            sequence: 90
+        }
+        when {
+            selectionType: items
+            items: P125_VF_CHECKALLTOSTORE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P125_VF_CHECKALLTOSTORE
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P125_VF_TOSTORECODE',true);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P125_VF_TOSTORECODE',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-deselect-all-level-zero (
+        name: Select Deselect all Level Zero
+        execution {
+            sequence: 100
+        }
+        when {
+            selectionType: items
+            items: P125_VF_CHECKALLLEVELZERO
+        }
+        clientSideCondition {
+            type: item=value
+            item: P125_VF_CHECKALLLEVELZERO
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P125_VF_LEVELZERO',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P125_VF_LEVELZERO',true);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction set-summary-detail (
+        name: Set Summary Detail
+        execution {
+            sequence: 160
+        }
+        when {
+            event: ready
+        }
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: B
+            }
+            affectedElements {
+                selectionType: items
+                items: P125_CURRENCY
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction show-and-hide-one-supplier (
+        name: Show and Hide One Supplier
+        execution {
+            sequence: 200
+        }
+        when {
+            selectionType: items
+            items: P125_VF_SELECTION
+        }
+        clientSideCondition {
+            type: item=value
+            item: P125_VF_SELECTION
+            value: O
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: items
+                items: P125_NF_SUPPLIERCODE
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: items
+                items: P125_ONESUPPLIER
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+    )
+
+    dynamicAction show-and-hide-selected-supplier (
+        name: Show and Hide Selected Supplier
+        execution {
+            sequence: 210
+        }
+        when {
+            selectionType: items
+            items: P125_VF_SELECTION
+        }
+        clientSideCondition {
+            type: item=value
+            item: P125_VF_SELECTION
+            value: S
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: items
+                items: P125_ONESUPPLIER
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: items
+                items: P125_NF_SUPPLIERCODE
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction show-and-hide-suppliers (
+        name: Show and Hide Suppliers
+        execution {
+            sequence: 190
+        }
+        when {
+            selectionType: items
+            items: P125_VF_SELECTION
+        }
+        clientSideCondition {
+            type: item=value
+            item: P125_VF_SELECTION
+            value: A
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: items
+                items: [
+                    P125_ONESUPPLIER
+                    P125_NF_SUPPLIERCODE
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction show-grn-summary (
+        name: Show GRN Summary
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @grnwisesummary
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @grn-item-wise
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @grn-summary
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @grn-summary
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction show-grn-wise-item-wise (
+        name: Show GRN Wise Item Wise
+        execution {
+            sequence: 230
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @grnwiseitemwise
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: region
+                region: @grn-summary
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @grn-item-wise
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: region
+                region: @grn-item-wise
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

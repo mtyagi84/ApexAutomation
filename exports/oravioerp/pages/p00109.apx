@@ -1,0 +1,2005 @@
+page 109 (
+    name: Stock Summary Reports
+    title: Stock Summary Reports
+    appearance {
+        pageTemplate: @apib-standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    css {
+        fileUrls: #APP_IMAGES#TriopexBS.css
+        inline:
+            ```css
+            .t-Form-checkboxLabel, .t-Form-inputContainer .checkbox_group label, .t-Form-inputContainer .radio_group label, .t-Form-label, .t-Form-radioLabel {
+                color: #262626;
+                color: blue;
+                font-weight: bolder;
+            }
+            
+            
+            .t-Form-label{
+                font-weight: bolder;
+                color: red;
+            }
+            
+            #P71_VF_STORECODE_LABEL, #P71_VF_LEVELZERO_LABEL, #P71_VF_LEVELONE_LABEL{
+                 color: red;
+            }
+            
+             .a-IRR-header--group {
+                color: red;
+                border: solid 1px;
+            }
+            
+            #btn1{margin-bottom: 4px;
+                width: inherit;
+            }
+            
+            #btn2{margin-bottom: 4px;
+                width: inherit;
+            }
+            
+            
+            
+            #P71_VF_CHECKALLSTORE_CONTAINER, #P71_VF_CHECKALLSTORE,#P71_VF_CHECKALLLEVELZERO,#P71_VF_CHECKALLLEVELZERO_CONTAINER{
+            padding:0px;
+                padding-left:5px;
+            }
+            
+            #filter5{background-color: blue;
+                background-image: linear-gradient(180deg, white, PowderBlue);
+            }
+            
+            ```
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region filters (
+        name: Filters
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                is-expanded
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter1
+            regionDisplaySelector: true
+        }
+    )
+
+    region level-one-selection (
+        name: Level One Selection
+        type: staticContent
+        layout {
+            sequence: 30
+            parentRegion: @filters
+            slot: subRegions
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter3
+        }
+    )
+
+    region level-two-selection (
+        name: Level Two Selection
+        type: staticContent
+        layout {
+            sequence: 50
+            parentRegion: @filters
+            slot: subRegions
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter3
+        }
+    )
+
+    region lever-zero-selection (
+        name: Lever Zero Selection
+        type: staticContent
+        layout {
+            sequence: 20
+            parentRegion: @filters
+            slot: subRegions
+            startNewRow: false
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                i-h480
+                t-Region--removeHeader js-removeLandmark
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter2
+        }
+    )
+
+    region report-choice (
+        name: Report Choice
+        type: staticContent
+        layout {
+            sequence: 60
+            parentRegion: @filters
+            slot: subRegions
+            startNewRow: false
+            column: 11
+            columnSpan: 2
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter41
+        }
+    )
+
+    region stock-summary-qty (
+        name: Stock Summary Qty
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select    c001 vf_companycode,
+                          c002 vf_storecode,
+                          c003 vf_itemcode,
+                          c004 vf_barcode,
+                          c005 vf_itemname,
+                          c006 vf_unit,
+                          to_number(c007) nf_opqty,
+                          to_number(c008) nf_inqty,
+                          to_number(c009) nf_outqty,
+                          to_number(c010) nf_clqty,
+                          to_number(c011) nf_transcost,
+                          to_number(c010)*to_number(c011) nf_transval
+                       from apex_collections 
+                       where collection_name = 'CL_STOCKSUMMARY'
+                ```
+            pageItemsToSubmit: [
+                P109_VF_STORECODE
+                P109_VF_LEVELZERO
+                P109_VF_LEVELONE
+            ]
+        }
+        layout {
+            sequence: 60
+            slot: contentBody
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: customAlternatingRow
+        }
+        advanced {
+            htmlDomId: MYIR1
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+            displayPosition: topAndBottomRight
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        actionsMenu {
+            subscription: false
+        }
+        download {
+            formats: [
+                csv
+                html
+                excel
+            ]
+            sendAsEmail: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 11896502548422201
+        }
+
+        column NF_CLQTY (
+            type: plainText
+            heading {
+                heading: Closing Qty
+                alignment: end
+            }
+            layout {
+                sequence: 124
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AA
+            }
+        )
+
+        column NF_INQTY (
+            type: plainText
+            heading {
+                heading: In Qty
+                alignment: end
+            }
+            layout {
+                sequence: 104
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: Y
+            }
+        )
+
+        column NF_OPQTY (
+            type: plainText
+            heading {
+                heading: Opening Qty
+                alignment: end
+            }
+            layout {
+                sequence: 94
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: X
+            }
+        )
+
+        column NF_OUTQTY (
+            type: plainText
+            heading {
+                heading: Out Qty
+                alignment: end
+            }
+            layout {
+                sequence: 114
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: Z
+            }
+        )
+
+        column NF_TRANSCOST (
+            type: plainText
+            heading {
+                heading: Cost Price
+                alignment: center
+            }
+            layout {
+                sequence: 134
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AB
+            }
+        )
+
+        column NF_TRANSVAL (
+            type: plainText
+            heading {
+                heading: Value
+                alignment: center
+            }
+            layout {
+                sequence: 144
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AC
+            }
+        )
+
+        column VF_BARCODE (
+            type: plainText
+            heading {
+                heading: Barcode
+            }
+            layout {
+                sequence: 13
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column VF_COMPANYCODE (
+            type: hidden
+            heading {
+                heading: Company
+            }
+            layout {
+                sequence: 1
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column VF_ITEMCODE (
+            type: plainText
+            heading {
+                heading: Item Code
+            }
+            layout {
+                sequence: 12
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column VF_ITEMNAME (
+            type: plainText
+            heading {
+                heading: Item Name
+            }
+            layout {
+                sequence: 14
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column VF_STORECODE (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Store
+                alignment: center
+            }
+            lov {
+                lov: @lov-stores
+            }
+            layout {
+                sequence: 2
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column VF_UNIT (
+            type: plainText
+            heading {
+                heading: Unit
+                alignment: center
+            }
+            layout {
+                sequence: 24
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: Q
+            }
+        )
+
+        page {
+            width: 8.5
+            height: 11
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 26224 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn NF_CLQTY (
+                sequence: 9
+            )
+
+            displayColumn NF_INQTY (
+                sequence: 7
+            )
+
+            displayColumn NF_OPQTY (
+                sequence: 6
+            )
+
+            displayColumn NF_OUTQTY (
+                sequence: 8
+            )
+
+            displayColumn NF_TRANSCOST (
+                sequence: 10
+            )
+
+            displayColumn NF_TRANSVAL (
+                sequence: 11
+            )
+
+            displayColumn VF_BARCODE (
+                sequence: 3
+            )
+
+            displayColumn VF_ITEMCODE (
+                sequence: 2
+            )
+
+            displayColumn VF_ITEMNAME (
+                sequence: 4
+            )
+
+            displayColumn VF_STORECODE (
+                sequence: 1
+            )
+
+            displayColumn VF_UNIT (
+                sequence: 5
+            )
+
+            sort (
+                column: VF_STORECODE
+                sort {
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: VF_ITEMNAME
+                sort {
+                    sequence: 2
+                }
+            )
+
+            aggregate (
+                column: NF_CURRENTQTY
+            )
+
+            aggregate (
+                column: NF_VALUE
+            )
+
+            aggregate (
+                column: NF_OPQTY
+            )
+
+            aggregate (
+                column: NF_INQTY
+            )
+
+            aggregate (
+                column: NF_OUTQTY
+            )
+
+            aggregate (
+                column: NF_CLQTY
+            )
+
+            aggregate (
+                column: NF_TRANSVAL
+            )
+
+        )
+
+    )
+
+    region store-selection (
+        name: Store Selection
+        type: staticContent
+        layout {
+            sequence: 10
+            parentRegion: @filters
+            slot: subRegions
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter5
+        }
+    )
+
+    pageItem P109_DF_FROMDATE (
+        type: datePickerJquery
+        label {
+            label: From Date
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @store-selection
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P109_DF_TODATE (
+        type: datePickerJquery
+        label {
+            label: To Date
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @store-selection
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P109_VF_CHECKALLLEVELONE (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:All;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 90
+            region: @level-one-selection
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P109_VF_CHECKALLLEVELZERO (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:All;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 80
+            region: @lever-zero-selection
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P109_VF_CHECKALLSTORE (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:All;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 30
+            region: @store-selection
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P109_VF_GROUPON (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:Group On Supplier;P
+        }
+        layout {
+            sequence: 80
+            region: @store-selection
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        default {
+            type: static
+            staticValue: P
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P109_VF_ITEMCODE (
+        type: popupLov
+        label {
+            label: Item Name
+            alignment: left
+        }
+        settings {
+            displayAs: modalDialog
+            title: Item List
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct  vf_itemname||' '||vf_unitdescription  dis, vf_itemcode ret
+                from   vw_stockitems a
+                where  a.vf_companycode=:session_company_code
+                and    instr(':'||:P109_VF_LEVELTWO||':',':'||A.vf_leveltwo||':') > 0
+                Union all 
+                select 'All Items' dis,'%' ret 
+                from dual
+                order by 1
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 30
+            region: @level-two-selection
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P109_VF_LEVELONE (
+        type: checkboxGroup
+        label {
+            label: Level One
+            alignment: left
+        }
+        settings {
+            noOfCols: 2
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct  vf_levelonedescription  dis, vf_levelone ret
+                from   vw_currentstock a
+                where  a.vf_companycode=:session_company_code
+                order by 1
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 130
+            region: @level-one-selection
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P109_VF_LEVELZERO (
+        type: checkboxGroup
+        label {
+            label: Supplier
+            alignment: left
+        }
+        settings {
+            noOfCols: 2
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct  vf_mainsuppliername  dis, vf_mainsuppliercode ret
+                from   vw_currentstock a
+                where  a.vf_companycode=:session_company_code
+                order by 1
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 120
+            region: @lever-zero-selection
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P109_VF_STORECODE (
+        type: checkboxGroup
+        label {
+            label: Stores
+            alignment: left
+        }
+        settings {
+            noOfCols: 2
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct  vf_storename  dis, vf_storecode ret
+                from   VW_USERSSTORES  a
+                where  a.vf_companycode=:session_company_code
+                and    a.vf_usercode=:SESSION_USER_CODE
+                order by 1
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 40
+            region: @store-selection
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P109_WITHZERO (
+        type: radioGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:All;A,Positive Stock;P,Negative Stock;N,Zero Stock Item;0
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 140
+            region: @report-choice
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            columnSpan: 6
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            valueRequired: true
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button tpb-excel (
+        buttonName: TPB_EXCEL
+        label: Run
+        layout {
+            sequence: 50
+            region: @store-selection
+            slot: regionBody
+            column: 1
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+            ]
+            icon: fa fa-file-excel-o
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button tpb-pdf (
+        buttonName: TPB_pdf
+        label: Run Pdf
+        layout {
+            sequence: 60
+            region: @store-selection
+            slot: regionBody
+            startNewRow: false
+            column: 1
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+            ]
+            icon: fa-file-pdf-o
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+        serverSideCondition {
+            type: never
+        }
+    )
+
+    button tpb-pdfperiod (
+        buttonName: TPB_pdfperiod
+        label: Run Pdf (Value)
+        layout {
+            sequence: 70
+            region: @store-selection
+            slot: regionBody
+            column: 1
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconRight
+                t-Button--gapTop
+            ]
+            icon: fa-file-pdf-o
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+        serverSideCondition {
+            type: never
+        }
+    )
+
+    dynamicAction call-rdf (
+        name: Call Rdf
+        execution {
+            sequence: 240
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-pdf
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    var v_fromdate=apex.item( "P109_DF_FROMDATE" ).getValue();
+                    var v_todate=apex.item( "P109_DF_TODATE" ).getValue();
+                    var v_storecode=apex.item( "P109_VF_STORECODE" ).getValue();
+                    var v_groupon=apex.item( "P109_VF_GROUPON" ).getValue();
+                    var v_itemcode=apex.item( "P109_VF_ITEMCODE" ).getValue();
+                    var v_mainsuppliercode=apex.item( "P109_VF_LEVELZERO" ).getValue();
+                    var v_levelone=apex.item( "P109_VF_LEVELONE" ).getValue();
+                    var v_withzero=apex.item( "P109_WITHZERO" ).getValue();
+                    
+                    
+                                     
+                    javascript:window.open('HTTP://&SESSION_HOST_NAME.:9002/reports/rwservlet?report=&SESSION_SOURCEDIR.:/litelink/litelinkB/rpt/th_stocksummary.rdf&destype=cache&desformat=pdf&userid=apib/apiB@orcl p_groupon='+v_groupon+' p_fromdate='+v_fromdate+' p_todate='+v_todate+' P_MAINSUPPLIERCODE='+v_mainsuppliercode+' p_levelone='+v_levelone+' p_withzero='+v_withzero+' p_storecode='+v_storecode+' P_COMPANYCODE=&SESSION_COMPANY_CODE. P_LOCATIONCODE=01','_blank');
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction call-rdf-2 (
+        name: Call Rdf_1
+        execution {
+            sequence: 250
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-pdfperiod
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    var v_fromdate=apex.item( "P109_DF_FROMDATE" ).getValue();
+                    var v_todate=apex.item( "P109_DF_TODATE" ).getValue();
+                    var v_storecode=apex.item( "P109_VF_STORECODE" ).getValue();
+                    var v_groupon=apex.item( "P109_VF_GROUPON" ).getValue();
+                    var v_itemcode=apex.item( "P109_VF_ITEMCODE" ).getValue();
+                    var v_mainsuppliercode=apex.item( "P109_VF_LEVELZERO" ).getValue();
+                    var v_levelone=apex.item( "P109_VF_LEVELONE" ).getValue();
+                    var v_withzero=apex.item( "P109_WITHZERO" ).getValue();
+                    
+                    
+                                     
+                    javascript:window.open('HTTP://&SESSION_HOST_NAME.:9002/reports/rwservlet?report=&SESSION_SOURCEDIR.:/litelink/litelinkB/rpt/th_stocksummaryperiod.rdf&destype=cache&desformat=pdf&userid=apib/apiB@orcl p_groupon='+v_groupon+' p_fromdate='+v_fromdate+' p_todate='+v_todate+' P_MAINSUPPLIERCODE='+v_mainsuppliercode+' p_levelone='+v_levelone+' p_withzero='+v_withzero+' p_storecode='+v_storecode+' P_COMPANYCODE=&SESSION_COMPANY_CODE. P_LOCATIONCODE=01','_blank');
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-from-date (
+        name: Check From Date
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P109_DF_FROMDATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select from date');
+                    apex.item( "P109_DF_FROMDATE" ).setFocus();
+                    apex.da.cancelEvent.call(this);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-from-date-2 (
+        name: Check From Date_1
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-pdf
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P109_DF_FROMDATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select from date');
+                    apex.item( "P109_DF_FROMDATE" ).setFocus();
+                    apex.da.cancelEvent.call(this);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-from-date-3 (
+        name: Check From Date_1_1
+        execution {
+            sequence: 30
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-pdfperiod
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P109_DF_FROMDATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select from date');
+                    apex.item( "P109_DF_FROMDATE" ).setFocus();
+                    apex.da.cancelEvent.call(this);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-level-one (
+        name: Check Level One
+        execution {
+            sequence: 130
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P109_VF_LEVELONE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select at least one level one');
+                    apex.item( "P109_VF_LEVELONE" ).setFocus();
+                    apex.da.cancelEvent.call(this);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-level-one-2 (
+        name: Check Level One_1
+        execution {
+            sequence: 140
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-pdf
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P109_VF_LEVELONE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select at least one level one');
+                    apex.item( "P109_VF_LEVELONE" ).setFocus();
+                    apex.da.cancelEvent.call(this);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-level-one-3 (
+        name: Check Level One_1_1
+        execution {
+            sequence: 150
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-pdfperiod
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P109_VF_LEVELONE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select at least one level one');
+                    apex.item( "P109_VF_LEVELONE" ).setFocus();
+                    apex.da.cancelEvent.call(this);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-level-one-selection (
+        name: Check level one selection
+        execution {
+            sequence: 180
+        }
+        when {
+            selectionType: items
+            items: P109_VF_CHECKALLLEVELONE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P109_VF_CHECKALLLEVELONE
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P109_VF_LEVELONE',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P109_VF_LEVELONE',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-level-two-selection (
+        name: Check level Two selection
+        execution {
+            sequence: 190
+        }
+        when {
+            selectionType: items
+            items: P109_VF_CHECKALLLEVELTWO
+        }
+        clientSideCondition {
+            type: item=value
+            item: P109_VF_CHECKALLLEVELTWO
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P109_VF_LEVELTWO',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P109_VF_LEVELTWO',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-level-zero (
+        name: Check Level Zero
+        execution {
+            sequence: 100
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P109_VF_LEVELZERO
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select at least one level Zero');
+                    apex.item( "P109_VF_LEVELZERO" ).setFocus();
+                    apex.da.cancelEvent.call(this);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-level-zero-2 (
+        name: Check Level Zero_1
+        execution {
+            sequence: 110
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-pdf
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P109_VF_LEVELZERO
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select at least one level Zero');
+                    apex.item( "P109_VF_LEVELZERO" ).setFocus();
+                    apex.da.cancelEvent.call(this);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-level-zero-3 (
+        name: Check Level Zero_1_1
+        execution {
+            sequence: 120
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-pdfperiod
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P109_VF_LEVELZERO
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select at least one level Zero');
+                    apex.item( "P109_VF_LEVELZERO" ).setFocus();
+                    apex.da.cancelEvent.call(this);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-level-zero-selection (
+        name: Check Level Zero selection
+        execution {
+            sequence: 170
+        }
+        when {
+            selectionType: items
+            items: P109_VF_CHECKALLLEVELZERO
+        }
+        clientSideCondition {
+            type: item=value
+            item: P109_VF_CHECKALLLEVELZERO
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P109_VF_LEVELZERO',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P109_VF_LEVELZERO',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-store-selection (
+        name: Check Store selection
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P109_VF_CHECKALLSTORE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P109_VF_CHECKALLSTORE
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P109_VF_STORECODE',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P109_VF_STORECODE',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-stores (
+        name: Check Stores
+        execution {
+            sequence: 70
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P109_VF_STORECODE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select at least one store');
+                    apex.item( "P109_VF_STORECODE" ).setFocus();
+                    apex.da.cancelEvent.call(this);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-stores-2 (
+        name: Check Stores_1
+        execution {
+            sequence: 80
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-pdf
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P109_VF_STORECODE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select at least one store');
+                    apex.item( "P109_VF_STORECODE" ).setFocus();
+                    apex.da.cancelEvent.call(this);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-stores-3 (
+        name: Check Stores_1_1
+        execution {
+            sequence: 90
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-pdfperiod
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P109_VF_STORECODE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select at least one store');
+                    apex.item( "P109_VF_STORECODE" ).setFocus();
+                    apex.da.cancelEvent.call(this);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-to-date (
+        name: Check To Date
+        execution {
+            sequence: 40
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P109_DF_TODATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select To date');
+                    apex.item( "P109_DF_TODATE" ).setFocus();
+                    apex.da.cancelEvent.call(this);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-to-date-2 (
+        name: Check To Date_1
+        execution {
+            sequence: 50
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-pdf
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P109_DF_TODATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select To date');
+                    apex.item( "P109_DF_TODATE" ).setFocus();
+                    apex.da.cancelEvent.call(this);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-to-date-3 (
+        name: Check To Date_1_1
+        execution {
+            sequence: 60
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-pdfperiod
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P109_DF_TODATE
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    apex.message.alert('Please select To date');
+                    apex.item( "P109_DF_TODATE" ).setFocus();
+                    apex.da.cancelEvent.call(this);
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction execute-procedure (
+        name: Execute Procedure
+        execution {
+            sequence: 160
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    proc_stocksummary(:SESSION_COMPANY_CODE,
+                                      :P109_VF_STORECODE,                  
+                                      :P109_VF_LEVELONE,
+                                      nvl(:P109_VF_ITEMCODE,'%') ,
+                                      :P109_DF_FROMDATE,
+                                      :P109_DF_TODATE ,
+                                      'A',
+                                      :P109_VF_LEVELZERO);
+                    ```
+                itemsToSubmit: [
+                    P109_DF_FROMDATE
+                    P109_DF_TODATE
+                    P109_VF_STORECODE
+                    P109_VF_LEVELZERO
+                    P109_VF_LEVELONE
+                    P109_VF_ITEMCODE
+                ]
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-stock (
+        name: Refresh Stock
+        execution {
+            sequence: 200
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @tpb-excel
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @stock-summary-qty
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction reset-level-one-and-two (
+        name: Reset Level One and Two
+        execution {
+            sequence: 220
+        }
+        when {
+            selectionType: items
+            items: P109_VF_CHECKALLLEVELZERO
+        }
+        clientSideCondition {
+            type: item!=value
+            item: P109_VF_CHECKALLLEVELZERO
+            value: Y
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: items
+                items: P109_VF_LEVELONE
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            affectedElements {
+                selectionType: items
+                items: [
+                    P109_VF_LEVELONE
+                    P109_VF_CHECKALLLEVELONE
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction reset-level-two (
+        name: Reset Level Two
+        execution {
+            sequence: 230
+        }
+        when {
+            selectionType: items
+            items: P109_VF_CHECKALLLEVELONE
+        }
+        clientSideCondition {
+            type: item!=value
+            item: P109_VF_CHECKALLLEVELONE
+            value: Y
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: items
+                items: [
+                    P109_VF_CHECKALLLEVELTWO
+                    P109_VF_LEVELTWO
+                ]
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            affectedElements {
+                selectionType: items
+                items: [
+                    P109_VF_CHECKALLLEVELTWO
+                    P109_VF_LEVELTWO
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+    dynamicAction set-initial-values (
+        name: Set Initial Values
+        execution {
+            sequence: 210
+        }
+        when {
+            event: ready
+        }
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: Y
+            }
+            affectedElements {
+                selectionType: items
+                items: [
+                    P109_VF_CHECKALLSTORE
+                    P109_VF_CHECKALLLEVELZERO
+                    P109_VF_CHECKALLLEVELONE
+                ]
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-set-value-2 (
+            action: setValue
+            settings {
+                value: A
+            }
+            affectedElements {
+                selectionType: items
+                items: P109_WITHZERO
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+    )
+
+)
+

@@ -1,0 +1,983 @@
+page 251 (
+    name: Add Package Expense
+    alias: ADD-PACKAGE-EXPENSE
+    title: Add Package Expense
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region add-trip-expense (
+        name: Add Trip Expense
+        type: form
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select ROWID,
+                       CLIENT_ID,
+                       BOOKING_NO,
+                       BOOKING_DATE,
+                       SERIAL_NO,
+                       EXPENSE_ID,
+                       EXPENSE_TYPE,
+                       ACTUAL_OR_ESTIMATE,
+                       REMARKS,
+                       CURRENCY_ID,
+                       TRANS_AMOUNT,
+                       EXCHANGE_RATE,
+                       BASE_AMOUNT,
+                       CREATED_BY,
+                       CREATION_DATE,
+                       MODIFIED_BY,
+                       MODIFICATION_DATE,
+                       TIMESTAMP
+                  from RID_PACKAGE_EXPENSE
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: dialogHeader
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            outputAs: text
+        }
+    )
+
+    pageItem P251_ACTUAL_OR_ESTIMATE (
+        type: selectList
+        label {
+            label: Actual Or Estimate
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Actual;A,Estimated;E
+        }
+        layout {
+            sequence: 80
+            region: @add-trip-expense
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @add-trip-expense
+            column: ACTUAL_OR_ESTIMATE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P251_BASE_AMOUNT (
+        type: numberField
+        label {
+            label: Base Amount
+            alignment: left
+        }
+        layout {
+            sequence: 130
+            region: @add-trip-expense
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            cssClasses: tbs_display_field
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @add-trip-expense
+            column: BASE_AMOUNT
+            dataType: number
+        }
+    )
+
+    pageItem P251_BOOKING_DATE (
+        type: datePicker
+        label {
+            label: Booking Date
+            alignment: left
+        }
+        layout {
+            sequence: 50
+            region: @add-trip-expense
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @add-trip-expense
+            column: BOOKING_DATE
+            dataType: date
+            primaryKey: true
+        }
+    )
+
+    pageItem P251_BOOKING_NO (
+        type: popupLov
+        label {
+            label: Booking No
+            alignment: left
+        }
+        settings {
+            fetchOnSearch: true
+            title: Booking List
+            popupWidth: 400
+            popupHeight: 400
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT BOOKING_ID a,BOOKING_ID b FROM BOOKING_MASTER 
+                WHERE STATUS = 'Y'
+                ```
+            nullDisplayValue: --Select Booking--
+        }
+        layout {
+            sequence: 40
+            region: @add-trip-expense
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        source {
+            formRegion: @add-trip-expense
+            column: BOOKING_NO
+            dataType: varchar2
+            primaryKey: true
+        }
+    )
+
+    pageItem P251_CLIENT_ID (
+        type: hidden
+        layout {
+            sequence: 30
+            region: @add-trip-expense
+            slot: regionBody
+        }
+        source {
+            formRegion: @add-trip-expense
+            column: CLIENT_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P251_CREATED_BY (
+        type: selectList
+        label {
+            label: Created By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 140
+            region: @add-trip-expense
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @add-trip-expense
+            column: CREATED_BY
+            dataType: varchar2
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P251_CREATION_DATE (
+        type: datePicker
+        label {
+            label: Df CREATION_DATE
+            alignment: left
+        }
+        layout {
+            sequence: 150
+            region: @add-trip-expense
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @add-trip-expense
+            column: CREATION_DATE
+            dataType: date
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P251_CURRENCY_ID (
+        type: popupLov
+        label {
+            label: Currency
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-active-currency
+        }
+        layout {
+            sequence: 100
+            region: @add-trip-expense
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 4
+        }
+        source {
+            formRegion: @add-trip-expense
+            column: CURRENCY_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P251_EXCHANGE_RATE (
+        type: numberField
+        label {
+            label: Exchange Rate
+            alignment: left
+        }
+        layout {
+            sequence: 120
+            region: @add-trip-expense
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @add-trip-expense
+            column: EXCHANGE_RATE
+            dataType: number
+        }
+    )
+
+    pageItem P251_EXPENSE_ID (
+        type: popupLov
+        label {
+            label: Expense Account
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-accounts
+        }
+        layout {
+            sequence: 60
+            region: @add-trip-expense
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 8
+        }
+        source {
+            formRegion: @add-trip-expense
+            column: EXPENSE_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P251_EXPENSE_TYPE (
+        type: selectList
+        label {
+            label: Expense Type
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-booking-expenses
+        }
+        layout {
+            sequence: 70
+            region: @add-trip-expense
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @add-trip-expense
+            column: EXPENSE_TYPE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P251_MODIFICATION_DATE (
+        type: datePicker
+        label {
+            label: Df Modificationdate
+            alignment: left
+        }
+        layout {
+            sequence: 170
+            region: @add-trip-expense
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @add-trip-expense
+            column: MODIFICATION_DATE
+            dataType: date
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P251_MODIFIED_BY (
+        type: selectList
+        label {
+            label: Vf MODIFIED_BY
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 160
+            region: @add-trip-expense
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @add-trip-expense
+            column: MODIFIED_BY
+            dataType: varchar2
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P251_REMARKS (
+        type: textField
+        label {
+            label: Remarks
+            alignment: left
+        }
+        layout {
+            sequence: 90
+            region: @add-trip-expense
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 250
+        }
+        source {
+            formRegion: @add-trip-expense
+            column: REMARKS
+            dataType: varchar2
+        }
+    )
+
+    pageItem P251_ROWID (
+        type: hidden
+        layout {
+            sequence: 190
+            region: @add-trip-expense
+            slot: regionBody
+        }
+        source {
+            formRegion: @add-trip-expense
+            column: ROWID
+            dataType: rowid
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P251_SERIAL_NO (
+        type: hidden
+        layout {
+            sequence: 20
+            region: @add-trip-expense
+            slot: regionBody
+        }
+        source {
+            formRegion: @add-trip-expense
+            column: SERIAL_NO
+            dataType: number
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P251_TIMESTAMP (
+        type: textField
+        label {
+            label: Vf Timestamp
+            alignment: left
+        }
+        layout {
+            sequence: 180
+            region: @add-trip-expense
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 19
+        }
+        source {
+            formRegion: @add-trip-expense
+            column: TIMESTAMP
+            dataType: varchar2
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P251_TRANS_AMOUNT (
+        type: numberField
+        label {
+            label: Amount
+            alignment: left
+        }
+        layout {
+            sequence: 110
+            region: @add-trip-expense
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @add-trip-expense
+            column: TRANS_AMOUNT
+            dataType: number
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 40
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: expression
+            language: sql
+            sqlExpression: :P251_BOOKING_NO is null or :P251_SERIAL_NO is null
+        }
+    )
+
+    button delete (
+        buttonName: DELETE
+        label: Delete
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: delete
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: delete
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: &APP_TEXT$DELETE_MSG!RAW.
+            style: danger
+        }
+        serverSideCondition {
+            type: expression
+            language: sql
+            sqlExpression: :P251_BOOKING_NO is not null and :P251_SERIAL_NO is not null
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Apply Changes
+        layout {
+            sequence: 30
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: expression
+            language: sql
+            sqlExpression: :P251_BOOKING_NO is not null and :P251_SERIAL_NO is not null
+        }
+    )
+
+    dynamicAction calculate-base-amount (
+        name: Calculate Base amount
+        execution {
+            sequence: 30
+        }
+        when {
+            selectionType: items
+            items: P251_TRANS_AMOUNT
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode: :P251_BASE_AMOUNT := NVL(:P251_TRANS_AMOUNT,0) *nvl(:P251_EXCHANGE_RATE,0);
+                itemsToSubmit: [
+                    P251_TRANS_AMOUNT
+                    P251_EXCHANGE_RATE
+                ]
+                itemsToReturn: P251_BASE_AMOUNT
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction cancel-dialog (
+        name: Cancel Dialog
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancel
+        }
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction get-booking-data (
+        name: Get Booking Data
+        execution {
+            sequence: 40
+        }
+        when {
+            selectionType: items
+            items: P251_BOOKING_NO
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    SELECT BOOKING_DATE INTO :P251_BOOKING_DATE
+                    FROM BOOKING_MASTER 
+                    WHERE BOOKING_ID = :P251_BOOKING_NO;
+                    ```
+                itemsToSubmit: P251_BOOKING_NO
+                itemsToReturn: P251_BOOKING_DATE
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction get-exchange-rate (
+        name: Get Exchange Rate
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P251_CURRENCY_ID
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    BEGIN
+                    :P251_EXCHANGE_RATE := fun_exchangerate(
+                                                                p_companycode => :SESSION_COMPANY_CODE,
+                                                                p_asondate    => TRUNC(SYSDATE),
+                                                                p_fromcurrency => :P251_CURRENCY_ID,
+                                                                p_tocurrency   => :SESSION_BASECURRENCY_CODE,
+                                                                p_ratetype     =>'PS',
+                                                                p_storecode    => '000001');
+                    
+                    :P251_BASE_AMOUNT := NVL(:P251_TRANS_AMOUNT,0) *nvl(:P251_EXCHANGE_RATE,0);
+                    END;
+                    ```
+                itemsToSubmit: [
+                    P251_CURRENCY_ID
+                    P251_TRANS_AMOUNT
+                ]
+                itemsToReturn: [
+                    P251_EXCHANGE_RATE
+                    P251_BASE_AMOUNT
+                ]
+                showProcessing: true
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    computation p251-client-id (
+        itemName: P251_CLIENT_ID
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_COMPANY_CODE
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P251_SERIAL_NO
+        }
+    )
+
+    computation p251-created-by (
+        itemName: P251_CREATED_BY
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_USER_CODE
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P251_SERIAL_NO
+        }
+    )
+
+    computation p251-creation-date (
+        itemName: P251_CREATION_DATE
+        execution {
+            sequence: 30
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: SYSDATE
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P251_SERIAL_NO
+        }
+    )
+
+    computation p251-modification-date (
+        itemName: P251_MODIFICATION_DATE
+        execution {
+            sequence: 40
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: SYSDATE
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P251_SERIAL_NO
+        }
+    )
+
+    computation p251-modified-by (
+        itemName: P251_MODIFIED_BY
+        execution {
+            sequence: 20
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_USER_CODE
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P251_SERIAL_NO
+        }
+    )
+
+    computation p251-serial-no (
+        itemName: P251_SERIAL_NO
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            sqlQuery:
+                ```sql
+                SELECT NVL(MAX(SERIAL_NO),0)+1
+                FROM   RID_PACKAGE_EXPENSE
+                WHERE  CLIENT_ID  = :SESSION_COMPANY_CODE
+                AND    BOOKING_NO    = :P251_BOOKING_NO
+                ```
+        }
+    )
+
+    computation p251-timestamp (
+        itemName: P251_TIMESTAMP
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: TO_CHAR(SYSDATE,'DD-MM-RRRR HH24:MI:SS')
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        execution {
+            sequence: 50
+        }
+        advanced {
+            executionMappingIdentifier: 89673439353404256
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE,DELETE
+        }
+    )
+
+    process initialize-form-add-trip-expense (
+        name: Initialize form Add Trip Expense
+        type: formInitialization
+        formRegion: @add-trip-expense
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 89666600562404271
+        }
+    )
+
+    process process-form-add-trip-expense (
+        name: Process form Add Trip Expense
+        type: formAutoRowProcessing
+        formRegion: @add-trip-expense
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 89667056213404268
+        }
+    )
+
+)
+

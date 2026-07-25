@@ -1,0 +1,154 @@
+page 217 (
+    name: Trip Cards
+    alias: TRIP-CARDS
+    title: Trip Cards
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region trip-cards (
+        name: Trip Cards
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select TRIP_NO,TRIP_DATE,REMARKS ,trip_no
+                from   RIH_TRIP
+                ```
+        }
+        orderBy {
+            type: item
+            item: {
+                itemName: P217_ORDER_BY
+                orderBys: {
+                    TRIP_NO: "TRIP_NO" asc
+                }
+            }
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/cards-container
+            templateOptions: [
+                #DEFAULT#
+                t-CardsRegion--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        title {
+            advancedFormatting: true
+            htmlExpression:
+                ```html
+                <H3>Trip No: &TRIP_NO.</H3>
+                <H4>Trip Date: &TRIP_DATE.</H4>
+                <P>Remarks: &REMARKS.</P>
+                ```
+        }
+
+        action action (
+            type: fullCard
+            layout {
+                sequence: 10
+            }
+            behavior {
+                target: {
+                    page: &P217_ACTION_TYPE.
+                    items: {
+                        P219_TRIP_NO: &TRIP_NO.
+                        P221_TRIP_NO: &TRIP_NO.
+                    }
+                }
+            }
+        )
+
+    )
+
+    pageItem P217_ACTION_TYPE (
+        type: textField
+        label {
+            label: New
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            slot: body
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P217_ORDER_BY (
+        type: selectList
+        label {
+            label: Order By
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Trip No;TRIP_NO,Trip Date;TRIP_DATE
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @trip-cards
+            slot: sortOrder
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        advanced {
+            warnOnUnsavedChanges: ignore
+        }
+        default {
+            type: static
+            staticValue: TRIP_NO
+        }
+    )
+
+)
+

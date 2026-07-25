@@ -1,0 +1,1006 @@
+page 16 (
+    name: Store List
+    alias: STORE-LIST
+    title: Store List
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    css {
+        inline:
+            ```css
+            /*.green{
+                background-color: green;
+                color: white;
+            }
+            
+            .red{
+                background-color: red;
+                color: white;
+            }
+            
+            .black{
+                background-color: black;
+                color: white;
+            }
+            */
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrump (
+        name: Breadcrump
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 20
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region store-list (
+        name: Store List
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select ROWID,
+                       CLIENT_ID,
+                       STORE_ID,
+                       CASE WHEN STORE_NAME LIKE '%SHOP%' THEN
+                           '<span class="color_green">'||STORE_NAME||'</span>'
+                       ELSE
+                          '<span class="color_red">'||STORE_NAME||'</span>'
+                        END AS STORE_NAME,
+                       INVOICE_PREFIX,
+                       ADDRESS,
+                       INVOICE_HEADER,
+                       INVOICE_FOOTER,
+                       IS_ACTIVE,
+                       IS_SALE_ALLOWED,
+                       IS_PURCHASE_ALLOWED,
+                       IS_BOUNDED,
+                       IS_POS_ALLOWED,
+                       IS_TRANSFER_ALLOWED,
+                       IS_DISCOUNT_ALLOWED,
+                       IS_DISCOUNT_WITH_PROMO_ALLOWED,
+                       IS_SCHEME_WITH_PROMO_ALLOWED,
+                       IS_SCHEME_WITH_DISCOUNT_ALLOWED,
+                       USE_FOR_CLIENT_ID,
+                       CREATED_BY,
+                       MODIFIED_BY,
+                       CREATION_DATE,
+                       MODIFICATION_DATE,
+                       TIMESTAMP,
+                       IS_BATCH_REQUIRED,
+                       ACCOUNT_ID,
+                       PROMO_COST_ACCOUNT_ID,
+                       CLIENT_LOGO,
+                       INV_WATERMARK,
+                       STAMP,
+                       SALES_RETURN_PREFIX,
+                       SALES_DELIVERY_PREFIX,
+                       VOUCHER_PREFIX,
+                       PARENT_STORE_ID,
+                       IS_NEGATIVE_ALLOWED,
+                       BUSINESS_START,
+                       BUSINESS_END,
+                       BACK_OFFICE_INV_PREFIX
+                  from RIM_STORE
+                 where CLIENT_ID=:SESSION_COMPANY_CODE
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 15
+                items: {
+                    P15_ROWID: #ROWID#
+                }
+                action: resetPagination
+            }
+            linkIcon: <span aria-label="Edit"><span class="fa fa-edit" aria-hidden="true" title="Edit"></span></span>
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        actionsMenu {
+            controlBreak: false
+            compute: false
+            aggregate: false
+            chart: false
+            groupBy: false
+            pivot: false
+            flashback: false
+            saveReport: false
+            subscription: false
+        }
+        download {
+            formats: [
+                csv
+                excel
+            ]
+            sendAsEmail: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 13447964373702100
+        }
+
+        column ACCOUNT_ID (
+            type: plainText
+            heading {
+                heading: Sales Account (as Company)
+                alignment: end
+            }
+            layout {
+                sequence: 233
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: Z
+            }
+        )
+
+        column ADDRESS (
+            type: plainText
+            heading {
+                heading: Address
+            }
+            layout {
+                sequence: 23
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column BACK_OFFICE_INV_PREFIX (
+            type: plainText
+            heading {
+                heading: Back Office Inv. Prefix
+            }
+            layout {
+                sequence: 353
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AL
+            }
+        )
+
+        column BUSINESS_END (
+            type: plainText
+            heading {
+                heading: Business End Time
+            }
+            layout {
+                sequence: 343
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AK
+            }
+        )
+
+        column BUSINESS_START (
+            type: plainText
+            heading {
+                heading: Business Start Time
+            }
+            layout {
+                sequence: 333
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AJ
+            }
+        )
+
+        column CLIENT_ID (
+            type: hidden
+            heading {
+                heading: Vf Companycode
+            }
+            layout {
+                sequence: 1
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column CLIENT_LOGO (
+            type: plainText
+            heading {
+                heading: Client Logo Path
+            }
+            layout {
+                sequence: 253
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AB
+            }
+        )
+
+        column CREATED_BY (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Created By
+            }
+            lov {
+                lov: @lov-username
+            }
+            layout {
+                sequence: 113
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column CREATION_DATE (
+            type: plainText
+            heading {
+                heading: Created On
+                alignment: center
+            }
+            layout {
+                sequence: 123
+                columnAlignment: center
+            }
+            appearance {
+                formatMask: DD-MON-YYYY
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:100px">#CREATION_DATE#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column INVOICE_FOOTER (
+            type: plainText
+            heading {
+                heading: POS Invoice Footer
+            }
+            layout {
+                sequence: 43
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column INVOICE_HEADER (
+            type: plainText
+            heading {
+                heading: POS Invoice Header
+            }
+            layout {
+                sequence: 33
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column INVOICE_PREFIX (
+            type: plainText
+            heading {
+                heading: Invoice Prefix
+            }
+            layout {
+                sequence: 173
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: T
+            }
+        )
+
+        column INV_WATERMARK (
+            type: plainText
+            heading {
+                heading: Invoice Water Mark
+            }
+            layout {
+                sequence: 263
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AC
+            }
+        )
+
+        column IS_ACTIVE (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Active
+            }
+            lov {
+                lov: @yes-no
+            }
+            layout {
+                sequence: 53
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column IS_BATCH_REQUIRED (
+            type: plainText
+            heading {
+                heading: Is Batch Req.
+            }
+            layout {
+                sequence: 223
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: Y
+            }
+        )
+
+        column IS_BOUNDED (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Bonded
+            }
+            lov {
+                lov: @yes-no
+            }
+            layout {
+                sequence: 83
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column IS_DISCOUNT_ALLOWED (
+            type: plainText
+            heading {
+                heading: Is Discount Allowed
+            }
+            layout {
+                sequence: 183
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: U
+            }
+        )
+
+        column IS_DISCOUNT_WITH_PROMO_ALLOWED (
+            type: plainText
+            heading {
+                heading: " Is Discount With Promo Allowed"
+            }
+            layout {
+                sequence: 193
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: V
+            }
+        )
+
+        column IS_NEGATIVE_ALLOWED (
+            type: plainText
+            heading {
+                heading: Is Negative Allowed
+            }
+            layout {
+                sequence: 323
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AI
+            }
+        )
+
+        column IS_POS_ALLOWED (
+            type: plainTextBasedOnLov
+            heading {
+                heading: POS Sales Allowed
+            }
+            lov {
+                lov: @yes-no
+            }
+            layout {
+                sequence: 93
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column IS_PURCHASE_ALLOWED (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Purchase Allowed
+            }
+            lov {
+                lov: @yes-no
+            }
+            layout {
+                sequence: 73
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column IS_SALE_ALLOWED (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Sales Allowed
+            }
+            lov {
+                lov: @yes-no
+            }
+            layout {
+                sequence: 63
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                htmlDomId: isSaleAllowedCol
+                endUserAlias: H
+            }
+        )
+
+        column IS_SCHEME_WITH_DISCOUNT_ALLOWED (
+            type: plainText
+            heading {
+                heading: Is Scheme With Discount Allowed
+            }
+            layout {
+                sequence: 213
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: X
+            }
+        )
+
+        column IS_SCHEME_WITH_PROMO_ALLOWED (
+            type: plainText
+            heading {
+                heading: Is Scheme With Promo Allowed
+            }
+            layout {
+                sequence: 203
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: W
+            }
+        )
+
+        column IS_TRANSFER_ALLOWED (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Transfer Allowed
+            }
+            lov {
+                lov: @yes-no
+            }
+            layout {
+                sequence: 103
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column MODIFICATION_DATE (
+            type: plainText
+            heading {
+                heading: Modified on
+                alignment: center
+            }
+            layout {
+                sequence: 143
+                columnAlignment: center
+            }
+            appearance {
+                formatMask: DD-MON-YYYY
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:100px">#MODIFICATION_DATE#</span>
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: Q
+            }
+        )
+
+        column MODIFIED_BY (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Modified By
+            }
+            lov {
+                lov: @lov-username
+            }
+            layout {
+                sequence: 133
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: O
+            }
+        )
+
+        column PARENT_STORE_ID (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Parent Store
+            }
+            lov {
+                lov: @lov-stores
+            }
+            layout {
+                sequence: 313
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AH
+            }
+        )
+
+        column PROMO_COST_ACCOUNT_ID (
+            type: plainText
+            heading {
+                heading: Promo Cost Account
+                alignment: end
+            }
+            layout {
+                sequence: 243
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AA
+            }
+        )
+
+        column ROWID (
+            type: hidden
+            heading {
+                heading: Rowid
+            }
+            layout {
+                sequence: 163
+            }
+            source {
+                dataType: OTHER
+            }
+            advanced {
+                endUserAlias: S
+            }
+        )
+
+        column SALES_DELIVERY_PREFIX (
+            type: plainText
+            heading {
+                heading: Sales Delivery Prefix
+            }
+            layout {
+                sequence: 293
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AF
+            }
+        )
+
+        column SALES_RETURN_PREFIX (
+            type: plainText
+            heading {
+                heading: Sales Return Prefix
+            }
+            layout {
+                sequence: 283
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AE
+            }
+        )
+
+        column STAMP (
+            type: plainText
+            heading {
+                heading: Stamp
+            }
+            layout {
+                sequence: 273
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AD
+            }
+        )
+
+        column STORE_ID (
+            type: hidden
+            heading {
+                heading: Store Code
+            }
+            layout {
+                sequence: 2
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column STORE_NAME (
+            type: plainText
+            heading {
+                heading: Store Name
+            }
+            layout {
+                sequence: 363
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AM
+            }
+            security {
+                escapeSpecialChars: false
+            }
+        )
+
+        column TIMESTAMP (
+            type: plainText
+            heading {
+                heading: Timestamp
+            }
+            layout {
+                sequence: 153
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:150px">#TIMESTAMP#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: R
+            }
+        )
+
+        column USE_FOR_CLIENT_ID (
+            type: plainTextBasedOnLov
+            heading {
+                heading: For Company
+            }
+            lov {
+                lov: @lov-companyname
+            }
+            layout {
+                sequence: 13
+            }
+            columnFormatting {
+                htmlExpression: <span style="display:block; width:250px">#USE_FOR_CLIENT_ID#</span>
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column VOUCHER_PREFIX (
+            type: plainText
+            heading {
+                heading: Voucher Prefix
+            }
+            layout {
+                sequence: 303
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AG
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport 134566 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn ADDRESS (
+                sequence: 3
+            )
+
+            displayColumn CREATED_BY (
+                sequence: 12
+            )
+
+            displayColumn CREATION_DATE (
+                sequence: 13
+            )
+
+            displayColumn INVOICE_FOOTER (
+                sequence: 11
+            )
+
+            displayColumn INVOICE_HEADER (
+                sequence: 10
+            )
+
+            displayColumn IS_ACTIVE (
+                sequence: 4
+            )
+
+            displayColumn IS_BOUNDED (
+                sequence: 8
+            )
+
+            displayColumn IS_POS_ALLOWED (
+                sequence: 9
+            )
+
+            displayColumn IS_PURCHASE_ALLOWED (
+                sequence: 6
+            )
+
+            displayColumn IS_SALE_ALLOWED (
+                sequence: 5
+            )
+
+            displayColumn IS_TRANSFER_ALLOWED (
+                sequence: 7
+            )
+
+            displayColumn MODIFICATION_DATE (
+                sequence: 15
+            )
+
+            displayColumn MODIFIED_BY (
+                sequence: 14
+            )
+
+            displayColumn STORE_NAME (
+                sequence: 1
+            )
+
+            displayColumn USE_FOR_CLIENT_ID (
+                sequence: 2
+            )
+
+            displayColumn VF_TIMESTAMP (
+                sequence: 16
+            )
+
+        )
+
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 30
+            region: @store-list
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-plus-square
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 15
+                clearCache: 15
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+        security {
+            authorizationScheme: @page-access-rights
+        }
+    )
+
+    dynamicAction edit-report-dialog-closed (
+        name: Edit Report - Dialog Closed
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @store-list
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @store-list
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction new (
+        name: New
+        execution {
+            sequence: 20
+        }
+        when {
+            event: apexafterrefresh
+            selectionType: region
+            region: @store-list
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // $('.color_red').closest('tr').addClass('red');
+                    $('.color_red').closest('tr').find('td[headers="isSaleAllowedCol"]').addClass('red');
+                    $('.color_green').closest('tr').addClass('green');
+                    $('.color_red').closest('td').addClass('black');
+                    
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+    )
+
+)
+

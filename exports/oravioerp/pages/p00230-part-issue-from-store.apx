@@ -1,0 +1,1090 @@
+page 230 (
+    name: Part Issue (From Store)
+    alias: PART-ISSUE-FROM-STORE
+    title: Part Issue (From Store)
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region audit (
+        name: Audit
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region part-issue-from-store (
+        name: Part Issue (From Store)
+        type: form
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select ISSUE_ID,
+                       WO_ID,
+                       ISSUE_NO,
+                       ISSUE_DATE,
+                       STORE_ID,
+                       REQUESTED_BY,
+                       REQUESTED_ON,
+                       ISSUE_BY,
+                       STATUS_ID,
+                       NOTES,
+                       CREATED_BY,
+                       CREATED_ON,
+                       UPDATED_BY,
+                       UPDATED_ON
+                  from RIH_WORK_ORDER_PART_ISSUE
+                  where ISSUE_ID = :P230_ISSUE_ID
+                ```
+            pageItemsToSubmit: P230_ISSUE_ID
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    region work-order-parts (
+        name: Work Order Parts
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select WOP_ID,
+                       WO_ID,
+                       STORE_ID,
+                       PART_ID,
+                       QUANTITY_USED,
+                       UNIT,
+                       UNIT_COST,
+                       TOTAL_COST,
+                       CREATED_BY,
+                       CREATED_ON,
+                       UPDATED_BY,
+                       UPDATED_ON,
+                       ISSUE_ID
+                  from RID_WORK_ORDER_PART
+                  where ISSUE_ID = :P230_ISSUE_ID
+                ```
+            pageItemsToSubmit: P230_ISSUE_ID
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 228
+                items: {
+                    P228_WOP_ID: #WOP_ID#
+                }
+            }
+            linkIcon: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        advanced {
+            savedReportMappingIdentifier: 67952269477697346
+        }
+
+        column CREATED_BY (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Created By
+            }
+            lov {
+                lov: @lov-username
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column CREATED_ON (
+            type: plainText
+            heading {
+                heading: Created On
+            }
+            layout {
+                sequence: 100
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column ISSUE_ID (
+            type: hidden
+            heading {
+                heading: Issue Id
+            }
+            layout {
+                sequence: 130
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column PART_ID (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Part Id
+            }
+            lov {
+                lov: @lov-all-items
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column QUANTITY_USED (
+            type: plainText
+            heading {
+                heading: Quantity Used
+                alignment: end
+            }
+            layout {
+                sequence: 50
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column STORE_ID (
+            type: hidden
+            heading {
+                heading: Store Id
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column TOTAL_COST (
+            type: plainText
+            heading {
+                heading: Total Cost
+                alignment: end
+            }
+            layout {
+                sequence: 80
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column UNIT (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Unit
+            }
+            lov {
+                lov: @lov-unit
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column UNIT_COST (
+            type: plainText
+            heading {
+                heading: Unit Cost
+                alignment: end
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column UPDATED_BY (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Updated By
+            }
+            lov {
+                lov: @lov-username
+            }
+            layout {
+                sequence: 110
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column UPDATED_ON (
+            type: plainText
+            heading {
+                heading: Updated On
+            }
+            layout {
+                sequence: 120
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column WOP_ID (
+            type: hidden
+            heading {
+                heading: Wop Id
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                primaryKey: true
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column WO_ID (
+            type: hidden
+            heading {
+                heading: Wo Id
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport 680686 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn CREATED_BY (
+                sequence: 9
+            )
+
+            displayColumn CREATED_ON (
+                sequence: 10
+            )
+
+            displayColumn PART_ID (
+                sequence: 4
+            )
+
+            displayColumn QUANTITY_USED (
+                sequence: 5
+            )
+
+            displayColumn STORE_ID (
+                sequence: 3
+            )
+
+            displayColumn TOTAL_COST (
+                sequence: 8
+            )
+
+            displayColumn UNIT (
+                sequence: 6
+            )
+
+            displayColumn UNIT_COST (
+                sequence: 7
+            )
+
+            displayColumn UPDATED_BY (
+                sequence: 11
+            )
+
+            displayColumn UPDATED_ON (
+                sequence: 12
+            )
+
+            displayColumn WOP_ID (
+                sequence: 1
+            )
+
+            displayColumn WO_ID (
+                sequence: 2
+            )
+
+        )
+
+    )
+
+    pageItem P230_CREATED_BY (
+        type: selectList
+        label {
+            label: Created By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 110
+            region: @audit
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @part-issue-from-store
+            column: CREATED_BY
+            dataType: varchar2
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P230_CREATED_ON (
+        type: datePicker
+        label {
+            label: Created On
+            alignment: left
+        }
+        layout {
+            sequence: 120
+            region: @audit
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @part-issue-from-store
+            column: CREATED_ON
+            dataType: date
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P230_ISSUE_BY (
+        type: textField
+        label {
+            label: Issue By
+            alignment: right
+        }
+        layout {
+            sequence: 80
+            region: @part-issue-from-store
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 8
+        }
+        source {
+            formRegion: @part-issue-from-store
+            column: ISSUE_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P230_ISSUE_DATE (
+        type: datePicker
+        label {
+            label: Issue Date
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @part-issue-from-store
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 255
+        }
+        source {
+            formRegion: @part-issue-from-store
+            column: ISSUE_DATE
+            dataType: date
+        }
+        readOnly {
+            type: itemIsNotNull
+            item: P230_ISSUE_ID
+        }
+    )
+
+    pageItem P230_ISSUE_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @part-issue-from-store
+            slot: regionBody
+        }
+        source {
+            formRegion: @part-issue-from-store
+            column: ISSUE_ID
+            dataType: number
+            queryOnly: true
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P230_ISSUE_NO (
+        type: textField
+        label {
+            label: Issue No
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @part-issue-from-store
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 10
+        }
+        source {
+            formRegion: @part-issue-from-store
+            column: ISSUE_NO
+            dataType: varchar2
+        }
+        readOnly {
+            type: itemIsNotNull
+            item: P230_ISSUE_ID
+        }
+    )
+
+    pageItem P230_NOTES (
+        type: textarea
+        label {
+            label: Notes
+            alignment: left
+        }
+        layout {
+            sequence: 100
+            region: @part-issue-from-store
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 60
+            height: 4
+        }
+        validation {
+            maxLength: 4000
+        }
+        source {
+            formRegion: @part-issue-from-store
+            column: NOTES
+            dataType: varchar2
+        }
+    )
+
+    pageItem P230_REQUESTED_BY (
+        type: textField
+        label {
+            label: Requested By
+            alignment: left
+        }
+        layout {
+            sequence: 60
+            region: @part-issue-from-store
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 30
+        }
+        source {
+            formRegion: @part-issue-from-store
+            column: REQUESTED_BY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P230_REQUESTED_ON (
+        type: datePicker
+        label {
+            label: Requested On
+            alignment: left
+        }
+        layout {
+            sequence: 70
+            region: @part-issue-from-store
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @part-issue-from-store
+            column: REQUESTED_ON
+            dataType: date
+        }
+    )
+
+    pageItem P230_STATUS_ID (
+        type: selectList
+        label {
+            label: Status Code
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:CONFIRMED;CONFIRMED,PENDING;PENDING
+        }
+        layout {
+            sequence: 90
+            region: @part-issue-from-store
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @part-issue-from-store
+            column: STATUS_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P230_STORE_ID (
+        type: popupLov
+        label {
+            label: Store Id
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-stores
+        }
+        layout {
+            sequence: 50
+            region: @part-issue-from-store
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 8
+        }
+        source {
+            formRegion: @part-issue-from-store
+            column: STORE_ID
+            dataType: varchar2
+        }
+        readOnly {
+            type: itemIsNotNull
+            item: P230_ISSUE_ID
+        }
+    )
+
+    pageItem P230_UPDATED_BY (
+        type: selectList
+        label {
+            label: Updated By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 130
+            region: @audit
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @part-issue-from-store
+            column: UPDATED_BY
+            dataType: varchar2
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P230_UPDATED_ON (
+        type: datePicker
+        label {
+            label: Updated On
+            alignment: left
+        }
+        layout {
+            sequence: 140
+            region: @audit
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @part-issue-from-store
+            column: UPDATED_ON
+            dataType: date
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P230_WO_ID (
+        type: popupLov
+        label {
+            label: Work Order
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @rih-work-order-wo-number
+        }
+        layout {
+            sequence: 20
+            region: @part-issue-from-store
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @part-issue-from-store
+            column: WO_ID
+            dataType: number
+        }
+        readOnly {
+            type: itemIsNotNull
+            item: P230_ISSUE_ID
+        }
+    )
+
+    button add-part (
+        buttonName: ADD_PART
+        label: Add Part
+        layout {
+            sequence: 10
+            region: @work-order-parts
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 228
+                items: {
+                    P228_WO_ID: &P230_WO_ID.
+                    P228_ISSUE_ID: &P230_ISSUE_ID.
+                    P228_STORE_ID: &P230_STORE_ID.
+                }
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @breadcrumb
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 229
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 40
+            region: @breadcrumb
+            slot: create
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P230_ISSUE_ID
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Apply Changes
+        layout {
+            sequence: 30
+            region: @breadcrumb
+            slot: change
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P230_ISSUE_ID
+        }
+    )
+
+    dynamicAction refresh (
+        name: Refresh
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosecanceldialog
+            selectionType: button
+            button: @add-part
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @work-order-parts
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    computation p230-created-by (
+        itemName: P230_CREATED_BY
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_USER_CODE
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P230_ISSUE_ID
+        }
+    )
+
+    computation p230-created-on (
+        itemName: P230_CREATED_ON
+        execution {
+            sequence: 30
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: SYSDATE
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P230_ISSUE_ID
+        }
+    )
+
+    computation p230-updated-by (
+        itemName: P230_UPDATED_BY
+        execution {
+            sequence: 20
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_USER_CODE
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P230_ISSUE_ID
+        }
+    )
+
+    computation p230-updated-on (
+        itemName: P230_UPDATED_ON
+        execution {
+            sequence: 40
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: SYSDATE
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P230_ISSUE_ID
+        }
+    )
+
+    process initialize-form-part-issue-from-store (
+        name: Initialize form Part Issue (From Store)
+        type: formInitialization
+        formRegion: @part-issue-from-store
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 68039221882770342
+        }
+    )
+
+    process process-form-part-issue-from-store (
+        name: Process form Part Issue (From Store)
+        type: formAutoRowProcessing
+        formRegion: @part-issue-from-store
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 68039602327770342
+        }
+    )
+
+    branch (
+        execution {
+            sequence: 1
+        }
+        behavior {
+            target: {
+                page: 229
+            }
+        }
+    )
+
+)
+

@@ -1,0 +1,1893 @@
+page 174 (
+    name: Booking Enquiries
+    alias: BOOKING-ENQUIRIES
+    title: Booking Enquiries
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/modal-dialog
+        templateOptions: [
+            #DEFAULT#
+            ui-dialog--stretch
+        ]
+    }
+    dialog {
+        chained: false
+        resizable: false
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region audit-details (
+        name: Audit Details
+        type: staticContent
+        layout {
+            sequence: 50
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region booking-enquiries (
+        name: Booking Enquiries
+        type: form
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select VF_CLIENTID,
+                       VF_ENQUIRYNO,
+                       DF_ENQUIRYDATE,
+                       VF_ENQUIRYTYPE,
+                       NF_CUSTOMERCODE,
+                       VF_CUSTOMERNAME,
+                       VF_CONTACTPERSONNAME,
+                       VF_CONTACTNO,
+                       VF_REMARKS,
+                       VF_CREATEDBY,
+                       DF_CREATIONDATE,
+                       VF_MODIFIEDBY,
+                       DF_MODIFICATIONDATE,
+                       VF_TIMESTAMP,
+                       ENQUIRY_OR_ORDER
+                  from TH_ENQUIRIES
+                  where VF_CLIENTID = :SESSION_COMPANY_CODE
+                ```
+        }
+        layout {
+            sequence: 30
+            parentRegion: @customer-details
+            slot: regionBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+    )
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            outputAs: text
+        }
+    )
+
+    region customer-details (
+        name: Customer Details
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region vehicle-details (
+        name: Vehicle Details
+        type: staticContent
+        layout {
+            sequence: 40
+            slot: contentBody
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region vehicle-details-ig (
+        name: Vehicle Details IG
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                                SELECT 
+                                C001             VF_CLIENTID,
+                                C002             VF_ENQUIRYNO,
+                                C003             DF_ENQUIRYDATE,
+                                TONUMBER(C004)   NF_SERIALNO,
+                                C005             VF_VEHICLEID,
+                                TONUMBER(C006)   NF_QTY,
+                                TODATE(C007)     DF_EXPECTEDREQUIREDATE,
+                                C008             VF_REMARKS,
+                                C009             nf_weight,
+                                C010             vf_weight_unit,
+                                C011             nf_volume,
+                                C012             nf_volume_unit,
+                                C049  AS         PK_ROWID
+                                FROM APEX_COLLECTIONS
+                                WHERE COLLECTION_NAME ='VEHICLE_COLLECTION'
+                                AND   C050 =:P174_SESSION_ID
+                ```
+            pageItemsToSubmit: P174_SESSION_ID
+        }
+        layout {
+            sequence: 10
+            parentRegion: @vehicle-details
+            slot: subRegions
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        advanced {
+            htmlDomId: VehicleDetailsIG
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+        componentAppearance {
+            selectFirstRow: false
+        }
+        toolbar {
+            show: false
+        }
+        enableUsersTo {
+            flashback: false
+            defineChartView: false
+            download: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 23983455406762206
+        }
+
+        savedReport 239960 (
+            visibility: primary
+            view {
+                default: grid
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @NF_WEIGHT
+                layout {
+                    width: 166
+                    sequence: 8
+                }
+            )
+
+            displayColumn (
+                column: @VF_WEIGHT_UNIT
+                layout {
+                    width: 129
+                    sequence: 10
+                }
+            )
+
+            displayColumn (
+                column: @NF_VOLUME
+                layout {
+                    width: 198
+                    sequence: 11
+                }
+            )
+
+            displayColumn (
+                column: @NF_VOLUME_UNIT
+                layout {
+                    width: 161
+                    sequence: 12
+                }
+            )
+
+            displayColumn (
+                column: @VF_CLIENTID
+                layout {
+                    sequence: 1
+                }
+            )
+
+            displayColumn (
+                column: @VF_ENQUIRYNO
+                layout {
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @DF_ENQUIRYDATE
+                layout {
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @NF_SERIALNO
+                layout {
+                    width: 64
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @VF_VEHICLEID
+                layout {
+                    width: 353
+                    sequence: 5
+                }
+            )
+
+            displayColumn (
+                column: @NF_QTY
+                layout {
+                    width: 143
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @DF_EXPECTEDREQUIREDATE
+                layout {
+                    width: 150
+                    sequence: 13
+                }
+            )
+
+            displayColumn (
+                column: @VF_REMARKS
+                layout {
+                    width: 272
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @PK_ROWID
+                layout {
+                    sequence: 9
+                }
+            )
+
+        )
+
+        column APEX$ROW_SELECTOR (
+            type: rowSelector
+            layout {
+                sequence: 10
+            }
+        )
+
+        column DF_ENQUIRYDATE (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                databaseColumn: DF_ENQUIRYDATE
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column DF_EXPECTEDREQUIREDATE (
+            type: datePicker
+            heading {
+                heading: Expected Delivery Date
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                databaseColumn: DF_EXPECTEDREQUIREDATE
+                dataType: date
+            }
+            enableUsersTo {
+                sort: false
+                hide: false
+            }
+        )
+
+        column NF_QTY (
+            type: numberField
+            heading {
+                heading: Qty
+                alignment: end
+            }
+            layout {
+                sequence: 80
+                columnAlignment: end
+            }
+            source {
+                databaseColumn: NF_QTY
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+                hide: false
+            }
+        )
+
+        column NF_SERIALNO (
+            type: numberField
+            heading {
+                heading: Sr No
+                alignment: end
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            appearance {
+                cssClasses: apex_disabled
+            }
+            source {
+                databaseColumn: NF_SERIALNO
+                dataType: number
+            }
+            columnFilter {
+                enabled: false
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+            enableUsersTo {
+                sort: false
+                hide: false
+            }
+        )
+
+        column NF_VOLUME (
+            type: numberField
+            heading {
+                heading: Volume
+                alignment: end
+            }
+            layout {
+                sequence: 140
+                columnAlignment: end
+            }
+            validation {
+                maxLength: 32767
+            }
+            source {
+                databaseColumn: NF_VOLUME
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column NF_VOLUME_UNIT (
+            type: selectList
+            heading {
+                heading: Volume Unit
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-unit
+            }
+            layout {
+                sequence: 150
+            }
+            source {
+                databaseColumn: NF_VOLUME_UNIT
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column NF_WEIGHT (
+            type: numberField
+            heading {
+                heading: Weight
+                alignment: end
+            }
+            layout {
+                sequence: 120
+                columnAlignment: end
+            }
+            validation {
+                maxLength: 32767
+            }
+            source {
+                databaseColumn: NF_WEIGHT
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+        column PK_ROWID (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 110
+            }
+            source {
+                databaseColumn: PK_ROWID
+                dataType: varchar2
+                primaryKey: true
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column VF_CLIENTID (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: VF_CLIENTID
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column VF_ENQUIRYNO (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                databaseColumn: VF_ENQUIRYNO
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column VF_REMARKS (
+            type: textField
+            heading {
+                heading: Remarks/Load Description
+            }
+            layout {
+                sequence: 100
+            }
+            validation {
+                maxLength: 32767
+            }
+            source {
+                databaseColumn: VF_REMARKS
+                dataType: varchar2
+            }
+            columnFilter {
+                enabled: false
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+            enableUsersTo {
+                sort: false
+                hide: false
+            }
+        )
+
+        column VF_VEHICLEID (
+            type: popupLov
+            heading {
+                heading: Vehicle
+            }
+            settings {
+                displayAs: modalDialog
+            }
+            lov {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT VF_DESCRIPTION,VF_VEHICLEID
+                    FROM   TM_VEHICLES
+                    WHERE  VF_CLIENTID = :SESSION_COMPANY_CODE;
+                    ```
+            }
+            layout {
+                sequence: 70
+            }
+            validation {
+                maxLength: 32767
+            }
+            source {
+                databaseColumn: VF_VEHICLEID
+                dataType: varchar2
+            }
+            columnFilter {
+                enabled: false
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+            enableUsersTo {
+                sort: false
+                hide: false
+            }
+        )
+
+        column VF_WEIGHT_UNIT (
+            type: selectList
+            heading {
+                heading: Weight Unit
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-unit
+            }
+            layout {
+                sequence: 130
+            }
+            source {
+                databaseColumn: VF_WEIGHT_UNIT
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+            enableUsersTo {
+                sort: false
+            }
+        )
+
+    )
+
+    pageItem P174_DF_CREATIONDATE (
+        type: datePicker
+        label {
+            label: Creation Date
+            alignment: left
+        }
+        layout {
+            sequence: 110
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @booking-enquiries
+            column: DF_CREATIONDATE
+            dataType: date
+        }
+    )
+
+    pageItem P174_DF_ENQUIRYDATE (
+        type: datePicker
+        label {
+            label: Enquiry/Order Date
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @booking-enquiries
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @booking-enquiries
+            column: DF_ENQUIRYDATE
+            dataType: date
+        }
+        default {
+            type: expression
+            plsqlExpression: TO_CHAR(SYSDATE,:SESSION_DATE_FORMTE)
+        }
+    )
+
+    pageItem P174_DF_MODIFICATIONDATE (
+        type: datePicker
+        label {
+            label: " Modification Date"
+            alignment: left
+        }
+        layout {
+            sequence: 130
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @booking-enquiries
+            column: DF_MODIFICATIONDATE
+            dataType: date
+        }
+    )
+
+    pageItem P174_ENQUIRY_OR_ORDER (
+        type: selectList
+        label {
+            label: Enquiry Or Order
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Enquiry;E,Confirm Order;O
+        }
+        layout {
+            sequence: 40
+            region: @booking-enquiries
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @booking-enquiries
+            column: ENQUIRY_OR_ORDER
+            dataType: varchar2
+        }
+    )
+
+    pageItem P174_NF_CUSTOMERCODE (
+        type: popupLov
+        label {
+            label: Customer Name
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT vf_accountname,nf_accountcode
+                FROM   tm_accounts
+                WHERE vf_companycode=:SESSION_COMPANY_CODE
+                AND   vf_groupcode like '1004%'
+                
+                ```
+        }
+        layout {
+            sequence: 60
+            region: @booking-enquiries
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 255
+        }
+        source {
+            formRegion: @booking-enquiries
+            column: NF_CUSTOMERCODE
+            dataType: number
+        }
+    )
+
+    pageItem P174_SELECTED_VEHICLE (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 20
+            region: @vehicle-details
+            slot: regionBody
+        }
+    )
+
+    pageItem P174_SESSION_ID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 110
+            region: @booking-enquiries
+            slot: regionBody
+        }
+    )
+
+    pageItem P174_VF_CLIENTID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 10
+            region: @booking-enquiries
+            slot: regionBody
+        }
+        source {
+            formRegion: @booking-enquiries
+            column: VF_CLIENTID
+            dataType: varchar2
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P174_VF_CONTACTNO (
+        type: textField
+        label {
+            label: Contact No
+            alignment: left
+        }
+        settings {
+            trimSpaces: none
+        }
+        layout {
+            sequence: 90
+            region: @booking-enquiries
+            slot: regionBody
+            alignment: left
+            columnSpan: 4
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 50
+        }
+        source {
+            formRegion: @booking-enquiries
+            column: VF_CONTACTNO
+            dataType: varchar2
+        }
+    )
+
+    pageItem P174_VF_CONTACTPERSONNAME (
+        type: textField
+        label {
+            label: Contact Person Name
+            alignment: left
+        }
+        settings {
+            trimSpaces: none
+        }
+        layout {
+            sequence: 80
+            region: @booking-enquiries
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 50
+        }
+        source {
+            formRegion: @booking-enquiries
+            column: VF_CONTACTPERSONNAME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P174_VF_CREATEDBY (
+        type: selectList
+        label {
+            label: Created By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 100
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            height: 1
+        }
+        source {
+            formRegion: @booking-enquiries
+            column: VF_CREATEDBY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P174_VF_CUSTOMERNAME (
+        type: textField
+        label {
+            label: Prospect Name
+            alignment: left
+        }
+        settings {
+            trimSpaces: none
+        }
+        layout {
+            sequence: 70
+            region: @booking-enquiries
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+            newColumn: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            maxLength: 50
+        }
+        source {
+            formRegion: @booking-enquiries
+            column: VF_CUSTOMERNAME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P174_VF_ENQUIRYNO (
+        type: textField
+        label {
+            label: Enquiry/Order No
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @booking-enquiries
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            width: 30
+        }
+        source {
+            formRegion: @booking-enquiries
+            column: VF_ENQUIRYNO
+            dataType: varchar2
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P174_VF_ENQUIRYTYPE (
+        type: selectList
+        label {
+            label: Customer Type
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Customer;C,Prospect;P
+        }
+        layout {
+            sequence: 50
+            region: @booking-enquiries
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @booking-enquiries
+            column: VF_ENQUIRYTYPE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P174_VF_MODIFIEDBY (
+        type: selectList
+        label {
+            label: Modified By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 120
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            height: 1
+        }
+        source {
+            formRegion: @booking-enquiries
+            column: VF_MODIFIEDBY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P174_VF_REMARKS (
+        type: textField
+        label {
+            label: " Remarks"
+            alignment: left
+        }
+        settings {
+            trimSpaces: none
+        }
+        layout {
+            sequence: 100
+            region: @booking-enquiries
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+            width: 32
+        }
+        validation {
+            valueRequired: true
+            maxLength: 250
+        }
+        source {
+            formRegion: @booking-enquiries
+            column: VF_REMARKS
+            dataType: varchar2
+        }
+    )
+
+    pageItem P174_VF_TIMESTAMP (
+        type: textField
+        label {
+            label: Timestamp
+            alignment: left
+        }
+        settings {
+            trimSpaces: none
+        }
+        layout {
+            sequence: 140
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            cssClasses: apex_disabled
+            width: 32
+        }
+        validation {
+            maxLength: 19
+        }
+        source {
+            formRegion: @booking-enquiries
+            column: VF_TIMESTAMP
+            dataType: varchar2
+        }
+    )
+
+    pageItem P174_VF_VEHICLEID (
+        type: popupLov
+        label {
+            label: Select Vehicle
+            alignment: left
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT VF_DESCRIPTION,VF_VEHICLEID
+                FROM   TM_VEHICLES
+                WHERE  VF_CLIENTID = :SESSION_COMPANY_CODE;
+                ```
+        }
+        layout {
+            sequence: 10
+            region: @vehicle-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    button add-vehicle (
+        buttonName: ADD_VEHICLE
+        label: Add Vehicle
+        layout {
+            sequence: 30
+            region: @vehicle-details
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--success
+                t-Button--gapTop
+            ]
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 40
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: insert
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P174_VF_CLIENTID
+        }
+    )
+
+    button delete (
+        buttonName: DELETE
+        label: Delete
+        layout {
+            sequence: 20
+            region: @buttons
+            slot: delete
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            executeValidations: false
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: delete
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: &APP_TEXT$DELETE_MSG!RAW.
+            style: danger
+        }
+        serverSideCondition {
+            type: never
+        }
+    )
+
+    button delete-vehicle (
+        buttonName: DELETE_VEHICLE
+        label: Delete Vehicle
+        layout {
+            sequence: 40
+            region: @vehicle-details
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--danger
+                t-Button--gapTop
+            ]
+        }
+        behavior {
+            action: definedByDynamicAction
+            requiresConfirmation: true
+        }
+        confirmation {
+            message: Sure you want to delete selected vehicles?
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Apply Changes
+        layout {
+            sequence: 30
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+            databaseAction: update
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P174_VF_CLIENTID
+        }
+    )
+
+    dynamicAction add-vehicle (
+        name: Add Vehicle
+        execution {
+            sequence: 30
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @add-vehicle
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE 
+                    
+                    l_result  VARCHAR2(250);
+                    
+                    BEGIN
+                    
+                    PROC_COLLECTION (P_COLLECTIONNAME => 'VEHICLE_COLLECTION'
+                                    ,P_ACTION =>'CD'
+                                    ,P_RESULT => l_result,
+                                    P_PRIMARYKEY =>:P174_VF_VEHICLEID
+                                    );
+                    
+                     IF NVL(l_result,'OK') <> 'OK' THEN
+                     
+                        RETURN; 
+                     END IF;
+                    
+                    PROC_COLLECTION (P_COLLECTIONNAME => 'VEHICLE_COLLECTION'
+                                    ,P_ACTION =>'AM'
+                                    ,P_RESULT => l_result,
+                                    P_PRIMARYKEY =>:P174_VF_VEHICLEID,
+                                    P_C001   => :SESSION_COMPANY_CODE,
+                                    P_C002   => :P174_VF_ENQUIRYNO,
+                                    P_C003   => :P174_DF_ENQUIRYDATE,
+                                    P_C005   => :P174_VF_VEHICLEID,
+                                    P_C050   => :P174_SESSION_ID
+                                    );
+                    END;
+                    ```
+                itemsToSubmit: [
+                    P174_VF_VEHICLEID
+                    P174_SESSION_ID
+                ]
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @vehicle-details-ig
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction cancel-dialog (
+        name: Cancel Dialog
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancel
+        }
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction get-selected-vehicles (
+        name: Get Selected Vehicles
+        execution {
+            sequence: 50
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @delete-vehicle
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    l_result     VARCHAR2(250);
+                    l_vc_arr2    APEX_APPLICATION_GLOBAL.VC_ARR2;
+                    BEGIN
+                    
+                        l_vc_arr2 := APEX_UTIL.STRING_TO_TABLE(:P174_SELECTED_VEHICLE);
+                        FOR z IN 1..l_vc_arr2.count LOOP
+                            PROC_COLLECTION (P_COLLECTIONNAME => 'VEHICLE_COLLECTION'
+                                    ,P_ACTION    => 'DM'
+                                    ,P_RESULT    => l_result,
+                                    P_PRIMARYKEY => l_vc_arr2(z)
+                                    );
+                        END LOOP;
+                    
+                    
+                    
+                    END;
+                    ```
+                itemsToSubmit: P174_SELECTED_VEHICLE
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    igUtil.selectedPKs("VehicleDetailsIG", "P174_SELECTED_VEHICLE", 'Please elected at least one vehicle');
+                    
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @vehicle-details-ig
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction show-and-hide-customer-code (
+        name: Show and Hide Customer Code
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P174_VF_ENQUIRYTYPE
+        }
+        clientSideCondition {
+            type: item=value
+            item: P174_VF_ENQUIRYTYPE
+            value: C
+        }
+
+        action native-hide (
+            action: hide
+            affectedElements {
+                selectionType: items
+                items: P174_NF_CUSTOMERCODE
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+            }
+        )
+
+        action native-hide-2 (
+            action: hide
+            affectedElements {
+                selectionType: items
+                items: P174_VF_CUSTOMERNAME
+            }
+            execution {
+                sequence: 20
+            }
+        )
+
+        action native-show (
+            action: show
+            affectedElements {
+                selectionType: items
+                items: P174_NF_CUSTOMERCODE
+            }
+            execution {
+                sequence: 10
+            }
+        )
+
+        action native-show-2 (
+            action: show
+            affectedElements {
+                selectionType: items
+                items: P174_VF_CUSTOMERNAME
+            }
+            execution {
+                sequence: 20
+                fireWhenEventResultIs: false
+            }
+        )
+
+    )
+
+    dynamicAction update-collection (
+        name: Update Collection
+        execution {
+            sequence: 40
+        }
+        when {
+            selectionType: columns
+            interactiveGrid: @vehicle-details-ig
+            columns: [
+                NF_QTY
+                DF_EXPECTEDREQUIREDATE
+                VF_REMARKS
+                NF_WEIGHT
+                VF_WEIGHT_UNIT
+                NF_VOLUME
+                NF_VOLUME_UNIT
+            ]
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    DECLARE
+                    l_result   VARCHAR2(250);
+                    BEGIN
+                    
+                    PROC_COLLECTION (P_COLLECTIONNAME => 'VEHICLE_COLLECTION'
+                                    ,P_ACTION    => 'UM'
+                                    ,P_RESULT    => l_result,
+                                    P_PRIMARYKEY => :VF_VEHICLEID,
+                                    P_C006       => :NF_QTY,
+                                    P_C007       => :DF_EXPECTEDREQUIREDATE,
+                                    P_C008       => :VF_REMARKS,
+                                    P_C009       =>  :nf_weight,
+                                    P_C010       =>  :vf_weight_unit,
+                                    P_C011       =>  :nf_volume,
+                                    P_C012       =>  :nf_volume_unit
+                                    );
+                    END;
+                    ```
+                itemsToSubmit: [
+                    VF_VEHICLEID
+                    NF_QTY
+                    DF_EXPECTEDREQUIREDATE
+                    VF_REMARKS
+                    NF_WEIGHT
+                    VF_WEIGHT_UNIT
+                    NF_VOLUME
+                    NF_VOLUME_UNIT
+                ]
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    computation p174-df-creationdate (
+        itemName: P174_DF_CREATIONDATE
+        execution {
+            sequence: 30
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: TRUNC(SYSDATE)
+        }
+        serverSideCondition {
+            type: request=Value
+            value: CREATE
+        }
+    )
+
+    computation p174-df-modificationdate (
+        itemName: P174_DF_MODIFICATIONDATE
+        execution {
+            sequence: 40
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: TRUNC(SYSDATE)
+        }
+        serverSideCondition {
+            type: request=Value
+            value: SAVE
+        }
+    )
+
+    computation p174-vf-clientid (
+        itemName: P174_VF_CLIENTID
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_COMPANY_CODE
+        }
+        serverSideCondition {
+            type: request=Value
+            value: CREATE
+        }
+    )
+
+    computation p174-vf-createdby (
+        itemName: P174_VF_CREATEDBY
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_USER_CODE
+        }
+        serverSideCondition {
+            type: request=Value
+            value: CREATE
+        }
+    )
+
+    computation p174-vf-customername (
+        itemName: P174_VF_CUSTOMERNAME
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            sqlQuery:
+                ```sql
+                SELECT VF_ACCOUNTNAME
+                FROM   TM_ACCOUNTS 
+                WHERE  VF_COMPANYCODE = :SESSION_COMPANY_CODE
+                AND    NF_ACCOUNTCODE = :P174_NF_CUSTOMERCODE;
+                ```
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P174_VF_CUSTOMERNAME
+        }
+    )
+
+    computation p174-vf-enquiryno (
+        itemName: P174_VF_ENQUIRYNO
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                DECLARE
+                l_count    number;
+                BEGIN
+                SELECT NVL(MAX(TO_NUMBER(VF_ENQUIRYNO)),0)+1
+                INTO  l_count
+                FROM  th_enquiries
+                WHERE vf_clientid =:SESSION_COMPANY_CODE;
+                
+                RETURN l_count;
+                END;
+                ```
+        }
+        serverSideCondition {
+            type: request=Value
+            value: CREATE
+        }
+    )
+
+    computation p174-vf-modifiedby (
+        itemName: P174_VF_MODIFIEDBY
+        execution {
+            sequence: 20
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_USER_CODE
+        }
+        serverSideCondition {
+            type: request=Value
+            value: SAVE
+        }
+    )
+
+    computation p174-vf-timestamp (
+        itemName: P174_VF_TIMESTAMP
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: TO_CHAR(SYSDATE,'DD-MM-RRRR HH24:MI:SS')
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        settings {
+            showSuccessMessages: false
+        }
+        execution {
+            sequence: 30
+        }
+        advanced {
+            executionMappingIdentifier: 23962510590658577
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CREATE,SAVE,DELETE
+        }
+    )
+
+    process create-collection (
+        name: Create Collection
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                Cursor Cur_vehicle is 
+                select ROWID,
+                       VF_CLIENTID,
+                       VF_ENQUIRYNO,
+                       DF_ENQUIRYDATE,
+                       NF_SERIALNO,
+                       VF_VEHICLEID,
+                       NF_QTY,
+                       DF_EXPECTEDREQUIREDATE,
+                       VF_REMARKS,
+                       nf_weight , 
+                       vf_weight_unit 
+                       , nf_volume 
+                        , nf_volume_unit
+                  from TD_ENQUIRIES
+                  WHERE VF_ENQUIRYNO = :P174_VF_ENQUIRYNO
+                  AND   TODATE(DF_ENQUIRYDATE) = TODATE(:P174_DF_ENQUIRYDATE);
+                
+                  l_result    VARCHAR2(250);
+                begin
+                :P174_SESSION_ID   := :SESSION_COMPANY_CODE||:SESSION_USER_CODE||TO_CHAR(SYSDATE,'HH24MISS');
+                :P174_VF_VEHICLEID := NULL;
+                PROC_COLLECTION (P_COLLECTIONNAME => 'VEHICLE_COLLECTION'
+                                ,P_ACTION =>'CC'
+                                ,P_RESULT => l_result);
+                
+                for r in Cur_vehicle
+                loop
+                    PROC_COLLECTION (P_COLLECTIONNAME => 'VEHICLE_COLLECTION'
+                                ,P_ACTION    => 'AM'
+                                ,P_RESULT    => l_result,
+                                P_PRIMARYKEY => R.VF_VEHICLEID,
+                                P_C001       => R.VF_CLIENTID,
+                                P_C002       => R.VF_ENQUIRYNO,
+                                P_C003       => R.DF_ENQUIRYDATE,
+                                P_C004       => R.NF_SERIALNO,
+                                P_C005       => R.VF_VEHICLEID,
+                                P_C006       => R.NF_QTY,
+                                P_C007       => R.DF_EXPECTEDREQUIREDATE,
+                                P_C008       => R.VF_REMARKS,
+                                P_C009       => R.nf_weight,
+                                P_C010       => R.vf_weight_unit,
+                                P_C011       => R.nf_volume,
+                                P_C012       => R.nf_volume_unit,
+                                P_C050       => :P174_SESSION_ID
+                                );
+                end loop;
+                end;
+                ```
+        }
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 23984993521762221
+        }
+    )
+
+    process initialize-form-booking-enquiries (
+        name: Initialize form Booking Enquiries
+        type: formInitialization
+        formRegion: @booking-enquiries
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 23961733704658576
+        }
+    )
+
+    process process-details-data (
+        name: Process Details Data
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                
+                BEGIN
+                
+                DELETE TD_ENQUIRIES
+                WHERE  VF_CLIENTID  = :P174_VF_CLIENTID
+                AND    VF_ENQUIRYNO = :P174_VF_ENQUIRYNO
+                AND    DF_ENQUIRYDATE = TODATE(:P174_DF_ENQUIRYDATE);
+                
+                INSERT INTO TD_ENQUIRIES(VF_CLIENTID,
+                                VF_ENQUIRYNO,
+                                DF_ENQUIRYDATE,
+                                NF_SERIALNO,
+                                VF_VEHICLEID,
+                                NF_QTY,
+                                DF_EXPECTEDREQUIREDATE,
+                                VF_REMARKS,
+                                nf_weight , 
+                                vf_weight_unit ,
+                                 nf_volume , 
+                                 nf_volume_unit)
+                                SELECT 
+                                :SESSION_COMPANY_CODE            VF_CLIENTID,
+                                :P174_VF_ENQUIRYNO               VF_ENQUIRYNO,
+                                TODATE(:P174_DF_ENQUIRYDATE)     DF_ENQUIRYDATE,
+                                SEQ_ID                           NF_SERIALNO,
+                                C005                             VF_VEHICLEID,
+                                TONUMBER(C006)                   NF_QTY,
+                                TODATE(C007)                     DF_EXPECTEDREQUIREDATE,
+                                C008                             VF_REMARKS,
+                                C009                             nf_weight,
+                                C010                             vf_weight_unit,
+                                C011                             nf_volume,
+                                C012                             nf_volume_unit
+                                FROM APEX_COLLECTIONS
+                                WHERE COLLECTION_NAME = 'VEHICLE_COLLECTION'
+                                AND   C050            = :P174_SESSION_ID;
+                END;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 23984605797762218
+        }
+    )
+
+    process process-form-booking-enquiries (
+        name: Process form Booking Enquiries
+        type: formAutoRowProcessing
+        formRegion: @booking-enquiries
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: Enquiry/Order No &P174_VF_ENQUIRYNO. Saved successfully.
+        }
+        advanced {
+            executionMappingIdentifier: 23962149548658577
+        }
+    )
+
+)
+

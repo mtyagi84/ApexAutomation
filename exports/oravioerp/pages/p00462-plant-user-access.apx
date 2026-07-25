@@ -1,0 +1,487 @@
+page 462 (
+    name: Plant User Access
+    alias: PLANT-USER-ACCESS
+    title: Plant User Access
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    javaScript {
+        executeWhenPageLoads:
+            ```javascript-browser
+                // set toolbar : This function is in application level Js file
+                 funENabalDisableToolBar ((apex.item('P461_ACTION').getValue() ? apex.item('P461_ACTION').getValue(): 'A'));
+                // Set userwise button level access : This function is in application level Js file
+                funMenuButtonsaccess();
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region user-plant-access (
+        name: User Plant Access
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region users (
+        name: Users
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery: select * from RIM_PLANT_ACCESS where CLIENT_ID = :session_company_code
+        }
+        layout {
+            sequence: 10
+            parentRegion: @user-plant-access
+            slot: subRegions
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        edit {
+            enabled: true
+            allowedOperations: [
+                add
+                update
+                delete
+            ]
+        }
+        toolbar {
+            controls: [
+                searchCol
+                searchField
+                actionsMenu
+                resetButton
+            ]
+        }
+        download {
+            formats: [
+                csv
+                html
+                excel
+                pdf
+            ]
+        }
+        advanced {
+            savedReportMappingIdentifier: 13961721453267547
+        }
+
+        savedReport 146633 (
+            visibility: primary
+            view {
+                default: grid
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @CLIENT_ID
+                layout {
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @PLANT_ID
+                layout {
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @USER_ID
+                layout {
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @CREATED_BY
+                layout {
+                    sequence: 6
+                }
+            )
+
+            displayColumn (
+                column: @MODIFIED_BY
+                layout {
+                    sequence: 7
+                }
+            )
+
+            displayColumn (
+                column: @CREATION_DATE
+                layout {
+                    sequence: 8
+                }
+            )
+
+            displayColumn (
+                column: @MODIFICATION_DATE
+                layout {
+                    sequence: 9
+                }
+            )
+
+            displayColumn (
+                column: @TIMESTAMP
+                layout {
+                    sequence: 10
+                }
+            )
+
+            displayColumn (
+                column: @APEX$ROW_ACTION
+                layout {
+                    frozen: true
+                    sequence: 1
+                }
+            )
+
+            displayColumn (
+                column: @IS_DEFAULT
+                layout {
+                    sequence: 5
+                }
+            )
+
+            sort (
+                column: @PLANT_ID
+                sort {
+                    nulls: last
+                    sequence: 2
+                }
+            )
+
+            sort (
+                column: @USER_ID
+                sort {
+                    nulls: last
+                    sequence: 1
+                }
+            )
+
+        )
+
+        column APEX$ROW_ACTION (
+            type: actionsMenu
+            layout {
+                sequence: 20
+            }
+        )
+
+        column APEX$ROW_SELECTOR (
+            type: rowSelector
+            layout {
+                sequence: 10
+            }
+        )
+
+        column CLIENT_ID (
+            type: hidden
+            settings {
+                valueProtected: false
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: CLIENT_ID
+                dataType: varchar2
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+        )
+
+        column CREATED_BY (
+            type: selectList
+            heading {
+                heading: Created By
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-username
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                databaseColumn: CREATED_BY
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+            readOnly {
+                type: always
+            }
+        )
+
+        column CREATION_DATE (
+            type: datePicker
+            heading {
+                heading: Created on
+            }
+            layout {
+                sequence: 100
+            }
+            source {
+                databaseColumn: CREATION_DATE
+                dataType: date
+            }
+            readOnly {
+                type: always
+            }
+        )
+
+        column IS_DEFAULT (
+            type: checkbox
+            heading {
+                heading: Default
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                databaseColumn: IS_DEFAULT
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column MODIFICATION_DATE (
+            type: datePicker
+            heading {
+                heading: Modified on
+            }
+            layout {
+                sequence: 110
+            }
+            source {
+                databaseColumn: MODIFICATION_DATE
+                dataType: date
+            }
+            readOnly {
+                type: always
+            }
+        )
+
+        column MODIFIED_BY (
+            type: selectList
+            heading {
+                heading: " Modified By"
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-username
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                databaseColumn: MODIFIED_BY
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+            readOnly {
+                type: always
+            }
+        )
+
+        column PLANT_ID (
+            type: selectList
+            heading {
+                heading: Plant
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-plants
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                databaseColumn: PLANT_ID
+                dataType: varchar2
+                primaryKey: true
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+            enableUsersTo {
+                controlBreakAggregate: false
+                hide: false
+            }
+        )
+
+        column TIMESTAMP (
+            type: textField
+            heading {
+                heading: Timestamp
+            }
+            layout {
+                sequence: 120
+            }
+            validation {
+                maxLength: 19
+            }
+            source {
+                databaseColumn: TIMESTAMP
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+            readOnly {
+                type: always
+            }
+        )
+
+        column USER_ID (
+            type: popupLov
+            heading {
+                heading: User Name
+            }
+            lov {
+                type: sharedComponent
+                lov: @lov-username
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                databaseColumn: USER_ID
+                dataType: varchar2
+                primaryKey: true
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: useLov
+            }
+            exportPrinting {
+                includeInExportPrint: false
+            }
+            enableUsersTo {
+                controlBreakAggregate: false
+                hide: false
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Users
+        }
+    )
+
+    validation validate-data (
+        name: Validate Data
+        execution {
+            sequence: 10
+        }
+        validation {
+            editableRegion: @users
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                IF :APEX$ROW_STATUS  = 'C' THEN 
+                   :CLIENT_ID  := :SESSION_COMPANY_CODE;
+                   :CREATED_BY    := :SESSION_USER_CODE;
+                   :CREATION_DATE := SYSDATE;
+                   :TIMESTAMP    := TO_CHAR(SYSDATE ,'DD-MM-RRRR HH24:MI:SS');
+                
+                ELSIF :APEX$ROW_STATUS  = 'U' THEN 
+                   :MODIFIED_BY       := :SESSION_USER_CODE;
+                   :MODIFICATION_DATE := SYSDATE;
+                
+                END IF;
+                
+                :TIMESTAMP    := TO_CHAR(SYSDATE ,'DD-MM-RRRR HH24:MI:SS');
+                RETURN NULL;
+                ```
+        }
+    )
+
+    process users-save-interactive-grid-data (
+        name: Users - Save Interactive Grid Data
+        type: interactiveGridAutoRowProcessing
+        editableRegion: @users
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: User Linking Saved Successfully
+        }
+        error {
+            errorMessage: Please Check for duplicate user/Plant combination
+        }
+        advanced {
+            executionMappingIdentifier: 14657889659421509
+        }
+    )
+
+)
+

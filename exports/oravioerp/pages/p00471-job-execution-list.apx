@@ -1,0 +1,1937 @@
+page 471 (
+    name: Job Execution List
+    alias: JOB-EXECUTION-LIST
+    title: Job Execution List
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            function fetchDataAndPrint(){
+               
+                var hasError = false;
+            
+                if(apex.item("P471_FROMDATE").getValue() == ''){
+                    apex.message.alert('Please Select From Date');
+                    return
+                }
+               
+                if(apex.item("P471_TODATE").getValue() == ''){
+                    apex.message.alert('Please Select To Date');
+                    return
+                }
+               
+                
+            
+              //  timelineBusySpinner = apex.util.showSpinner( $( '' ) );
+                
+                var rowData = [];
+                apex.server.process( "PRINT", {
+                x01: '',
+                f01: '',
+                PAGE_ITEMS: "#P471_FROMDATE,#P471_TODATE"
+                }, 
+                {
+                dataType: "text", // default is json
+                success: function( pdata )  {
+            
+              //  timelineBusySpinner.remove();
+                
+                console.log(pdata);
+                
+                pdata = JSON.parse(pdata);
+                if ( pdata.hasOwnProperty('Success') )
+                    {
+                        
+                        if (pdata.Success.length != 0 ) {
+                           pdata.Success.forEach((data) => {
+                           rowData.push(data);
+                                                })
+                        }
+                        else {
+                            hasError = true;
+                            apex.message.alert('Data is not Available to Print.')
+                        }
+                    }
+                    },
+            
+                error: function( jqXHR, textStatus, errorThrown ) {
+                console.log('Error in Json');
+                console.log(errorThrown);
+                
+            
+                }
+            } 
+            ).then( function() {
+            
+            if (!hasError){
+               generatePDF(rowData)
+            }
+              
+             }
+            );
+            }
+            
+            //print function 
+            function generatePDF(rowData) {
+            
+            console.log(rowData, 'A');
+                
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({
+                  orientation: 'p',
+                  unit: 'in',
+                  format: 'a4',
+                  putOnlyUsedFonts:true,
+                  floatPrecision: 16 // or "smart", default is 16
+                 });
+                 
+                 var lpagewidth     = doc.internal.pageSize.getWidth() ;
+                 var lpagehight     = doc.internal.pageSize.getHeight(); 
+                 var startx         = .25;
+                 var starty         = .5;
+                 var reportHeadingY ;
+                 var pLine          = 0;
+                 var currentValue         = 0;
+                 var numberFormat   = 'en-IN' ;
+            
+                 //Prin Heading on First page and return Heading height
+            
+                 reportHeadingY = reportPageHeader(doc,rowData[0]);
+                
+                 //drawing first table ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+                 var startPositionY =reportHeadingY+.2;
+                 doc.setFontSize(10);
+                 var lineheight =10/72;
+                 var col1, col2,col3,col4,col5,col6,col7,col8;
+            
+                  
+            
+                      // Draw column-- save columns Y positing for future use
+            
+                      col1 = startPositionY;
+                      col2 = startPositionY;
+                      col3 = startPositionY;
+                      col4 = startPositionY;
+                      col5 = startPositionY;
+                      col6 = startPositionY;
+                     
+                      
+                     
+                      
+                    
+                       doc.text('Execution No'          , 0.75       , startPositionY,{align:"center"});
+                       doc.text('Date'                  , 1.75       , startPositionY,{align:"center"});
+                       doc.text('Shift'                 , 2.25       , startPositionY,{align:"left"});
+                       doc.text('Qty'                   , 4.25       , startPositionY,{align:"right"});
+                       doc.text('Cost'                  , 6.00       , startPositionY,{align:"right"});
+                       doc.text('Value'                 , 8.00       , startPositionY,{align:"right"});
+                      
+                       
+                     
+                      
+                      startPositionY = startPositionY+ lineheight;
+            
+                      // Draw Line under column
+                      doc.setLineWidth(.005);
+                      doc.line(startx, startPositionY+.06,  (lpagewidth - (startx - .04)), startPositionY+.06);
+                      startPositionY +=.25;
+            
+                 
+                    //loop through rawData
+            
+                  console.log(rowData.length, 'B')
+                 for (let i = 0; i < rowData.length; i++)
+                 {
+                
+                      col1 = startPositionY;
+                      col2 = startPositionY;
+                      col3 = startPositionY;
+                      col4 = startPositionY;
+                      col5 = startPositionY;
+                      col6 = startPositionY;
+                     
+                    
+                      
+                      
+            
+                  
+            
+                  if (startPositionY > lpagehight-(starty * 1.1)) {
+                     doc.addPage('a4','p');
+            
+                           startPositionY =reportHeadingY+.2;
+                          // Draw Line under column
+                          doc.setLineWidth(.005);
+                         
+                          doc.line(startx, startPositionY+.1 ,  (lpagewidth - startx), startPositionY+.1);
+                          startPositionY = startPositionY;
+            
+            
+                          // Draw column
+                    
+                    
+                       doc.text('Execution No'          , 0.75       , startPositionY,{align:"center"});
+                       doc.text('Date'                  , 1.75       , startPositionY,{align:"center"});
+                       doc.text('Shift'                 , 2.25       , startPositionY,{align:"left"});
+                       doc.text('Qty'                   , 4.25       , startPositionY,{align:"right"});
+                       doc.text('Cost'                  , 6.00       , startPositionY,{align:"right"});
+                       doc.text('Value'                 , 8.00       , startPositionY,{align:"right"});
+                      
+            
+            
+                          
+                          startPositionY = startPositionY+ lineheight;
+            
+                          startPositionY = reportHeadingY+.5;
+                        
+                      col1 = startPositionY;
+                      col2 = startPositionY;
+                      col3 = startPositionY;
+                      col4 = startPositionY;
+                      col5 = startPositionY;
+                      col6 = startPositionY;
+                     
+                     
+                      
+                          
+                        
+                          
+                          doc.setFontSize(10);
+                          lineheight =10/72;
+                 }
+            
+                     // Article Name --- draw longest column first so that we can check whether it will exceed page length or not 
+                     textlines = doc.splitTextToSize(rowData[i].JOB_EXECUTION_NO, 1.00);
+                     if (( (textlines.length)*(lineheight))+ startPositionY > (lpagehight-(startx * 1.1)) )
+                     {
+                      doc.addPage('a4','p');
+             
+                      startPositionY =reportHeadingY+.2;
+                      // Draw Line under column
+                      doc.setLineWidth(.005);
+                      
+                      doc.line(startx, startPositionY+.1 ,  (lpagewidth - startx), startPositionY+.1);
+                      startPositionY = startPositionY;
+            
+                      // Draw column
+                    
+                    
+                       doc.text('Execution No'          , 0.75       , startPositionY,{align:"center"});
+                       doc.text('Date'                  , 1.75       , startPositionY,{align:"center"});
+                       doc.text('Shift'                 , 2.25       , startPositionY,{align:"left"});
+                       doc.text('Qty'                   , 4.25       , startPositionY,{align:"right"});
+                       doc.text('Cost'                  , 6.00       , startPositionY,{align:"right"});
+                       doc.text('Value'                 , 8.00       , startPositionY,{align:"right"});
+                      
+            
+            
+                      startPositionY = reportHeadingY+.5; 
+                      col1 = startPositionY;
+                      col2 = startPositionY;
+                      col3 = startPositionY;
+                      col4 = startPositionY;
+                      col5 = startPositionY;
+                      col6 = startPositionY;
+                     
+                      
+                      
+                      
+                     
+                    
+                      doc.setFontSize(10);
+                      lineheight =10/72;
+                     }
+            
+                    // drawing longest column - Item Name
+                     doc.text(textlines,0.75,col1,{align:"center"});
+                     col1 += (textlines.length)*(lineheight);
+                     
+            
+                    
+                   
+                     
+             /*           
+                    // serial Number
+                    textlines = doc.splitTextToSize(i+1, .5);
+                    doc.text(textlines, .75,col1,{align:"center"});
+                    col1 += (textlines.length)*(lineheight);
+            */
+            
+            
+                    //Date
+                    textlines = doc.splitTextToSize(rowData[i].JOB_EXECUTION_DATE, 1);
+                    doc.text(textlines,1.75,col2,{align:"center"});
+                    col2 += (textlines.length)*(lineheight);
+            
+            
+                    //Shift
+                    if(rowData[i].SHIFT_DESCRIPTION != '-'){
+                     textlines = doc.splitTextToSize(rowData[i].SHIFT_DESCRIPTION, 1);
+                     doc.text(textlines,2.26,col3,{align:"left"});
+                     col3 += (textlines.length)*(lineheight);
+            
+                    }
+            
+            
+                     //qty
+                     if(rowData[i].PRODUCTION_QTY != 0){
+                     textlines = new Intl.NumberFormat(numberFormat).format(rowData[i].PRODUCTION_QTY);
+                     textlines = doc.splitTextToSize(textlines, 1)
+                     doc.text(textlines,4.24,col4,{align:"right"});
+                     col4 += (textlines.length)*(lineheight);
+            
+                     }
+            
+              
+            
+                     
+                     //cost
+                    if(rowData[i].PRODUCTION_COST != 0){
+                     textlines = new Intl.NumberFormat(numberFormat).format(rowData[i].PRODUCTION_COST);
+                     textlines = doc.splitTextToSize(textlines, 1)
+                     doc.text(textlines,5.99,col5,{align:"right"});
+                     col5 += (textlines.length)*(lineheight);
+            
+                    }
+            
+                   
+            
+            
+                     //IN Qty 
+                    if(rowData[i].NF_PRODUCTCOST !=0){
+                     textlines = new Intl.NumberFormat(numberFormat).format(rowData[i].NF_PRODUCTCOST);
+                     textlines = doc.splitTextToSize(textlines, 2)
+                     doc.text(textlines,7.99,col6,{align:"right"});
+                     col6 += (textlines.length)*(lineheight);
+            
+                    }
+            
+                   
+            /*
+                     //Approved By
+                     if(rowData[i].AUTH_BY != '-'){
+                     textlines = doc.splitTextToSize(rowData[i].AUTH_BY, 1);
+                     doc.text(textlines,6.25,col7,{align:"left"});
+                     col7 += (textlines.length)*(lineheight);
+            
+            
+                     }
+                    
+            
+                     //Timestamp
+                     
+                     textlines = doc.splitTextToSize(rowData[i].TIMESTAMP, 0.75);
+                     doc.text(textlines,7.62,col8,{align:"center"});
+                     col8 += (textlines.length)*(lineheight);
+            
+                */    
+            
+                    
+            
+                    
+                    pLine  = Math.max(col1, col2,col3,col4,col5,col6) ;
+            
+                           
+                     // Draw perpendicular lines
+                     doc.line(0.25,  col2-(textlines.length)*(2*lineheight) ,  .25,     pLine ); 
+                     doc.line(1.25,  col2-(textlines.length)*(2*lineheight) ,  1.25,    pLine ); 
+                     doc.line(2.25,  col2-(textlines.length)*(2*lineheight) ,  2.25,    pLine );  
+                     doc.line(3.25,  col2-(textlines.length)*(2*lineheight) ,  3.25,    pLine );  
+                     doc.line(4.25,  col2-(textlines.length)*(2*lineheight) ,  4.25,    pLine ); 
+                     doc.line(6.00,  col2-(textlines.length)*(2*lineheight) ,  6.00,    pLine ); 
+                     doc.line(8.00,  col2-(textlines.length)*(2*lineheight) ,  8.00,    pLine ); 
+                     
+            
+            
+            
+            
+            
+                    currentValue  += Number(rowData[i].NF_PRODUCTCOST);
+            
+            
+                    
+                     startPositionY = Math.max(col1, col2,col3,col4,col5,col6) ;
+                     //add line after record
+                     doc.line(startx, startPositionY ,  (lpagewidth - startx), startPositionY); 
+            
+                     //
+                     startPositionY += lineheight;
+                 }
+            
+            
+                  var tableStartY = startPositionY - .1;
+                  
+              //    doc.setFontSize(13);
+                 
+                currentValue= new Intl.NumberFormat(numberFormat).format(currentValue)
+                  //doc.text('Total : ' , lpagewidth/2+1, startPositionY + .5, { align: "right" });
+                 doc.text(currentValue.toString(), 8.00, startPositionY + .1, { align: "right" });
+            
+            /*
+                var height = startPositionY +1.3;
+                var rectStartX = (lpagewidth/2+2.93)-.1;
+               
+                var rectStartY = tableStartY ;
+                var rectWidth = (lpagewidth -.5)- rectStartX+.3;
+                var rectHeight = height - tableStartY-1.1 ;
+                doc.roundedRect(rectStartX, rectStartY, rectWidth, rectHeight, 0, 0);
+            
+            */
+            
+                 setPageNo(doc,rowData[0]); // Passing only one row of data
+                 var repName = 'Job_Execution.pdf';
+               //  doc.save(repName);             
+                 doc.output('dataurlnewwindow');      
+            };  
+            
+            
+            
+            
+            
+            
+            
+            
+            function reportPageHeader(doc,rowData){
+                 console.log('inside header')
+                 data = rowData;
+                console.log(data);
+                 var lpagewidth = doc.internal.pageSize.getWidth() ;
+                 var lpagehight = doc.internal.pageSize.getHeight(); 
+                 var startx = .25;
+                 var starty = .5;
+                 var companyInfoY ;
+                 var reportInfoY ;
+                 var clientInfoY ;
+                 var logoimghight = 0;
+                 var logoimgwidth = 0;
+                 var marginforline =.01;
+                 var headingFontSize = 18; //This unit is not Inch --(Divide by 72 to convert in inch)
+                 var CompanyName           = rowData.COMPANY_NAME;
+                 var CompanyAddress        =   rowData.ADDRESS;
+                 var reportName            = 'Job Execution List';
+                 var subreportName1        =  'Period From ' + apex.item('P471_FROMDATE').getValue()+ ' To ' + apex.item('P471_TODATE').getValue() ;   
+              //   var subreportName2        =   'Plant Name:'  + rowData.PLANT_NAME;  
+                 var DeptartmentName       = '';
+                 
+             
+                 var productName             = 'Product Name: ' + rowData.VF_PRODUCTNAME;
+             //    var itemName             = 'Item Name: ' + rowData.ITEM_NAME;
+                 var plantName                = 'Plant Name: ' + rowData.PLANT_NAME;
+             //    var gstNo                = 'GST No: ' + rowData.GST_NO;
+             //    var currency             = 'Currency: ' + rowData.CURRENCY_ID;
+                 
+                 var rect1StartX ;
+                 var rect1EndX    ;
+                 var rect1StartY ;
+                 var rect1EndY   ;
+                 var rect1Height ;
+                 var rect1Width  ;
+            
+            
+                //setFont(fontName, fontStyle, fontWeight)
+                
+               
+                //Lines at the Top and bottom of the page 
+                doc.setLineWidth(.005);
+                doc.line(startx, starty ,  (lpagewidth - startx), starty);
+                doc.line(startx, lpagehight-starty ,  (lpagewidth - startx), lpagehight-starty); 
+            
+                /*//report Logo 
+                var logo = new Image();
+                
+                logo.src ='#APP_FILES#Login_4.jpg';// rowData.LOGO_PATH; 
+                doc.addImage(logo,  startx , starty, logoimgwidth, logoimghight);
+                */
+                //Company name
+            
+                textlines = doc.setFontSize(headingFontSize).splitTextToSize(CompanyName, 3);
+                doc.text(textlines,startx+logoimgwidth+.002,starty+(headingFontSize/72),{align:"left"});
+                starty += (textlines.length)*(headingFontSize/72);
+            
+                headingFontSize = 14;
+                //company Address
+                textlines = doc.setFontSize(headingFontSize).splitTextToSize(CompanyAddress, 3);
+                doc.text(textlines,startx+logoimgwidth+.002,starty+(headingFontSize/72),{align:"left"});
+                starty += (textlines.length)*(headingFontSize/72);
+            
+            
+                starty = Math.max(starty,logoimghight+.5) ;
+                headingFontSize = 12;
+                starty += headingFontSize/72;
+            
+            
+                starty += .10;
+            
+               
+                doc.setFillColor('gray');
+                //company info ends here 
+                 companyInfoY = starty;
+                //company info ends here 
+            
+            
+                //report Name
+                starty = .5;
+                headingFontSize = 24;
+                textlines = doc.setFontSize(headingFontSize).splitTextToSize(reportName, 5);
+                doc.text(textlines,lpagewidth-.5,starty+(headingFontSize/72),{align:"right"});
+                starty += ((textlines.length)*(headingFontSize/72)) * 1.15;
+            
+                //Sub report Name 1
+                headingFontSize =14;
+                 textlines = doc.setFontSize(headingFontSize).splitTextToSize(subreportName1, 5);
+                doc.text(textlines,lpagewidth-.5,starty+(headingFontSize/72),{align:"right"});
+                starty += ((textlines.length)*(headingFontSize/72)) * 1.15;
+            
+               /*  //Sub report Name 2
+                  textlines = doc.setFontSize(headingFontSize).splitTextToSize(subreportName2, 5);
+                 doc.text(textlines,lpagewidth-.5,starty+(headingFontSize/72),{align:"right"});
+                 starty += ((textlines.length)*(headingFontSize/72)) * 1.15;
+            */
+            
+                 starty = Math.max( starty , companyInfoY,logoimghight+.5) ;
+            
+                 reportInfoY = starty;
+                 /////////////////
+                 var rectStartY = starty;
+                 starty += (headingFontSize/72)
+            
+                 //Item Code
+                var textlines = doc.setFontSize(headingFontSize).splitTextToSize(productName, 3.5);
+                doc.text(textlines,startx,starty,{align:"left"});
+                var custaddressY = starty;
+                starty += (textlines.length)*(headingFontSize/72);
+            
+                 custaddressY += .05; 
+             /*    
+                 // Item Name
+                starty +=.05;
+                var textlines = doc.setFontSize(headingFontSize).splitTextToSize(itemName,3.5);
+                doc.text(textlines,startx,starty,{align:"left"});
+                starty += (textlines.length)*(headingFontSize/72);
+            
+               */ 
+            
+               /* 
+                 // GST 
+                starty +=.05;
+                var textlines = doc.setFontSize(headingFontSize).splitTextToSize(gstNo,3.5);
+                doc.text(textlines,startx,starty,{align:"left"});
+                starty += (textlines.length)*(headingFontSize/72);
+            
+            */
+            
+            
+            
+               var rectEndY = starty + .10; 
+            
+                rect1StartX = (startx - .10);
+                rect1StartY = rectStartY;
+                rect1Width  = lpagewidth - .30;
+                rect1Height = rectEndY - rectStartY ;
+            
+              //  var custaddressY = 0;
+                var rectStartY = custaddressY -((headingFontSize/72)+.01);
+            
+            
+                 // Unit
+                 
+                 textlines = doc.setFontSize(headingFontSize).splitTextToSize(plantName, 3.5);
+                 doc.text(textlines,3.50,custaddressY,{align:"left"});
+                 custaddressY += (textlines.length)*(headingFontSize/72);
+                 headingFontSize = 15;
+            
+            
+            /*
+                 // currency
+                 starty +=.05;
+                 textlines = doc.setFontSize(headingFontSize).splitTextToSize(currency, 5);
+                 doc.text(textlines,6.00,custaddressY,{align:"left"});
+                 custaddressY += (textlines.length)*(headingFontSize/72);
+                 headingFontSize = 15;
+            */
+            
+                 custaddressY += (textlines.length)*(headingFontSize/72);
+                 
+                 rectEndY = custaddressY;
+            
+                 var rectstartx = lpagewidth-.25;
+                 
+                 doc.setFillColor('gray');
+            
+                rect1Height = Math.max(rect1Height, (rectEndY-rectStartY) ) ;
+                 
+                 doc.roundedRect(rect1StartX, rect1StartY , rect1Width, rect1Height, .10, .10);
+            
+                 //doc.roundedRect(rectstartx + .10, rect1StartY  , (lpagewidth/2)-  .5 ,rect1Height, .10, .10 );
+            
+                
+                 //report info ends here 
+                  reportInfoY = starty;
+                 //report info ends here 
+            
+                 starty = Math.max(custaddressY, reportInfoY, companyInfoY,logoimghight+.5) ;
+            
+            
+                // clintInfo ends here
+                clientInfoY = reportInfoY + starty;
+            
+                // client end 
+            
+            
+                //insert a line after company and report info
+                doc.setLineWidth(.005*5);
+                doc.line(startx, starty+marginforline*15,  (lpagewidth - startx ), starty+marginforline*15);
+            
+              
+                return starty+marginforline*15;
+            
+            
+            }
+            
+            
+            
+            
+            function setPageNo(doc,rowData){
+              // SET PAGE NUMBER AND DATE
+              var pageallCount     = doc.internal.getNumberOfPages(); 
+              var currentDate      = new Date().toLocaleDateString();
+              var currentTime      = new Date().toLocaleTimeString();
+              var lpagewidth       = doc.internal.pageSize.getWidth() ;
+              var lpagehight       = doc.internal.pageSize.getHeight(); 
+              var startx           = .25;
+              var starty           = .5;
+              var CREATED_BY        = 'rowData.CREATED_BY';  
+              var approvedBy       = 'rowData.AUTH_BY';  
+              var CREATED_ON        = 'rowData.CREATION_DATE';  
+              var approvedOn       = 'rowData.AUTH_DATE';  
+            //  var textToDisplay    = 'Created By : ' + CREATED_BY + '  Created On : ' + CREATED_ON + '  Approved By : ' + approvedBy + '  Approved On : ' + approvedOn; 
+              
+                doc.setFontSize(10);
+            
+               for (var i = 1; i <= pageallCount; i++) {
+                   doc.setPage(i);
+                   if (i > 1){
+                    var reportHeadingY = reportPageHeader(doc,rowData);
+                   }
+            
+                 //  doc.text(textToDisplay, startx, lpagehight-(starty*1.1), { align: "left" });
+                   doc.text('Printed on ' + (currentDate + '  ' + currentTime) , lpagewidth-startx, lpagehight-starty + .25,{align:"right"});
+                   doc.text("Page " + i+' of '+pageallCount , startx, lpagehight-starty + .25);
+                   
+               }
+            }
+            
+            
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region filters (
+        name: Filters
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region job-execution-details (
+        name: Job Execution  Details
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT 
+                    th.CLIENT_ID,
+                    th.PLANT_ID,
+                    th.JOB_EXECUTION_NO,
+                    th.JOB_EXECUTION_DATE,
+                    th.PRODUCT_ID,
+                    th.PROCESS_ID,
+                    th.MACHINE_ID,
+                    th.SHIFT_ID,
+                    th.USER_ID,
+                    th.JOB_CARD_NO,
+                    th.JOB_CARD_DATE,
+                    th.JOB_QTY,
+                    th.PRODUCTION_COST,
+                    th.PRODUCTION_QTY,
+                    th.AUTH_FLAG,
+                    th.AUTH_BY,
+                    th.CREATED_BY,
+                    th.MODIFIED_BY,
+                    th.CREATION_DATE,
+                    th.MODIFICATION_DATE,
+                    th.TIMESTAMP,
+                    th.CANCEL_FLAG,
+                    td.SERIAL_NO,
+                    td.ITEM_ID,
+                    td.INPUT_QTY,
+                    td.AVL_QTY,
+                    td.COST_PRICE
+                FROM 
+                    RIH_JOB_EXECUTION th ,
+                    RID_JOB_EXECUTION td  
+                WHERE   th.CLIENT_ID      = :SESSION_COMPANY_CODE
+                AND     th.CLIENT_ID      = td.CLIENT_ID 
+                and     th.JOB_EXECUTION_NO   = td.JOB_EXECUTION_NO
+                and     th.JOB_EXECUTION_DATE = td.JOB_EXECUTION_DATE
+                AND     TODATE(TH.JOB_EXECUTION_DATE) >= TODATE(:P471_FROMDATE)
+                AND     TODATE(TH.JOB_EXECUTION_DATE) <= TODATE(:P471_TODATE)
+                AND     NVL(CANCEL_FLAG,'N') <>'Y'
+                
+                ```
+            pageItemsToSubmit: [
+                P471_FROMDATE
+                P471_TODATE
+            ]
+        }
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        advanced {
+            savedReportMappingIdentifier: 16046407615219405
+        }
+
+        column AUTH_BY (
+            type: plainText
+            heading {
+                heading: Auth By
+            }
+            layout {
+                sequence: 160
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column AUTH_FLAG (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Auth Flag
+            }
+            lov {
+                lov: @yes-no
+            }
+            layout {
+                sequence: 150
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: O
+            }
+        )
+
+        column AVL_QTY (
+            type: plainText
+            heading {
+                heading: Avl Qty
+                alignment: end
+            }
+            layout {
+                sequence: 260
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: Z
+            }
+        )
+
+        column CANCEL_FLAG (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Cancel Flag
+            }
+            lov {
+                lov: @yes-no
+            }
+            layout {
+                sequence: 220
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: V
+            }
+        )
+
+        column CLIENT_ID (
+            type: plainText
+            heading {
+                heading: Company Code
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column COST_PRICE (
+            type: plainText
+            heading {
+                heading: Cost Price
+                alignment: end
+            }
+            layout {
+                sequence: 270
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: AA
+            }
+        )
+
+        column CREATED_BY (
+            type: plainText
+            heading {
+                heading: Created By
+            }
+            layout {
+                sequence: 170
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: Q
+            }
+        )
+
+        column CREATION_DATE (
+            type: plainText
+            heading {
+                heading: Creation Date
+            }
+            layout {
+                sequence: 190
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: S
+            }
+        )
+
+        column INPUT_QTY (
+            type: plainText
+            heading {
+                heading: Input Qty
+                alignment: end
+            }
+            layout {
+                sequence: 250
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: Y
+            }
+        )
+
+        column ITEM_ID (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Item Name
+            }
+            lov {
+                lov: @lov-all-items
+            }
+            layout {
+                sequence: 240
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: X
+            }
+        )
+
+        column JOB_CARD_DATE (
+            type: plainText
+            heading {
+                heading: Job Card Date
+            }
+            layout {
+                sequence: 110
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column JOB_CARD_NO (
+            type: plainText
+            heading {
+                heading: Job Card No
+            }
+            layout {
+                sequence: 100
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column JOB_EXECUTION_DATE (
+            type: plainText
+            heading {
+                heading: Job Execution Date
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column JOB_EXECUTION_NO (
+            type: plainText
+            heading {
+                heading: Job Execution No
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column JOB_QTY (
+            type: plainText
+            heading {
+                heading: Job Qty
+                alignment: end
+            }
+            layout {
+                sequence: 120
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column MACHINE_ID (
+            type: plainText
+            heading {
+                heading: Machine Code
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column MODIFICATION_DATE (
+            type: plainText
+            heading {
+                heading: Modification Date
+            }
+            layout {
+                sequence: 200
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: T
+            }
+        )
+
+        column MODIFIED_BY (
+            type: plainText
+            heading {
+                heading: Modified By
+            }
+            layout {
+                sequence: 180
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: R
+            }
+        )
+
+        column PLANT_ID (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Plant Name
+            }
+            lov {
+                lov: @lov-plants
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column PROCESS_ID (
+            type: plainText
+            heading {
+                heading: Process Code
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column PRODUCTION_COST (
+            type: plainText
+            heading {
+                heading: Production Cost
+                alignment: end
+            }
+            layout {
+                sequence: 130
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column PRODUCTION_QTY (
+            type: plainText
+            heading {
+                heading: Production Qty
+                alignment: end
+            }
+            layout {
+                sequence: 140
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: &SESSION_NUMBER_FORMAT.
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column PRODUCT_ID (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Product Code
+            }
+            lov {
+                lov: @lov-all-items
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column SERIAL_NO (
+            type: plainText
+            heading {
+                heading: Serial No
+                alignment: end
+            }
+            layout {
+                sequence: 230
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: W
+            }
+        )
+
+        column SHIFT_ID (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Shift Code
+            }
+            lov {
+                lov: @lov-shift
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column TIMESTAMP (
+            type: plainText
+            heading {
+                heading: Timestamp
+            }
+            layout {
+                sequence: 210
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: U
+            }
+        )
+
+        column USER_ID (
+            type: plainText
+            heading {
+                heading: User Code
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Job Execution  Details
+        }
+
+        savedReport 160822 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn APXWS_CC_001 (
+                sequence: 19
+            )
+
+            displayColumn AUTH_FLAG (
+                sequence: 17
+            )
+
+            displayColumn AVL_QTY (
+                sequence: 15
+            )
+
+            displayColumn CANCEL_FLAG (
+                sequence: 18
+            )
+
+            displayColumn COST_PRICE (
+                sequence: 16
+            )
+
+            displayColumn INPUT_QTY (
+                sequence: 14
+            )
+
+            displayColumn ITEM_ID (
+                sequence: 13
+            )
+
+            displayColumn JOB_CARD_DATE (
+                sequence: 4
+            )
+
+            displayColumn JOB_CARD_NO (
+                sequence: 3
+            )
+
+            displayColumn JOB_EXECUTION_DATE (
+                sequence: 2
+            )
+
+            displayColumn JOB_EXECUTION_NO (
+                sequence: 1
+            )
+
+            displayColumn JOB_QTY (
+                sequence: 9
+            )
+
+            displayColumn PLANT_ID (
+                sequence: 5
+            )
+
+            displayColumn PRODUCTION_COST (
+                sequence: 11
+            )
+
+            displayColumn PRODUCTION_QTY (
+                sequence: 10
+            )
+
+            displayColumn PRODUCT_ID (
+                sequence: 8
+            )
+
+            displayColumn SERIAL_NO (
+                sequence: 12
+            )
+
+            displayColumn SHIFT_ID (
+                sequence: 6
+            )
+
+            displayColumn USER_ID (
+                sequence: 7
+            )
+
+            computation APXWS_CC_001 (
+                identifier: C01
+                source {
+                    expression: Y * AA
+                    dataType: number
+                }
+                label {
+                    column: Value
+                }
+                appearance {
+                    formatMask: 999G999G999G999G990D00
+                }
+            )
+
+            sort (
+                column: JOB_EXECUTION_DATE
+                sort {
+                    direction: desc
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: JOB_EXECUTION_NO
+                sort {
+                    direction: desc
+                    sequence: 2
+                }
+            )
+
+            sort (
+                column: SERIAL_NO
+                sort {
+                    sequence: 3
+                }
+            )
+
+            aggregate (
+                column: APXWS_CC_001
+            )
+
+        )
+
+    )
+
+    region job-execution-summary (
+        name: Job Execution Summary
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select PLANT_ID
+                ,JOB_EXECUTION_NO
+                , JOB_EXECUTION_DATE
+                , PRODUCT_ID
+                , SHIFT_ID
+                , PRODUCTION_QTY
+                , PRODUCTION_COST
+                , PRODUCTION_COST/PRODUCTION_QTY nf_productcost
+                , AUTH_BY
+                , TIMESTAMP
+                from RIH_JOB_EXECUTION TH
+                where CLIENT_ID = :SESSION_COMPANY_CODE
+                AND     TODATE(TH.JOB_EXECUTION_DATE) >= TODATE(:P471_FROMDATE)
+                AND     TODATE(TH.JOB_EXECUTION_DATE) <= TODATE(:P471_TODATE)
+                AND     NVL(CANCEL_FLAG,'N') <>'Y'
+                ```
+            pageItemsToSubmit: [
+                P471_FROMDATE
+                P471_TODATE
+            ]
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        advanced {
+            savedReportMappingIdentifier: 19072504792894448
+        }
+
+        column AUTH_BY (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Approved By
+            }
+            lov {
+                lov: @lov-username
+            }
+            layout {
+                sequence: 110
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column JOB_EXECUTION_DATE (
+            type: plainText
+            heading {
+                heading: Execution Date
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column JOB_EXECUTION_NO (
+            type: plainText
+            heading {
+                heading: Execution No
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column NF_PRODUCTCOST (
+            type: plainText
+            heading {
+                heading: Cost
+                alignment: end
+            }
+            layout {
+                sequence: 80
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column PLANT_ID (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Plant
+            }
+            lov {
+                lov: @lov-plants
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column PRODUCTION_COST (
+            type: plainText
+            heading {
+                heading: Value
+                alignment: end
+            }
+            layout {
+                sequence: 90
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column PRODUCTION_QTY (
+            type: plainText
+            heading {
+                heading: Qty
+                alignment: end
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column PRODUCT_ID (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Product
+            }
+            lov {
+                lov: @lov-all-items
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column SHIFT_ID (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Shift
+            }
+            lov {
+                lov: @lov-shift
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column TIMESTAMP (
+            type: plainText
+            heading {
+                heading: Timestamp
+            }
+            layout {
+                sequence: 120
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Job Execution Summary
+        }
+
+        savedReport 204879 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 10
+            }
+
+            displayColumn AUTH_BY (
+                sequence: 9
+            )
+
+            displayColumn JOB_EXECUTION_DATE (
+                sequence: 3
+            )
+
+            displayColumn JOB_EXECUTION_NO (
+                sequence: 2
+            )
+
+            displayColumn NF_PRODUCTCOST (
+                sequence: 7
+            )
+
+            displayColumn PLANT_ID (
+                sequence: 1
+            )
+
+            displayColumn PRODUCTION_COST (
+                sequence: 8
+            )
+
+            displayColumn PRODUCTION_QTY (
+                sequence: 6
+            )
+
+            displayColumn PRODUCT_ID (
+                sequence: 5
+            )
+
+            displayColumn SHIFT_ID (
+                sequence: 4
+            )
+
+            displayColumn TIMESTAMP (
+                sequence: 10
+            )
+
+            sort (
+                column: JOB_EXECUTION_DATE
+                sort {
+                    direction: desc
+                    sequence: 1
+                }
+            )
+
+            controlBreak (
+                column: PLANT_ID
+                layout {
+                    sequence: 1
+                }
+            )
+
+            controlBreak (
+                column: PRODUCT_ID
+                layout {
+                    sequence: 2
+                }
+            )
+
+        )
+
+    )
+
+    pageItem P471_FROMDATE (
+        type: datePicker
+        label {
+            label: From Date
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P471_TODATE (
+        type: datePicker
+        label {
+            label: To Date
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @filters
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    button pdf (
+        buttonName: PDF
+        label: Pdf
+        layout {
+            sequence: 40
+            region: @filters
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--iconLeft
+                t-Button--gapTop
+            ]
+            icon: fa-file-pdf-o
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button refresh (
+        buttonName: REFRESH
+        label: Refresh
+        layout {
+            sequence: 30
+            region: @filters
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--iconLeft
+                t-Button--gapTop
+            ]
+            icon: fa-refresh
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction print (
+        name: PRINT
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @pdf
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: fetchDataAndPrint();
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh (
+        name: REFRESH
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @refresh
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @job-execution-details
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh-2 (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @job-execution-summary
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    process print (
+        name: PRINT
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE 
+                
+                l_companyName        varchar2(100);
+                l_companyAddress     varchar2(250);
+                
+                CURSOR cur_data is 
+                
+                select 
+                  TH.PLANT_ID,
+                  TH.JOB_EXECUTION_NO,
+                  TO_CHAR(TH.JOB_EXECUTION_DATE, 'DD-MM-YYYY') JOB_EXECUTION_DATE,
+                  TH.PRODUCT_ID,
+                  TH.SHIFT_ID,
+                  TH.PRODUCTION_QTY,
+                  TH.PRODUCTION_COST,
+                  TH.PRODUCTION_COST / PRODUCTION_QTY as nf_productcost,
+                  TH.AUTH_BY,
+                  TH.TIMESTAMP, 
+                  b.PLANT_NAME,
+                  c.SHIFT_DESCRIPTION,
+                  d.ITEM_NAME as vf_productname
+                from 
+                  RIH_JOB_EXECUTION TH, 
+                  RIM_PLANT b,
+                  RIM_SHIFT c,
+                  RIM_STOCK_ITEM d
+                where 
+                  TH.CLIENT_ID = :SESSION_COMPANY_CODE
+                  AND TODATE(TH.JOB_EXECUTION_DATE) >= TODATE(:P471_FROMDATE)
+                  AND TODATE(TH.JOB_EXECUTION_DATE) <= TODATE(:P471_TODATE)
+                
+                  AND TH.PLANT_ID = b.PLANT_ID
+                  AND TH.CLIENT_ID = b.CLIENT_ID
+                
+                  AND TH.SHIFT_ID = c.SHIFT_ID
+                  AND TH.CLIENT_ID = c.CLIENT_ID
+                
+                  AND TH.PRODUCT_ID = d.ITEM_ID 
+                  AND TH.CLIENT_ID = d.CLIENT_ID;
+                
+                
+                
+                
+                BEGIN
+                
+                    BEGIN
+                        select 
+                         COMPANY_NAME, ADDRESS
+                        into l_companyName, l_companyAddress
+                        from RIM_CLIENT_SETUP
+                        where CLIENT_ID=:session_company_code;
+                    END;
+                
+                
+                
+                
+                
+                
+                apex_json.open_object;
+                apex_json.open_array( 'Success' );
+                 for r in cur_data
+                 loop
+                
+                  apex_json.open_object;
+                  apex_json.write( 'COMPANY_NAME'            , l_companyName );	
+                  apex_json.write( 'ADDRESS'                , l_companyAddress );	
+                  apex_json.write( 'SHIFT_DESCRIPTION'       , NVL(r.SHIFT_DESCRIPTION, '-') );	
+                  apex_json.write( 'PLANT_NAME'              , NVL(r.PLANT_NAME, '-') );	
+                  apex_json.write( 'VF_PRODUCTNAME'            , NVL(r.VF_PRODUCTNAME, '-') );	
+                
+                  apex_json.write( 'JOB_EXECUTION_NO'               , r.JOB_EXECUTION_NO );
+                  apex_json.write( 'JOB_EXECUTION_DATE'             , r.JOB_EXECUTION_DATE );
+                  apex_json.write( 'PRODUCTION_QTY'                , NVL(r.PRODUCTION_QTY, 0) );
+                  apex_json.write( 'PRODUCTION_COST'               , NVL(r.PRODUCTION_COST, 0) );
+                  apex_json.write( 'NF_PRODUCTCOST'                  , NVL(r.NF_PRODUCTCOST, 0) );
+                  apex_json.write( 'AUTH_BY'                       , NVL(r.AUTH_BY, '-') );
+                  apex_json.write( 'TIMESTAMP'                    , r.TIMESTAMP );
+                
+                 
+                  	
+                  
+                  apex_json.close_object;
+                 end loop;
+                 apex_json.close_array;
+                 apex_json.close_all;
+                
+                
+                EXCEPTION WHEN OTHERS THEN 
+                apex_json.open_object;
+                apex_json.open_array( 'Error' );
+                apex_json.open_object;
+                apex_json.write( 'error'              , 'error' );
+                apex_json.close_object;
+                apex_json.close_array;
+                apex_json.close_all;
+                
+                
+                
+                END ;
+                
+                
+                ```
+        }
+        execution {
+            sequence: 10
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 2547029543317825
+        }
+    )
+
+)
+

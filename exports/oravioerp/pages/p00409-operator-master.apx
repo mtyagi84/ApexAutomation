@@ -1,0 +1,844 @@
+page 409 (
+    name: Operator Master
+    alias: OPERATOR-MASTER
+    title: Operator Master
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            function funView(pROWID){
+            
+            var hasErrors = false ;
+            var pAction   = apex.item("P409_ACTION").getValue();
+            
+            //set page items values
+            
+            apex.submit({
+                         request:"VIEW",
+                         set:{"P409_ROWID":pROWID,"P409_ACTION":pAction}});
+            
+            }
+            ```
+        executeWhenPageLoads:
+            ```javascript-browser
+               // set toolbar : This function is in application level Js file
+                 funENabalDisableToolBar ((apex.item('P409_ACTION').getValue() ? apex.item('P409_ACTION').getValue(): 'A'));
+                // Set userwise button level access : This function is in application level Js file
+                funMenuButtonsaccess();
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region audit-details (
+        name: Audit Details
+        type: staticContent
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: 185980801041293458
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region operator-information (
+        name: Operator Information
+        type: form
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select A.*, rowid from OPERATOR_INFO A
+                WHERE  CLIENT_ID= :SESSION_COMPANY_CODE;
+                ```
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: 185980801041293458
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region operator-ir (
+        name: Operator IR
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT USER_TYPE,USER_ID, ROWID
+                FROM   OPERATOR_INFO
+                WHERE  CLIENT_ID= :SESSION_COMPANY_CODE;
+                ```
+        }
+        layout {
+            sequence: 10
+            parentRegion: @operator-list
+            slot: subRegions
+        }
+        appearance {
+            template: 185978911891293457
+            templateOptions: #DEFAULT#
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        advanced {
+            savedReportMappingIdentifier: 33550814836959841
+        }
+
+        column ROWID (
+            type: plainText
+            heading {
+                heading: Rowid
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: OTHER
+            }
+            columnFilter {
+                type: none
+            }
+            advanced {
+                endUserAlias: C
+            }
+            enableUsersTo {
+                sort: false
+                filter: false
+                highlight: false
+                controlBreak: false
+                aggregate: false
+                compute: false
+                chart: false
+                groupBy: false
+                pivot: false
+            }
+        )
+
+        column USER_ID (
+            type: plainText
+            heading {
+                heading: User Id
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column USER_TYPE (
+            type: link
+            heading {
+                heading: User Type
+            }
+            layout {
+                sequence: 10
+            }
+            link {
+                target: {
+                    type: url
+                    url: javascript:funView('#ROWID#')
+                }
+                linkText: #USER_TYPE#
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Operator IR
+        }
+
+        savedReport 335784 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn USER_ID (
+                sequence: 2
+            )
+
+            displayColumn USER_TYPE (
+                sequence: 1
+            )
+
+        )
+
+    )
+
+    region operator-list (
+        name: Operator List
+        type: staticContent
+        layout {
+            sequence: 50
+            slot: body
+        }
+        appearance {
+            template: 185973281834293448
+            templateOptions: [
+                #DEFAULT#
+                js-dialog-size600x400
+            ]
+        }
+    )
+
+    pageItem P409_ACTION (
+        type: hidden
+        layout {
+            sequence: 120
+            region: @operator-information
+            slot: regionBody
+        }
+    )
+
+    pageItem P409_CLIENT_ID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 10
+            region: @operator-information
+            slot: regionBody
+        }
+        source {
+            formRegion: @operator-information
+            column: CLIENT_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P409_CREATED_BY (
+        type: selectList
+        label {
+            label: Created By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 50
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: 186040329779293655
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @operator-information
+            column: CREATED_BY
+            dataType: varchar2
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P409_CREATED_ON (
+        type: displayOnly
+        label {
+            label: Created On
+            alignment: left
+        }
+        layout {
+            sequence: 70
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: 186040329779293655
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @operator-information
+            column: CREATED_ON
+            dataType: date
+        }
+    )
+
+    pageItem P409_ETIMESTAMP (
+        type: displayOnly
+        label {
+            label: Timestamp
+            alignment: left
+        }
+        layout {
+            sequence: 90
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: 186040329779293655
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @operator-information
+            column: ETIMESTAMP
+            dataType: varchar2
+        }
+    )
+
+    pageItem P409_IS_ACTIVE (
+        type: checkbox
+        label {
+            label: Is Active?
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            region: @operator-information
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: 186040329779293655
+            templateOptions: #DEFAULT#
+        }
+        default {
+            type: static
+            staticValue: Y
+        }
+    )
+
+    pageItem P409_MODIFIED_BY (
+        type: selectList
+        label {
+            label: Modified By
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-username
+        }
+        layout {
+            sequence: 60
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: 186040329779293655
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+        source {
+            formRegion: @operator-information
+            column: MODIFIED_BY
+            dataType: varchar2
+        }
+        readOnly {
+            type: always
+        }
+    )
+
+    pageItem P409_MODIFIED_ON (
+        type: displayOnly
+        label {
+            label: Modified On
+            alignment: left
+        }
+        layout {
+            sequence: 80
+            region: @audit-details
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: 186040329779293655
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @operator-information
+            column: MODIFIED_ON
+            dataType: date
+        }
+    )
+
+    pageItem P409_ROWID (
+        type: hidden
+        settings {
+            valueProtected: false
+        }
+        layout {
+            sequence: 100
+            region: @operator-information
+            slot: regionBody
+        }
+        source {
+            formRegion: @operator-information
+            column: ROWID
+            dataType: rowid
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P409_USER_ID (
+        type: textField
+        label {
+            label: User Name
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @operator-information
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: 186040722270293657
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+        }
+        source {
+            formRegion: @operator-information
+            column: USER_ID
+            dataType: varchar2
+        }
+    )
+
+    pageItem P409_USER_TYPE (
+        type: textField
+        label {
+            label: User Type
+            alignment: left
+        }
+        layout {
+            sequence: 30
+            region: @operator-information
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: 186040722270293657
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        validation {
+            valueRequired: true
+            maxLength: 6
+        }
+        source {
+            formRegion: @operator-information
+            column: USER_TYPE
+            dataType: varchar2
+        }
+    )
+
+    dynamicAction edit (
+        name: EDIT
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: 193401595829947068
+        }
+
+        action native-open-region (
+            action: openRegion
+            affectedElements {
+                selectionType: region
+                region: @operator-information
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: E
+            }
+            affectedElements {
+                selectionType: items
+                items: P409_CLIENT_ID
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction view (
+        name: VIEW
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: 191770579114788458
+        }
+
+        action native-open-region (
+            action: openRegion
+            affectedElements {
+                selectionType: region
+                region: @operator-list
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: V
+            }
+            affectedElements {
+                selectionType: items
+                items: P409_CLIENT_ID
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    validation check-duplicate-operator (
+        name: CHECK DUPLICATE OPERATOR
+        execution {
+            sequence: 10
+        }
+        validation {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                DECLARE
+                l_count    NUMBER;
+                BEGIN
+                
+                SELECT COUNT(*)
+                INTO   l_count
+                FROM   OPERATOR_INFO
+                WHERE  CLIENT_ID = :SESSION_COMPANY_CODE
+                AND    USER_ID     != :USER_ID
+                AND    UPPER (USER_TYPE) = UPPER(:P409_USER_TYPE);
+                
+                IF l_count > 0 THEN 
+                   RETURN 'This Operator is already exists.';
+                END IF;
+                
+                RETURN NULL;
+                END;
+                ```
+        }
+        error {
+            associatedItem: @P409_USER_TYPE
+        }
+    )
+
+    computation p409-client-id (
+        itemName: P409_CLIENT_ID
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_COMPANY_CODE
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P409_CLIENT_ID
+        }
+    )
+
+    computation p409-created-by (
+        itemName: P409_CREATED_BY
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_USER_CODE
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P409_CLIENT_ID
+        }
+    )
+
+    computation p409-created-on (
+        itemName: P409_CREATED_ON
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: SYSDATE
+        }
+        serverSideCondition {
+            type: itemIsNull
+            item: P409_CLIENT_ID
+        }
+    )
+
+    computation p409-etimestamp (
+        itemName: P409_ETIMESTAMP
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: TO_CHAR (SYSDATE, 'DD-MM-RRRR:HH:MI:SS')
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: EDIT,SAVE
+        }
+    )
+
+    computation p409-modified-by (
+        itemName: P409_MODIFIED_BY
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: :SESSION_USER_CODE
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P409_CLIENT_ID
+        }
+    )
+
+    computation p409-modified-on (
+        itemName: P409_MODIFIED_ON
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        computation {
+            type: expression
+            plsqlExpression: SYSDATE
+        }
+        serverSideCondition {
+            type: itemIsNotNull
+            item: P409_CLIENT_ID
+        }
+    )
+
+    process clear-page (
+        name: CLEAR_PAGE
+        type: clearSessionState
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 33732675513399502
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: CLEAR
+        }
+    )
+
+    process clear-page-after-save (
+        name: CLEAR_PAGE_AFTER_SAVE
+        type: clearSessionState
+        execution {
+            sequence: 30
+        }
+        advanced {
+            executionMappingIdentifier: 33732779358399503
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: SAVE,APPROVE
+        }
+    )
+
+    process data-save (
+        name: DATA_SAVE
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                l_count    NUMBER;
+                BEGIN
+                
+                SELECT COUNT(*)
+                INTO   l_count
+                FROM   OPERATOR_INFO
+                WHERE  USER_ID = :P409_USER_ID;
+                
+                IF l_count = 0 THEN 
+                
+                INSERT INTO OPERATOR_INFO (
+                    CLIENT_ID ,
+                	USER_ID ,
+                	USER_TYPE ,
+                	IS_ACTIVE ,
+                	CREATED_BY ,
+                	MODIFIED_BY ,
+                    CREATED_ON ,
+                    MODIFIED_ON ,
+                    ETIMESTAMP
+                    )
+                    VALUES(
+                    :P409_CLIENT_ID,
+                    :P409_USER_ID,
+                    :P409_USER_TYPE,
+                    :P409_IS_ACTIVE,
+                    :P409_CREATED_BY,
+                    :P409_MODIFIED_BY,
+                    :P409_CREATED_ON,
+                    :P409_MODIFIED_ON,
+                    :P409_ETIMESTAMP
+                    );
+                ELSE
+                   
+                   UPDATE OPERATOR_INFO
+                   SET    USER_ID                      = :P409_USER_ID,
+                          USER_TYPE                    = :P409_USER_TYPE,
+                	      IS_ACTIVE                    = NVL(:P409_IS_ACTIVE,'Y'),
+                          MODIFIED_BY                  = :P409_MODIFIED_BY,
+                          MODIFIED_ON                  = :P409_MODIFIED_ON,
+                          ETIMESTAMP                  = :P409_ETIMESTAMP
+                    WHERE USER_ID   = :P409_USER_ID
+                    AND   CLIENT_ID  = :P409_CLIENT_ID;
+                    
+                
+                END IF;
+                
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        successMessage {
+            successMessage: Operator Created/Updated
+        }
+        error {
+            errorMessage: Error. Please Check
+        }
+        advanced {
+            executionMappingIdentifier: 33732588154399501
+        }
+        serverSideCondition {
+            type: requestIsContainedInValue
+            value: SAVE,APPROVE
+        }
+    )
+
+    process view-or-edit (
+        name: VIEW OR EDIT
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                BEGIN
+                IF :P409_USER_ID IS NOT NULL AND :P409_ACTION IN ('V','E') THEN 
+                       SELECT 
+                         USER_ID
+                       , USER_TYPE
+                       , IS_ACTIVE
+                       , CREATED_BY
+                       , MODIFIED_BY
+                       , CREATED_ON
+                       , MODIFIED_ON
+                       , ETIMESTAMP
+                      INTO   :P409_USER_ID
+                           , :P409_USER_TYPE
+                           , :P409_IS_ACTIVE   
+                           , :P409_CREATED_BY
+                           , :P409_MODIFIED_BY
+                           , :P409_CREATED_ON
+                           , :P409_MODIFIED_ON
+                           , :P409_ETIMESTAMP
+                      FROM  OPERATOR_INFO
+                      WHERE USER_ID  = :P409_USER_ID
+                      AND   CLIENT_ID = :SESSION_COMPANY_CODE;
+                ELSE 
+                      APEX_UTIL.CLEAR_PAGE_CACHE(409);
+                END IF;
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 33732846029399504
+        }
+    )
+
+)
+

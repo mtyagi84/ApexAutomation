@@ -1,0 +1,585 @@
+page 91 (
+    name: Stock Opening Balance
+    alias: STOCK-OPENING-BALANCE
+    title: Stock Opening Balance
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            function choosYear(a)
+            {
+              var collect=a.split('XX')
+              $s("P91_OPENING_DATE",collect[0]);
+              $s("P91_CLOSING_DATE",collect[1]);
+            
+              $( "#modalPopup" ).dialog("close");
+            }
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region fin-years (
+        name: Fin Years
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/inline-dialog
+            templateOptions: [
+                #DEFAULT#
+                js-dialog-size600x400
+            ]
+        }
+        advanced {
+            htmlDomId: modalPopup
+        }
+    )
+
+    region opening-stock (
+        name: Opening Stock
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select a.ITEM_ID,a.BARCODE,a.ITEM_NAME,(select DESCRIPTION
+                from  RIM_COMMON_LOV b
+                where a.CLIENT_ID=b.CLIENT_ID
+                and   a.UNIT_ID=b.DESCRIPTION_ID)UNIT,
+                (select sum(decode(IN_OUT,'I',TRANS_QTY,-1*TRANS_QTY))
+                from RID_STOCK_ENTRY b
+                where a.CLIENT_ID=b.CLIENT_ID
+                and   a.ITEM_ID=b.ITEM_ID
+                and   b.TRANS_DATE<=to_date(:P91_OPENING_DATE,'dd-mm-rrrr')
+                and b.STORE_ID like nvl(:P91_STORE_ID,'%'))OPENING_QTY,
+                (select sum(decode(IN_OUT,'I',TRANS_VAL,-1*TRANS_VAL))
+                from RID_STOCK_ENTRY b
+                where a.CLIENT_ID=b.CLIENT_ID
+                and   a.ITEM_ID=b.ITEM_ID
+                and   b.TRANS_DATE<=to_date(:P91_OPENING_DATE,'dd-mm-rrrr')
+                and   b.STORE_ID like nvl(:P91_STORE_ID,'%'))nf_openingvalue
+                from  RIM_STOCK_ITEM a
+                WHERE :P91_OPENING_DATE IS NOT NULL
+                ```
+            pageItemsToSubmit: [
+                P91_OPENING_DATE
+                P91_CLOSING_DATE
+                P91_STORE_ID
+            ]
+        }
+        layout {
+            sequence: 10
+            parentRegion: @year-opening-balance
+            slot: subRegions
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            lazyLoading: true
+        }
+        searchBar {
+            rowsPerPageSelector: true
+        }
+        advanced {
+            savedReportMappingIdentifier: 13413049621888646
+        }
+
+        column BARCODE (
+            type: plainText
+            heading {
+                heading: " Barcode"
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column ITEM_ID (
+            type: plainText
+            heading {
+                heading: Item Code
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column ITEM_NAME (
+            type: plainText
+            heading {
+                heading: Item Name
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column NF_OPENINGVALUE (
+            type: plainText
+            heading {
+                heading: Opening Value
+                alignment: end
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column OPENING_QTY (
+            type: plainText
+            heading {
+                heading: Opening Qty
+                alignment: end
+            }
+            layout {
+                sequence: 50
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column UNIT (
+            type: plainText
+            heading {
+                heading: Unit
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Opening Stock
+        }
+
+        savedReport 137146 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn BARCODE (
+                sequence: 2
+            )
+
+            displayColumn ITEM_ID (
+                sequence: 1
+            )
+
+            displayColumn ITEM_NAME (
+                sequence: 3
+            )
+
+            displayColumn NF_OPENINGVALUE (
+                sequence: 6
+            )
+
+            displayColumn OPENING_QTY (
+                sequence: 5
+            )
+
+            displayColumn UNIT (
+                sequence: 4
+            )
+
+            sort (
+                column: OPENING_QTY
+                sort {
+                    direction: desc
+                    nulls: last
+                    sequence: 1
+                }
+            )
+
+        )
+
+    )
+
+    region year-opening-balance (
+        name: Year Opening Balance
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region years (
+        name: Years
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select OPENING_DATE,CLOSING_DATE
+                from RIM_FINANCIAL_YEAR
+                where CLIENT_ID=:SESSION_COMPANY_CODE
+                ORDER BY 1 DESC
+                ```
+        }
+        layout {
+            sequence: 10
+            parentRegion: @fin-years
+            slot: subRegions
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--noPadding
+                t-Region--hideHeader js-addHiddenHeadingRoleDesc
+                t-Region--noUI
+                t-Region--scrollBody
+            ]
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--altRowsDefault
+                t-Report--rowHighlight
+            ]
+        }
+        pagination {
+            type: nextAndPreviousLinks
+        }
+
+        column CLOSING_DATE (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Closing Date
+            }
+            layout {
+                sequence: 20
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column OPENING_DATE (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            type: link
+            heading {
+                heading: Year Opening Date
+            }
+            layout {
+                sequence: 10
+            }
+            link {
+                target: {
+                    type: url
+                    url: javascript:choosYear("#OPENING_DATE#XX#CLOSING_DATE#");
+                }
+                linkText: #OPENING_DATE#
+                linkAttributes: id=#OPENING_DATE#
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+    )
+
+    pageItem P91_CLOSING_DATE (
+        type: displayOnly
+        label {
+            label: Closing Date
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @year-opening-balance
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P91_OPENING_DATE (
+        type: displayOnly
+        label {
+            label: Opening Date
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @year-opening-balance
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P91_STORE_ID (
+        type: popupLov
+        label {
+            label: Store Name
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-stores
+            nullDisplayValue: <---Select Store--->
+            nullReturnValue: %
+        }
+        layout {
+            sequence: 40
+            region: @year-opening-balance
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        default {
+            type: static
+            staticValue: %
+        }
+    )
+
+    button btn-years (
+        buttonName: BTN_YEARS
+        label: Financial Years
+        layout {
+            sequence: 30
+            region: @year-opening-balance
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+                t-Button--gapTop
+            ]
+            icon: fa-square-selected-o
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction display-years (
+        name: Display Years
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @btn-years
+        }
+
+        action native-open-region (
+            action: openRegion
+            affectedElements {
+                selectionType: region
+                region: @fin-years
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction get-opening-data (
+        name: Get Opening Data
+        execution {
+            sequence: 20
+        }
+        when {
+            selectionType: items
+            items: P91_STORE_ID
+        }
+        clientSideCondition {
+            type: itemIsNotNull
+            item: P91_OPENING_DATE
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @opening-stock
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-set-focus (
+            action: setFocus
+            affectedElements {
+                selectionType: button
+                button: @btn-years
+            }
+            execution {
+                sequence: 20
+                fireWhenEventResultIs: false
+            }
+        )
+
+        action native-set-value (
+            action: setValue
+            settings {
+                value: %
+                suppressChangeEvent: true
+            }
+            affectedElements {
+                selectionType: items
+                items: P91_STORE_ID
+            }
+            execution {
+                sequence: 30
+                fireWhenEventResultIs: false
+            }
+        )
+
+        action plugin-be-ctb-alertify (
+            action: plugin/alertify
+            settings {
+                messageType: notification
+                notificationType: error
+                message: Please select financial year first
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    process set-page-items (
+        name: Set Page Items
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                begin
+                :P91_STORE_ID:='%';
+                :P91_CLOSING_DATE:=null;
+                :P91_OPENING_DATE:=null;
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: afterHeader
+        }
+        advanced {
+            executionMappingIdentifier: 13709165549206317
+        }
+    )
+
+)
+

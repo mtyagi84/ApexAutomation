@@ -1,0 +1,369 @@
+page 193 (
+    name: Pending GRN for Costing
+    alias: PENDING-GRN-FOR-COSTING
+    title: Pending GRN for Costing
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region pending-grn-for-costing (
+        name: Pending GRN for Costing
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT RECEIPT_NO, 
+                       TODATE(RECEIPT_DATE) RECEIPT_DATE,
+                       FUN_MASTERNAMES(A.CLIENT_ID, STORE_ID, 'STORE') STORE_NAME, 
+                       ORDER_NO, 
+                       TODATE(ORDER_DATE) ORDER_DATE, 
+                       FUN_MASTERNAMES(A.CLIENT_ID, SUPPLIER_ID, 'ACCOUNT_NAME') SUPPLIER_NAME,
+                       CHALLAN_NO, 
+                       CHALLAN_DATE, 
+                       DELIVERY_NO, 
+                       DELIVERY_DATE, 
+                       SUPPLIER_BILL_NO, 
+                       SUPPLIER_BILL_DATE
+                FROM  RIH_GOODS_RECEIPT_NOTE A
+                WHERE CLIENT_ID = :SESSION_COMPANY_CODE
+                AND   IS_LOCAL = 'N'
+                and  exists (select 1 
+                            from   VW_USER_STORE_LINK S
+                            WHERE  S.CLIENT_ID = A.CLIENT_ID
+                            AND    S.USER_ID = :SESSION_USER_CODE
+                            AND    NVL(IS_ACTIVE, 'N') = 'Y'
+                            AND    A.CLIENT_ID=S.CLIENT_ID
+                            AND    A.STORE_ID=S.STORE_ID)
+                and     (nvl(A.COSTING_AUTH_FLAG,'N')  ='N' OR NVL(A.IS_COSTING_DONE,'N') ='N')
+                and     AUTH_FLAG='Y'
+                ORDER BY 2 DESC, 1 DESC 
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 187
+                items: {
+                    P187_ACTION: E
+                    P187_FORM_STATUS: R
+                    P187_RECEIPT_NO: #RECEIPT_NO#
+                    P187_RECEIPT_DATE: #RECEIPT_DATE#
+                    P187_IS_LOCAL: N
+                    P187_ISCOSTING_MODE: Y
+                }
+                clearCache: 187
+            }
+            linkIcon: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        advanced {
+            savedReportMappingIdentifier: 26333417664137347
+        }
+
+        column CHALLAN_DATE (
+            type: plainText
+            heading {
+                heading: " Challan Date"
+            }
+            layout {
+                sequence: 8
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column CHALLAN_NO (
+            type: plainText
+            heading {
+                heading: Challan No
+            }
+            layout {
+                sequence: 7
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column DELIVERY_DATE (
+            type: plainText
+            heading {
+                heading: Delivery Date
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column DELIVERY_NO (
+            type: plainText
+            heading {
+                heading: Delivery No
+            }
+            layout {
+                sequence: 9
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column ORDER_DATE (
+            type: plainText
+            heading {
+                heading: " Order Date"
+            }
+            layout {
+                sequence: 5
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column ORDER_NO (
+            type: plainText
+            heading {
+                heading: " Order No"
+            }
+            layout {
+                sequence: 4
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column RECEIPT_DATE (
+            type: plainText
+            heading {
+                heading: Receipt Date
+            }
+            layout {
+                sequence: 2
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column RECEIPT_NO (
+            type: plainText
+            heading {
+                heading: Receipt No
+            }
+            layout {
+                sequence: 1
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column STORE_NAME (
+            type: plainText
+            heading {
+                heading: " Store Name"
+            }
+            layout {
+                sequence: 3
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column SUPPLIER_BILL_DATE (
+            type: plainText
+            heading {
+                heading: Supplier Bill Date
+            }
+            layout {
+                sequence: 12
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column SUPPLIER_BILL_NO (
+            type: plainText
+            heading {
+                heading: Supplier Bill No
+            }
+            layout {
+                sequence: 11
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column SUPPLIER_NAME (
+            type: plainText
+            heading {
+                heading: Supplier Name
+            }
+            layout {
+                sequence: 6
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Pending GRN for Costing
+        }
+
+        savedReport 261486 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn CHALLAN_DATE (
+                sequence: 8
+            )
+
+            displayColumn CHALLAN_NO (
+                sequence: 7
+            )
+
+            displayColumn DELIVERY_DATE (
+                sequence: 10
+            )
+
+            displayColumn DELIVERY_NO (
+                sequence: 9
+            )
+
+            displayColumn ORDER_DATE (
+                sequence: 5
+            )
+
+            displayColumn ORDER_NO (
+                sequence: 4
+            )
+
+            displayColumn RECEIPT_DATE (
+                sequence: 2
+            )
+
+            displayColumn RECEIPT_NO (
+                sequence: 1
+            )
+
+            displayColumn STORE_NAME (
+                sequence: 3
+            )
+
+            displayColumn SUPPLIER_BILL_DATE (
+                sequence: 12
+            )
+
+            displayColumn SUPPLIER_BILL_NO (
+                sequence: 11
+            )
+
+            displayColumn SUPPLIER_NAME (
+                sequence: 6
+            )
+
+        )
+
+    )
+
+)
+

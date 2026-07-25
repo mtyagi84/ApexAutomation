@@ -1,0 +1,804 @@
+page 97 (
+    name: Account Opening Balance
+    alias: ACCOUNT-OPENING-BALANCE
+    title: Account Opening Balance
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    css {
+        fileUrls: #APP_IMAGES#TriopexBS.css
+    }
+    security {
+        authorizationScheme: @page-access-rights
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 50
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region filters (
+        name: Filters
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                is-expanded
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter1
+            regionDisplaySelector: true
+        }
+    )
+
+    region group-filter (
+        name: Group Filter
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: body
+            startNewRow: false
+        }
+        appearance {
+            template: @/collapsible
+            templateOptions: [
+                #DEFAULT#
+                js-useLocalStorage
+                is-collapsed
+                t-Region--accent1
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            htmlDomId: filter2
+        }
+    )
+
+    region opening-balance (
+        name: Opening Balance
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT a.ACCOUNT_ID,
+                       b.GROUP_ID,
+                       b.GROUP_NAME,
+                       b.ACCOUNT_NAME,
+                       decode(BALANCE_NATURE,'Dr',BASE_AMOUNT,0) DEBIT,
+                       decode(BALANCE_NATURE,'Cr',BASE_AMOUNT,0) CREDIT,
+                       decode(BALANCE_NATURE,'Dr',PARTY_AMOUNT,0) nf_partydebit,
+                       decode(BALANCE_NATURE,'Cr',PARTY_AMOUNT,0) nf_partyCredit,
+                       b.CURRENCY_ID
+                FROM RIM_LEDGER_OPENING a,
+                     VW_LEDGER b
+                where a.CLIENT_ID=b.CLIENT_ID
+                and   a.ACCOUNT_ID=b.ACCOUNT_ID
+                and   a.CLIENT_ID=:SESSION_COMPANY_CODE
+                and   instr(':'||:P97_GROUP_ID||':',':'||b.GROUP_ID||':') > 0
+                and   to_char(OPENING_DATE,'dd-mm-rrrr')=:P97_FINANCIALYEAR
+                order by b.GROUP_ID;
+                ```
+            pageItemsToSubmit: [
+                P97_GROUP_ID
+                P97_FINANCIALYEAR
+            ]
+        }
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+            cssClasses: [
+                customAlternatingRow
+                customRowHighlight
+            ]
+        }
+        advanced {
+            htmlDomId: MYIR1
+            regionDisplaySelector: true
+        }
+        componentAppearance {
+            showNullValuesAs: -
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000010
+        }
+        download {
+            formats: [
+                csv
+                html
+                excel
+            ]
+            sendAsEmail: false
+        }
+        advanced {
+            savedReportMappingIdentifier: 19802323571591770
+        }
+
+        column ACCOUNT_ID (
+            type: plainText
+            heading {
+                heading: Account Code
+                alignment: center
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: BS
+            }
+        )
+
+        column ACCOUNT_NAME (
+            type: plainText
+            heading {
+                heading: Account Name
+                alignment: center
+            }
+            layout {
+                sequence: 50
+            }
+            columnFormatting {
+                htmlExpression:
+                    ```html
+                    <span style="display:block;width:200px">
+                    #ACCOUNT_NAME#</span>
+                    ```
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AU
+            }
+        )
+
+        column CREDIT (
+            type: plainText
+            heading {
+                heading: Credit (Base)
+                alignment: center
+            }
+            layout {
+                sequence: 90
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: BV
+            }
+        )
+
+        column CURRENCY_ID (
+            type: plainText
+            heading {
+                heading: Currency
+                alignment: center
+            }
+            layout {
+                sequence: 120
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BY
+            }
+        )
+
+        column DEBIT (
+            type: plainText
+            heading {
+                heading: Debit (Base)
+                alignment: center
+            }
+            layout {
+                sequence: 80
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: BU
+            }
+        )
+
+        column GROUP_ID (
+            type: plainText
+            heading {
+                heading: Group Code
+                alignment: center
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: BT
+            }
+        )
+
+        column GROUP_NAME (
+            type: plainText
+            heading {
+                heading: Group Name
+                alignment: center
+            }
+            layout {
+                sequence: 30
+            }
+            columnFormatting {
+                htmlExpression:
+                    ```html
+                    <span style="display:block;width:200px">
+                    #GROUP_NAME#</span>
+                    ```
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: AV
+            }
+        )
+
+        column NF_PARTYCREDIT (
+            type: plainText
+            heading {
+                heading: Party Credit
+                alignment: center
+            }
+            layout {
+                sequence: 110
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: BX
+            }
+        )
+
+        column NF_PARTYDEBIT (
+            type: plainText
+            heading {
+                heading: Party Debit
+                alignment: center
+            }
+            layout {
+                sequence: 100
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: BW
+            }
+        )
+
+        page {
+            width: 8.5
+            height: 11
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        columnHeadings {
+            fontWeight: normal
+            backgroundColor: #9bafde
+        }
+        columns {
+            backgroundColor: #efefef
+        }
+
+        savedReport 23491 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn ACCOUNT_ID (
+                sequence: 3
+            )
+
+            displayColumn ACCOUNT_NAME (
+                sequence: 4
+            )
+
+            displayColumn CREDIT (
+                sequence: 6
+            )
+
+            displayColumn CURRENCY_ID (
+                sequence: 9
+            )
+
+            displayColumn DEBIT (
+                sequence: 5
+            )
+
+            displayColumn GROUP_ID (
+                sequence: 1
+            )
+
+            displayColumn GROUP_NAME (
+                sequence: 2
+            )
+
+            displayColumn NF_PARTYCREDIT (
+                sequence: 8
+            )
+
+            displayColumn NF_PARTYDEBIT (
+                sequence: 7
+            )
+
+            sort (
+                column: GROUP_ID
+                sort {
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: GROUP_NAME
+                sort {
+                    sequence: 2
+                }
+            )
+
+            sort (
+                column: ACCOUNT_NAME
+                sort {
+                    sequence: 3
+                }
+            )
+
+            aggregate (
+                column: DEBIT
+            )
+
+            aggregate (
+                column: CREDIT
+            )
+
+            aggregate (
+                column: NF_PARTYDEBIT
+            )
+
+            aggregate (
+                column: NF_PARTYCREDIT
+            )
+
+        )
+
+    )
+
+    pageItem P97_ALLGROUPS (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:All Groups;Y
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 30
+            region: @group-filter
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P97_FINANCIALYEAR (
+        type: popupLov
+        label {
+            label: Financial Year
+            alignment: left
+        }
+        settings {
+            displayAs: modalDialog
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select distinct to_char(OPENING_DATE,'dd-Mon-rrrr')||' To '||to_char(CLOSING_DATE,'dd-Mon-rrrr') dis,
+                to_char(OPENING_DATE,'dd-mm-rrrr')ret
+                from RIM_FINANCIAL_YEAR;
+                ```
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 10
+            region: @filters
+            slot: regionBody
+            alignment: left
+            columnSpan: 3
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    pageItem P97_GROUP_ID (
+        type: checkboxGroup
+        label {
+            alignment: left
+        }
+        settings {
+            noOfCols: 7
+        }
+        lov {
+            type: functionBody
+            plsqlFunctionBody:
+                ```plsql
+                declare 
+                v_query varchar2(4000);
+                Begin
+                 v_query:= 'select distinct GROUP_NAME,GROUP_ID from VW_LEDGER' ;
+                 return v_query;
+                end; 
+                ```
+            displayExtraValues: false
+        }
+        layout {
+            sequence: 40
+            region: @group-filter
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        security {
+            encryptSessionState: false
+        }
+    )
+
+    button runreport (
+        buttonName: RunReport
+        label: Run Report
+        layout {
+            sequence: 20
+            region: @filters
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--gapTop
+            ]
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button upload-balance (
+        buttonName: UPLOAD_BALANCE
+        label: Upload Opening Balance
+        layout {
+            sequence: 30
+            region: @filters
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--iconLeft
+                t-Button--gapTop
+            ]
+            icon: fa-cloud-upload
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 142
+                clearCache: 142
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction check-date (
+        name: Check Date
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @runreport
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P97_FINANCIALYEAR
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: apex.message.alert('Please select financial Year');
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction check-groups (
+        name: Check Groups
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @runreport
+        }
+        clientSideCondition {
+            type: itemIsNull
+            item: P97_GROUP_ID
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: apex.message.alert('Please select atleat one Group');
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh (
+        name: Refresh
+        execution {
+            sequence: 40
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @runreport
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @opening-balance
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-report (
+        name: Refresh Report
+        execution {
+            sequence: 30
+        }
+        when {
+            selectionType: items
+            items: P97_SCHEME_ID
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @opening-balance
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refreshreport (
+        name: RefreshReport
+        execution {
+            sequence: 10
+        }
+        when {
+            selectionType: items
+            items: P97_STORE_ID
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @opening-balance
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-all-category (
+        name: Select all Category
+        execution {
+            sequence: 50
+        }
+        when {
+            selectionType: items
+            items: P97_ALLCATEGORY
+        }
+        clientSideCondition {
+            type: item=value
+            item: P97_ALLCATEGORY
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P97_CATEGORY_ID',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P97_CATEGORY_ID',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction select-all-groups (
+        name: Select all Groups
+        execution {
+            sequence: 50
+        }
+        when {
+            selectionType: items
+            items: P97_ALLGROUPS
+        }
+        clientSideCondition {
+            type: item=value
+            item: P97_ALLGROUPS
+            value: Y
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P97_GROUP_ID',true);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code-2 (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    // Function defined in Page template and Static js file 
+                    check_uncheck_checkbox('P97_GROUP_ID',false);
+                    ```
+            }
+            execution {
+                sequence: 10
+                fireWhenEventResultIs: false
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

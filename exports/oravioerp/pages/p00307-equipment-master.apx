@@ -1,0 +1,436 @@
+page 307 (
+    name: Equipment Master
+    alias: EQUIPMENT-MASTER
+    title: Equipment Master
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 30
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region equipment-master (
+        name: Equipment Master
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select e.EQUIPMENT_ID,
+                       e.CLIENT_ID,
+                       e.EQUIPMENT_CODE,
+                       e.EQUIPMENT_NAME,
+                       GET_LOV_DESCRIPTION(
+                           p_description_id => e.EQUIPMENT_TYPE,
+                           p_type_id        => 65
+                       ) AS EQUIPMENT_TYPE,
+                       e.CAPACITY,
+                       GET_LOV_DESCRIPTION(
+                           p_description_id => e.UOM,
+                           p_type_id        => 2
+                       ) AS UOM,
+                       (SELECT dept.DEPT_NAME 
+                          FROM RIM_DEPARTMENT dept 
+                         WHERE dept.DEPT_ID = e.DEPARTMENT_ID 
+                           AND dept.CLIENT_ID = e.CLIENT_ID 
+                           AND ROWNUM = 1) AS DEPARTMENT_NAME,
+                       e.POWER_RATING,
+                       GET_LOV_DESCRIPTION(
+                           p_description_id => e.FUEL_TYPE,
+                           p_type_id        => 66
+                       ) AS FUEL_TYPE, 
+                       e.INSTALLATION_DATE,
+                       e.ACTIVE_FLAG,
+                       e.TIMESTAMP
+                  from RIM_EQUIPMENT e
+                 where e.client_id = :SESSION_COMPANY_CODE
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 308
+                items: {
+                    P308_EQUIPMENT_ID: \#EQUIPMENT_ID#\
+                }
+                action: resetPagination
+            }
+            linkIcon: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        messages {
+            whenNoDataFound: No data found.
+            whenMoreDataFound: The maximum row count for this report is #MAX_ROW_COUNT# rows.  Please apply a filter to reduce the number of records in your query.
+        }
+        advanced {
+            savedReportMappingIdentifier: 173410798424951287
+        }
+
+        column ACTIVE_FLAG (
+            type: plainText
+            heading {
+                heading: Active Flag
+            }
+            layout {
+                sequence: 12
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        column CAPACITY (
+            type: plainText
+            heading {
+                heading: Capacity
+                alignment: end
+            }
+            layout {
+                sequence: 6
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column CLIENT_ID (
+            type: plainText
+            heading {
+                heading: Client ID
+            }
+            layout {
+                sequence: 2
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column DEPARTMENT_NAME (
+            type: plainText
+            heading {
+                heading: Department Name
+            }
+            layout {
+                sequence: 27
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: R
+            }
+        )
+
+        column EQUIPMENT_CODE (
+            type: plainText
+            heading {
+                heading: Equipment Code
+            }
+            layout {
+                sequence: 3
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column EQUIPMENT_ID (
+            type: hidden
+            heading {
+                heading: Equipment ID
+            }
+            layout {
+                sequence: 0
+            }
+            source {
+                primaryKey: true
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column EQUIPMENT_NAME (
+            type: plainText
+            heading {
+                heading: Equipment Name
+            }
+            layout {
+                sequence: 4
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column EQUIPMENT_TYPE (
+            type: plainText
+            heading {
+                heading: Equipment Type
+            }
+            layout {
+                sequence: 5
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column FUEL_TYPE (
+            type: plainText
+            heading {
+                heading: Fuel Type
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column INSTALLATION_DATE (
+            type: plainText
+            heading {
+                heading: Installation Date
+            }
+            layout {
+                sequence: 11
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column POWER_RATING (
+            type: plainText
+            heading {
+                heading: Power Rating
+                alignment: end
+            }
+            layout {
+                sequence: 9
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column TIMESTAMP (
+            type: plainText
+            heading {
+                heading: Timestamp
+            }
+            layout {
+                sequence: 17
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: Q
+            }
+        )
+
+        column UOM (
+            type: plainText
+            heading {
+                heading: UOM
+            }
+            layout {
+                sequence: 7
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Equipment Master
+        }
+
+        savedReport 1734200 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn ACTIVE_FLAG (
+                sequence: 9
+            )
+
+            displayColumn CAPACITY (
+                sequence: 4
+            )
+
+            displayColumn EQUIPMENT_CODE (
+                sequence: 1
+            )
+
+            displayColumn EQUIPMENT_NAME (
+                sequence: 2
+            )
+
+            displayColumn EQUIPMENT_TYPE (
+                sequence: 3
+            )
+
+            displayColumn FUEL_TYPE (
+                sequence: 7
+            )
+
+            displayColumn INSTALLATION_DATE (
+                sequence: 8
+            )
+
+            displayColumn POWER_RATING (
+                sequence: 6
+            )
+
+            displayColumn TIMESTAMP (
+                sequence: 10
+            )
+
+            displayColumn UOM (
+                sequence: 5
+            )
+
+        )
+
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create Equipment
+        layout {
+            sequence: 10
+            region: @equipment-master
+            slot: rightOfInteractiveReportSearchBar
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+                t-Button--hoverIconSpin
+            ]
+            icon: fa-clipboard-plus
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 308
+                clearCache: 308
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    dynamicAction edit-report-dialog-closed (
+        name: Edit Report - Dialog Closed
+        execution {
+            sequence: 10
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @equipment-master
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @equipment-master
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

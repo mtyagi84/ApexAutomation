@@ -1,0 +1,1275 @@
+page 195 (
+    name: View Cost Price History
+    alias: VIEW-COST-PRICE-HISTORY
+    title: View Cost Price History
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+        warnOnUnsavedChanges: false
+    }
+    javaScript {
+        functionAndGlobalVariableDeclaration:
+            ```javascript-browser
+            //Fetch data and call Print procedure
+            var data;
+            function fetchDataAndPrint(){
+                
+                var hasError = false;
+            
+            
+                if(apex.item("P195_FROMDATE").getValue() == ''){
+                    apex.message.alert('Please select From Date');
+                    return
+                }
+            
+                if(apex.item("P195_TODATE").getValue() == ''){
+                    apex.message.alert('Please select To Date');
+                    return
+                }
+            
+                if(apex.item("P195_ITEM_ID").getValue() == ''){
+                    apex.message.alert('Please select Item Name');
+                    return
+                }
+            
+            
+                
+                 
+            //    var timelineBusySpinner = apex.util.showSpinner( $( '#filter2' ) );
+            
+                var rowData = [];
+                apex.server.process( "PRINT", {
+                x01: '',
+                f01: '',
+                PAGE_ITEMS: "#P195_FROMDATE,#P195_TODATE,#P195_ITEM_ID"
+                }, 
+                {
+                dataType: "text", // default is json
+                success: function( pdata )  {
+                
+              //   timelineBusySpinner.remove();
+            
+                pdata = JSON.parse(pdata);
+                if ( pdata.hasOwnProperty('Success') )
+                    {
+                        
+                        if (pdata.Success.length != 0 ) {
+                           pdata.Success.forEach((data) => {
+                           rowData.push(data);
+                                                })
+                        }
+                        else {
+                            hasError = true;
+                            apex.message.alert('Data is not Available to Print.')
+                        }
+                    }
+                    },
+            
+                error: function( jqXHR, textStatus, errorThrown ) {
+                console.log('Error in Json');
+                console.log(errorThrown);
+                
+            
+                }
+            } 
+            ).then( function() {
+            
+            if (!hasError){
+               generatePDF(rowData)
+            }
+              
+             }
+            );
+            }
+            
+            //print function 
+            function generatePDF(rowData) {
+            console.log(rowData);
+            console.log(rowData);
+                
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({
+                  orientation: 'l',
+                  unit: 'in',
+                  format: 'a4',
+                  putOnlyUsedFonts:true,
+                  floatPrecision: 16 // or "smart", default is 16
+                 });
+                 
+                 var lpagewidth     = doc.internal.pageSize.getWidth() ;
+                 var lpagehight     = doc.internal.pageSize.getHeight(); 
+                 var startx         = .25;
+                 var starty         = .5;
+                 var reportHeadingY ;
+                 var salesAmount    = 0;
+                 var discount       = 0;
+                 var afterDiscount  = 0;
+                 var netSales       = 0;
+                 var vatAmount      = 0;
+                 var numberFormat    = 'en-IN';
+                 var pLine          = 0;
+            
+                 //Prin Heading on First page and return Heading height
+            
+                 reportHeadingY = reportPageHeader(doc,rowData[0]);
+                
+                 //drawing first table ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+                 var startPositionY =reportHeadingY+.2;
+                 doc.setFontSize(10);
+                 var lineheight =10/72;
+                 var col1, col2,col3,col4,col5,col6,col7,col8,col9,col10,col11;
+            
+                 
+            
+                      // Draw column-- save columns Y positing for future use
+                      col1 = startPositionY;
+                      col2 = startPositionY;
+                      col3 = startPositionY;
+                      col4 = startPositionY;
+                      col5 = startPositionY;
+                      col6 = startPositionY;
+                      col7 = startPositionY;
+                      col8 = startPositionY;
+                      col9 = startPositionY;
+                      col10 = startPositionY;
+                      col11 = startPositionY;
+                      
+                    
+                      doc.text('Item Name'           , .25        , startPositionY,{align:"left"});
+                      doc.text('Trans Date'          , 2.12       , startPositionY,{align:"center"});
+                      doc.text('Trans No'            , 3.00       , startPositionY,{align:"center"});
+                      doc.text('OP. Qty'             , 4.50       , startPositionY,{align:"right"});
+                      doc.text('OP. Cost'            , 5.55       , startPositionY,{align:"right"});
+                      doc.text('Trans Qty'           , 6.55       , startPositionY,{align:"right"});
+                      doc.text('Trans Cost'          , 7.60       , startPositionY,{align:"right"});
+                      doc.text('Cl. Qty'             , 8.60       , startPositionY,{align:"right"});
+                      doc.text('Cl. Cost'            , 9.65       , startPositionY,{align:"right"});
+                      doc.text('Variance'            , 10.40      , startPositionY,{align:"right"});
+                      doc.text('Cl. Cost($)'         , 11.45      , startPositionY,{align:"right"});
+                      
+             
+                      
+                      startPositionY = startPositionY+ lineheight;
+            
+                      // Draw Line under column
+                      doc.setLineWidth(.005);
+                      doc.line(startx, startPositionY+.06,  (lpagewidth - (startx - .04)), startPositionY+.06);
+                      startPositionY +=.25;
+            
+                 
+                    //loop through rawData
+            
+                 
+                 for (let i = 0; i < rowData.length; i++)
+                 {
+                
+                      col1 = startPositionY;
+                      col2 = startPositionY;
+                      col3 = startPositionY;
+                      col4 = startPositionY;
+                      col5 = startPositionY;
+                      col6 = startPositionY;
+                      col7 = startPositionY;
+                      col8 = startPositionY;
+                      col9 = startPositionY;
+                      col10 = startPositionY;
+                      col11 = startPositionY;
+                      
+            
+                  
+            
+                  if (startPositionY > lpagehight-(starty * 1.1)) {
+                     doc.addPage('a4','l');
+            
+                           startPositionY =reportHeadingY+.2;
+                          // Draw Line under column
+                          doc.setLineWidth(.005);
+                         
+                          doc.line(startx, startPositionY+.1 ,  (lpagewidth - startx), startPositionY+.1);
+                          startPositionY = startPositionY;
+            
+            
+                          // Draw column 
+                      doc.text('Item Name'           , .25        , startPositionY,{align:"left"});
+                      doc.text('Trans Date'          , 2.12       , startPositionY,{align:"center"});
+                      doc.text('Trans No'            , 3.00       , startPositionY,{align:"center"});
+                      doc.text('OP. Qty'             , 4.50       , startPositionY,{align:"right"});
+                      doc.text('OP. Cost'            , 5.55       , startPositionY,{align:"right"});
+                      doc.text('Trans Qty'           , 6.55       , startPositionY,{align:"right"});
+                      doc.text('Trans Cost'          , 7.60       , startPositionY,{align:"right"});
+                      doc.text('Cl. Qty'             , 8.60       , startPositionY,{align:"right"});
+                      doc.text('Cl. Cost'            , 9.65       , startPositionY,{align:"right"});
+                      doc.text('Variance'            , 10.40      , startPositionY,{align:"right"});
+                      doc.text('Cl. Cost($)'         , 11.45      , startPositionY,{align:"right"});
+            
+                          
+                          startPositionY = startPositionY+ lineheight;
+            
+                          startPositionY = reportHeadingY+.5;
+                          
+                           col1 = startPositionY;
+                           col2 = startPositionY;
+                           col3 = startPositionY;
+                           col4 = startPositionY;
+                           col5 = startPositionY;
+                           col6 = startPositionY;
+                           col7 = startPositionY;
+                           col8 = startPositionY;
+                           col9 = startPositionY;
+                           col10 = startPositionY;
+                           col11 = startPositionY;
+                           
+                        
+                          
+                          doc.setFontSize(10);
+                          lineheight =10/72;
+                 }
+            
+                     // Article Name --- draw longest column first so that we can check whether it will exceed page length or not 
+                     textlines = doc.splitTextToSize(rowData[i].ITEM_NAME, 1.4);
+                     if (( (textlines.length)*(lineheight))+ startPositionY > (lpagehight-(startx * 1.1)) )
+                     {
+                      doc.addPage('a4','l');
+            
+                      startPositionY =reportHeadingY+.2;
+                      // Draw Line under column
+                      doc.setLineWidth(.005);
+                      
+                      doc.line(startx, startPositionY+.1 ,  (lpagewidth - startx), startPositionY+.1);
+                      startPositionY = startPositionY;
+            
+                      // Draw column 
+                      doc.text('Item Name'           , .25        , startPositionY,{align:"left"});
+                      doc.text('Trans Date'          , 2.12       , startPositionY,{align:"center"});
+                      doc.text('Trans No'            , 3.00       , startPositionY,{align:"center"});
+                      doc.text('OP. Qty'             , 4.50       , startPositionY,{align:"right"});
+                      doc.text('OP. Cost'            , 5.55       , startPositionY,{align:"right"});
+                      doc.text('Trans Qty'           , 6.55       , startPositionY,{align:"right"});
+                      doc.text('Trans Cost'          , 7.60       , startPositionY,{align:"right"});
+                      doc.text('Cl. Qty'             , 8.60       , startPositionY,{align:"right"});
+                      doc.text('Cl. Cost'            , 9.65       , startPositionY,{align:"right"});
+                      doc.text('Variance'            , 10.40      , startPositionY,{align:"right"});
+                      doc.text('Cl. Cost($)'         , 11.45      , startPositionY,{align:"right"});
+            
+            
+            
+                      startPositionY = reportHeadingY+.5;
+                      col1 = startPositionY;
+                      col2 = startPositionY;
+                      col3 = startPositionY;
+                      col4 = startPositionY;
+                      col5 = startPositionY;
+                      col6 = startPositionY;
+                      col7 = startPositionY;
+                      col8 = startPositionY;
+                      col9 = startPositionY;
+                      col10 = startPositionY;
+                      col11 = startPositionY;
+                      
+                    
+                      doc.setFontSize(10);
+                      lineheight =10/72;
+                     }
+            
+                    // drawing longest column - Item Name
+                     doc.text(textlines,.27,col1,{align:"left"});
+                     col1 += (textlines.length)*(lineheight);
+              
+                   
+                     
+                 /*       
+                    // serial Number
+                    textlines = doc.splitTextToSize(i+1, .5);
+                    doc.text(textlines, .8,col1,{align:"right"});
+                    col1 += (textlines.length)*(lineheight);
+                  */
+            
+                    //Trans Date
+                    textlines = doc.splitTextToSize(rowData[i].TRANS_DATE, .75);
+                    doc.text(textlines,2.12,col2,{align:"center"});
+                    col2 += (textlines.length)*(lineheight);
+            
+              
+                    //Trans No
+                     textlines = doc.splitTextToSize(rowData[i].TRANS_NO, 1);
+                     doc.text(textlines,3.00,col3,{align:"center"});
+                     col3 += (textlines.length)*(lineheight);
+            
+            
+                     //Opening Qty
+                     if(rowData[i].OPENING_QTY !=0 ){
+                     textlines = new Intl.NumberFormat(numberFormat).format(rowData[i].OPENING_QTY);
+                     textlines = doc.splitTextToSize(textlines, 1);
+                     doc.text(textlines,4.48,col4,{align:"right"});
+                     col4 += (textlines.length)*(lineheight);
+            
+                     }
+            
+                     
+                     //Opening Cost
+                     if(rowData[i].OPENING_COST != 0){
+                     textlines = new Intl.NumberFormat(numberFormat).format(rowData[i].OPENING_COST);
+                     textlines = doc.splitTextToSize(textlines, 1.05);
+                     doc.text(textlines,5.53,col5,{align:"right"});
+                     col5 += (textlines.length)*(lineheight);
+            
+                     }
+            
+                     //Trans Qty
+                     if(rowData[i].TRANS_QTY != 0){
+                     textlines = new Intl.NumberFormat(numberFormat).format(rowData[i].TRANS_QTY);
+                     textlines = doc.splitTextToSize(textlines, 1); 
+                     doc.text(textlines,6.53,col6,{align:"right"});
+                     col6 += (textlines.length)*(lineheight);
+            
+                     }
+                  
+            
+                     //Trans Cost
+                     if(rowData[i].TRANS_COST != 0){
+                     textlines = new Intl.NumberFormat(numberFormat).format(rowData[i].TRANS_COST);
+                     textlines = doc.splitTextToSize(textlines, 1.05); 
+                     doc.text(textlines,7.58,col7,{align:"right"});
+                     col7 += (textlines.length)*(lineheight);
+            
+                     }
+            
+                    
+                    //Closing Qty 
+                    if(rowData[i].CLOSING_QTY != 0){
+                     textlines = new Intl.NumberFormat(numberFormat).format(rowData[i].CLOSING_QTY);
+                     textlines = doc.splitTextToSize(textlines, 1); 
+                     doc.text(textlines,8.58,col8,{align:"right"});
+                     col8 += (textlines.length)*(lineheight);
+            
+                    }
+            
+            
+                     //Closing Cost
+                     if(rowData[i].CLOSING_COST != 0){
+                     textlines = new Intl.NumberFormat(numberFormat).format(rowData[i].CLOSING_COST);
+                     textlines = doc.splitTextToSize(textlines, 1.05); 
+                     doc.text(textlines,9.63,col9,{align:"right"});
+                     col9 += (textlines.length)*(lineheight);
+            
+                     }
+            
+            
+            
+                     //Variance
+                     if(rowData[i].NF_VARIANCE != 0){
+                     textlines = new Intl.NumberFormat(numberFormat).format(rowData[i].NF_VARIANCE);
+                     textlines = doc.splitTextToSize(textlines, .73); 
+                     doc.text(textlines,10.38,col10,{align:"right"});
+                     col10 += (textlines.length)*(lineheight);
+            
+                     }
+            
+            
+            
+                     //Closing Cost ($)
+                     if(rowData[i].CLOSING_LOCAL_COST != 0){
+                     textlines = new Intl.NumberFormat(numberFormat).format(rowData[i].CLOSING_LOCAL_COST);
+                     textlines = doc.splitTextToSize(textlines, 1.05); 
+                     doc.text(textlines,11.43,col11,{align:"right"});
+                     col11 += (textlines.length)*(lineheight);
+            
+            
+                     }
+            
+                     pLine = Math.max(col1, col2,col3,col4,col5,col6,col7,col8, col9,col10,col11) ;       
+            
+                     // Draw perpendicular lines
+                     doc.line(0.25,   col3 -(textlines.length)*(2*lineheight) ,  .25,    pLine); 
+                     doc.line(1.75,   col3 -(textlines.length)*(2*lineheight) ,  1.75,   pLine); 
+                     doc.line(2.50,   col3 -(textlines.length)*(2*lineheight) ,  2.50,   pLine); 
+                     doc.line(3.50,   col3 -(textlines.length)*(2*lineheight) ,  3.50,   pLine); 
+                     doc.line(4.50,   col3 -(textlines.length)*(2*lineheight) ,  4.50,   pLine); 
+                     doc.line(5.55,   col3 -(textlines.length)*(2*lineheight) ,  5.55,   pLine); 
+                     doc.line(6.55,   col3 -(textlines.length)*(2*lineheight) ,  6.55,   pLine); 
+                     doc.line(7.60,   col3 -(textlines.length)*(2*lineheight) ,  7.60,   pLine); 
+                     doc.line(8.60,   col3 -(textlines.length)*(2*lineheight) ,  8.60,   pLine); 
+                     doc.line(9.65,   col3 -(textlines.length)*(2*lineheight) ,  9.65,   pLine); 
+                     doc.line(10.40,  col3 -(textlines.length)*(2*lineheight) ,  10.40,  pLine); 
+                     doc.line(11.45,  col3 -(textlines.length)*(2*lineheight) ,  11.45,  pLine); 
+                    
+            
+            
+                  /*     
+                      salesAmount      += Number(rowData[i].SALES_AMOUNT);
+                      discount         += Number(rowData[i].DISCOUNT_AMOUNT);
+                      afterDiscount    += Number(rowData[i].AFTER_DISCOUNT_AMOUNT);
+                      vatAmount        += Number(rowData[i].VAT_AMOUNT);
+                      netSales         += Number(rowData[i].ITEM_FINAL_AMOUNT);
+            
+                   */
+            
+                     startPositionY = Math.max(col1, col2,col3,col4,col5,col6,col7,col8, col9,col10,col11) ;
+                     //add line after record
+                     doc.line(startx, startPositionY ,  (lpagewidth - startx), startPositionY); 
+            
+                     //
+                     startPositionY += lineheight;
+                 }
+            
+            /*
+                  var tableStartY = startPositionY - .1;
+                  
+                  doc.setFontSize(11);
+            
+                  salesAmount   = new Intl.NumberFormat(numberFormat).format(salesAmount);
+                  discount      = new Intl.NumberFormat(numberFormat).format(discount);
+                  afterDiscount = new Intl.NumberFormat(numberFormat).format(afterDiscount);
+                  vatAmount     = new Intl.NumberFormat(numberFormat).format(vatAmount);
+                  netSales      = new Intl.NumberFormat(numberFormat).format(netSales);
+            
+                  doc.text(salesAmount.toString()   , 6.23 , startPositionY  + .1, { align: "right" });
+                  doc.text(discount.toString()      , 7.23 , startPositionY  + .1, { align: "right" });
+                  doc.text(afterDiscount.toString() , 8.21 , startPositionY  + .1, { align: "right" });
+                  doc.text(vatAmount.toString()     , 10.21 , startPositionY + .1, { align: "right" });
+                  doc.text(netSales.toString()      , 11.30 , startPositionY + .1, { align: "right" });
+            
+            
+            
+                var height = startPositionY +1.3;
+                var rectStartX = (lpagewidth/2-.5)-.1;
+                var rectStartY = tableStartY ;
+                var rectWidth = (lpagewidth -.5)- rectStartX+.3;
+                var rectHeight = height - tableStartY-1.1 ;
+                doc.roundedRect(rectStartX, rectStartY, rectWidth, rectHeight, 0, 0);
+            
+            */
+            
+            
+                 setPageNo(doc,rowData[0]); // Passng only one row of data
+                 var repName = 'Cost_Price.pdf';
+               //  doc.save(repName);            
+                 doc.output('dataurlnewwindow');                     
+            };  
+            
+            
+            
+            
+            
+            
+            
+            
+            function reportPageHeader(doc,rowData){
+                 console.log('inside header')
+                 data = rowData;
+                console.log(data);
+                 var lpagewidth = doc.internal.pageSize.getWidth() ;
+                 var lpagehight = doc.internal.pageSize.getHeight(); 
+                 var startx = .25;
+                 var starty = .5;
+                 var companyInfoY ;
+                 var reportInfoY ;
+                 var clientInfoY ;
+                 var logoimghight = 0;
+                 var logoimgwidth = 0;
+                 var marginforline =.01;
+                 var headingFontSize = 18; //This unit is not Inch --(Divide by 72 to convert in inch)
+                 var CompanyName           = rowData.COMPANY_NAME;
+                 var CompanyAddress        =  rowData.ADDRESS;
+                 var reportName            = 'View Cost Price History';
+                 var subreportName1        =  'Period From ' + apex.item('P195_FROMDATE').getValue()+ ' To ' + apex.item('P195_TODATE').getValue() ;  
+               //  var subreportName2        =   'Store Name: ' + rowData.STORE_NAME;  
+                 var DeptartmentName       = '';
+            
+                  
+                 var rect1StartX ;
+                 var rect1EndX    ;
+                 var rect1StartY ;
+                 var rect1EndY   ;
+                 var rect1Height ;
+                 var rect1Width  ;
+            
+            
+                //setFont(fontName, fontStyle, fontWeight)
+                
+               
+                //Lines at the Top and bottom of the page 
+                doc.setLineWidth(.005);
+                doc.line(startx, starty ,  (lpagewidth - startx), starty);
+                doc.line(startx, lpagehight-starty ,  (lpagewidth - startx), lpagehight-starty); 
+            
+                /*//report Logo 
+                var logo = new Image();
+                
+                logo.src ='#APP_FILES#Login_4.jpg';// rowData.LOGO_PATH; 
+                doc.addImage(logo,  startx , starty, logoimgwidth, logoimghight);
+                */
+                //Company name
+            
+                textlines = doc.setFontSize(headingFontSize).splitTextToSize(CompanyName, 4);
+                doc.text(textlines,startx+logoimgwidth+.002,starty+(headingFontSize/72),{align:"left"});
+                starty += (textlines.length)*(headingFontSize/72);
+            
+                //company Address
+                headingFontSize = 14;
+                textlines = doc.setFontSize(headingFontSize).splitTextToSize(CompanyAddress, 4);
+                doc.text(textlines,startx+logoimgwidth+.002,starty+(headingFontSize/72),{align:"left"});
+                starty += (textlines.length)*(headingFontSize/72);
+            
+            
+                starty = Math.max(starty,logoimghight+.5) ;
+                headingFontSize = 12;
+                starty += headingFontSize/72;
+            
+            
+                starty += .10;
+            
+               
+                doc.setFillColor('gray');
+                //company info ends here 
+                 companyInfoY = starty;
+                //company info ends here 
+            
+            
+                //report Name
+                starty = .5;
+                headingFontSize = 24;
+                textlines = doc.setFontSize(headingFontSize).splitTextToSize(reportName, 5);
+                doc.text(textlines,lpagewidth-.5,starty+(headingFontSize/72),{align:"right"});
+                starty += ((textlines.length)*(headingFontSize/72)) * 1.15;
+            
+                //Sub report Name 1
+                headingFontSize =14;
+                 textlines = doc.setFontSize(headingFontSize).splitTextToSize(subreportName1, 5);
+                doc.text(textlines,lpagewidth-.5,starty+(headingFontSize/72),{align:"right"});
+                starty += ((textlines.length)*(headingFontSize/72)) * 1.15;
+            
+                 //Sub report Name 2
+            /*      textlines = doc.setFontSize(headingFontSize).splitTextToSize(subreportName2, 5);
+                 doc.text(textlines,lpagewidth-.5,starty+(headingFontSize/72),{align:"right"});
+                 starty += ((textlines.length)*(headingFontSize/72)) * 1.15;
+            */
+            
+                 starty = Math.max( starty , companyInfoY,logoimghight+.5) ;
+            
+                 reportInfoY = starty;
+                 /////////////////
+            
+            
+               var rectEndY = starty + .10; 
+            
+                rect1StartX = (startx - .10);
+                rect1StartY = rectStartY;
+                rect1Width  = lpagewidth-.8;
+                rect1Height = rectEndY - rectStartY ;
+            
+                var custaddressY = 0;
+                var rectStartY = custaddressY -((headingFontSize/72)+.01);
+            
+                 
+            
+                 custaddressY += (textlines.length)*(headingFontSize/72);
+                 
+                 rectEndY = custaddressY;
+            
+                 var rectstartx = lpagewidth-.5;
+                 
+                 doc.setFillColor('gray');
+            
+                //rect1Height = Math.max(rect1Height, (rectEndY-rectStartY) ) ;
+                 
+                 //doc.roundedRect(rect1StartX, rect1StartY , rect1Width, rect1Height, .10, .10);
+            
+                 //doc.roundedRect(rectstartx + .10, rect1StartY  , (lpagewidth/2)-  .5 ,rect1Height, .10, .10 );
+            
+                
+                 //report info ends here 
+                  reportInfoY = starty;
+                 //report info ends here 
+            
+                 starty = Math.max(custaddressY, reportInfoY, companyInfoY,logoimghight+.5) ;
+            
+            
+                // clintInfo ends here
+                clientInfoY = reportInfoY + starty;
+            
+                // client end 
+            
+            
+                //insert a line after company and report info
+                doc.setLineWidth(.005*5);
+                doc.line(startx, starty+marginforline*15,  (lpagewidth - startx ), starty+marginforline*15);
+            
+              
+                return starty+marginforline*15;
+            
+            
+            }
+            
+            function setPageNo(doc,rowData){
+              // SET PAGE NUMBER AND DATE
+              var pageallCount     = doc.internal.getNumberOfPages(); 
+              var currentDate      = new Date().toLocaleDateString();
+              var currentTime      = new Date().toLocaleTimeString();
+              var lpagewidth       = doc.internal.pageSize.getWidth() ;
+              var lpagehight       = doc.internal.pageSize.getHeight(); 
+              var startx           = .25;
+              var starty           = .5;
+              var CREATED_BY        = 'rowData.CREATED_BY';  
+              var approvedBy       = 'rowData.AUTH_BY';  
+              var CREATED_ON        = 'rowData.CREATION_DATE';  
+              var approvedOn       = 'rowData.AUTH_DATE';  
+            //  var textToDisplay    = 'Created By : ' + CREATED_BY + '  Created On : ' + CREATED_ON + '  Approved By : ' + approvedBy + '  Approved On : ' + approvedOn; 
+              
+                doc.setFontSize(10);
+            
+               for (var i = 1; i <= pageallCount; i++) {
+                   doc.setPage(i);
+                   if (i > 1){
+                    var reportHeadingY = reportPageHeader(doc,rowData);
+                   }
+            
+                 //  doc.text(textToDisplay, startx, lpagehight-(starty*1.1), { align: "left" });
+                   doc.text('Printed on ' + (currentDate + '  ' + currentTime) , lpagewidth-startx, lpagehight-starty + .25,{align:"right"});
+                   doc.text("Page " + i+' of '+pageallCount , startx, lpagehight-starty + .25);
+                   
+               }
+            }
+            
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region cost-price-history-ir (
+        name: Cost Price History IR
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 
+                       ITEM_ID,
+                       TRANS_DATE,
+                       TRANS_NO,
+                       OPENING_QTY,
+                       OPENING_COST,
+                       TRANS_QTY,
+                       TRANS_COST,
+                       CLOSING_QTY,
+                       CLOSING_COST,
+                       CASE WHEN OPENING_COST <> 0 THEN (1-(CLOSING_COST/OPENING_COST))*100 ELSE 0 END AS VARIANCE,
+                       CLOSING_LOCAL_COST
+                  from RIM_MAINTAIN_PLANT_COST_PRICE
+                 WHERE CLIENT_ID =:SESSION_COMPANY_CODE 
+                 AND   PLANT_ID   = :SESSION_PLANT_CODE
+                 AND   (ITEM_ID = :P195_ITEM_ID  OR :P195_ITEM_ID IS NULL)
+                 AND  TODATE(TRANS_DATE) >= TODATE(:P195_FROMDATE) AND TODATE(TRANS_DATE) <= TODATE(:P195_TODATE);
+                ```
+            pageItemsToSubmit: [
+                P195_FROMDATE
+                P195_TODATE
+                P195_ITEM_ID
+            ]
+        }
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        advanced {
+            savedReportMappingIdentifier: 3301074266857007
+        }
+
+        column CLOSING_COST (
+            type: plainText
+            heading {
+                heading: Closing Cost
+                alignment: end
+            }
+            layout {
+                sequence: 110
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D0000
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column CLOSING_LOCAL_COST (
+            type: plainText
+            heading {
+                heading: Closing Cost ($)
+                alignment: end
+            }
+            layout {
+                sequence: 120
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D0000
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column CLOSING_QTY (
+            type: plainText
+            heading {
+                heading: Closing Qty
+                alignment: end
+            }
+            layout {
+                sequence: 100
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column ITEM_ID (
+            type: plainTextBasedOnLov
+            heading {
+                heading: Item Name
+            }
+            lov {
+                lov: @lov-all-items
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                primaryKey: true
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column OPENING_COST (
+            type: plainText
+            heading {
+                heading: Opening Cost
+                alignment: end
+            }
+            layout {
+                sequence: 70
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D0000
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column OPENING_QTY (
+            type: plainText
+            heading {
+                heading: Opening Qty
+                alignment: end
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column TRANS_COST (
+            type: plainText
+            heading {
+                heading: Transaction Cost
+                alignment: end
+            }
+            layout {
+                sequence: 90
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D0000
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column TRANS_DATE (
+            type: plainText
+            heading {
+                heading: Transaction Date
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                primaryKey: true
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column TRANS_NO (
+            type: plainText
+            heading {
+                heading: Transaction No
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                primaryKey: true
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column TRANS_QTY (
+            type: plainText
+            heading {
+                heading: Transaction Qty
+                alignment: end
+            }
+            layout {
+                sequence: 80
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column VARIANCE (
+            type: plainText
+            heading {
+                heading: Variance
+                alignment: end
+            }
+            layout {
+                sequence: 130
+                columnAlignment: end
+            }
+            appearance {
+                formatMask: 999G999G999G999G990D00
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Cost Price History IR
+        }
+
+        savedReport 33156 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn CLOSING_COST (
+                sequence: 9
+            )
+
+            displayColumn CLOSING_LOCAL_COST (
+                sequence: 11
+            )
+
+            displayColumn CLOSING_QTY (
+                sequence: 8
+            )
+
+            displayColumn ITEM_ID (
+                sequence: 1
+            )
+
+            displayColumn OPENING_COST (
+                sequence: 5
+            )
+
+            displayColumn OPENING_QTY (
+                sequence: 4
+            )
+
+            displayColumn TRANS_COST (
+                sequence: 7
+            )
+
+            displayColumn TRANS_DATE (
+                sequence: 2
+            )
+
+            displayColumn TRANS_NO (
+                sequence: 3
+            )
+
+            displayColumn TRANS_QTY (
+                sequence: 6
+            )
+
+            displayColumn VARIANCE (
+                sequence: 10
+            )
+
+            sort (
+                column: TRANS_DATE
+                sort {
+                    direction: desc
+                    sequence: 1
+                }
+            )
+
+            sort (
+                column: TRANS_NO
+                sort {
+                    direction: desc
+                    sequence: 2
+                }
+            )
+
+        )
+
+    )
+
+    region filter (
+        name: Filter
+        type: staticContent
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--accent15
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    pageItem P195_FROMDATE (
+        type: datePicker
+        label {
+            label: From Date
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @filter
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P195_ITEM_ID (
+        type: popupLov
+        label {
+            label: Item Name
+            alignment: left
+        }
+        lov {
+            type: sharedComponent
+            lov: @lov-all-items
+        }
+        layout {
+            sequence: 30
+            region: @filter
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    pageItem P195_TODATE (
+        type: datePicker
+        label {
+            label: To Date
+            alignment: left
+        }
+        layout {
+            sequence: 20
+            region: @filter
+            slot: regionBody
+            alignment: left
+            startNewRow: false
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+        }
+    )
+
+    button pdf (
+        buttonName: PDF
+        label: Pdf
+        layout {
+            sequence: 50
+            region: @filter
+            slot: regionBody
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-file-pdf-o
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button refresh (
+        buttonName: REFRESH
+        label: Refresh
+        layout {
+            sequence: 40
+            region: @filter
+            slot: regionBody
+            startNewRow: false
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            hot: true
+            templateOptions: [
+                #DEFAULT#
+                t-Button--large
+                t-Button--iconLeft
+                t-Button--gapTop
+            ]
+            icon: fa-refresh
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction print (
+        name: PRINT
+        execution {
+            sequence: 20
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @pdf
+        }
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode: fetchDataAndPrint();
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction refresh-report (
+        name: Refresh Report
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @refresh
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @cost-price-history-ir
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    process print (
+        name: PRINT
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE 
+                
+                l_companyAddress    varchar2(250);
+                l_companyName       varchar2(100);
+                l_itemName          varchar2(150);
+                
+                CURSOR cur_data is 
+                
+                select 
+                       ITEM_ID,
+                      TO_CHAR(TRANS_DATE, 'DD-MM-YYYY') TRANS_DATE,
+                       TRANS_NO,
+                       OPENING_QTY,
+                       OPENING_COST,
+                       TRANS_QTY,
+                       TRANS_COST,
+                       CLOSING_QTY,
+                       CLOSING_COST,
+                       CASE WHEN OPENING_COST <> 0 THEN (1-(CLOSING_COST/OPENING_COST))*100 ELSE 0 END AS NF_VARIANCE,
+                       CLOSING_LOCAL_COST
+                  from RIM_MAINTAIN_PLANT_COST_PRICE
+                 WHERE CLIENT_ID =:SESSION_COMPANY_CODE 
+                 AND   PLANT_ID   = :SESSION_PLANT_CODE
+                 AND   (ITEM_ID = :P195_ITEM_ID  OR :P195_ITEM_ID IS NULL)
+                 AND  TODATE(TRANS_DATE) >= TODATE(:P195_FROMDATE) AND TODATE(TRANS_DATE) <= TODATE(:P195_TODATE);
+                
+                
+                
+                
+                BEGIN
+                
+                    BEGIN 
+                        select ADDRESS , COMPANY_NAME
+                        into l_companyAddress , l_companyName
+                        from RIM_CLIENT_SETUP
+                        where CLIENT_ID=:session_company_code;
+                    END;
+                
+                
+                
+                
+                apex_json.open_object;
+                apex_json.open_array( 'Success' );
+                 for r in cur_data
+                 loop
+                 
+                    BEGIN 
+                        select ITEM_NAME 
+                        into l_itemName 
+                        from RIM_STOCK_ITEM
+                        where ITEM_ID = r.ITEM_ID;
+                    END;
+                  apex_json.open_object;
+                  apex_json.write( 'COMPANY_NAME'                       , l_companyName );	
+                  apex_json.write( 'ADDRESS'                           , l_companyAddress );	
+                  apex_json.write( 'ITEM_NAME'                          , l_itemName );	
+                
+                  apex_json.write( 'TRANS_DATE'                         , r.TRANS_DATE );	
+                  apex_json.write( 'TRANS_NO'                           , r.TRANS_NO );	        
+                  apex_json.write( 'OPENING_QTY'                         , r.OPENING_QTY ); 
+                  apex_json.write( 'OPENING_COST'                       , r.OPENING_COST );	
+                  apex_json.write( 'TRANS_QTY'                          , r.TRANS_QTY );	
+                  apex_json.write( 'TRANS_COST'                         , r.TRANS_COST );
+                  apex_json.write( 'CLOSING_QTY'                        , r.CLOSING_QTY );	
+                  apex_json.write( 'CLOSING_COST'                       , r.CLOSING_COST );	
+                  apex_json.write( 'NF_VARIANCE'                          , r.NF_VARIANCE );	
+                  apex_json.write( 'CLOSING_LOCAL_COST'                  , r.CLOSING_LOCAL_COST );	
+                
+                  apex_json.close_object;
+                 end loop;
+                 apex_json.close_array;
+                 apex_json.close_all;
+                
+                
+                EXCEPTION WHEN OTHERS THEN 
+                apex_json.open_object;
+                apex_json.open_array( 'Error' );
+                apex_json.open_object;
+                apex_json.write( 'error'              , 'error' );
+                apex_json.close_object;
+                apex_json.close_array;
+                apex_json.close_all;
+                
+                
+                END ;
+                
+                
+                ```
+        }
+        execution {
+            sequence: 10
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 2547412498317829
+        }
+    )
+
+)
+

@@ -1,0 +1,558 @@
+page 325 (
+    name: Service Invoice Details
+    alias: SERVICE-INVOICE-DETAILS
+    title: Service Invoice Details
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    css {
+        inline:
+            ```css
+            .a-IRR-table {
+            border-collapse: separate;
+            white-space: nowrap;}
+            ```
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region service-invoice-details (
+        name: Service Invoice Details
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 
+                       RSI.SERVICE_ID,
+                       RSI.CLIENT_ID,
+                       RSI.LOCATION_ID,
+                       RSI.ORDER_NO,
+                       RSI.ORDER_DATE,
+                       RSI.SUPPLIER_ID,
+                	   AC.ACCOUNT_NAME ,
+                       RSI.IS_CANCELED,
+                       RSI.IS_PROCESSED,
+                       RSI.CURRENCY_ID,
+                       RSI.EXCHANGE_RATE,
+                       RSI.SUPPLIER_AMOUNT,
+                       RSI.VAT_AMOUNT,
+                       RSI.NET_AMOUNT,
+                       RSI.EXPENSE_AMOUNT,
+                       RSI.SUPPLIER_NO,
+                       RSI.SUPPLIER_DATE,
+                       RSI.REMARKS,
+                       RSI.CREATED_BY,
+                       RSI.CREATION_DATE
+                From RIH_SERVICE_INVOICE  RSI, vw_ledgers AC
+                where  AC.ACCOUNT_ID = RSI.SUPPLIER_ID
+                and    AC.CLIENT_ID  = RSI.CLIENT_ID
+                and    AC.GROUP_ID LIKE '2004007%'
+                -- and    RSI.IS_PROCESSED = 'N'
+                 AND   AC.CLIENT_ID = :SESSION_COMPANY_CODE 
+                ```
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        link {
+            linkColumn: customTarget
+            target: {
+                page: 324
+                items: {
+                    P324_SERVICE_ID: #SERVICE_ID#
+                    P324_CLIENT_ID: #CLIENT_ID#
+                    P324_SUPPLIER_ID: #SUPPLIER_ID#
+                    P324_LOCATION_ID: #LOCATION_ID#
+                    P324_ORDER_NO: #ORDER_NO#
+                    P324_ORDER_DATE: #ORDER_DATE#
+                }
+                clearCache: 324
+            }
+            linkIcon: <span role="img" aria-label="Edit" class="fa fa-edit" title="Edit"></span>
+        }
+        pagination {
+            type: rowRangesXToY
+        }
+        performance {
+            maxRowsToProcess: 1000000
+        }
+        advanced {
+            savedReportMappingIdentifier: 172873482757039521
+        }
+
+        column ACCOUNT_NAME (
+            type: plainText
+            heading {
+                heading: Supplier Name
+            }
+            layout {
+                sequence: 200
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: T
+            }
+        )
+
+        column CLIENT_ID (
+            type: plainText
+            heading {
+                heading: Client Id
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column CREATED_BY (
+            type: plainText
+            heading {
+                heading: Created By
+            }
+            layout {
+                sequence: 180
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: R
+            }
+        )
+
+        column CREATION_DATE (
+            type: plainText
+            heading {
+                heading: Creation Date
+            }
+            layout {
+                sequence: 190
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: S
+            }
+        )
+
+        column CURRENCY_ID (
+            type: plainText
+            heading {
+                heading: Currency
+            }
+            layout {
+                sequence: 90
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: I
+            }
+        )
+
+        column EXCHANGE_RATE (
+            type: plainText
+            heading {
+                heading: Exchange Rate
+                alignment: end
+            }
+            layout {
+                sequence: 100
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: J
+            }
+        )
+
+        column EXPENSE_AMOUNT (
+            type: plainText
+            heading {
+                heading: Expense Amount
+                alignment: end
+            }
+            layout {
+                sequence: 140
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: N
+            }
+        )
+
+        column IS_CANCELED (
+            type: plainText
+            heading {
+                heading: Canceled
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        column IS_PROCESSED (
+            type: plainText
+            heading {
+                heading: Processed
+            }
+            layout {
+                sequence: 80
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column LOCATION_ID (
+            type: plainText
+            heading {
+                heading: "Location "
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column NET_AMOUNT (
+            type: plainText
+            heading {
+                heading: Net Amount
+                alignment: end
+            }
+            layout {
+                sequence: 130
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: M
+            }
+        )
+
+        column ORDER_DATE (
+            type: plainText
+            heading {
+                heading: Order Date
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column ORDER_NO (
+            type: plainText
+            heading {
+                heading: Order No
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column REMARKS (
+            type: plainText
+            heading {
+                heading: Remarks
+            }
+            layout {
+                sequence: 170
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: Q
+            }
+        )
+
+        column SERVICE_ID (
+            type: plainText
+            heading {
+                heading: Service Id
+                alignment: end
+            }
+            layout {
+                sequence: 10
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column SUPPLIER_AMOUNT (
+            type: plainText
+            heading {
+                heading: Supplier Amount
+                alignment: end
+            }
+            layout {
+                sequence: 110
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: K
+            }
+        )
+
+        column SUPPLIER_DATE (
+            type: plainText
+            heading {
+                heading: Supplier Date
+            }
+            layout {
+                sequence: 160
+            }
+            source {
+                dataType: DATE
+            }
+            advanced {
+                endUserAlias: P
+            }
+        )
+
+        column SUPPLIER_ID (
+            type: plainText
+            heading {
+                heading: Supplier
+                alignment: end
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column SUPPLIER_NO (
+            type: plainText
+            heading {
+                heading: Supplier No
+            }
+            layout {
+                sequence: 150
+            }
+            source {
+                dataType: STRING
+            }
+            advanced {
+                endUserAlias: O
+            }
+        )
+
+        column VAT_AMOUNT (
+            type: plainText
+            heading {
+                heading: Vat Amount
+                alignment: end
+            }
+            layout {
+                sequence: 120
+                columnAlignment: end
+            }
+            source {
+                dataType: NUMBER
+            }
+            advanced {
+                endUserAlias: L
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport 1764305 (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn ACCOUNT_NAME (
+                sequence: 5
+            )
+
+            displayColumn CREATED_BY (
+                sequence: 15
+            )
+
+            displayColumn CREATION_DATE (
+                sequence: 16
+            )
+
+            displayColumn CURRENCY_ID (
+                sequence: 6
+            )
+
+            displayColumn EXCHANGE_RATE (
+                sequence: 7
+            )
+
+            displayColumn EXPENSE_AMOUNT (
+                sequence: 11
+            )
+
+            displayColumn IS_CANCELED (
+                sequence: 13
+            )
+
+            displayColumn IS_PROCESSED (
+                sequence: 14
+            )
+
+            displayColumn NET_AMOUNT (
+                sequence: 10
+            )
+
+            displayColumn ORDER_DATE (
+                sequence: 4
+            )
+
+            displayColumn ORDER_NO (
+                sequence: 3
+            )
+
+            displayColumn REMARKS (
+                sequence: 12
+            )
+
+            displayColumn SUPPLIER_AMOUNT (
+                sequence: 8
+            )
+
+            displayColumn SUPPLIER_DATE (
+                sequence: 2
+            )
+
+            displayColumn SUPPLIER_NO (
+                sequence: 1
+            )
+
+            displayColumn VAT_AMOUNT (
+                sequence: 9
+            )
+
+        )
+
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create
+        layout {
+            sequence: 10
+            region: @service-invoice-details
+            slot: top
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 324
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+)
+

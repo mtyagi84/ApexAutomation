@@ -1,0 +1,93 @@
+page 39 (
+    name: Email
+    title: Email
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        formAutoComplete: false
+    }
+
+    region new (
+        name: New
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        advanced {
+            regionDisplaySelector: true
+        }
+    )
+
+    button send (
+        buttonName: Send
+        label: Send Email
+        layout {
+            sequence: 10
+            region: @new
+            slot: belowBox
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    process send-email (
+        name: Send Email
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                declare
+                    l_body      clob;
+                    l_body_html clob;
+                begin
+                    l_body := 'To view the content of this message, please use an HTML enabled mail client.' ;
+                    l_body_html := '<html><body><p> This is test email </p> </body></html>';
+                    APEX_MAIL.SEND (
+                        p_to        => 'mtyagi84@gmail.com',   -- change to your email address
+                        p_from      => 'mtyagi84@gmail.com', -- change to a real senders email address
+                        p_body      => l_body,
+                        p_body_html => l_body_html,
+                        p_subj      => 'My subject' );
+                
+                    APEX_MAIL.PUSH_QUEUE;
+                
+                
+                end;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: afterSubmit
+        }
+        successMessage {
+            successMessage: Email Sent.
+        }
+        error {
+            errorMessage: Error Please Check.
+        }
+        advanced {
+            executionMappingIdentifier: 3931183048761225
+        }
+    )
+
+)
+

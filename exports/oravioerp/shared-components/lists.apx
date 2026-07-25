@@ -1,0 +1,221 @@
+list desktop-navigation-bar (
+    name: Desktop Navigation Bar
+
+    entry change-company (
+        label: Change Company
+        icon {
+            imageIconCssClasses: fa-exchange
+        }
+        layout {
+            sequence: 25
+            parentEntry: @welcome-app-user
+        }
+        link {
+            target: {
+                page: 293
+            }
+        }
+    )
+
+    entry change-password (
+        label: Change Password
+        icon {
+            imageIconCssClasses: fa-lock-password
+        }
+        layout {
+            sequence: 20
+            parentEntry: @welcome-app-user
+        }
+        link {
+            target: {
+                page: 145
+            }
+        }
+    )
+
+    entry dashboard (
+        label: Dashboard
+        icon {
+            imageIconCssClasses: fa-dashboard
+        }
+        layout {
+            sequence: 5
+        }
+        link {
+            target: {
+                page: 65
+            }
+        }
+        serverSideCondition {
+            type: rowsReturned
+            sqlQuery:
+                ```sql
+                SELECT option_id
+                FROM   ric_user_menu
+                WHERE  department_id='DS' 
+                AND    user_id= :SESSION_USER_CODE
+                ```
+        }
+    )
+
+    entry logout (
+        label: Logout
+        icon {
+            imageIconCssClasses: fa-power-off
+        }
+        layout {
+            sequence: 40
+            parentEntry: @welcome-app-user
+        }
+        link {
+            target: {
+                type: url
+                url: &LOGOUT_URL.
+            }
+        }
+    )
+
+    entry update-profile (
+        label: Update Profile
+        icon {
+            imageIconCssClasses: fa-edit
+        }
+        layout {
+            sequence: 30
+            parentEntry: @welcome-app-user
+        }
+        link {
+            target: {
+                page: 147
+            }
+        }
+    )
+
+    entry welcome-app-user (
+        label: Welcome : &APP_USER.
+        layout {
+            sequence: 10
+        }
+        link {
+            target: {
+                type: url
+                url: #
+            }
+        }
+    )
+
+)
+
+list desktop-navigation-menu (
+    name: Desktop Navigation Menu
+
+    entry account-creation (
+        label: Account Creation
+        layout {
+            sequence: 40
+            parentEntry: @accounts-settings
+        }
+        link {
+            target: {
+                page: 139
+            }
+        }
+    )
+
+    entry accounts-settings (
+        label: Accounts Settings
+        layout {
+            sequence: 30
+            parentEntry: @settings
+        }
+        link {
+            target: {
+                page: 1
+            }
+        }
+    )
+
+    entry home (
+        label: Home
+        icon {
+            imageIconCssClasses: fa-home
+        }
+        layout {
+            sequence: 10
+        }
+        link {
+            target: {
+                page: 1
+            }
+        }
+    )
+
+    entry settings (
+        label: Settings
+        layout {
+            sequence: 20
+            parentEntry: @home
+        }
+        link {
+            target: {
+                page: 1
+            }
+        }
+    )
+
+)
+
+list dynamic (
+    name: Dynamic
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select distinct LEVEL "LEVEL",
+                   VF_OPTIONLABEL||decode(NVL(NF_PAGENO,0),141,'.')  "LABEL",
+                   CASE  WHEN NVL(NF_PAGENO,0)<=0 THEN  
+                   ''
+                   ELSE 'f?p=&APP_ID.:'||TO_CHAR(NF_PAGENO)||':&SESSION.:::::' END  "TARGET" ,
+                    'YES'  "is_current",
+                   decode(nvl(VF_PAGEICON,'A'),'A','',VF_PAGEICON)  "IMAGE"   ,
+                   (VF_OPTIONCODE) ,
+                   CASE  WHEN NVL(NF_PAGENO,0)<=0 THEN  
+                   ''
+                   ELSE 'f?p='||v('APP_ID')||':'||TO_CHAR(NF_PAGENO)||':'||v('APP_SESSION')||':::::' END  "SEARCH_TARGET" 
+            
+            
+                 
+            from   tc_usermenus
+            where vf_companyCode=:P1_COMPANYCODE
+            and   vf_departmentcode like decode(:P1_DEPARTMENTCODE,'xx','%',:P1_DEPARTMENTCODE)
+            and   vf_usercode=:SESSION_USER_CODE
+            and   nvl(vf_isactive,'N')='Y'
+            AND   UPPER(VF_OPTIONLABEL) LIKE '%'||UPPER(:P1_SEARCH_MENU)||'%'
+            start with nvl(substr(VF_OPTIONCODE,1,(length(VF_OPTIONCODE)-2)),'0') = '0'
+            connect by prior VF_OPTIONCODE =nvl(substr(VF_OPTIONCODE,1,(length(VF_OPTIONCODE)-2)),'0')
+            order  by (VF_OPTIONCODE) 
+            ```
+    }
+)
+
+list list-for-grn (
+    name: List for GRN
+    source {
+        type: sqlQuery
+        sqlQuery:
+            ```sql
+            select null as lvl,
+                   'Supplier Wise/Item Wise' as label,
+                   'javascript:void(0);' as target,
+                   null as attribute1,
+                   null as attribute2,
+                   null as attribute3,
+                   null as attribute4,
+                   42 as attribute5,
+                   'custom-list-class' as attribute6,
+                   'custom-a-tag-attr' as attribute7
+            from dual
+            ```
+    }
+)
+
